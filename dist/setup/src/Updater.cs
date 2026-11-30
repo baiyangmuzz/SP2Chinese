@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Diagnostics;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -61,9 +62,9 @@ namespace SP2Chinese.Setup
             {
                 string json = overrideManifestUrl != null
                     ? await FetchTextFromUrlAsync(overrideManifestUrl).ConfigureAwait(false)
-                    : await FetchTextAsync(ManifestUrls).ConfigureAwait(false);
+                    : await FetchManifestAsync(ManifestUrls).ConfigureAwait(false);
 
-                if (string.IsNullOrEmpty(json)) { r.Message = "网络不可用"; return r; }
+                if (string.IsNullOrEmpty(json)) { r.Message = "网络不可用或 manifest 签名无效"; return r; }
 
                 Manifest remote = Manifest.Parse(json);
                 r.Online = true;
@@ -223,8 +224,8 @@ namespace SP2Chinese.Setup
             {
                 string json = overrideManifestUrl != null
                     ? await FetchTextFromUrlAsync(overrideManifestUrl).ConfigureAwait(false)
-                    : await FetchTextAsync(ManifestUrls).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(json)) { r.Message = "manifest 不可达"; return r; }
+                    : await FetchManifestAsync(ManifestUrls).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(json)) { r.Message = "manifest 不可达或签名无效"; return r; }
 
                 Manifest remote = Manifest.Parse(json);
                 r.Online = true;
@@ -502,8 +503,8 @@ namespace SP2Chinese.Setup
             var outcome = new Result();
             try
             {
-                string json = await FetchTextAsync(ManifestUrls).ConfigureAwait(false);
-                if (string.IsNullOrEmpty(json)) { outcome.Message = "网络不可用，跳过词库更新"; return outcome; }
+                string json = await FetchManifestAsync(ManifestUrls).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(json)) { outcome.Message = "manifest 不可达或签名无效，跳过词库更新"; return outcome; }
 
                 Manifest remote = Manifest.Parse(json);
                 if (remote.DictBuild > 0 && remote.DictBuild <= localBuild)
@@ -577,6 +578,42 @@ namespace SP2Chinese.Setup
             var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
             http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SP2Chinese-Setup");
             return http;
+        }
+
+        /// <summary>
+        /// 取 manifest 并强制验签：manifest.json 与 manifest.json.sig 从同一个源取，
+        /// 任何字节改动都会让 RSA 校验失败。验签失败换下一个源；全部失败返回 null。
+        /// </summary>
+        private static async Task<string> FetchManifestAsync(IEnumerable<string> urls)
+        {
+            foreach (string url in urls)
+            {
+                try
+                {
+                    using (HttpClient http = NewClient())
+                    {
+                        byte[] body = await http.GetByteArrayAsync(url).ConfigureAwait(false);
+                        if (body == null || body.Length < 40) continue;
+                        string sig = null;
+                        try { sig = await http.GetStringAsync(url + ".sig").ConfigureAwait(false); }
+                        catch { }
+                        if (!ManifestSignature.Verify(body, sig)) continue;
+
+                        if (body.Length >= 3 && body[0] == 0xEF && body[1] == 0xBB && body[2] == 0xBF)
+                        {
+                            byte[] stripped = new byte[body.Length - 3];
+                            Array.Copy(body, 3, stripped, 0, stripped.Length);
+                            body = stripped;
+                        }
+                        string text = Encoding.UTF8.GetString(body);
+                        if (!string.IsNullOrEmpty(text) && text.TrimEnd().EndsWith("}")
+                            && text.Contains("\"dictSha256\""))
+                            return text;
+                    }
+                }
+                catch { /* 换下一个源 */ }
+            }
+            return null;
         }
 
         private static async Task<string> FetchTextAsync(IEnumerable<string> urls)

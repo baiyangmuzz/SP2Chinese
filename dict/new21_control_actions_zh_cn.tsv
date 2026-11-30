@@ -99,8 +99,8 @@ Yaw Right	右偏航
 Yaw Left	左偏航
 Throttle Up	加大油门
 Throttle Down	减小油门
-VTOL Up	垂直起降向上
-VTOL Down	垂直起降向下
+VTOL Up	VTOL 向上
+VTOL Down	VTOL 向下
 Trim Up	向上配平
 Trim Down	向下配平
 Brake Increase	增加刹车

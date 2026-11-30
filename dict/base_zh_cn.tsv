@@ -121,15 +121,15 @@
  roll angle between {2:F0} and {3:F0} degrees.	 滚转角在 {2:F0} 到 {3:F0} 度之间。
  scene settled	 场景已稳定
  seconds ago	 秒前
- stole an orb from 	 从……偷走了一颗灵球
+ stole an orb from 	 从……偷走了一颗光球
  suit.	 飞行服。
  symmetry for this part.	 此部件的对称。
  to XML.	 写入 XML。
  to path: 	 到路径：
  user data from XML. 	 来自 XML 的用户数据。
  version of the game. 	 版本的游戏。
- view by [clicking:] the indicated button.	：[点击：]指定的按钮即可查看。
- view for this step. First, [click:] the indicated button to open the view panel.	 视图。首先，[点击：]指定的按钮打开视图面板。
+ view by [clicking:] the indicated button.	：[clicking:]指定的按钮即可查看。
+ view for this step. First, [click:] the indicated button to open the view panel.	 视图。首先，[click:]指定的按钮打开视图面板。
  was in the list of unregistered discoverable locations but the location itself was actually registered.	 在未注册的可发现地点列表中，但该地点实际上已注册。
  was initially added as binary, but is being accessed as text.	 最初以二进制形式添加，但正以文本形式访问。
  was initially added as text, but is being accessed as binary.	 最初以文本形式添加，但正以二进制形式访问。
@@ -236,7 +236,7 @@
 ' has already been registered. The category name must be unique.	“已注册。分类名称必须唯一。
 ' has left the game but appears to have never been loaded in the flight scene.	“已离开游戏，但似乎从未在飞行场景中加载。
 ' has multiple components of the exact same type '	“具有多个完全相同类型的组件
-' has no 'TreeColliderData' script.	“没有 TreeCollatorData 脚本。
+' has no 'TreeColliderData' script.	“没有 TreeColliderData 脚本。
 ' has no item named '	“没有名为……的项
 ' has no particle system, so nothing will be emitted for it.	“没有粒子系统，因此不会为其发射任何粒子。
 ' in body '	“，位于主体
@@ -599,12 +599,12 @@ Add the wing landing gear here.	在此处添加机翼起落架。
 Add this item to your favorites	将此项添加到收藏
 Added	已添加
 Adding parts is not available in the demo version of the game.	游戏试玩版不支持添加部件。
-Adjust the back height to match the indicated shape by [clicking:] and dragging the green arrow at the back of the fuselage.	[点击：]并拖动机身后方的绿色箭头，将后部高度调整为指定形状。
-Adjust the back width to match the indicated shape by [clicking:] and dragging the red arrow at the back of the fuselage.	[点击：]并拖动机身后方的红色箭头，将后部宽度调整为指定形状。
-Adjust the front height to match the indicated shape by [clicking:] and dragging the green arrow at the front of the fuselage.	[点击：]并拖动机身前部的绿色箭头，将前部高度调整为指定形状。
-Adjust the front width to match the indicated shape by [clicking:] and dragging the red arrow at the front of the fuselage.	[点击：]并拖动机身前部的红色箭头，将前部宽度调整为指定形状。
-Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the back of the fuselage.	[点击：]并拖动机身后方的蓝色箭头，将机身长度调整为指定形状。
-Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the front of the fuselage.	[点击：]并拖动机身前部的蓝色箭头，将机身长度调整为指定形状。
+Adjust the back height to match the indicated shape by [clicking:] and dragging the green arrow at the back of the fuselage.	[clicking:]并拖动机身后方的绿色箭头，将后部高度调整为指定形状。
+Adjust the back width to match the indicated shape by [clicking:] and dragging the red arrow at the back of the fuselage.	[clicking:]并拖动机身后方的红色箭头，将后部宽度调整为指定形状。
+Adjust the front height to match the indicated shape by [clicking:] and dragging the green arrow at the front of the fuselage.	[clicking:]并拖动机身前部的绿色箭头，将前部高度调整为指定形状。
+Adjust the front width to match the indicated shape by [clicking:] and dragging the red arrow at the front of the fuselage.	[clicking:]并拖动机身前部的红色箭头，将前部宽度调整为指定形状。
+Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the back of the fuselage.	[clicking:]并拖动机身后方的蓝色箭头，将机身长度调整为指定形状。
+Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the front of the fuselage.	[clicking:]并拖动机身前部的蓝色箭头，将机身长度调整为指定形状。
 Adjust the offset of the mirror plane from the root part of the craft.	调整镜像平面相对于载具根部件的偏移。
 Adjust the rise of the fuselage to match the indicated shape by using the spinner control on the left, setting the value to '{0}'.	使用左侧的数值调节控件，将值设为“{0}”，使机身上抬量与指定形状一致。
 Adjust the run of the fuselage to match the indicated shape by using the spinner control on the left, setting the value to '{0}'.	使用左侧的数值调节控件，将值设为“{0}”，使机身纵延量与指定形状一致。
@@ -818,7 +818,7 @@ Attach Point Layer 2	挂载点层 2
 Attach Point Layer 3	挂载点层 3
 Attach Point Layer 4	挂载点层 4
 Attach Point Layer End	挂载点层末端
-Attaching orb '{0}' to player '{1}'	正在将灵球“{0}”附着到玩家“{1}”
+Attaching orb '{0}' to player '{1}'	正在将光球“{0}”附着到玩家“{1}”
 Attempted to add a renderer to a decal target but the renderer has already been added to the target	尝试向贴花目标添加渲染器，但该渲染器已添加到目标
 Attempted to assign a decal to a decal target but the decal is already assigned with the target	尝试将贴花分配给贴花目标，但该贴花已分配给目标
 Attempted to call ComponentUtility.MoveComponentDown but unable to do so because the code is not executing in the Unity editor.	尝试调用 ComponentUtility.MoveComponentDown，但无法执行，因为代码未在 Unity 编辑器中运行。
@@ -1602,7 +1602,7 @@ DespawnObjectAsServer should only be called on the server	DespawnObjectAsServer 
 Despawned all AI aircraft.	已取消生成所有 AI 飞机。
 Destroying network joint	正在销毁网络关节
 Detacher	分离器
-Detaching orb '{0}' from player '{1}'	正在将灵球“{0}”从玩家“{1}”上分离
+Detaching orb '{0}' from player '{1}'	正在将光球“{0}”从玩家“{1}”上分离
 Details	详情
 Detected Mobile Resolution: {0}x{1}	检测到移动设备分辨率：{0}x{1}
 Detected Tablet Screen: {0}" x {1}" and DPI is {2}	检测到平板屏幕：{0}" x {1}"，DPI 为 {2}
@@ -1637,7 +1637,7 @@ Disable Chat	禁用聊天
 Disable Feature	禁用功能
 Disable Shader	禁用着色器
 Disable all chat with other players.	禁用与其他玩家的所有聊天。
-Disable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[点击：]指定的按钮禁用开孔切割轮廓。[键盘：]您也可以使用“[keybind:ToggleCuttingVisibility]”按键。
+Disable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[clicking:]指定的按钮禁用开孔切割轮廓。[keyboard:您也可以使用“[keybind:ToggleCuttingVisibility]”按键。]
 Disabled	已禁用
 Disabled Body {0}	已禁用主体 {0}
 Disabled During Tutorial	教程期间禁用
@@ -1759,7 +1759,7 @@ Empty Weight	空重
 Enable	启用
 Enable chat with other players.	启用与其他玩家的聊天。
 Enable real-time reflections in the surface of the water.	启用水面实时反射。
-Enable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[点击：]指定的按钮启用开孔切割轮廓。[键盘：]您也可以使用“[keybind:ToggleCuttingVisibility]”按键。
+Enable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[clicking:]指定的按钮启用开孔切割轮廓。[keyboard:您也可以使用“[keybind:ToggleCuttingVisibility]”按键。]
 Enable turning on the rear wheel to make it a little easier to get around on the runway.	启用后轮转向，以便在跑道上移动更轻松。
 Enabled	已启用
 Enabled Ghost View	已启用幽灵视图
@@ -2045,7 +2045,7 @@ Fullscreen	全屏
 Function not found: 	找不到函数：
 Function {0} takes {1} arguments, {2} were given.	函数 {0} 接受 {1} 个参数，但给出了 {2} 个。
 Funky	奇特
-Funky Trees	奇特树
+Funky Trees	Funky Trees
 Funny	有趣
 Fuselage	机身
 Fuselage 1	机身 1
@@ -2069,7 +2069,7 @@ Fuselage-Inlet-1	Fuselage-Inlet-1
 Fuselage-{0}	Fuselage-{0}
 Fuselage.State	Fuselage.State
 FuselageCollider{0}	FuselageCollider{0}
-Futuristic	未来
+Futuristic	未来风格
 G	G
 GO!	出发！
 GPU Time: {0:n1} ms	GPU 时间：{0:n1} 毫秒
@@ -2304,7 +2304,7 @@ Intensity	强度
 Interact	交互
 Interactable Part Collider Scale	可交互部件碰撞体缩放
 InteractableCollider does not have a parent IInteractablePartModifier: 	InteractableCollider 没有父级 IInteractablePartModifier：
-Interceptor	拦截者
+Interceptor	截击机
 Interiors	内饰
 Internal / Unset	内部/未设置
 Interpolated slice has varying up vector: undefined behaviour (slice at {0}, vectors: [{1}, {2}])	插值切片的向上向量不一致：行为未定义（切片位于 {0}，向量：[{1}, {2}]）
@@ -2329,8 +2329,8 @@ Invalid expression on part {0}: Click for details	部件 {0} 上的表达式无�
 Invalid expression: No tokens recognised.	无效表达式：未识别到任何词元。
 Invalid index!	无效索引！
 Invalid matrix index!	无效矩阵索引！
-Invalid orb id {0} in ChangeOrbOwner.	ChangeOrbOwner 中灵球 ID {0} 无效。
-Invalid orb id {0} in DeactivateOrbServerRpc.	DeactivateOrbServerRpc 中灵球 ID {0} 无效。
+Invalid orb id {0} in ChangeOrbOwner.	ChangeOrbOwner 中光球 ID {0} 无效。
+Invalid orb id {0} in DeactivateOrbServerRpc.	DeactivateOrbServerRpc 中光球 ID {0} 无效。
 Invalid output variable name '{0}' on part {1}	部件 {1} 上的输出变量名“{0}”无效
 Invalid player id {0} in ChangeOrbOwner.	ChangeOrbOwner 中玩家 ID {0} 无效。
 Invalid player name: 	无效的玩家名称：
@@ -2368,7 +2368,7 @@ It looks like the game crashed during your last session.	看起来游戏在上�
 It looks like we may have a problem. You can restart this step by clicking 'Restart Step' to the left, or you can skip this step by clicking the 'Skip Step' to the right.	看起来我们可能遇到了问题。您可以点击左侧的“重启步骤”重新开始此步骤，也可以点击右侧的“跳过步骤”跳过。
 It looks like you have not verified the code yet on your mobile device or computer.	看起来您尚未在移动设备或电脑上验证代码。
 It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.	看起来您拿错了部件。可以把它拖到右上角的垃圾桶删除。
-It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.[keyboard: You can also select the part and hit the '[keybind:DeletePart]' key.]	看起来您拿错了部件。可以把它拖到右上角的垃圾桶删除。[键盘：]您也可以选中部件后按“[keybind:DeletePart]”键。
+It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.[keyboard: You can also select the part and hit the '[keybind:DeletePart]' key.]	看起来您拿错了部件。可以把它拖到右上角的垃圾桶删除。[keyboard:您也可以选中部件后按“[keybind:DeletePart]”键。]
 It's in the right place, now it just needs to be rotated.	位置正确了，现在只需将它旋转。
 Italy	意大利
 Item	项
@@ -2475,7 +2475,7 @@ Let's make this engine a little more powerful.	我们把这台发动机调得更
 Let's not forget the rear landing gear. 	别忘了后部起落架。
 Let's put a nose cone on the front to help reduce the plane's drag. 	我们在机头加一个整流锥，帮助减小飞机阻力。
 Let's reset the view now. Click the button with the eye icon.	我们现在重置视角。点击眼睛图标的按钮。
-Let's reset the view now. [Click:] the flashing button in the top right.	我们现在重置视角。[点击：]右上角闪烁的按钮。
+Let's reset the view now. [Click:] the flashing button in the top right.	我们现在重置视角。[Click:]右上角闪烁的按钮。
 Let's start with the body of the aircraft, also known as its fuselage.	我们从飞机的机身开始。
 Level	关卡
 Level Mods	关卡模组
@@ -2512,7 +2512,7 @@ Load Craft Failed	加载载具失败
 Load craft	加载载具
 Load the craft selected above	加载上方选中的载具
 Loaded '	已加载“
-Loaded Weight	加载重量
+Loaded Weight	装载重量
 Loaded {0}. IR Signature: {1:n2}. Radar Signature: {2:n2}	已加载 {0}。红外特征：{1:n2}。雷达特征：{2:n2}
 Loading URL: 	正在加载 URL：
 Loading...	加载中……
@@ -2945,7 +2945,7 @@ Notification	通知
 Notification Failed: 	通知失败：
 Notifications	通知
 Nova	新星
-Now [click:] the Side View button.	现在[点击：]侧视图按钮。
+Now [click:] the Side View button.	现在[click:]侧视图按钮。
 Now a drive shaft to carry all that torque from the engine.	现在加一根传动轴，把发动机的扭矩传递出去。
 Now add a wheel. Nothing fancy, a Street Wheel will do just fine here.	现在加一个机轮。不用花哨，这里用街道机轮就很好。
 Now click the View Side button.	现在点击侧视图按钮。
@@ -3038,12 +3038,12 @@ Open pop-up menu for more options	打开弹出菜单查看更多选项
 Open the Part List by clicking on the button with the plus symbol.	点击带加号的按钮打开部件列表。
 Open the activity settings	打开活动设置
 Open the animation editor to add keyframes and edit poses	打开动画编辑器以添加关键帧和编辑姿势
-Open the fuselage shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机身形状工具。可通过双击[点击：]部件完成，也可通过部件属性访问。
+Open the fuselage shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机身形状工具。可通过双击[clicking:]部件完成，也可通过部件属性访问。
 Open the game settings.	打开游戏设置。
 Open the radial menu	打开径向菜单
 Open the settings menu	打开设置菜单
 Open the settings menu.	打开设置菜单。
-Open the wing shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机翼形状工具。可通过双击[点击：]部件完成，也可通过部件属性访问。
+Open the wing shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机翼形状工具。可通过双击[clicking:]部件完成，也可通过部件属性访问。
 OpenXR instance create: v	OpenXR 实例创建：v
 Opens the environment settings.	打开环境设置。
 Operands not final!	操作数尚未确定！
@@ -3051,14 +3051,14 @@ OperatingSystem: 	操作系统：
 Operation {0} {1} {2} not supported	不支持运算 {0} {1} {2}
 Operator {0} does not support strings	运算符 {0} 不支持字符串
 Options	选项
-Orb '{0}' attached to player '{1}'	灵球“{0}”已附着到玩家“{1}”
-Orb '{0}' could not be found in the orb chain for local player '{1}'.	在本地玩家“{1}”的灵球链中找不到灵球“{0}”。
-Orb '{0}' detached from player '{1}'	灵球“{0}”已从玩家“{1}”上分离
-Orb '{0}' is already attached to player '{1}'	灵球“{0}”已附着到玩家“{1}”
-Orb '{0}' is already owned by local player '{1}'	灵球“{0}”已由本地玩家“{1}”拥有
-Orb '{0}' is already part of the orb chain for player '{1}'	灵球“{0}”已在玩家“{1}”的灵球链中
-Orb {0} is now owned by nobody	灵球 {0} 现在无人拥有
-Orb {0} is now owned by player '{1}'	灵球 {0} 现在由玩家“{1}”拥有
+Orb '{0}' attached to player '{1}'	光球“{0}”已附着到玩家“{1}”
+Orb '{0}' could not be found in the orb chain for local player '{1}'.	在本地玩家“{1}”的光球链中找不到光球“{0}”。
+Orb '{0}' detached from player '{1}'	光球“{0}”已从玩家“{1}”上分离
+Orb '{0}' is already attached to player '{1}'	光球“{0}”已附着到玩家“{1}”
+Orb '{0}' is already owned by local player '{1}'	光球“{0}”已由本地玩家“{1}”拥有
+Orb '{0}' is already part of the orb chain for player '{1}'	光球“{0}”已在玩家“{1}”的光球链中
+Orb {0} is now owned by nobody	光球 {0} 现在无人拥有
+Orb {0} is now owned by player '{1}'	光球 {0} 现在由玩家“{1}”拥有
 OrbScript.AttachToLocalPlayer	OrbScript.AttachToLocalPlayer
 OrbScript.DetachFromLocalPlayer	OrbScript.DetachFromLocalPlayer
 OrbScript.OnChainDestroyed	OrbScript.OnChainDestroyed
@@ -3077,9 +3077,9 @@ OrbSnatcherActivityScript.ProcessOrbSyncDataClientRpc	OrbSnatcherActivityScript.
 OrbSnatcherActivityScript.ProcessOrbSyncDataServerRpc	OrbSnatcherActivityScript.ProcessOrbSyncDataServerRpc
 Orbit View	环绕视角
 Orbit View (Auto Switch)	环绕视角（自动切换）
-Orbs	灵球
+Orbs	光球
 Other	其他
-Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, [click:] the indicated button to open the view panel.	开孔切割部件可能会妨碍这一步。我们暂时禁用它们的轮廓。首先，[点击：]指定的按钮打开视图面板。
+Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, [click:] the indicated button to open the view panel.	开孔切割部件可能会妨碍这一步。我们暂时禁用它们的轮廓。首先，[click:]指定的按钮打开视图面板。
 Out of bounds on A: {0} at {1}	A 侧超出范围：{0}，位于 {1}
 Out of bounds on B: {0} at {1}	B 侧超出范围：{0}，位于 {1}
 Outbound	离场
@@ -3305,7 +3305,7 @@ Position	位置
 Positioned	已定位
 Post Processing	后期处理
 Post Processing Settings	后期处理设置
-Pow	功率
+Pow	幂
 Predictor	预测器
 Pref	偏好
 Prefab	预制体
@@ -3447,7 +3447,7 @@ Ready for catapult launch!	已准备好弹射起飞！
 Ready or not, here comes the hose!	不管准没准备好，水管来了！
 Ready!	准备就绪！
 Rear	后部
-Rebuilding joint to craft for orb '{0}' and player '{1}'	正在为灵球“{0}”和玩家“{1}”重建与载具的关节
+Rebuilding joint to craft for orb '{0}' and player '{1}'	正在为光球“{0}”和玩家“{1}”重建与载具的关节
 Recalculating Drag	正在重新计算阻力
 Recalculating drag took longer than '{0}' seconds. Report timed out.	重新计算阻力耗时超过“{0}”秒。报告已超时。
 Received Steam Networking test message from {0}: {1}	收到来自 {0} 的 Steam 网络测试消息：{1}
@@ -3469,7 +3469,7 @@ Receiver with name '	名称为……的接收器“
 Recenter View	视角回中
 Recenter view\nShortcut: [CameraRecenter]	视角回中\n快捷键：[CameraRecenter]
 Recents	最近
-Reconnaissance	侦察
+Reconnaissance	侦察机
 Reconnected	已重新连接
 Recreational Vehicle	休闲车
 Red	红色
@@ -3583,7 +3583,7 @@ Rewired: UserDataStore_XML saved all user data for Player 	Rewired：UserDataSto
 Rewired: UserDataStore_XML saved controller assignments to XML.	Rewired：UserDataStore_XML 已将控制器分配保存到 XML。
 Rewired: loaded user data from XML. Count: {0}, Was cached: {1}, Path: {2}	Rewired：已从 XML 加载用户数据。数量：{0}，已缓存：{1}，路径：{2}
 Rewired: saved all user data to XML: 	Rewired：已将所有用户数据保存到 XML：
-Rick	里克
+Rick	Rick
 Right	右
 Right Door	右门
 Right Fill	右侧填充
@@ -3721,15 +3721,15 @@ Select the Translate Tool.	选择平移工具。
 Select the View Tool.	选择视图工具。
 Select the attach point to connect from.	选择要从其连接的挂载点。
 Select the attach point to connect to.	选择要连接到的挂载点。
-Select the back of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the back of the part directly.	[点击：]“向后”按钮选择机身后部。或者直接[点击：]部件后部。
-Select the front of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the front of the part directly.	[点击：]“向前”按钮选择机身前部。或者直接[点击：]部件前部。
+Select the back of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the back of the part directly.	[clicking:]“向后”按钮选择机身后部。或者直接[click:]部件后部。
+Select the front of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the front of the part directly.	[clicking:]“向前”按钮选择机身前部。或者直接[click:]部件前部。
 Select the indicated control surface part.	选择指定的操纵面部件。
 Select the indicated fuselage part.	选择指定的机身部件。
 Select the indicated part to continue.	选择指定部件以继续。
 Select the indicated part.	选择指定部件。
 Select the indicated wing part.	选择指定的机翼部件。
-Select the main section of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the middle of the part directly.	[点击：]“向后”按钮选择机身主段。或者直接[点击：]部件中部。
-Select the main section of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the middle of the part directly.	[点击：]“向前”按钮选择机身主段。或者直接[点击：]部件中部。
+Select the main section of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the middle of the part directly.	[clicking:]“向后”按钮选择机身主段。或者直接[click:]部件中部。
+Select the main section of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the middle of the part directly.	[clicking:]“向前”按钮选择机身主段。或者直接[click:]部件中部。
 Select the part to be modified.	选择要修改的部件。
 Select the part to connect to.	选择要连接到的部件。
 Select this part	选择此部件
@@ -3769,12 +3769,12 @@ Session peaks (the transient peak is what the OS memory limit is checked against
 Set breakpoint here	在此设置断点
 Set position as this keyframe\nRight-click to clear	将位置设置为此关键帧\n右键清除
 Set rotation at this keyframe\nRight-click to clear	将旋转设置为此关键帧\n右键清除
-Set the VTOL angle below {2:F0} degrees or above {3:F0} degrees.	将垂直起降角度设为低于 {2:F0} 度或高于 {3:F0} 度。
-Set the VTOL angle to at least {2:F0} degrees.	将垂直起降角度设为至少 {2:F0} 度。
-Set the VTOL angle to less than {3:F0} degrees.	将垂直起降角度设为小于 {3:F0} 度。
-Set the VTOL angle to more than {2:F0} degrees.	将垂直起降角度设为大于 {2:F0} 度。
-Set the VTOL angle to no more than {3:F0} degrees.	将垂直起降角度设为不超过 {3:F0} 度。
-Set the VTOL angle to {0:F0} degrees.	将垂直起降角度设为 {0:F0} 度。
+Set the VTOL angle below {2:F0} degrees or above {3:F0} degrees.	将VTOL 角度设为低于 {2:F0} 度或高于 {3:F0} 度。
+Set the VTOL angle to at least {2:F0} degrees.	将VTOL 角度设为至少 {2:F0} 度。
+Set the VTOL angle to less than {3:F0} degrees.	将VTOL 角度设为小于 {3:F0} 度。
+Set the VTOL angle to more than {2:F0} degrees.	将VTOL 角度设为大于 {2:F0} 度。
+Set the VTOL angle to no more than {3:F0} degrees.	将VTOL 角度设为不超过 {3:F0} 度。
+Set the VTOL angle to {0:F0} degrees.	将VTOL 角度设为 {0:F0} 度。
 Set the angle snap to {0} degrees.	将角度吸附设为 {0} 度。
 Set the brake below {2} or above {3}.	将刹车设为低于 {2} 或高于 {3}。
 Set the brake to at least {2:P0}.	将刹车设为至少 {2:P0}。
@@ -4137,7 +4137,7 @@ Tags: {1}{2}	标签：{1}{2}
 Tail Mode: {0}	尾翼模式：{0}
 Tail Rotor	尾桨
 Take your current craft design for a flight	驾驶当前设计的载具飞行
-Tank	水箱
+Tank	坦克
 Tap	轻点
 Taper the width down. We want it sleek, not chunky.	把宽度逐渐收窄。要流畅的外形，而不是臃肿。
 Taping	缠胶带
@@ -4301,10 +4301,10 @@ The number of autosave files that the game will utilize when auto-saving designe
 The number of quicksave files that the game will utilize when quick-saving designer crafts.	快速保存设计器载具时游戏使用的快速保存文件数。
 The number of specified values for the dropdown does not match the number of values in the enumeration.	为下拉框指定的值数与枚举中的值数不符。
 The number of specified values for the toggle button does not match the number of values specified in the enumeration	为切换按钮指定的值数与枚举中指定的值数不符
-The orb could not be found in the orb chain for player '	在玩家……的灵球链中找不到灵球“
+The orb could not be found in the orb chain for player '	在玩家……的光球链中找不到光球“
 The original and renamed file have the same file path and name.	原文件与重命名后文件的路径和名称相同。
 The part connections utility is unavailable in the demo version of the game. This utility is used for viewing and modifying how parts of your craft are connected to each other.	游戏试玩版不支持部件连接工具。此工具用于查看和修改载具部件之间的连接方式。
-The part is in the correct position, but it has symmetry disabled. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但已禁用对称。[点击：]右侧的对称按钮[键盘：]或按“[keybind:SymmetryMultiPartToggle]”键]启用对称，并自动创建和/或链接对称部件。
+The part is in the correct position, but it has symmetry disabled. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但已禁用对称。[Click:]右侧的对称按钮[keyboard:或按“[keybind:SymmetryMultiPartToggle]”键]启用对称，并自动创建和/或链接对称部件。
 The part is in the correct position, but its symmetry mode is not correct. Disconnect the part, change its symmetry mode, then reconnect the part.	部件位置正确，但对称模式不正确。断开部件，更改对称模式，然后重新连接。
 The part to be modified cannot be found. Please restart this tutorial step.	找不到要修改的部件。请重启此教程步骤。
 The part to be moved cannot be found. Please restart this tutorial step.	找不到要移动的部件。请重启此教程步骤。
@@ -4357,7 +4357,7 @@ The text asset at path '	路径下的文本资产“
 The texture asset at path '	路径下的纹理资产“
 The transform part utility is unavailable in the demo version of the game. This utility is used for fine tuning the exact position and rotation of parts of your craft.	游戏试玩版不支持变换部件工具。此工具用于精确调整载具部件的位置和旋转。
 The translate part tool is unavailable in the demo version of the game. This tool is used for quickly tweaking the exact positioning of parts of your craft.	游戏试玩版不支持平移部件工具。此工具用于快速调整载具部件的确切位置。
-The trim level of the part to paint. Normally this should just be left to Auto.	待涂装部件的配平级别。通常应设为自动。
+The trim level of the part to paint. Normally this should just be left to Auto.	待涂装部件的饰边层级。通常应设为自动。
 The tutorial cannot be restarted without created a new instance of the tutorial.	不创建新教程实例就无法重启教程。
 The tutorial failed to load.	教程加载失败。
 The unit system used by the game.	游戏使用的单位制。
@@ -4470,7 +4470,7 @@ Top Fill	顶部填充
 Top View\nAlign the camera to view the craft from directly above.	顶视图\n将相机对准载具正上方。
 Torpedo	鱼雷
 Torque Nm	扭矩（牛米）
-Total Buildings: {0}, Total Batches: {1}	总构建数：{0}，总批次数：{1}
+Total Buildings: {0}, Total Batches: {1}	建筑物总数：{0}，总批次数：{1}
 Total Damage: 	总伤害：
 Total Diff Area	总差异面积
 Total Diff Drag	总差异阻力
@@ -4591,7 +4591,7 @@ Unable to create a start location for location '	无法为地点……创建起�
 Unable to create activity '	无法创建活动“
 Unable to create the texture array for paint style '{0}'	无法为涂装样式“{0}”创建纹理数组
 Unable to delete mod '	无法删除模组“
-Unable to detach orb '{0}' from the local player's orb chain. 	无法将灵球“{0}”从本地玩家的灵球链上分离。
+Unable to detach orb '{0}' from the local player's orb chain. 	无法将光球“{0}”从本地玩家的光球链上分离。
 Unable to determine controller type for binds, defaulting	无法确定绑定的控制器类型，正在使用默认值
 Unable to determine the craft bounds because the craft is not loaded.	无法确定载具包围盒，因为载具未加载。
 Unable to determine the craft bounds because the craft load has not completed yet.	无法确定载具包围盒，因为载具加载尚未完成。
@@ -4708,7 +4708,7 @@ Unable to read setting '	无法读取设置“
 Unable to read the platform asset bundle offset value from the file stream while reading a mod header.	读取模组头时无法从文件流读取平台资产包偏移值。
 Unable to read the root element of craft file: 	无法读取载具文件的根元素：
 Unable to read the root element of craft xml.	无法读取载具 XML 的根元素。
-Unable to rebuild orb joint to its craft because its current craft reference is null	无法重建灵球与其载具的关节，因为当前载具引用为空
+Unable to rebuild orb joint to its craft because its current craft reference is null	无法重建光球与其载具的关节，因为当前载具引用为空
 Unable to rebuild symmetric connections for part id '{0}' to part id '{1}'. 	无法重建部件 ID“{0}”到部件 ID“{1}”的对称连接。
 Unable to register proximity loaded object '{0} ({1})' because the proximity loader is null	无法注册邻近加载对象“{0}（{1}）”，因为邻近加载器为空
 Unable to register the AI aircraft as a player target because the aircraft script doesn't exist or has been destroyed.	无法将 AI 飞机注册为玩家目标，因为飞机脚本不存在或已被销毁。
@@ -4864,7 +4864,7 @@ VR Only	仅 VR
 VR cannot be disabled in VR exclusive builds	VR 专属版本无法禁用 VR
 VR headset not found.  Please connect the headset and try again.	未找到 VR 头显。请连接头显后重试。
 VSync Count: 	垂直同步计数：
-VTOL	垂直起降
+VTOL	VTOL
 Valkyrie	女武神
 Value	值
 Value '{0}' is greater than the maximum allowed ({1}) for setting '{2}'. Defaulting to '{3}'.	值“{0}”大于设置“{2}”允许的最大值（{1}）。正在使用默认值“{3}”。
@@ -4913,7 +4913,7 @@ Volume Grid	体积网格
 Volumetric Clouds:	体积云：
 Vote Kick	投票踢出
 Vote Kick Failed	投票踢出失败
-Vtol	垂直起降
+Vtol	Vtol
 W	W
 WARNING: Mods can execute code. This means that the author of the mod could use it for evil and damage your system. Only run a mod if you trust the author. By clicking okay, you agree that you bear this risk and Jundroo, LLC is not responsible for any damages.	警告：模组可执行代码。模组作者可能用它作恶并损坏您的系统。仅在信任作者时运行模组。点击确定即表示您同意承担此风险，Jundroo, LLC 对任何损坏不承担责任。
 WING EDITOR	机翼编辑器
@@ -4945,20 +4945,20 @@ WaterQueryManager.QueryHeightDisplacement	WaterQueryManager.QueryHeightDisplacem
 WaterQueryManager.Update	WaterQueryManager.Update
 Watercraft	水上载具
 We detected that the game crashed. Sometimes crafts with a lot of parts can take up too much RAM and cause the game to crash. We have loaded a smaller craft to prevent that from happening again.	我们检测到游戏崩溃。部件过多的载具有时会占用过多内存导致崩溃。我们已加载较小的载具以防止再次发生。
-We don't want this part mirrored. [Click:] the symmetry button to turn it off.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们不希望此部件被镜像。[点击：]对称按钮将其关闭。[键盘：]快捷键：“[keybind:SymmetryInitialStateToggle]”]
+We don't want this part mirrored. [Click:] the symmetry button to turn it off.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们不希望此部件被镜像。[Click:]对称按钮将其关闭。[keyboard:快捷键：“[keybind:SymmetryInitialStateToggle]”]
 We have a beautiful car body, but right now it's just a very expensive sled. We have some work to do.	我们有了漂亮的车身，但现在它只是个昂贵的雪橇。还有工作要做。
 We need somewhere to stash the pilot. Carve out a hole for the cockpit.	我们需要地方安置飞行员。为驾驶舱挖出一个洞。
 We need to 	我们需要
-We need to activate the rotate tool. [Click:] the indicated button to open the tool list.	我们需要激活旋转工具。[点击：]指定按钮打开工具列表。
-We need to activate the translate tool. [Click:] the indicated button to open the tool list.	我们需要激活平移工具。[点击：]指定按钮打开工具列表。
-We want this part mirrored. [Click:] the symmetry button to turn it on.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们希望此部件被镜像。[点击：]对称按钮将其开启。[键盘：]快捷键：“[keybind:SymmetryInitialStateToggle]”]
-We want to be able to see the outlines of our hole cutting parts for this step. Let's enable their outlines for now. First, [click:] the indicated button to open the view panel.	这一步希望能看到挖孔部件的轮廓。先暂时启用它们的轮廓。首先，[点击：]指定按钮打开视图面板。
-We want to move all connected parts. [Click:] the indicated button to enable connected mode.	我们要移动所有已连接部件。[点击：]指定按钮启用连接模式。
-We want to move only this part. [Click:] the indicated button to disable connected mode.	我们只移动此部件。[点击：]指定按钮禁用连接模式。
-We want to move the part along its local axes. [Click:] the indicated button to switch to local space.	我们要沿部件本地轴移动。[点击：]指定按钮切换到本地空间。
-We want to move the part along the global axes. [Click:] the indicated button to switch to world space.	我们要沿全局轴移动部件。[点击：]指定按钮切换到世界空间。
-We want to rotate all connected parts. [Click:] the indicated button to enable connected mode.	我们要旋转所有已连接部件。[点击：]指定按钮启用连接模式。
-We want to rotate only this part. [Click:] the indicated button to disable connected mode.	我们只旋转此部件。[点击：]指定按钮禁用连接模式。
+We need to activate the rotate tool. [Click:] the indicated button to open the tool list.	我们需要激活旋转工具。[Click:]指定按钮打开工具列表。
+We need to activate the translate tool. [Click:] the indicated button to open the tool list.	我们需要激活平移工具。[Click:]指定按钮打开工具列表。
+We want this part mirrored. [Click:] the symmetry button to turn it on.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们希望此部件被镜像。[Click:]对称按钮将其开启。[keyboard:快捷键：“[keybind:SymmetryInitialStateToggle]”]
+We want to be able to see the outlines of our hole cutting parts for this step. Let's enable their outlines for now. First, [click:] the indicated button to open the view panel.	这一步希望能看到挖孔部件的轮廓。先暂时启用它们的轮廓。首先，[click:]指定按钮打开视图面板。
+We want to move all connected parts. [Click:] the indicated button to enable connected mode.	我们要移动所有已连接部件。[Click:]指定按钮启用连接模式。
+We want to move only this part. [Click:] the indicated button to disable connected mode.	我们只移动此部件。[Click:]指定按钮禁用连接模式。
+We want to move the part along its local axes. [Click:] the indicated button to switch to local space.	我们要沿部件本地轴移动。[Click:]指定按钮切换到本地空间。
+We want to move the part along the global axes. [Click:] the indicated button to switch to world space.	我们要沿全局轴移动部件。[Click:]指定按钮切换到世界空间。
+We want to rotate all connected parts. [Click:] the indicated button to enable connected mode.	我们要旋转所有已连接部件。[Click:]指定按钮启用连接模式。
+We want to rotate only this part. [Click:] the indicated button to disable connected mode.	我们只旋转此部件。[Click:]指定按钮禁用连接模式。
 We're a small team of indie developers who have poured our hearts into SimplePlanes 2 over the past three years.	我们是小型独立开发者团队，过去三年全心投入 SimplePlanes 2。
 Weapon	武器
 Weapons	武器
@@ -5074,7 +5074,7 @@ You are already participating in this activity	您已在参与此活动
 You are currently logged in as	您当前登录为
 You are moving the root part of the craft.	您正在移动载具的根部件。
 You are the host. Leaving will end the activity for everyone. Do you want to continue?	您是房主。离开将为所有人结束活动。要继续吗？
-You are too damaged to grab any more orbs	您损伤过重，无法再抓取灵球
+You are too damaged to grab any more orbs	您损伤过重，无法再抓取光球
 You can also pan the view around by right clicking and dragging or by using 	您也可以右键拖动平移视图，或使用
 You can also pan the view around by right clicking and dragging. Go ahead and give it a try.	您也可以右键拖动平移视图。试试看。
 You can also pan the view around with a two-finger drag. Go ahead and give it a try.	您也可以用双指拖动平移视图。试试看。
@@ -5085,7 +5085,7 @@ You can clone parts by clicking and dragging them with the right mouse button.	�
 You can disable this functionality now if you would prefer. It can always be re-enabled in the game settings under 'Game -> Flight -> Mouse As Joystick'. You can permanently dismiss this dialog by clicking 'Don't Show Again'.	如果您愿意，现在可以禁用此功能。随时可在游戏设置“游戏 -> 飞行 -> 鼠标作为摇杆”中重新启用。点击“不再显示”可永久关闭此对话框。
 You can hold down control while rotating or panning the view to prevent accidentally dragging a part.	旋转或平移视图时可按住 Ctrl，防止意外拖动部件。
 You can press CTRL+Z to undo and CTRL+Y to redo.	可按 Ctrl+Z 撤销，Ctrl+Y 重做。
-You can rotate the view around by [click:]ing and dragging. Go ahead and try, just try not to [click:] on any parts.	可通过[点击：]并拖动旋转视图。试试看，注意不要[点击：]任何部件。
+You can rotate the view around by [click:]ing and dragging. Go ahead and try, just try not to [click:] on any parts.	可通过[click:]并拖动旋转视图。试试看，注意不要[click:]任何部件。
 You can rotate the view around by clicking and dragging or by using 	可通过点击并拖动旋转视图，或使用
 You can rotate the view around by clicking and dragging. Go ahead and try. Just try not to click on any parts.	可通过点击并拖动旋转视图。试试看，注意不要点击任何部件。
 You can thank me later!	您可以稍后谢我！
@@ -5097,8 +5097,8 @@ You cannot log in while mods are active. Please disable all mods and restart the
 You cannot reposition your craft because it's destroyed.	载具已损毁，无法重新定位。
 You cannot restart your craft yet	还不能重启载具
 You cannot teleport to a player in the designer.	设计器中无法传送到玩家。
-You grabbed an orb!	您抓到了一个灵球！
-You grabbed another orb! You have {0} orbs now!	您又抓到一个灵球！现在有 {0} 个灵球！
+You grabbed an orb!	您抓到了一个光球！
+You grabbed another orb! You have {0} orbs now!	您又抓到一个光球！现在有 {0} 个光球！
 You have been banned from this server and may not connect.	您已被此服务器封禁，无法连接。
 You have been kicked from this server and cannot reconnect.	您已被此服务器踢出，无法重新连接。
 You have decreased the autosave count from {0} to {1}. Do you want to delete any excess autosave files that may exist?	您已将自动保存数量从 {0} 减少到 {1}。要删除可能存在的多余自动保存文件吗？
@@ -5111,7 +5111,7 @@ You have it in the right place, but this is the wrong part. Try dragging this pa
 You have modified properties that have a high risk of breaking something.	您修改了有较高破坏风险的属性。
 You have no banned or temp-banned Steam players.	没有被封禁或临时封禁的 Steam 玩家。
 You have the correct part, but its symmetry mode is not correct. First, select the part to change its symmetry mode.	您选对了部件，但对称模式不正确。先选中部件以更改其对称模式。
-You have the correct part, but its symmetry mode is not correct. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to 	您选对了部件，但对称模式不正确。[点击：]右侧的对称按钮[键盘：]或按“[keybind:SymmetryMultiPartToggle]”键]以
+You have the correct part, but its symmetry mode is not correct. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to 	您选对了部件，但对称模式不正确。[Click:]右侧的对称按钮[keyboard:或按“[keybind:SymmetryMultiPartToggle]”键]以
 You have the right part, but it's not in the right place. Try and move it to the indicated spot.	您选对了部件，但位置不对。试着把它移到指定位置。
 You have the right part, but it's not in the right place. Try and move it to the spot that I'm indicating. You can always restart this step by clicking the button to the left, or click the button to the right to skip this step.	您选对了部件，但位置不对。试着把它移到我指示的位置。可点击左侧按钮重启此步骤，或点击右侧按钮跳过。
 You have unsaved character settings.	您有未保存的角色设置。
@@ -5166,18 +5166,18 @@ Zoomed	已缩放
 [!!!] Double binary operator failed to cast to result type.	[!!!] 双精度二元运算符转换为结果类型失败。
 [!!!] String binary operator failed to cast to result type.	[!!!] 字符串二元运算符转换为结果类型失败。
 [A-z_][A-z_0-9]*	[A-z_][A-z_0-9]*
-[Click:] and drag the '	[点击：]并拖动“
-[Click:] and drag the colored circles to rotate the part so that it matches the indicated position.	[点击：]并拖动彩色圆圈旋转部件，使其与指定位置匹配。
-[Click:] empty space to deselect your part so we can toggle symmetry.	[点击：]空白处取消选择部件，以便切换对称。
-[Click:] the 'Add Parts' button to open the parts list.	[点击：]“添加部件”按钮打开部件列表。
-[Click:] the 'Add Section' button to add a new section to the end of this fuselage	[点击：]“添加分段”按钮，在此机身末端添加新分段
-[Click:] the 'Part Properties' button to open the part property options for this part.	[点击：]“部件属性”按钮打开此部件的属性选项。
-[Click:] the back button in the part list header to go back to the part categories, then select the '	[点击：]部件列表头部的返回按钮回到部件类别，然后选择“
-[Click:] the indicated button to activate the move part tool.	[点击：]指定按钮激活移动部件工具。
-[Click:] the indicated button to activate the rotate tool.	[点击：]指定按钮激活旋转工具。
-[Click:] the indicated button to activate the translate tool.	[点击：]指定按钮激活平移工具。
-[Click:] the indicated button to activate the view tool.	[点击：]指定按钮激活视图工具。
-[Click:] the indicated button to open the tool list.	[点击：]指定按钮打开工具列表。
+[Click:] and drag the '	[Click:]并拖动“
+[Click:] and drag the colored circles to rotate the part so that it matches the indicated position.	[Click:]并拖动彩色圆圈旋转部件，使其与指定位置匹配。
+[Click:] empty space to deselect your part so we can toggle symmetry.	[Click:]空白处取消选择部件，以便切换对称。
+[Click:] the 'Add Parts' button to open the parts list.	[Click:]“添加部件”按钮打开部件列表。
+[Click:] the 'Add Section' button to add a new section to the end of this fuselage	[Click:]“添加分段”按钮，在此机身末端添加新分段
+[Click:] the 'Part Properties' button to open the part property options for this part.	[Click:]“部件属性”按钮打开此部件的属性选项。
+[Click:] the back button in the part list header to go back to the part categories, then select the '	[Click:]部件列表头部的返回按钮回到部件类别，然后选择“
+[Click:] the indicated button to activate the move part tool.	[Click:]指定按钮激活移动部件工具。
+[Click:] the indicated button to activate the rotate tool.	[Click:]指定按钮激活旋转工具。
+[Click:] the indicated button to activate the translate tool.	[Click:]指定按钮激活平移工具。
+[Click:] the indicated button to activate the view tool.	[Click:]指定按钮激活视图工具。
+[Click:] the indicated button to open the tool list.	[Click:]指定按钮打开工具列表。
 [CraftDatabase] 	[CraftDatabase]
 [CraftDatabase] A critical error occurred while initializing craft database at path: 	[CraftDatabase] A critical error occurred while initializing craft database at path:
 [CraftDatabase] A critical error occurred while rescanning craft database for changes at path: 	[CraftDatabase] A critical error occurred while rescanning craft database for changes at path:
@@ -5293,7 +5293,7 @@ analog-stick	analog-stick
 analog-sticks	analog-sticks
 and making it asymmetrical.	并使其不对称。
 ang {0}	角度 {0}
-angle(vel, betForward): {0:n1} deg	角度（速度，下注前向）：{0:n1}度
+angle(vel, betForward): {0:n1} deg	角度（速度，betForward）：{0:n1}度
 animator-editor	animator-editor
 animator-empty-message	animator-empty-message
 announced as deceased	被宣布死亡
@@ -6428,7 +6428,7 @@ zero-slider	zero-slider
 {0} returned to safe RPM ({1}rpm)	{0} 回到安全转速（{1}rpm）
 {0} samples, {1}ch, {2}	{0} 采样，{1}声道，{2}
 {0} scored {1} point{2}	{0} 获得 {1} 分{2}
-{0} stole {1} orbs from {2}!	{0} 从 {2} 处偷走了 {1} 个灵球！
+{0} stole {1} orbs from {2}!	{0} 从 {2} 处偷走了 {1} 个光球！
 {0} weapon selected	已选择 {0} 武器
 {0} x {1}	{0} x {1}
 {0}% complete.	{0}% 完成。
@@ -6662,9 +6662,9 @@ Turboshaft Medium	中型涡轮轴发动机
 Turboshaft Shroud	涡轮轴外壳
 Turboshaft Small	小型涡轮轴发动机
 Ultra Turbofan Engine	超大型涡扇发动机
-VTOL Engine	垂直起降发动机
-VTOL Nozzle	垂直起降喷管
-VTOL RCN	垂直起降反作用控制喷口
+VTOL Engine	VTOL 发动机
+VTOL Nozzle	VTOL 喷管
+VTOL RCN	VTOL 反作用控制喷口
 WWII Propeller Engine	二战螺旋桨发动机
 Window	舷窗
 Wing Gun	机翼机炮
@@ -6706,8 +6706,8 @@ Medium Turboprop	中型涡轮螺旋桨发动机
 Large Turboprop	大型涡轮螺旋桨发动机
 Large Heli Rotor	大型直升机旋翼
 Small Heli Rotor	小型直升机旋翼
-VTOL Inlet	垂直起降进气口
-VTOL Slim Inlet	垂直起降窄进气口
+VTOL Inlet	VTOL 进气口
+VTOL Slim Inlet	VTOL 窄进气口
 Tiny Engine	微型发动机
 Economy Engine	经济型发动机
 Sports Engine	运动型发动机
@@ -6830,9 +6830,9 @@ The biggest turbine we make that still turns a propeller. Enough shaft power to 
 A main rotor assembly for a helicopter.  It produces a lot of torque when it generates lift, so make sure to slap a tail rotor on as well.	直升机主旋翼总成，产生升力时会带来很大扭矩，务必再装一个尾桨。
 A small main rotor assembly for a helicopter.  It produces torque when it generates lift, so make sure to slap a tail rotor on as well.	小型直升机主旋翼总成，产生升力时会产生扭矩，务必再装一个尾桨。
 Attempts to counteract torque from a helicopter rotor assembly, and provides yaw control	用于抵消直升机旋翼总成的扭矩，并提供偏航控制。
-This engine produces thrust which is channelled to VTOL Nozzles for vertical take-off and landing maneuvers.	该发动机产生的推力被输送至垂直起降喷管，用于垂直起降机动。
-Powered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	由垂直起降发动机驱动，动力均匀分配到所有垂直起降喷管；请谨慎布置，使推力中心靠近飞机质心，否则悬停和向平飞转换时会非常麻烦。
-Reaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	反作用控制喷口用于在悬停时控制飞机；较大的垂直起降喷管提供离地的主要推力，这些小喷口则帮助您避免坠毁。
+This engine produces thrust which is channelled to VTOL Nozzles for vertical take-off and landing maneuvers.	该发动机产生的推力被输送至VTOL 喷管，用于VTOL 机动。
+Powered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	由VTOL 发动机驱动，动力均匀分配到所有VTOL 喷管；请谨慎布置，使推力中心靠近飞机质心，否则悬停和向平飞转换时会非常麻烦。
+Reaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	反作用控制喷口用于在悬停时控制飞机；较大的VTOL 喷管提供离地的主要推力，这些小喷口则帮助您避免坠毁。
 Large inlet that can suck in enough air for any jet engine. It works better when placed near the front where the air is less turbulent.	大型进气口，能为任何喷气发动机吸入足够空气，放在气流较平稳的前部效果更好。
 Inlets help suck air in so jet engines can breathe. Most engines will need at least two of these slim inlets.	进气口帮助吸入空气，让喷气发动机呼吸，多数发动机至少需要两个这种纤细进气口。
 Gimme fuel, gimme fire, gimme that which I desire.	给我燃油，给我火焰，给我所求之物。
@@ -6846,7 +6846,7 @@ The backbone of a powertrain. Use these to connect powertrain components like en
 Manages the engine's power with multiple gears. Adjust its gearing to create a trade-off between quick acceleration and high top speed. Has a built-in clutch.	以多个挡位管理发动机动力，调整齿轮设定可在快速加速与高极速间权衡，内置离合器。
 Transfers rotational power through the powertrain. Use the gear ratio to trade torque for RPM and tune performance.	在动力总成中传递旋转动力，利用齿轮比在扭矩与转速间权衡，调校性能。
 Never argue with a gearbox with a 90-degree angle. It's always right.	永远别和90度转角的齿轮箱争论，它总是对的。
-A specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	专用差速器，在前、后车桥间分配动力，可通过垂直起降滑杆实现前驱、后驱和四驱的动态切换。
+A specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	专用差速器，在前、后车桥间分配动力，可通过VTOL 滑杆实现前驱、后驱和四驱的动态切换。
 One drive shaft as an input and two drive shafts as output. It's like a fork in the road for a drive shaft.	一根传动轴作输入、两根作输出，就像传动轴路上的岔口。
 Resizable Wheels can be linked to this engine for power. You can link a wheel to an engine by opening the Part Properties when a wheel is selected. The wheel must be somewhat close to the engine.	可缩放机轮可连接到此发动机获取动力；选中机轮时打开部件属性即可将机轮连到发动机，机轮必须与发动机足够接近。
 High performance on asphalt, but try not to touch grass with these.	在沥青路面性能卓越，但尽量别让它碰到草地。
@@ -7596,7 +7596,7 @@ Unable to add part '{0} (ID: {1})' to body '{2}'	无法将部件“{0}（ID：{1
 Unable to auto-rotate symmetric part '{0}'.	无法自动旋转对称部件“{0}”。
 Unable to connect symmetric parts when connecting part id '{0}' to part id '{1}'.	连接部件 id“{0}”和部件 id“{1}”时，无法连接对称部件。
 Unable to connect to the game server. The server is running	无法连接到游戏服务器，服务器正在运行
-Unable to detach orb '{0}' from the local player's orb chain.	无法从本地玩家的球体链上分离球体“{0}”。
+Unable to detach orb '{0}' from the local player's orb chain.	无法从本地玩家的光球链上分离光球“{0}”。
 Unable to determine the symmetric slice index of parts '{0}' and '{1}' relative to parts '{2}' and '{3}'.	无法确定部件“{0}”和“{1}”相对于部件“{2}”和“{3}”的对称切片索引。
 Unable to find any non-static objects to merge	找不到任何可合并的非静态对象
 Unable to find the symmetric part modifier on part {0} for source part {1} and modifier	在部件 {0} 上找不到源部件 {1} 和修改器的对称部件修改器
@@ -7812,7 +7812,7 @@ runtime error : {0}	运行时错误：{0}
 second bone position is the same as third bone position.	第二根骨骼的位置与第三根相同。
 setBreakpoints: property 'source' is empty or misformed	setBreakpoints：属性“source”为空或格式错误
 should be overwritten.	应当被覆盖。
-stole an orb from	从……偷走了一个球体
+stole an orb from	从……偷走了一个光球
 stream is readonly!	流是只读的！
 string map failure	字符串映射失败
 symmetry for this part.	此部件的对称。
@@ -7854,8 +7854,8 @@ valueType is not a value type	valueType 不是值类型
 version of the game.	游戏的版本。
 vibrate the left motor.	振动左侧马达。
 vibrate the right motor.	振动右侧马达。
-view by [clicking:] the indicated button.	通过[点击：]指定的按钮来查看。
-view for this step. First, [click:] the indicated button to open the view panel.	此步骤的视图。首先，[点击：]指定的按钮以打开视图面板。
+view by [clicking:] the indicated button.	通过[clicking:]指定的按钮来查看。
+view for this step. First, [click:] the indicated button to open the view panel.	此步骤的视图。首先，[click:]指定的按钮以打开视图面板。
 was in the list of unregistered discoverable locations but the location itself was actually registered.	曾在未注册的可发现位置列表中，但该位置实际上已注册。
 wheels must be off the ground.	机轮必须离地。
 wheels must be touching the ground.	机轮必须接触地面。
@@ -8425,7 +8425,7 @@ V. Align	垂直对齐
 Vertical Anchor	垂直锚点
 Vibration Damping	振动阻尼
 View Mode	视角模式
-Wheel Assembly Style	起落架样式
+Wheel Assembly Style	机轮总成样式
 Wheel Offset	车轮偏移
 Yaw Power	偏航功率
 Zero Angle	零位角

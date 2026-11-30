@@ -61,7 +61,7 @@ Bank angle	倾斜角
 Controls Limiter	操纵限制器
 Changes Limiter Profile	切换限制器配置
 Disables Control Limits	禁用操纵限制
-Disables Limits	禁用量限制
+Disables Limits	禁用限制
 Cruise mode	巡航模式
 Cutting Type	切割方式
 DRS Manual Open	DRS 手动开启
@@ -76,7 +76,7 @@ Landing Gear Lever	起落架手柄
 Gear position indicator	起落架位置指示器
 Hook control	尾钩控制
 Lock Slats	锁定缝翼
-Lower Hook	放下尾钩
+Lower Hook	放下吊钩
 Lower/Raise Hook	放下/收起尾钩
 Main Power (INOP)	主电源（失效）
 Manual Mode	手动模式

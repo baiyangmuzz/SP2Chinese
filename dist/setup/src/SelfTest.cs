@@ -32,6 +32,7 @@ namespace SP2Chinese.Setup
                 Line(string.Format("manifest: v{0}, {1} 条, build {2}, {3} 个文件",
                     manifest.ModVersion, manifest.DictRows, manifest.DictBuild, manifest.Files.Count));
 
+                TestEmbeddedSignature();
                 TestFreshInstall(payload, manifest);
                 TestExistingBepInEx(payload, manifest);
                 TestUninstall(payload, manifest);
@@ -182,6 +183,50 @@ namespace SP2Chinese.Setup
                     using (var r = new StreamReader(s, System.Text.Encoding.UTF8, true))
                         return Manifest.Parse(r.ReadToEnd());
             throw new InvalidOperationException("缺少内嵌 manifest");
+        }
+
+        /// <summary>验证内嵌 manifest 的签名，顺带覆盖 ManifestSignature 的真实路径。</summary>
+        private static void TestEmbeddedSignature()
+        {
+            Line("");
+            Line("-- 内嵌 manifest 签名 --");
+            try
+            {
+                Assembly asm = Assembly.GetExecutingAssembly();
+                byte[] raw = null;
+                string sig = null;
+                foreach (string n in asm.GetManifestResourceNames())
+                {
+                    if (n.EndsWith("manifest.json.sig", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using (Stream s = asm.GetManifestResourceStream(n))
+                        using (var r = new StreamReader(s, System.Text.Encoding.UTF8, true))
+                            sig = r.ReadToEnd();
+                    }
+                    else if (n.EndsWith("manifest.json", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using (Stream s = asm.GetManifestResourceStream(n))
+                        using (var ms = new MemoryStream())
+                        {
+                            s.CopyTo(ms);
+                            raw = ms.ToArray();
+                        }
+                    }
+                }
+                if (raw == null || string.IsNullOrEmpty(sig == null ? null : sig.Trim()))
+                {
+                    Line("  [SKIP] 构建机未提供私钥，内嵌 manifest 未签名");
+                    return;
+                }
+                Check("签名有效", ManifestSignature.Verify(raw, sig));
+                byte[] tampered = (byte[])raw.Clone();
+                tampered[tampered.Length / 2] ^= 0x20;
+                Check("篡改被拒绝", !ManifestSignature.Verify(tampered, sig));
+            }
+            catch (Exception ex)
+            {
+                Check("签名自测执行失败", false, ex.Message);
+            }
         }
 
         private static void Check(string name, bool ok, string detail = null)

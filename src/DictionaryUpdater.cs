@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -22,10 +23,15 @@ namespace SP2Chinese
     {
         private static readonly string[] ManifestUrls =
         {
+            // 国内优先走 Gitee 镜像；镜像不可达时再回落 GitHub / jsDelivr。
+            "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json",
             "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/manifest.json",
             "https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/manifest.json",
             "https://cdn.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/manifest.json",
         };
+
+        // FetchManifest 失败时把具体原因带给主线程，便于日志区分「网络不通」和「签名不对」。
+        private static string _manifestError;
 
         /// <summary>
         /// 已下载并校验通过的词库。用 volatile 引用把「字节 + 构建号 + 期望哈希」作为一个
@@ -48,6 +54,9 @@ namespace SP2Chinese
         internal static volatile Download Pending;
 
         internal static volatile string LastStatus;
+
+        /// <summary>线上有更新的插件版本时非空；游戏内「汉化更新」按钮据此显示。</summary>
+        internal static volatile string RemoteModVersion;
 
         private static int _started;
 
@@ -74,12 +83,13 @@ namespace SP2Chinese
 
         private static void Run(string localDictPath, string localVersion)
         {
+            RemoteModVersion = null;
             try
             {
                 var json = FetchManifest();
                 if (string.IsNullOrEmpty(json))
                 {
-                    LastStatus = "manifest 获取失败，使用本地词库";
+                    LastStatus = _manifestError ?? "manifest 获取失败，使用本地词库";
                     return;
                 }
 
@@ -101,11 +111,14 @@ namespace SP2Chinese
                 var remoteMod = Str(manifest, "modVersion");
                 if (!string.IsNullOrEmpty(remoteMod) && IsNewer(remoteMod, localVersion))
                 {
+                    RemoteModVersion = remoteMod;
+                    SaveCachedMod(localDictPath, remoteMod);
                     LastStatus = "有新版本插件 " + remoteMod + "（当前 " + localVersion +
                                  "），请到 QQ 群 1128992783 或 Releases 下载完整包";
                     return;
                 }
 
+                ClearCachedMod(localDictPath);
                 var remoteDictId = Str(manifest, "dictVersion");
                 var localDictId = Sha256OfFile(localDictPath);
                 if (localDictId != null && localDictId.Length > 12) localDictId = localDictId.Substring(0, 12);
@@ -229,14 +242,76 @@ namespace SP2Chinese
             return null;
         }
 
+        private sealed class ManifestFetch
+        {
+            internal string Text;
+            internal bool SawManifest;
+        }
+
         private static string FetchManifest()
         {
-            for (var i = 0; i < ManifestUrls.Length; i++)
+            // manifest 与签名逐个源并行请求：最快的验签通过就采纳，整体耗时约等于最慢的
+            // 单个请求（4 秒），而不是 4 个源依次超时。失败时继续用缓存/本地词库。
+            _manifestError = "manifest 获取失败，使用本地词库";
+            var pending = new List<Task<ManifestFetch>>();
+
+            // Gitee 优先：先单独给它 700ms，验签通过就直接采纳；
+            // 超时/失败再并行拉其余源，不拖慢整体。
+            var gitee = Task.Run(() => FetchOneManifest(ManifestUrls[0]));
+            pending.Add(gitee);
+            if (Task.WaitAny(new Task[] { gitee }, 700) == 0)
             {
-                var json = Fetch(ManifestUrls[i], 6);
-                if (!string.IsNullOrEmpty(json)) return json;
+                ManifestFetch giteeResult = gitee.GetAwaiter().GetResult();
+                if (!string.IsNullOrEmpty(giteeResult.Text)) return giteeResult.Text;
             }
+            for (var i = 1; i < ManifestUrls.Length; i++)
+            {
+                var url = ManifestUrls[i];
+                pending.Add(Task.Run(() => FetchOneManifest(url)));
+            }
+            var sawManifest = false;
+            while (pending.Count > 0)
+            {
+                var done = Task.WhenAny(pending).GetAwaiter().GetResult();
+                pending.Remove(done);
+                ManifestFetch result = done.GetAwaiter().GetResult();
+                if (result.SawManifest) sawManifest = true;
+                if (!string.IsNullOrEmpty(result.Text)) return result.Text;
+            }
+
+            if (sawManifest) _manifestError = "manifest 签名校验失败，已拒绝更新";
             return null;
+        }
+
+        private static ManifestFetch FetchOneManifest(string url)
+        {
+            var result = new ManifestFetch();
+            try
+            {
+                var bodyTask = Task.Run(() => FetchBytes(url, 4));
+                var sigTask = Task.Run(() => Fetch(url + ".sig", 4));
+                Task.WaitAll(bodyTask, sigTask);
+                var bytes = bodyTask.Result;
+                if (bytes == null || bytes.Length == 0) return result;
+                result.SawManifest = true;
+
+                if (!ManifestSignature.Verify(bytes, sigTask.Result)) return result;
+                var text = Encoding.UTF8.GetString(StripBom(bytes));
+                if (!string.IsNullOrEmpty(text)) result.Text = text;
+            }
+            catch { }
+            return result;
+        }
+
+        private static byte[] StripBom(byte[] data)
+        {
+            if (data.Length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF)
+            {
+                var rest = new byte[data.Length - 3];
+                Array.Copy(data, 3, rest, 0, rest.Length);
+                return rest;
+            }
+            return data;
         }
 
         private static string Fetch(string url, int timeoutSeconds)
@@ -344,6 +419,42 @@ namespace SP2Chinese
             return "https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/" + rest;
         }
 
+
+        private static string CachePath(string localDictPath)
+        {
+            return Path.Combine(Path.GetDirectoryName(localDictPath), "update-cache.txt");
+        }
+
+        internal static string LoadCachedMod(string localDictPath, string localVersion)
+        {
+            try
+            {
+                var path = CachePath(localDictPath);
+                if (!File.Exists(path)) return null;
+                var remote = File.ReadAllText(path).Trim();
+                return IsNewer(remote, localVersion) ? remote : null;
+            }
+            catch { return null; }
+        }
+
+        private static void SaveCachedMod(string localDictPath, string remoteMod)
+        {
+            try
+            {
+                File.WriteAllText(CachePath(localDictPath), remoteMod, new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        private static void ClearCachedMod(string localDictPath)
+        {
+            try
+            {
+                var path = CachePath(localDictPath);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch { }
+        }
 
         private static long ReadLocalBuild(string localDictPath)
         {

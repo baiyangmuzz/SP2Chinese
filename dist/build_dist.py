@@ -16,8 +16,8 @@ import json
 import os
 import re
 import shutil
+import sys
 import zipfile
-from collections import OrderedDict
 from datetime import datetime, timezone
 
 # 路径可用环境变量覆盖，不再绑死作者本机：
@@ -25,6 +25,8 @@ from datetime import datetime, timezone
 #   SP2_GAME_DIR    游戏安装目录（默认 D:\steam\...\SimplePlanes 2）
 SRC = os.path.dirname(os.path.abspath(__file__))
 DIST_ROOT = os.environ.get("SP2_REPO") or os.path.dirname(SRC)
+sys.path.insert(0, os.path.join(DIST_ROOT, "tools"))
+import dictlib
 GAME = os.environ.get("SP2_GAME_DIR") or r"D:\steam\steamapps\common\SimplePlanes 2"
 # 词库构建序号（UTC yyyyMMddHHmm）：插件与安装器据此判断本地是否已比线上新。
 # 用 UTC 而非本地时间，避免跨时区 / 时钟回拨生成更小的 build 导致「本地较新」误判。
@@ -44,29 +46,15 @@ def read_version():
 
 
 def merged_dictionary():
-    """Rebuild the runtime dictionary from dict/ batches (sorted + last-wins), exactly like
-    tools/verify_dict.py. The root dictionary_zh_cn.tsv is the single source of truth: writing it
-    first means payload / stage / zip / manifest all derive from the same bytes."""
-    merged = OrderedDict()
-    conflicts = []
-    origin = {}
-    for name in sorted(os.listdir(os.path.join(DIST_ROOT, "dict"))):
-        if not name.endswith(".tsv"):
-            continue
-        with open(os.path.join(DIST_ROOT, "dict", name), encoding="utf-8-sig", newline="") as f:
-            for n, line in enumerate(f, 1):
-                line = line.rstrip("\r\n")
-                if line.count("\t") != 1:
-                    raise SystemExit("%s:%d has %d TABs (need exactly 1)"
-                                     % (name, n, line.count("\t")))
-                k, v = line.split("\t", 1)
-                if k in merged and merged[k] != v:
-                    conflicts.append((k, origin[k], name))
-                merged[k] = v
-                origin.setdefault(k, name)
+    """Rebuild the runtime dictionary from dict/ batches (sorted + last-wins), using the
+    shared parser/merger in tools/dictlib.py. The root dictionary_zh_cn.tsv is the single
+    source of truth: writing it first means payload / stage / zip / manifest all derive
+    from the same bytes."""
+    merged, _origin, conflicts = dictlib.merge_batches(os.path.join(DIST_ROOT, "dict"))
     if conflicts:
         raise SystemExit("cross-batch key conflict(s): " +
-                         ", ".join("%r (%s -> %s)" % c for c in conflicts[:5]))
+                         ", ".join("%r (%s -> %s)" % (c[0], c[1], c[2])
+                                   for c in conflicts[:5]))
     data = ("\n".join(k + "\t" + v for k, v in merged.items()) + "\n").encode("utf-8")
     with open(ROOT_DICT, "wb") as f:
         f.write(data)

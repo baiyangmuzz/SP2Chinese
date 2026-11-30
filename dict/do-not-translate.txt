@@ -18,6 +18,7 @@ Blitzvogel
 Bomber Intercept
 Bridged Touge
 Bronte GT
+Brown Pearl
 Bugger
 Bumblebee
 Bush Plane
@@ -187,3 +188,8 @@ Boom 25
 Boom 50
 Cleaver
 Lazy 50
+Funky Trees
+Rick
+VTOL
+Vtol
+STOL

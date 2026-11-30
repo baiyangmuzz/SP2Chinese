@@ -17,6 +17,13 @@ namespace SP2Chinese
         private readonly string _logPath;
         private readonly StringBuilder _usedChars = new StringBuilder();
 
+        // 漏译日志攒批写盘：设置面板一次能漏上千条，逐条 AppendAllText 会把主线程
+        // 拖在开关文件上。攒够一批或离上次写盘超过 5 秒再一次性追加。
+        private readonly List<string> _pendingLog = new List<string>();
+        private DateTime _lastFlushUtc = DateTime.UtcNow;
+        private const int LogFlushThreshold = 64;
+        private static readonly TimeSpan LogFlushInterval = TimeSpan.FromSeconds(5);
+
         // Memoization: Apply is a pure function of its input, and the hot paths (HUD values
         // re-set every frame, the scene-load sweep over every TMP object) feed it the same few
         // hundred strings over and over. Without the cache every miss walks three regexes.
@@ -230,6 +237,8 @@ namespace SP2Chinese
             }
             _map = map;
             _cache.Clear();
+            // 热重载前把攒着的漏译落盘，避免换字典时丢掉上一批。
+            FlushLog();
             // 热重载后允许同一字符串重新记录：旧字典没翻、新字典仍没翻的文本
             // 应该出现在新的 untranslated.txt 里，否则会被旧集合永久屏蔽。
             _logged.Clear();
@@ -770,9 +779,28 @@ namespace SP2Chinese
             if (_logCount >= 20000) return;
             if (!_logged.Add(text)) return;
             _logCount++;
+            _pendingLog.Add(text.Replace("\r", "\\r").Replace("\n", "\\n"));
+            if (_pendingLog.Count >= LogFlushThreshold) FlushLog();
+        }
+
+        /// <summary>每秒由 Plugin.Update 调用；到时间才真正写盘，避免热路径上做 I/O。</summary>
+        public void FlushLogIfDue()
+        {
+            if (_pendingLog.Count == 0) return;
+            if (DateTime.UtcNow - _lastFlushUtc >= LogFlushInterval) FlushLog();
+        }
+
+        /// <summary>把内存里的漏译一次性追加到 untranslated.txt；失败不抛异常。</summary>
+        public void FlushLog()
+        {
+            _lastFlushUtc = DateTime.UtcNow;
+            if (_pendingLog.Count == 0) return;
+            var sb = new StringBuilder(_pendingLog.Count * 24);
+            for (var i = 0; i < _pendingLog.Count; i++) sb.Append(_pendingLog[i]).Append('\n');
+            _pendingLog.Clear();
             try
             {
-                File.AppendAllText(_logPath, text.Replace("\r", "\\r").Replace("\n", "\\n") + "\n");
+                File.AppendAllText(_logPath, sb.ToString());
             }
             catch
             {

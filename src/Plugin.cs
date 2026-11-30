@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.7.5")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.0")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -23,19 +23,19 @@ namespace SP2Chinese
 
         // 全部计时改用不受帧率影响的真实时间（原先 _frame % 60 / % 300 / _updateDelay -= 1
         // 都隐含 60 FPS 假设：144Hz 时延迟只有约 6 秒，30Hz 时长达 30 秒）。
-        private float _nextUpdateCheck;        // realtimeSinceStartup，到达即触发检查
         private float _nextScan;               // realtimeSinceStartup，全场景兜底扫描
         private float _nextTick;               // realtimeSinceStartup，每秒一次的门控
         private float _nextRetry;              // 检查失败后的下一次重试时间（0 = 不重试）
         private int _updateAttempts;
-        private const float UpdateStartDelay = 15f;   // 启动后等 15 秒再联网
-        private const float ScanInterval = 5f;        // 全场景扫描间隔（秒）
+        private const float ScanInterval = 15f;       // 全场景兜底扫描间隔（秒）；Awake/sceneLoaded 已覆盖主路径
         private const float RetryInterval = 120f;     // 失败后 2 分钟重试
         private const int MaxUpdateAttempts = 3;
 
         private DictionaryUpdater.Download _pendingHandled;
         private string _lastUpdateStatus;
         private ConfigEntry<bool> _autoUpdate;
+        private ConfigEntry<string> _testRemoteVersion;
+        private string _lastRemoteMod;
 
         private void Awake()
         {
@@ -50,15 +50,36 @@ namespace SP2Chinese
             var translator = new Translator(_dictPath, _logPath);
 
             _autoUpdate = Config.Bind("更新", "自动检查词库更新", true,
-                "启动 15 秒后检查 GitHub 是否发布了新词库。只下载词典（数据文件），不会下载或替换程序本体。");
+                "插件加载后立即检查 GitHub 是否发布了新词库。只下载词典（数据文件），不会下载或替换程序本体。");
+            // 仅用于本地验证新闻面板里的更新提示：填 9.9.9 后游戏原生新闻面板会显示提示。
+            _testRemoteVersion = Config.Bind("更新", "测试用远端版本", "",
+                "本地测试用：填一个高于当前版本的版本号（如 9.9.9），游戏原生新闻面板会显示更新提示。正式使用请留空。");
             MachineIdentifiers.Load();
             _mtime = File.GetLastWriteTime(_dictPath);
+            if (_autoUpdate.Value)
+            {
+                // 先用上次检查结果，进菜单就能看到提示；后台同时刷新。
+                var cached = DictionaryUpdater.LoadCachedMod(_dictPath, Info.Metadata.Version.ToString());
+                if (!string.IsNullOrEmpty(cached))
+                {
+                    DictionaryUpdater.RemoteModVersion = cached;
+                    Logger.LogInfo("[更新] 使用上次检查结果 " + cached + "，后台刷新中");
+                }
+                // 在游戏新闻请求之前就把提示设好，NewsScript 写入时由 Prefix 直接带上。
+                var earlyRemote = _testRemoteVersion != null && !string.IsNullOrEmpty(_testRemoteVersion.Value)
+                    ? _testRemoteVersion.Value.Trim()
+                    : cached;
+                if (!string.IsNullOrEmpty(earlyRemote))
+                    NewsNotice.SetNotice(Info.Metadata.Version.ToString(), earlyRemote);
+                DictionaryUpdater.Kick(_dictPath, Info.Metadata.Version.ToString());
+            }
 
             // A single bad patch target used to abort the whole chain: v1.4.3 shipped a patch
             // pointing at TMPro.TMP_Text.Awake, which does not exist, and the mod loaded fine
             // while every hook stayed unapplied - the UI came up fully English. Attaching the
             // classes one by one means a future mistake costs one feature, not the whole mod.
             var patches = PatchAllSafe();
+            NewsNotice.Install();
 
             // Written after patching so the file also records whether the hooks really attached.
             try
@@ -89,7 +110,6 @@ namespace SP2Chinese
             SceneManager.sceneLoaded += (s, m) => Scan();
             var now = Time.realtimeSinceStartup;
             _nextTick = now + 1f;
-            _nextUpdateCheck = now + UpdateStartDelay;
             _nextScan = now + ScanInterval;
             Logger.LogInfo("SP2 chinese " + Info.Metadata.Version + " by \u767d\u6768\u6728 | QQ\u7fa4 1128992783 | " +
                 "github.com/baiyangmuzz/SP2Chinese | " + MachineIdentifiers.Count + " identifiers, patches " + patches);
@@ -167,12 +187,7 @@ namespace SP2Chinese
                     }
                 }
 
-                if (_nextUpdateCheck > 0f && nowRt >= _nextUpdateCheck)
-                {
-                    _nextUpdateCheck = 0f;
-                    DictionaryUpdater.Kick(_dictPath, Info.Metadata.Version.ToString());
-                }
-                else if (_nextRetry > 0f && nowRt >= _nextRetry)
+                if (_nextRetry > 0f && nowRt >= _nextRetry)
                 {
                     _nextRetry = 0f;
                     DictionaryUpdater.Retry(_dictPath, Info.Metadata.Version.ToString());
@@ -199,6 +214,24 @@ namespace SP2Chinese
                 FontLoader.Ensure(Translator.I.UsedCharacters);
                 Scan();
             }
+
+            // 漏译日志在内存里攒批，避免每条 miss 都同步开关文件。
+            Translator.I.FlushLogIfDue();
+
+            // 有新插件版本时把提示写进游戏原生新闻面板（不创建按钮、不打开浏览器）。
+            var testRemote = _testRemoteVersion != null ? _testRemoteVersion.Value.Trim() : "";
+            var remoteMod = !string.IsNullOrEmpty(testRemote) ? testRemote : DictionaryUpdater.RemoteModVersion;
+            if (!string.IsNullOrEmpty(remoteMod) && remoteMod != _lastRemoteMod)
+            {
+                _lastRemoteMod = remoteMod;
+                NewsNotice.SetNotice(Info.Metadata.Version.ToString(), remoteMod);
+            }
+            NewsNotice.Tick();
+        }
+
+        private void OnApplicationQuit()
+        {
+            try { if (Translator.I != null) Translator.I.FlushLog(); } catch { }
         }
 
         /// <summary>

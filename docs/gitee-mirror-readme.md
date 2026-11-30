@@ -4,7 +4,7 @@
 https://github.com/baiyangmuzz/SP2Chinese
 
 游戏本身没有中文。这个补丁在运行时把界面、聊天、载具说明等文本换成中文，
-共 10469 条词条。
+共 10470 条词条。
 
 ## 下载
 
@@ -13,9 +13,9 @@ https://github.com/baiyangmuzz/SP2Chinese
 文件是从 GitHub 原样同步过来的，大小和 SHA256 与 GitHub Release 页面一致：
 
 ```
-SP2Chinese-Setup-v1.7.5.exe
-大小   1266688 字节
-SHA256 2d512875acdb740e71a5fdb879bd43a7a168e7094458c52d3c7d928ae0efafcc
+SP2Chinese-Setup-v1.8.0.exe
+大小   1274880 字节
+SHA256 92cd4486347d12e4feaf8562ed5afa4d09ad3560218273d61df4f88976c0e778
 ```
 
 ## 安装
@@ -30,7 +30,7 @@ SHA256 2d512875acdb740e71a5fdb879bd43a7a168e7094458c52d3c7d928ae0efafcc
 ## 注意
 
 - **1.7.5 起安装器的自动更新优先走 Gitee**，Gitee 不可达时才回落 GitHub。
-  已经装了 1.7.4 或更早版本的用户，需要先手动下载 1.7.5 覆盖安装一次，
+  已经装了 1.7.4 或更早版本的用户，需要先手动下载 1.8.0 覆盖安装一次，
   之后才会走 Gitee 更新通道（词库和备份都会保留）。
 - 本项目开源免费，**不会收费**。如果有人在任何平台向你收费，那不是我们。
 

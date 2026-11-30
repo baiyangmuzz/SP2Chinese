@@ -11,6 +11,7 @@
 用法：
     python dist/build_setup.py
 """
+import base64
 import hashlib
 import json
 import os
@@ -76,7 +77,22 @@ def prepare_resources():
     mf_src = MANIFEST_SRC
     if not os.path.isfile(mf_src):
         raise SystemExit("缺少 manifest：" + mf_src + "（请先运行 build_dist.py）")
-    shutil.copy2(mf_src, os.path.join(RESOURCES, "manifest.json"))
+    embedded = os.path.join(RESOURCES, "manifest.json")
+    shutil.copy2(mf_src, embedded)
+
+    # 给内嵌 manifest 附一份签名：exe 的 --selftest 会用它验证 C# 验签实现。
+    # 构建机没有私钥时写空文件，selftest 跳过这一项（正式发布必须带签名）。
+    sig_out = os.path.join(RESOURCES, "manifest.json.sig")
+    key = os.environ.get("SP2_SIGN_KEY") or os.path.join(REPO, "_keys", "manifest_private.pem")
+    if os.path.isfile(key):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import manifest_sig
+        signature = manifest_sig.sign(open(embedded, "rb").read(), key)
+        with open(sig_out, "w", encoding="ascii", newline="\n") as f:
+            f.write(base64.b64encode(signature).decode("ascii") + "\n")
+    else:
+        open(sig_out, "w").close()
+        print("签名         : 未找到私钥，内嵌 manifest 不签名（selftest 将跳过验签项）")
 
     raw = sum(os.path.getsize(os.path.join(root, f))
               for root, _, files in os.walk(PAYLOAD) for f in files)
@@ -102,7 +118,8 @@ def write_setup_block(final, version):
 
     注意：只写正式包。SP2_MANIFEST_SRC 覆盖（旧版测试包）时不写，避免污染发布清单。
     """
-    if os.environ.get("SP2_MANIFEST_SRC"):
+    if os.environ.get("SP2_MANIFEST_SRC") or os.environ.get("SP2_OUT_SUFFIX"):
+        print("setup 段      : 测试构建，跳过（不写发布 manifest）")
         return None
 
     info = {
@@ -169,7 +186,8 @@ def build():
 
     print("正在编译……")
     cmd = ["dotnet", "build", os.path.join(SETUP, "SP2Chinese.Setup.csproj"),
-           "-c", "Release", "--nologo", "-v", "minimal"]
+           "-c", "Release", "--nologo", "-v", "minimal",
+           "-p:Version=" + version, "-p:FileVersion=" + version + ".0"]
     r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
@@ -203,16 +221,59 @@ def build():
     print("输出         : %s" % os.path.basename(final))
     print("体积         : %.2f MB" % (size / 1048576))
     print("SHA256       : %s" % sha256(final))
+
+    if os.environ.get("SP2_SKIP_SELFTEST") != "1":
+        run_selftest(final)
+
+    if os.environ.get("SP2_MANIFEST_SRC") or os.environ.get("SP2_OUT_SUFFIX"):
+        print()
+        print("测试构建：不写发布 manifest、不签名。")
+        return 0
+
     write_setup_block(final, version)
     refresh_zip_manifest(version)
+    sign_release()
     print()
     print("单个 exe 即完整安装包：原生实现，不释放脚本、不调用 PowerShell。")
     print()
     print("发布清单：")
     print("  1) exe 传到 Release v%s，文件名必须完全一致：%s"
           % (version, os.path.basename(final)))
-    print("  2) 提交并推送 manifest.json（安装器自动更新靠里面的 setup 段）")
+    print("  2) 提交并推送 manifest.json 与 manifest.json.sig（安装器自动更新靠它们）")
     return 0
+
+
+def run_selftest(final):
+    """跑 exe 内置自测；失败即中止发布。日志写临时文件，只回显末尾几行。"""
+    import tempfile
+    log = os.path.join(tempfile.gettempdir(), "sp2setup-selftest.log")
+    print()
+    print("正在自测……")
+    r = subprocess.run([final, "--selftest", log], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    text = ""
+    if os.path.isfile(log):
+        try: text = open(log, encoding="utf-8").read()
+        except OSError: pass
+    lines = (text or r.stdout or r.stderr or "").strip().splitlines()
+    for line in lines[-12:]:
+        print("  " + line)
+    if r.returncode != 0:
+        raise SystemExit("自测失败（退出码 %d），发布包不可用" % r.returncode)
+
+
+def sign_release():
+    """给最终 manifest（含 setup 段）签名；私钥缺失时中止发布。"""
+    if os.environ.get("SP2_SKIP_SIGN") == "1":
+        print("签名         : 已跳过（SP2_SKIP_SIGN=1）")
+        return
+    print()
+    print("正在签名……")
+    r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "sign_manifest.py")],
+                       cwd=REPO)
+    if r.returncode != 0:
+        raise SystemExit("manifest 签名失败：发布包必须带 manifest.json.sig"
+                         "（私钥缺失可设 SP2_SKIP_SIGN=1 仅本地构建）")
 
 
 if __name__ == "__main__":

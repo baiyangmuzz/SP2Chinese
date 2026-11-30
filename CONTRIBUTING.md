@@ -160,13 +160,15 @@ python tools/check_dict.py     # 占位符 / 禁译 / 恒等行 / 结构 / 行�
 
 ```bash
 python dist/build_dist.py      # 重新打包，同步 payload / zip / manifest
-python dist/build_setup.py     # 生成单文件安装器 SP2Chinese-Setup-v<版本>.exe
-python tools/check_dist.py     # payload / zip / manifest 全量哈希一致
+python dist/build_setup.py     # 编译 exe、自动自测、写 setup 段并签名 manifest
+python tools/check_dist.py     # payload / zip / manifest / 签名 / 版本全量一致
 ```
 
 `build_setup.py` 会顺带把安装器自身的 `version / sha256 / size / url` 写进
 `manifest.json` 的 `setup` 段 —— 旧版安装器的「检查更新」靠它发现新版本并自动替换。
-**发布时必须先把 exe 传到同名 Release，再提交 manifest.json**，否则哈希对不上。
+签名需要本机 `_keys/manifest_private.pem`（`SP2_SIGN_KEY` 可覆盖）；没有私钥时
+构建会中止，`SP2_SKIP_SIGN=1` 只用于本地调试。**发布时必须先把 exe 传到同名
+Release，再提交 `manifest.json` 与 `manifest.json.sig`**，否则哈希或签名对不上。
 
 安装器工程在 `dist/setup/`（WPF / .NET Framework 4.8，原生 C#，不内嵌脚本）：
 
@@ -185,9 +187,13 @@ SP2Chinese-Setup-v<版本>.exe --selftest C:\selftest.log
 `do-not-translate.txt` 中若作为独立 key 出现必须是恒等行，以及 manifest 的
 `dictSha256 / dictVersion / dictRows / files 哈希 / dict.build` 与仓库根字典一致。
 
+`check_dist.py` 另外验证 `manifest.json.sig` 与 manifest 逐字节匹配、三端
+（插件 / exe 安装器 / PS 安装器）内嵌公钥与 `tools/manifest_sig.py` 一致，以及
+`Plugin.cs`、README、setup csproj、manifest 的版本号完全相同。
+
 `.github/workflows/ci.yml` 在 push / PR 时自动跑这些检查，以及离线测试器的
-往返审计、格式模板回归、索引诊断、性能基准和 manifest 数字字段回归断言（防止
-`dictBuild` 这类 JSON 数字字段再次被解析成 0、导致游戏内词库自更新失效）。
+往返审计、格式模板回归、索引诊断、性能基准、manifest 签名回归和 JSON 数字字段
+回归断言（防止 `dictBuild` 这类字段再次被解析成 0、导致游戏内词库自更新失效）。
 不一致时 PR 不会通过 CI。
 
 `verify_dict.py` 默认比对仓库根目录的 `dictionary_zh_cn.tsv`，不需要本机安装游戏。

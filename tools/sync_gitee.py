@@ -3,9 +3,10 @@
 """把 GitHub Release 的安装包同步到 Gitee 仓库的发行版。
 
 背景：国内用户下载 GitHub Releases 经常很慢甚至失败，Gitee 的下载速度正常。
-Gitee Pages 已经下线，但「仓库 + 发行版附件」仍然可用，所以镜像只做两件事：
+Gitee Pages 已经下线，但「仓库 + 发行版附件」仍然可用，所以镜像做三件事：
   1. 用仓库 README 当展示页（Gitee 首页会自动渲染）
   2. 把 exe / zip 挂到发行版附件上
+  3. 同步 manifest.json 与 manifest.json.sig（安装器/插件验签用）
 
 用法：
 
@@ -74,22 +75,13 @@ def api_json(url, method, payload, token):
         return json.loads(r.read().decode("utf-8"))
 
 
-def sync_manifest(repo, token, version):
-    """把根目录 manifest.json 同步到 Gitee 镜像仓库，供安装器优先检查。
-
-    安装器把 raw/master/manifest.json 作为第一更新源；Gitee 不可达时才回落
-    GitHub。这里用 contents API 更新，避免依赖本地 git 凭据。
-    """
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    path = os.path.join(root, "manifest.json")
-    if not os.path.isfile(path):
-        print("  ! 缺少 manifest.json，跳过同步")
-        return
-    content = base64.b64encode(open(path, "rb").read()).decode("ascii")
-    remote = api_get("%s/repos/%s/contents/manifest.json?ref=master" % (API, repo), token)
+def sync_file(repo, token, name, data, message):
+    """用 contents API 新建/更新 Gitee 镜像仓根目录的一个文件。"""
+    content = base64.b64encode(data).decode("ascii")
+    remote = api_get("%s/repos/%s/contents/%s?ref=master" % (API, repo, name), token)
     payload = {
         "content": content,
-        "message": "同步 manifest.json（v%s）" % version,
+        "message": message,
         "branch": "master",
     }
     if remote and remote.get("sha"):
@@ -97,8 +89,24 @@ def sync_manifest(repo, token, version):
         method = "PUT"
     else:
         method = "POST"
-    api_json("%s/repos/%s/contents/manifest.json" % (API, repo), method, payload, token)
-    print("  manifest.json 已同步到 Gitee master")
+    api_json("%s/repos/%s/contents/%s" % (API, repo, name), method, payload, token)
+
+
+def sync_manifest(repo, token, version):
+    """把根目录 manifest.json 与 manifest.json.sig 同步到 Gitee 镜像仓库。
+
+    安装器把 raw/master/manifest.json 作为更新源之一；新版安装器与插件都会
+    校验 manifest.json.sig，所以两者必须一起同步，少一个都会让更新被拒绝。
+    """
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for name in ("manifest.json", "manifest.json.sig"):
+        path = os.path.join(root, name)
+        if not os.path.isfile(path):
+            print("  ! 缺少 %s，跳过同步（先运行 build_setup.py 签名）" % name)
+            continue
+        sync_file(repo, token, name, open(path, "rb").read(),
+                  "同步 %s（v%s）" % (name, version))
+        print("  %s 已同步到 Gitee master" % name)
 
 
 def upload_file(url, path, token):

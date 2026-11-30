@@ -18,48 +18,24 @@ import hashlib
 import json
 import os
 import sys
-from collections import OrderedDict
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import dictlib
+
 DICT_DIR = os.path.join(ROOT, "dict")
 LIVE = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 MANIFEST = os.path.join(ROOT, "manifest.json")
 DICT_ENTRY = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 
 
-def read_rows(path):
-    rows = []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\r\n")
-            if not line.strip():
-                continue
-            if line.count("\t") != 1:
-                raise SystemExit("%s:%d has %d TABs (need exactly 1)"
-                                 % (os.path.basename(path), n, line.count("\t")))
-            k, v = line.split("\t", 1)
-            rows.append((k, v))
-    return rows
-
-
 def main():
     dry_run = "--dry-run" in sys.argv
     with_manifest = "--no-manifest" not in sys.argv
 
-    merged = OrderedDict()
-    origin = {}
-    conflicts = []
-    batch_count = 0
-    for name in sorted(os.listdir(DICT_DIR)):
-        if not name.endswith(".tsv"):
-            continue
-        batch_count += 1
-        for k, v in read_rows(os.path.join(DICT_DIR, name)):
-            if k in merged and merged[k] != v:
-                conflicts.append((k, origin[k], name, merged[k], v))
-            merged[k] = v
-            origin.setdefault(k, name)
+    merged, _origin, conflicts = dictlib.merge_batches(DICT_DIR)
+    batch_count = sum(1 for name in os.listdir(DICT_DIR) if name.endswith(".tsv"))
 
     if conflicts:
         print("发现 %d 处跨批次冲突（同一 key 在不同批次里译文不同）：" % len(conflicts))

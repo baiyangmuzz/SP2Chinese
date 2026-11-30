@@ -36,7 +36,7 @@ This will reset all inputs to the default input configuration, removing any cust
 The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed. \n\n For players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 2 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
 The mobile version of SimplePlanes does not require any additional keyboards or controllers to be fully enjoyed.\n\nFor players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
 [mobile:You can also zoom in and out by pinching with two fingers. Go ahead and try it out.|steamdeck:You can also zoom in and out with the mouse wheel. Go ahead and try it out.|keyboard:You can also zoom in and out with the mouse wheel. Go ahead and try it out.]	[mobile:你也可以用双指捏合来缩放。快来试试吧。|steamdeck:你也可以用鼠标滚轮缩放。快来试试吧。|keyboard:你也可以用鼠标滚轮缩放。快来试试吧。]
-[mobile:You can also pan the view around with a two-finger drag. Go ahead and give it a try.|steamdeck:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.|keyboard:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.]	[mobile:你也可以用双指拖动来平移视角。快来试试吧。|steamdeck:你也可以按住鼠标右键拖动来平移视角。快来试试吧。|keyboard:你也可以按住鼠标右键拖动来平移视角。快来试试吧。]
+[mobile:You can also pan the view around with a two-finger drag. Go ahead and give it a try.|steamdeck:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.|keyboard:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.]	[mobile:你也可以用双指拖动来平移视角。快来试试吧。|steamdeck:你也可以右键[clicking:]并拖动来平移视角。快来试试吧。|keyboard:你也可以右键[clicking:]并拖动来平移视角。快来试试吧。]
 \n How does this look?\nReverting resolution change in [t] seconds, just in case something went wrong.	\n这样看起来如何？\n若一切正常，将在 [t] 秒后撤销分辨率更改，以防万一。
 Screen Size: {0}x{1}, Requested: {2}x{3}@{4}hz\nResolution: {5}x{6}@{7}hz, Full Screen: {8}	屏幕尺寸：{0}x{1}，请求：{2}x{3}@{4}hz\n分辨率：{5}x{6}@{7}hz，全屏：{8}
 Screen Size: {0}x{1}, Requested: {2}x{3}\nNative Resolution: {4}x{5}@{6}Hz\nMobile Resolution Scale: {7}	屏幕尺寸：{0}x{1}，请求：{2}x{3}\n原生分辨率：{4}x{5}@{6}Hz\n移动端分辨率缩放：{7}
@@ -47,10 +47,10 @@ There are warnings for some settings you changed:\n\n	你更改的部分设置�
 There is a warning for a setting you changed:\n\n	你更改的部分设置存在警告：\n\n
 You have unsaved character settings.\n\n Save changes?	角色设置尚未保存。\n\n要保存更改吗？
 You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.\n\n<color=#ffae00>	你修改了某些风险很高的属性，可能导致出现问题。\n请阅读以下警告，并确认是否要应用这些更改。\n\n<color=#ffae00>
-Move your hands while holding down the \ngrip buttons to adjust your camera offset.	按住 \n扳机按钮并移动双手，以调整视角偏移。
-Press the grip button on both controllers \nwhile keeping your hands close together.	双手靠拢，\n同时按下两个手柄上的扳机按钮。
-Well done. \nNow let go of the grip buttons to complete the adjustment.	做得好。\n现在松开扳机按钮以完成调整。
-Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下扳机时，你的双手靠得不够近。\n松开扳机，把双手移得更近一些再试。
+Move your hands while holding down the \ngrip buttons to adjust your camera offset.	按住 \n握持按钮并移动双手，以调整视角偏移。
+Press the grip button on both controllers \nwhile keeping your hands close together.	双手靠拢，\n同时按下两个手柄上的握持按钮。
+Well done. \nNow let go of the grip buttons to complete the adjustment.	做得好。\n现在松开握持按钮以完成调整。
+Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下握持键时，你的双手靠得不够近。\n松开握持键，把双手移得更近一些再试。
 The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以从零开始打造飞机、汽车，以及几乎任何你能想象的东西。\n\n在本次公开测试中，设计器功能受限，但你仍然可以载入并涂装载具，使其成为你的专属载具。
 New Personal Best!\n	新的个人最佳纪录！\n
 You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解锁了{0}！\n隐藏载具 {1}/{2}

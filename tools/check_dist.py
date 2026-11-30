@@ -13,6 +13,8 @@
   5. dist/payload/.../dict.build 内容 == manifest.dictBuild
   6. update.dictionary 使用允许的域名；dictBuild 为纯数字
   7. 发布 zip（若存在）内 manifest.json 与根 manifest.json 全字段一致
+  8. manifest.json.sig 验签通过；三端内嵌公钥与本仓库公钥一致
+  9. modVersion / setup 段与 Plugin.cs、README、安装器 csproj 一致
 
 Usage:
     python tools/check_dist.py
@@ -22,15 +24,23 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import manifest_sig
+
 MANIFEST = os.path.join(ROOT, "manifest.json")
+SIG = MANIFEST + ".sig"
 DICT = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 PAYLOAD = os.path.join(ROOT, "dist", "payload")
 DICT_ENTRY = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 BUILD_FILE = os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese", "dict.build")
+PLUGIN_CS = os.path.join(ROOT, "src", "Plugin.cs")
+README = os.path.join(ROOT, "README.md")
+SETUP_CSPROJ = os.path.join(ROOT, "dist", "setup", "SP2Chinese.Setup.csproj")
 
 # 随包分发但不写入游戏目录（或只在特定条件下写入）的文件，不列入 manifest.files。
 PAYLOAD_EXTRA_OK = {
@@ -48,18 +58,130 @@ def sha256(path):
     return h.hexdigest()
 
 
+def csharp_strings(block):
+    """把 C# 里 `"a" + "b"` 形式的字符串常量拼回一整段。"""
+    return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', block))
+
+
+def check_public_keys(problems):
+    """三端内嵌公钥必须与 tools/manifest_sig.py 完全一致，否则验签会静默失败。"""
+    expected = manifest_sig.public_key_xml()
+
+    ps_path = os.path.join(ROOT, "dist", "install.ps1")
+    try:
+        ps = open(ps_path, encoding="utf-8-sig").read()
+        m = re.search(r"\$script:ManifestPublicKeyXml\s*=\s*'([^']+)'", ps)
+        if not m:
+            problems.append("install.ps1 找不到 ManifestPublicKeyXml")
+        elif m.group(1) != expected:
+            problems.append("install.ps1 公钥与 tools/manifest_sig.py 不一致")
+    except OSError:
+        problems.append("cannot read dist/install.ps1")
+
+    cs_path = os.path.join(ROOT, "dist", "setup", "src", "ManifestSignature.cs")
+    try:
+        cs = open(cs_path, encoding="utf-8-sig").read()
+        m = re.search(r"PublicKeyXml\s*=\s*(.*?);", cs, re.S)
+        if not m:
+            problems.append("setup ManifestSignature.cs 找不到 PublicKeyXml")
+        elif csharp_strings(m.group(1)) != expected:
+            problems.append("setup ManifestSignature.cs 公钥与 tools/manifest_sig.py 不一致")
+    except OSError:
+        problems.append("cannot read dist/setup/src/ManifestSignature.cs")
+
+    plugin_path = os.path.join(ROOT, "src", "ManifestSignature.cs")
+    try:
+        src = open(plugin_path, encoding="utf-8-sig").read()
+        mb = re.search(r"ModulusBase64\s*=\s*(.*?);", src, re.S)
+        eb = re.search(r"ExponentBase64\s*=\s*(.*?);", src, re.S)
+        if not mb or not eb:
+            problems.append("插件 ManifestSignature.cs 找不到公钥常量")
+        else:
+            xml = ("<RSAKeyValue><Modulus>%s</Modulus><Exponent>%s</Exponent></RSAKeyValue>"
+                   % (csharp_strings(mb.group(1)), csharp_strings(eb.group(1))))
+            if xml != expected:
+                problems.append("插件 ManifestSignature.cs 公钥与 tools/manifest_sig.py 不一致")
+    except OSError:
+        problems.append("cannot read src/ManifestSignature.cs")
+
+
+def check_versions(problems, mf):
+    """版本号只有一个事实来源：src/Plugin.cs。README / csproj / manifest 必须跟它一致。"""
+    m = re.search(r'\[BepInPlugin\("sp2\.zh",\s*"[^"]*",\s*"([\d.]+)"\)\]',
+                  open(PLUGIN_CS, encoding="utf-8").read())
+    if not m:
+        problems.append("cannot read version from src/Plugin.cs")
+        return
+    version = m.group(1)
+
+    if mf.get("modVersion") != version:
+        problems.append("manifest.modVersion=%s != Plugin.cs %s" % (mf.get("modVersion"), version))
+
+    try:
+        readme = open(README, encoding="utf-8").read()
+        m = re.search(r"\|\s*插件版本\s*\|\s*([\d.]+)\s*\|", readme)
+        if not m:
+            problems.append("README 缺少「插件版本」行")
+        elif m.group(1) != version:
+            problems.append("README 插件版本=%s != Plugin.cs %s" % (m.group(1), version))
+    except OSError:
+        problems.append("cannot read README.md")
+
+    try:
+        csproj = open(SETUP_CSPROJ, encoding="utf-8-sig").read()
+        m = re.search(r"<Version>([\d.]+)</Version>", csproj)
+        if not m:
+            problems.append("setup csproj 缺少 <Version>")
+        elif m.group(1) != version:
+            problems.append("setup csproj Version=%s != Plugin.cs %s" % (m.group(1), version))
+    except OSError:
+        problems.append("cannot read setup csproj")
+
+    setup = mf.get("setup")
+    if not setup:
+        problems.append("manifest 缺少 setup 段（发布前运行 python dist/build_setup.py）")
+        return
+    if setup.get("version") != version:
+        problems.append("manifest.setup.version=%s != Plugin.cs %s"
+                        % (setup.get("version"), version))
+    for key in ("url", "urlGitee"):
+        if ("/v%s/" % version) not in str(setup.get(key) or ""):
+            problems.append("manifest.setup.%s 不指向 v%s: %s" % (key, version, setup.get(key)))
+    exe = os.path.join(ROOT, "SP2Chinese-Setup-v%s.exe" % version)
+    if os.path.isfile(exe):
+        if setup.get("sha256") != sha256(exe):
+            problems.append("manifest.setup.sha256 != %s" % os.path.basename(exe))
+        if setup.get("size") != os.path.getsize(exe):
+            problems.append("manifest.setup.size != %s 实际大小" % os.path.basename(exe))
+    else:
+        print("setup exe     : <absent> (未构建，跳过 setup.sha256/size 实测)")
+
+
 def main():
     problems = []
     if not os.path.isfile(MANIFEST):
         print("manifest.json missing")
         return 1
-    with open(MANIFEST, encoding="utf-8-sig") as f:
-        mf = json.load(f)
+    raw = open(MANIFEST, "rb").read()
+    sig_ok = False
+    if not os.path.isfile(SIG):
+        problems.append("manifest.json.sig missing（运行 tools/sign_manifest.py）")
+    else:
+        try:
+            sig_ok = manifest_sig.verify(raw, open(SIG, encoding="ascii").read())
+        except Exception:
+            sig_ok = False
+        if not sig_ok:
+            problems.append("manifest.json.sig 验签失败（manifest 被改过或密钥不匹配）")
+    mf = json.loads(raw.decode("utf-8-sig"))
 
     for field in ("modVersion", "dictVersion", "dictBuild", "dictRows",
                   "dictSha256", "files", "update"):
         if field not in mf:
             problems.append("manifest.json missing field: " + field)
+
+    check_versions(problems, mf)
+    check_public_keys(problems)
 
     # --- 2) 根字典 ---
     if os.path.isfile(DICT):
@@ -179,6 +301,7 @@ def main():
     print("payload files : %d (manifest lists %d)" % (len(actual), len(files)))
     print("dictBuild     : %s" % mf.get("dictBuild"))
     print("dictSha256    : %s" % str(mf.get("dictSha256"))[:12])
+    print("signature     : %s" % ("OK" if sig_ok else "FAILED"))
     if problems:
         print("\nRESULT: FAILED")
         for p in problems:

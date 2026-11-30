@@ -52,11 +52,11 @@ Large Turboprop\nThe biggest turbine we make that still turns a propeller. Enoug
 Large Heli Rotor\nA main rotor assembly for a helicopter.  It produces a lot of torque when it generates lift, so make sure to slap a tail rotor on as well.	大型直升机旋翼\n直升机主旋翼总成，产生升力时会带来很大扭矩，务必再装一个尾桨。
 Small Heli Rotor\nA small main rotor assembly for a helicopter.  It produces torque when it generates lift, so make sure to slap a tail rotor on as well.	小型直升机旋翼\n小型直升机主旋翼总成，产生升力时会产生扭矩，务必再装一个尾桨。
 Tail Rotor\nAttempts to counteract torque from a helicopter rotor assembly, and provides yaw control	尾桨\n用于抵消直升机旋翼总成的扭矩，并提供偏航控制。
-VTOL Engine\nThis engine produces thrust which is channelled to VTOL Nozzles for vertical take-off and landing maneuvers.	垂直起降发动机\n该发动机产生的推力被输送至垂直起降喷管，用于垂直起降机动。
-VTOL Nozzle\nPowered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	垂直起降喷管\n由垂直起降发动机驱动，动力均匀分配到所有垂直起降喷管；请谨慎布置，使推力中心靠近飞机质心，否则悬停和向平飞转换时会非常麻烦。
-VTOL RCN\nReaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	垂直起降反作用控制喷口\n反作用控制喷口用于在悬停时控制飞机；较大的垂直起降喷管提供离地的主要推力，这些小喷口则帮助您避免坠毁。
-VTOL Inlet\nLarge inlet that can suck in enough air for any jet engine. It works better when placed near the front where the air is less turbulent.	垂直起降进气口\n大型进气口，能为任何喷气发动机吸入足够空气，放在气流较平稳的前部效果更好。
-VTOL Slim Inlet\nInlets help suck air in so jet engines can breathe. Most engines will need at least two of these slim inlets.	垂直起降窄进气口\n进气口帮助吸入空气，让喷气发动机呼吸，多数发动机至少需要两个这种纤细进气口。
+VTOL Engine\nThis engine produces thrust which is channelled to VTOL Nozzles for vertical take-off and landing maneuvers.	VTOL 发动机\n该发动机产生的推力被输送至VTOL 喷管，用于VTOL 机动。
+VTOL Nozzle\nPowered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	VTOL 喷管\n由VTOL 发动机驱动，动力均匀分配到所有VTOL 喷管；请谨慎布置，使推力中心靠近飞机质心，否则悬停和向平飞转换时会非常麻烦。
+VTOL RCN\nReaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	VTOL 反作用控制喷口\n反作用控制喷口用于在悬停时控制飞机；较大的VTOL 喷管提供离地的主要推力，这些小喷口则帮助您避免坠毁。
+VTOL Inlet\nLarge inlet that can suck in enough air for any jet engine. It works better when placed near the front where the air is less turbulent.	VTOL 进气口\n大型进气口，能为任何喷气发动机吸入足够空气，放在气流较平稳的前部效果更好。
+VTOL Slim Inlet\nInlets help suck air in so jet engines can breathe. Most engines will need at least two of these slim inlets.	VTOL 窄进气口\n进气口帮助吸入空气，让喷气发动机呼吸，多数发动机至少需要两个这种纤细进气口。
 Fuel Tank\nGimme fuel, gimme fire, gimme that which I desire.	油箱\n给我燃油，给我火焰，给我所求之物。
 Exhaust\nA single exhaust pipe. Attach it to any engine and it emits whatever that engine is burning. Place several to build a set of headers or a collector ring — the engine splits its gas between all of them, so eight pipes each puff an eighth rather than eight times the smoke.	排气管\n单根排气管，接到任意发动机上即可排出其燃烧的废气；放置多根可组成排气管组或集气环，发动机会把废气分配到所有排气管，因此八根管子各排八分之一，而非八倍烟雾。
 Tiny Engine\nA small I2 engine, perfect for motorbikes or other small vehicles.	微型发动机\n小型双缸发动机，非常适合摩托车或其他小型载具。
@@ -71,7 +71,7 @@ Gearbox Offset\nTransfers rotational power through the powertrain. Use the gear 
 Gearbox Long\nTransfers rotational power through the powertrain. Use the gear ratio to trade torque for RPM and tune performance.	齿轮箱（加长）\n在动力总成中传递旋转动力，利用齿轮比在扭矩与转速间权衡，调校性能。
 Gearbox Large\nTransfers rotational power through the powertrain. Use the gear ratio to trade torque for RPM and tune performance.	齿轮箱（大型）\n在动力总成中传递旋转动力，利用齿轮比在扭矩与转速间权衡，调校性能。
 Right Angle Gearbox\nNever argue with a gearbox with a 90-degree angle. It's always right.	直角齿轮箱\n永远别和90度转角的齿轮箱争论，它总是对的。
-Transfer Case\nA specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	分动箱\n专用差速器，在前、后车桥间分配动力，可通过垂直起降滑杆实现前驱、后驱和四驱的动态切换。
+Transfer Case\nA specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	分动箱\n专用差速器，在前、后车桥间分配动力，可通过VTOL 滑杆实现前驱、后驱和四驱的动态切换。
 Differential\nOne drive shaft as an input and two drive shafts as output. It's like a fork in the road for a drive shaft.	差速器\n一根传动轴作输入、两根作输出，就像传动轴路上的岔口。
 Legacy Car Engine\nResizable Wheels can be linked to this engine for power. You can link a wheel to an engine by opening the Part Properties when a wheel is selected. The wheel must be somewhat close to the engine.	旧版汽车发动机\n可缩放机轮可连接到此发动机获取动力；选中机轮时打开部件属性即可将机轮连到发动机，机轮必须与发动机足够接近。
 Racing Wheel\nHigh performance on asphalt, but try not to touch grass with these.	竞速机轮\n在沥青路面性能卓越，但尽量别让它碰到草地。

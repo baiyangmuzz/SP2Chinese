@@ -227,8 +227,8 @@ slerpSpring	球面插值弹簧
 slerpDamper	球面插值阻尼
 leftHandTarget	左手目标
 rightHandTarget	右手目标
-bootA	靴 A
-bootB	靴 B
+bootA	防尘套 A
+bootB	防尘套 B
 sensitivity	灵敏度
 rim	轮辋
 end	末端

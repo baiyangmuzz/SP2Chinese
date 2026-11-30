@@ -54,6 +54,29 @@ internal static class Program
             return FormatRegression(t, dict);
         }
 
+        if (probe == "--sig")
+        {
+            if (args.Length < 4)
+            {
+                Console.WriteLine("usage: trtest <dict> --sig <manifest.json> <manifest.json.sig>");
+                return 2;
+            }
+            var data = File.ReadAllBytes(args[2]);
+            var sig = File.ReadAllText(args[3]);
+            var good = ManifestSignature.Verify(data, sig);
+            var tampered = (byte[])data.Clone();
+            tampered[tampered.Length / 2] ^= 0x20;
+            var bad = ManifestSignature.Verify(tampered, sig);
+            var empty = ManifestSignature.Verify(data, null);
+            Console.WriteLine("valid signature   : " + good);
+            Console.WriteLine("tampered rejected : " + (!bad));
+            Console.WriteLine("missing sig       : " + (!empty));
+            var ok = good && !bad && !empty;
+            Console.WriteLine(ok ? "RESULT: manifest signature OK"
+                                 : "RESULT: FAILED - manifest signature check broken");
+            return ok ? 0 : 1;
+        }
+
         if (probe == "--diag")
         {
             Diag(t);

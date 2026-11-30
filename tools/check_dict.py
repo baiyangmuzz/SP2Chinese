@@ -2,14 +2,15 @@
 """词库静态检查：供 CI 与本地贡献前使用。
 
 检查项（都不依赖游戏安装）：
-   1. dictionary_zh_cn.tsv 与 dict/ 批次可互相重建（复用 verify_dict 的逻辑）
+   1. dictionary_zh_cn.tsv 与 dict/ 批次可互相重建（解析/合并走 tools/dictlib.py）
    2. 每行恰好一个 TAB、value 非空、无「保留」哨兵
    3. {n} / {*} / [Binding] 占位符在 key 与 value 中一致
    4. do-not-translate.txt 里的条目：若作为独立 key 出现，必须是恒等行
    5. 批次间同 key 不同值必须显式裁决（不能直接靠文件名顺序静默覆盖）
-   6. maskable 检查：带 {n} 的 key 若不能被运行时 MaskNumbers/格式模板复现则告警
-   7. manifest.json 的 dictSha256/dictRows/files 哈希与仓库根字典一致
-   8. 统计口径：行数 / 唯一 key / 恒等行 / 译文行 / CJK 译文行
+   6. manifest.json 的 dictSha256/dictRows/files 哈希与仓库根字典一致
+   7. 统计口径：行数 / 唯一 key / 恒等行 / 译文行 / CJK 译文行
+
+格式模板能否命中由 CI 的 `trtest --format` 回归覆盖，这里不再重复实现一份判定。
 
 Usage:
     python tools/check_dict.py [--live <path>] [--dict-dir <path>] [--no-manifest]
@@ -20,10 +21,12 @@ import json
 import os
 import re
 import sys
-from collections import OrderedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import dictlib
+
 LIVE_DEFAULT = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 DICT_DIR_DEFAULT = os.path.join(ROOT, "dict")
 MANIFEST_DEFAULT = os.path.join(ROOT, "manifest.json")
@@ -31,8 +34,8 @@ MANIFEST_DEFAULT = os.path.join(ROOT, "manifest.json")
 ARG = re.compile(r"\{\d+(?:[^}]*)\}")
 WILDCARD = "{*}"
 BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\]")
-FORMAT_TOKEN = re.compile(r"\{(?:\d+(?:,-?\d+)?(?::[^}]*)?|[A-Za-z_][A-Za-z0-9_]*)\}")
-NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile):")
+INPUT_TAG_NAME = re.compile(r"\[([A-Za-z][A-Za-z0-9_]*):")
 
 
 def unescape(s):
@@ -53,37 +56,9 @@ def unescape(s):
     return "".join(out)
 
 
-def read_rows(path):
-    """[(key, value)] plus a list of (line_no, tab_count) for structural checks."""
-    rows = []
-    tab_counts = []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\r\n")
-            tab_counts.append((n, line.count("\t")))
-            i = line.find("\t")
-            if i > 0:
-                rows.append((line[:i], line[i + 1:]))
-    return rows, tab_counts
-
-
 def has_cjk(s):
     return any("\u2e80" <= c <= "\u9fff" or "\uf900" <= c <= "\ufaff"
                or "\uff00" <= c <= "\uffef" for c in s)
-
-
-def maskable(key):
-    """True when the key can be reached by Translator's fast MaskNumbers path or its
-    format-template fallback. Purely diagnostic: reports rows that need manual review."""
-    ms = list(FORMAT_TOKEN.finditer(key))
-    if not ms:
-        return True
-    fixed = FORMAT_TOKEN.sub("", key)
-    plain = not any(c.isdigit() for c in fixed) and all(
-        m.group(0) == "{%d}" % i for i, m in enumerate(ms))
-    # Non-plain rows are handled by the format-template regex fallback (verified by
-    # `dotnet test/bin/Release/trtest.dll <dict> --format` in CI).
-    return True
 
 
 def main():
@@ -96,28 +71,27 @@ def main():
         dict_dir = sys.argv[sys.argv.index("--dict-dir") + 1]
 
     problems = []
-    warnings = []
-    rows, tab_counts = read_rows(live_path)
+    rows, tab_counts = dictlib.read_tsv(live_path, strict=False)
     if not rows:
         problems.append("live dictionary is empty: " + live_path)
 
     # --- 1) batch merge rebuilds live, with explicit conflict detection ---
-    merged = OrderedDict()
+    merged = {}
     origin = {}
     conflicts = []
     for name in sorted(os.listdir(dict_dir)):
         if not name.endswith(".tsv"):
             continue
-        batch_rows, batch_tabs = read_rows(os.path.join(dict_dir, name))
+        batch_rows, batch_tabs = dictlib.read_tsv(os.path.join(dict_dir, name), strict=False)
         for n, c in batch_tabs:
-            if c > 1:
+            if c != 1:
                 problems.append("%s:%d has %d TABs (need exactly 1)" % (name, n, c))
         for k, v in batch_rows:
             if k in merged and merged[k] != v:
                 conflicts.append((k, origin[k], name))
             merged[k] = v
             origin.setdefault(k, name)
-    live_map = OrderedDict(rows)
+    live_map = dict(rows)
     if set(merged) != set(live_map):
         problems.append("batch/dict key sets differ: missing=%d extra=%d" % (
             len(set(live_map) - set(merged)), len(set(merged) - set(live_map))))
@@ -134,6 +108,7 @@ def main():
     bad_placeholder = []
     bad_wildcard = []
     bad_binding = []
+    bad_input_tag = []
     sentinel = []
     empty_value = 0
     identity = 0
@@ -159,8 +134,11 @@ def main():
         vt = sorted(BINDING.findall(uv))
         if kt != vt:
             bad_binding.append((k, v))
-        if not maskable(uk):
-            warnings.append("key needs format-template review: " + repr(k[:70]))
+        if INPUT_TAG.search(uk):
+            kn = sorted(INPUT_TAG_NAME.findall(uk))
+            vn = sorted(INPUT_TAG_NAME.findall(uv))
+            if kn != vn or uk.count("[") != uv.count("[") or uk.count("]") != uv.count("]"):
+                bad_input_tag.append((k, v))
     if empty_value:
         problems.append("%d row(s) have an empty value" % empty_value)
     if bad_placeholder:
@@ -172,6 +150,9 @@ def main():
     if bad_binding:
         problems.append("%d row(s) lost/added a [Binding] token, e.g. %r -> %r" % (
             len(bad_binding), bad_binding[0][0][:60], bad_binding[0][1][:60]))
+    if bad_input_tag:
+        problems.append("%d row(s) broke input-tag markup ([click:] / [keyboard:] / [mobile:] ...), e.g. %r -> %r" % (
+            len(bad_input_tag), bad_input_tag[0][0][:60], bad_input_tag[0][1][:60]))
     if sentinel:
         problems.append("%d row(s) still use the '保留' sentinel (should be identity rows), e.g. %r" % (
             len(sentinel), sentinel[0][:60]))
@@ -233,10 +214,6 @@ def main():
     print("identity rows : %d" % identity)
     print("CJK values    : %d" % cjk_value)
     print("batch keys    : %d" % len(merged))
-    if warnings:
-        print("warnings      : %d" % len(warnings))
-        for w in warnings[:5]:
-            print("  ! " + w)
     if problems:
         print("\nRESULT: FAILED")
         for p in problems:

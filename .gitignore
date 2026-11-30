@@ -55,3 +55,5 @@ SP2Chinese_v*_词库对照表.*
 _internal_docs/
 /_fav_preview*.png
 /_v16*.png
+# manifest 签名私钥：只保存在本机，绝不进仓库
+_keys/

@@ -20,6 +20,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import dictlib
+
 DICT_DIR = os.path.join(ROOT, "dict")
 # CI / 贡献者机器上没有作者的 D:\steam... 安装：优先用环境变量 SP2_DICT，
 # 否则用仓库根目录的 dictionary_zh_cn.tsv（它是打包时同步出来的权威副本）。
@@ -34,35 +37,14 @@ else:
 
 
 def read_rows(path):
-    """[(key, value)] in file order. Lines without a tab are comments/blank and are skipped."""
-    rows = []
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\r\n")
-            if not line.strip():
-                continue
-            if line.count("\t") != 1:
-                raise SystemExit("%s:%d has %d TABs (need exactly 1)"
-                                 % (path, n, line.count("\t")))
-            i = line.find("\t")
-            if i > 0:
-                rows.append((line[:i], line[i + 1:]))
-    return rows
+    """[(key, value)] in file order. Blank lines are skipped; malformed lines abort."""
+    return dictlib.read_tsv(path, strict=True)[0]
 
 
 def load_batches():
     """Returns (merged, origin, conflicts). A key defined twice with different values is a
     silent filename-order decision and must be reported, not swallowed."""
-    merged, origin, conflicts = {}, {}, []
-    for name in sorted(os.listdir(DICT_DIR)):
-        if not name.endswith(".tsv"):
-            continue
-        for k, v in read_rows(os.path.join(DICT_DIR, name)):
-            if k in merged and merged[k] != v:
-                conflicts.append((k, origin[k], name))
-            merged[k] = v
-            origin.setdefault(k, name)
-    return merged, origin, conflicts
+    return dictlib.merge_batches(DICT_DIR)
 
 
 def main():
@@ -87,8 +69,9 @@ def main():
     print("extra in dict  : %d" % len(extra))
     print("value mismatch : %d" % len(differ))
     print("batch conflicts: %d" % len(conflicts))
-    for k, a, b in conflicts[:5]:
+    for k, a, b, old_v, new_v in conflicts[:5]:
         print("  CONFLICT %r (%s -> %s)" % (k[:70], a, b))
+        print("           %r -> %r" % (old_v[:40], new_v[:40]))
 
     for label, keys in (("MISSING", missing), ("EXTRA", extra), ("DIFFER", differ)):
         for k in keys[:5]:

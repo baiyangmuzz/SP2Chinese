@@ -1,10 +1,10 @@
 # SimplePlanes 2 简体中文汉化
 
-**English:** Full Simplified Chinese localization for [SimplePlanes 2](https://store.steampowered.com/app/2840470/) — runtime text replacement via BepInEx/Harmony, 10,469 dictionary rows (8,757 translated + 1,712 deliberately kept in English), dynamic CJK font atlas that fixes tofu boxes in chat and UI, a single-file one-click installer (auto game detection, SHA256 verification, one-click rollback, self-update), and in-game dictionary auto-updates. The game has no i18n framework; all strings are replaced at runtime.
+**English:** Full Simplified Chinese localization for [SimplePlanes 2](https://store.steampowered.com/app/2840470/) — runtime text replacement via BepInEx/Harmony, 10,470 dictionary rows (8,752 translated + 1,718 deliberately kept in English), dynamic CJK font atlas that fixes tofu boxes in chat and UI, a single-file one-click installer (auto game detection, SHA256 verification, one-click rollback, self-update), and in-game dictionary auto-updates. The game has no i18n framework; all strings are replaced at runtime.
 
 [SimplePlanes 2](https://store.steampowered.com/app/2840470/) 的社区汉化补丁。
 
-**中文：** 为 SimplePlanes 2 提供完整的简体中文汉化——通过 BepInEx/Harmony 在运行时替换文本，共 10469 条词条（其中 8757 条译文、1712 条刻意保留英文），动态生成中文字体图集（修复聊天与界面的方块字）；单文件一键安装器：自动找游戏目录、SHA256 校验、一键回滚、自动更新，支持游戏内词库热更新。游戏本身没有 i18n 框架，所有文本均在运行时替换。
+**中文：** 为 SimplePlanes 2 提供完整的简体中文汉化——通过 BepInEx/Harmony 在运行时替换文本，共 10470 条词条（其中 8752 条译文、1718 条刻意保留英文），动态生成中文字体图集（修复聊天与界面的方块字）；单文件一键安装器：自动找游戏目录、SHA256 校验、一键回滚、自动更新，支持游戏内词库热更新。游戏本身没有 i18n 框架，所有文本均在运行时替换。
 
 游戏官方只提供英语界面（Steam 商店页的语言表里简体中文标注为「不支持」），
 且游戏内没有 i18n 框架，所有文本硬编码在资源 XML 与 DLL 里。因此这个项目不做
@@ -12,8 +12,8 @@
 
 | 项 | 值 |
 |---|---|
-| 词库条目 | 10469（TSV 行数；每行 key 唯一，无重复；含 1712 条刻意保留英文的恒等行） |
-| 插件版本 | 1.7.5 |
+| 词库条目 | 10470（TSV 行数；每行 key 唯一，无重复；含 1718 条刻意保留英文的恒等行） |
+| 插件版本 | 1.8.0 |
 | 作者 | 白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)） |
 | 交流群 | QQ 1128992783 |
 | 下载 | [Releases 最新版](https://github.com/baiyangmuzz/SP2Chinese/releases/latest) |
@@ -94,7 +94,11 @@ SP2Chinese-Setup-v<版本>.exe --selftest C:\selftest.log
 
 分三种，由 `manifest.json` 里的字段区分。
 
-**词库更新**：插件启动 15 秒后请求 `manifest.json` ，比对本地字典的 SHA256 与
+`manifest.json` 旁边有 detached 签名 `manifest.json.sig`（RSA-2048 / SHA-256，
+PKCS#1 v1.5）。游戏内插件、exe 安装器和脚本安装器都会先验签再使用清单；签名无效时
+拒绝更新，继续用本地词库。公钥内置在程序里，私钥只保存在发布机器上，不进仓库。
+
+**词库更新**：插件加载后立即请求 `manifest.json` ，比对本地字典的 SHA256 与
 manifest 里的 `dictVersion` 。不一致时下载新字典、校验 SHA256、原子替换并热重载，
 不需要重装或重启。旧字典保留为 `.bak-auto` ，安装失败会自动回滚。
 
@@ -106,12 +110,14 @@ manifest 里的 `dictVersion` 。不一致时下载新字典、校验 SHA256、�
 「校验内存、却从可替换的临时文件安装」的窗口；下载地址限制为 https 且属于项目分发域名，
 并有 8 MB 大小上限。期望哈希缺失时直接拒绝安装（fail-closed）。
 
-下载地址为 `raw.githubusercontent.com`，失败后尝试 jsDelivr 镜像；manifest 从多个
-可信源取用并要求内容一致，始终校验 TLS 证书，不使用第三方代理站。网络类失败
-会在稍后自动重试（最多 3 次）。断网或校验失败时继续使用本地词库，不阻塞游戏。
+清单按 Gitee → GitHub → jsDelivr 顺序逐个尝试，每个源都验签，签名通过即采纳；
+单个源被劫持也无法伪造清单。词库地址为 `raw.githubusercontent.com`，失败后尝试
+jsDelivr 镜像。始终校验 TLS 证书，不使用第三方代理站。网络类失败会在稍后自动重试
+（最多 3 次）。断网或校验失败时继续使用本地词库，不阻塞游戏。
 
-**插件更新**：manifest 的 `modVersion` 高于本地版本时，只在日志里提示到 Releases
-或群里下载完整包，不自动替换 DLL。
+**插件更新**：manifest 的 `modVersion` 高于本地版本时，游戏原生「新闻」面板顶部会显示
+汉化更新提示，新闻按钮同时出现未读提醒；日志里也会同步提示。上次检查到的新版本会缓存
+在插件目录，启动时先显示，后台并行检查多个源刷新结果。安装器本体不会在后台静默替换 DLL。
 
 **安装器自更新**：manifest 的 `setup` 段记录了安装器自己的 `version / sha256 /
 size / urlGitee / url`。点「检查更新」发现新版后会出现「立即更新」按钮，流程是下载、
@@ -199,6 +205,18 @@ python tools/check_dict.py --no-manifest
 - `TMP_Text.set_text` 、 `SetText(string)` 、 `SetText(string, bool)` 、 `SetText(StringBuilder)`
 - `TMPro.TextMeshProUGUI.Awake` 、 `TMPro.TextMeshPro.Awake`
 - `UnityEngine.EventSystems.UIBehaviour.Awake` （对应旧版 uGUI `Text` ）
+- `Jundroo.Juicy.Widgets.TextWidget.Text` 的 getter（1.7.4 起）
+
+最后一项解决的是「显示文本被当成数据用」的问题。游戏有几处逻辑直接读
+`TextWidget.Text` 判断状态：「绑定输入」对话框用 `== "Remove"` 区分移除还是替换，
+贴纸分类用按钮文字匹配 `textureItem.Category`，可折叠分区用 header 文字当展开状态的
+字典键。汉化改了显示文字，这些比较就全部落空，表现为按钮点击无反应、分类列表空白。
+
+逐个修改调用点只能跟着游戏版本跑，所以改为从源头分离：getter 返回 `TextWidget`
+自己保存的原始字符串 `_text`，游戏逻辑看到英文，玩家看到的仍是 TMP 钩子翻译后的中文。
+`_text` 为空时（例如只有 prefab 序列化文本、从未调用过 setter）回退到原实现，不改变行为。
+
+因此 1.7.4 起贴纸分类名可以正常翻译，不再需要列入禁译清单。
 
 补丁逐个类挂载，单个补丁失败不影响其余部分。 `loaded-build.txt` 会记录挂载结果
 （格式为 `版本<TAB>时间<TAB>identifiers=N<TAB>patches=N/M` ，例如 `patches=8/8` ）。
@@ -229,9 +247,15 @@ manifest.json            文件哈希与版本信息
 dotnet build -c Release
 python tools/verify_dict.py
 python tools/check_dict.py
-python dist/build_dist.py          # 会同步重建根字典、payload、stage、zip、manifest
-python tools/check_dist.py         # 发布前核对产物与 manifest 完全一致
+python dist/build_dist.py          # 同步重建根字典、payload、stage、zip、manifest
+python dist/build_setup.py         # 编译 exe、跑内置自测、写 setup 段并给 manifest 签名
+python tools/check_dist.py         # 发布前核对产物、版本、公钥与 manifest 完全一致
 ```
+
+`build_setup.py` 会强制使用本机 `_keys/manifest_private.pem` 签名（可用
+`SP2_SIGN_KEY` 指定其他位置）；没有私钥时构建会中止，只有显式设置
+`SP2_SKIP_SIGN=1` 才跳过签名。`SP2_OUT_SUFFIX` 只用于本地测试包：它不会写发布
+manifest，也不会签名。
 
 `build_dist.py` 强制使用 `bin/Release/SP2Chinese.dll`，并由 `dict/` 批次重建根字典，
 再把同一份字典与 manifest 写入 payload / stage / zip / dist / 仓库根，保证七处同源。

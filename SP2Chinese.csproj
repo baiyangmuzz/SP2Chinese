@@ -32,6 +32,8 @@
     <Compile Include="src\Translator.cs" />
     <Compile Include="src\CommonChars.cs" />
     <Compile Include="src\Identifiers.cs" />
+    <Compile Include="src\ManifestSignature.cs" />
+    <Compile Include="src\NewsNotice.cs" />
     <Compile Include="src\DictionaryUpdater.cs" />
   </ItemGroup>
 
@@ -69,6 +71,14 @@
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>$(GameDir)\SimplePlanes 2_Data\Managed\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(GameDir)\SimplePlanes 2_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(GameDir)\SimplePlanes 2_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.TextMeshPro">

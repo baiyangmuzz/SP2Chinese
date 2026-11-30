@@ -323,6 +323,10 @@ function Show-GuiInstaller {
     $script:GuiLog = $log
     $script:GuiForm = $form
 
+    # 安装仍在 UI 线程执行（WinForms 的 FolderBrowserDialog 需要 STA），
+    # 但等游戏退出、curl 下载这些长等待会泵一下消息循环，窗口不会显示「未响应」。
+    $script:PumpUi = { [System.Windows.Forms.Application]::DoEvents() }
+
     # 按钮事件：直接在 UI 线程同步执行（安装过程几秒内完成，且 WinForms
     # 的 FolderBrowserDialog 需要 STA 线程，UI 线程正好是 STA）。
     $script:GuiButtons['Install'].Add_Click({

@@ -160,12 +160,12 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 <main>
 <div class="w hero">
   <h1>SimplePlanes 2 简体中文汉化</h1>
-  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面。游戏运行时替换界面、聊天和载具说明文本，词库共 10,469 条。免费、开源，一个安装器即可完成。</p>
+  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面。游戏运行时替换界面、聊天和载具说明文本，词库共 10,470 条。免费、开源，一个安装器即可完成。</p>
   <div class="cta">
-    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.7.5/SP2Chinese-Setup-v1.7.5.exe" download="SP2Chinese-Setup-v1.7.5.exe">下载安装器 v1.7.5</a>
+    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">下载安装器 v1.8.0</a>
     <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">从 GitHub 下载</a>
   </div>
-  <p class="meta">Windows 10 / 11 · 1.21 MB · 更新于 2026-11-28</p>
+  <p class="meta">Windows 10 / 11 · 1.22 MB · 更新于 2026-11-29</p>
 
   <div class="frame">
     <div class="bar"><i></i><i></i><i></i><span>SP2Chinese 安装器</span></div>
@@ -173,10 +173,10 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
   </div>
 
   <div class="stats">
-    <div><b>10,469</b><span>词库条目</span></div>
-    <div><b>8,757</b><span>已翻译</span></div>
-    <div><b>1,712</b><span>保留英文</span></div>
-    <div><b>1.21 MB</b><span>安装包大小</span></div>
+    <div><b>10,470</b><span>词库条目</span></div>
+    <div><b>8,752</b><span>已翻译</span></div>
+    <div><b>1,718</b><span>保留英文</span></div>
+    <div><b>1.22 MB</b><span>安装包大小</span></div>
   </div>
 </div>
 
@@ -201,7 +201,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
     <p class="sub">安装前请先退出游戏。</p>
     <div class="cols">
       <ol class="steps">
-        <li><b>下载安装器。</b>在下方下载 <code>SP2Chinese-Setup-v1.7.5.exe</code>。Release 页面里不要选 Source code，那是源码包。</li>
+        <li><b>下载安装器。</b>在下方下载 <code>SP2Chinese-Setup-v1.8.0.exe</code>。Release 页面里不要选 Source code，那是源码包。</li>
         <li><b>运行并授权。</b>双击运行，在管理员授权提示中选「是」。</li>
         <li><b>开始安装。</b>点「开始安装」，显示「安装完成」后即可进入游戏。</li>
         <li><b>需要卸载时</b>再次运行安装器，点「卸载汉化」。</li>
@@ -223,8 +223,8 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
       <table>
         <thead><tr><th>渠道</th><th>文件</th><th>大小</th><th></th></tr></thead>
         <tbody>
-          <tr><td>Gitee（国内直连）</td><td><code>SP2Chinese-Setup-v1.7.5.exe</code></td><td>1.21 MB</td><td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.7.5/SP2Chinese-Setup-v1.7.5.exe" download="SP2Chinese-Setup-v1.7.5.exe">下载</a></td></tr>
-          <tr><td>GitHub</td><td>Releases 页面</td><td>1.21 MB</td><td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往</a></td></tr>
+          <tr><td>Gitee（国内直连）</td><td><code>SP2Chinese-Setup-v1.8.0.exe</code></td><td>1.22 MB</td><td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">下载</a></td></tr>
+          <tr><td>GitHub</td><td>Releases 页面</td><td>1.22 MB</td><td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -236,6 +236,14 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
   <div class="w">
     <h2>更新日志</h2>
     <div class="rel">
+      <h3>v1.8.0<small>2026-11-29</small></h3>
+      <ul>
+        <li>更新提示改到游戏原生「新闻」面板，带未读提醒，不再弹窗；启动先显示上次检查结果，后台并行刷新。</li>
+        <li>修复教程里的输入标记：<code>[click:]</code>、<code>[clicking:]</code>、<code>[keyboard:]</code> 等是引擎占位标记，之前被译成中文导致无法识别，现已恢复英文原文。</li>
+        <li>全场景兜底扫描间隔 5 秒改为 15 秒；漏译日志改为攒批写入，减少主线程开销。</li>
+        <li>修正 <code>TreeCollatorData</code> 拼写，统一 orb 译法为「光球」。</li>
+        <li>词库 10,470 条（8,752 译文，1,718 保留英文）。</li>
+      </ul>
       <h3>v1.7.5<small>2026-11-28</small></h3>
       <ul>
         <li>安装器自更新优先走 Gitee：检查更新和下载都先取 Gitee，GitHub 只做兜底。</li>

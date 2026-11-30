@@ -1,7 +1,10 @@
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Windows;
 
 namespace SP2Chinese.Setup
@@ -20,6 +23,57 @@ namespace SP2Chinese.Setup
             try { SetProcessDPIAware(); } catch { }
         }
 
+        private static bool IsElevated()
+        {
+            try
+            {
+                using (var identity = WindowsIdentity.GetCurrent())
+                    return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }
+        }
+
+        /// <summary>以管理员权限重启自己；用户取消 UAC 时返回 false。</summary>
+        private static bool RelaunchElevated(string[] args)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = Process.GetCurrentProcess().MainModule.FileName,
+                    Arguments = JoinArguments(args),
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory
+                };
+                Process.Start(psi);
+                return true;
+            }
+            catch (Win32Exception)
+            {
+                return false;   // 用户拒绝 UAC，安静退出
+            }
+            catch (Exception ex)
+            {
+                ShowFatal(ex);
+                return false;
+            }
+        }
+
+        private static string JoinArguments(string[] args)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var a in args)
+            {
+                if (sb.Length > 0) sb.Append(' ');
+                if (a.IndexOf(' ') >= 0 || a.IndexOf('\t') >= 0)
+                    sb.Append('"').Append(a.Replace("\"", "\\\"")).Append('"');
+                else
+                    sb.Append(a);
+            }
+            return sb.ToString();
+        }
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -28,7 +82,13 @@ namespace SP2Chinese.Setup
             // 自测模式：不显示界面，直接跑一遍安装核心逻辑。
             // 用于 CI / 打包后自动验证「exe 里的 payload 与安装代码真的能用」，
             // 而不只是「能编译、能开窗」。
-            if (args.Length >= 2 && args[0] == "--selftest")
+            bool selfTest = args.Length >= 2 && args[0] == "--selftest";
+
+            // 清单是 asInvoker：安装/更新需要管理员，安装器自己提权；
+            // --selftest 只写临时目录，普通权限即可（否则 CI 无法自动跑）。
+            if (!selfTest && !IsElevated() && !RelaunchElevated(args)) return 1;
+
+            if (selfTest)
                 return SelfTest.Run(args[1]);
 
             // 自替换：由「新 exe」启动，等旧进程退出后覆盖旧 exe 并重启。

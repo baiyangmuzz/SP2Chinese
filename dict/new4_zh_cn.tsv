@@ -8,7 +8,7 @@
 \n<color=#6AAFE6><b><size=115%>Multiplayer</size></b></color>	\n<color=#6AAFE6><b><size=115%>多人游戏</size></b></color>
 \n•<indent=5%>Updated the player list in multiplayer to show steam avatar images. Clicking on an image opens the steam overlay browser to that player's Steam profile</indent>	\n•<indent=5%>更新了多人游戏玩家列表，现可显示 Steam 头像；点击头像会打开 Steam 悬浮浏览器并跳转到该玩家的 Steam 个人资料</indent>
 \n•<indent=5%>Added a ban list flyout accessible from the server's multiplayer settings flyout where the server can view the list of banned and temp-banned steam players and unban them if desired.</indent>	\n•<indent=5%>在服务器的多人游戏设置浮出面板中新增封禁列表页，服主可查看被永久封禁和临时封禁的 Steam 玩家并按需解封。</indent>
-\n•<indent=5%>Chat blocks now persist across game sessions.</indent>	\n•<indent=5%>聊天记录块现在会跨游戏会话保留。</indent>
+\n•<indent=5%>Chat blocks now persist across game sessions.</indent>	\n•<indent=5%>聊天屏蔽设置现在会跨游戏会话保留。</indent>
 \n•<indent=5%>Fixed players getting permanently stuck in a multiplayer level, unable to exit.</indent>	\n•<indent=5%>修复了玩家永久卡在多人游戏关卡中无法退出的问题。</indent>
 \n•<indent=5%>Fixed newlines not displaying correctly on labels when downloading another player's craft.</indent>	\n•<indent=5%>修复了下载其他玩家的载具时标签上换行符无法正确显示的问题。</indent>
 \n•<indent=5%>Fixed the dev console opening when pressing the backtick key in chat.</indent>	\n•<indent=5%>修复了在聊天时按反引号键会打开开发者控制台的问题。</indent>
@@ -52,6 +52,6 @@
 \n<color=#6AAFE6><b><size=115%>Misc</size></b></color>	\n<color=#6AAFE6><b><size=115%>其他</size></b></color>
 \n•<indent=5%>Fix screen turning black after a resolution change on macOS</indent>	\n•<indent=5%>修复了 macOS 上更改分辨率后屏幕变黑的问题</indent>
 \n•<indent=5%>Added an auto feather option to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了自动顺桨选项。</indent>
-\n•<indent=5%>Added PitchAngle (degrees), Thrust (N), Torque (Nm), and RPM output variables to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了俯仰角（度）、推力（牛）、扭矩（牛·米）和 RPM 输出变量。</indent>
+\n•<indent=5%>Added PitchAngle (degrees), Thrust (N), Torque (Nm), and RPM output variables to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了桨距角（度）、推力（牛）、扭矩（牛·米）和 RPM 输出变量。</indent>
 \n•<indent=5%>Added a `minExtensionForWheelPhysics` to Gear Legs so you can choose when wheel physics turns off during retraction. Default value is 0.4</indent>	\n•<indent=5%>为起落架支柱添加了 `minExtensionForWheelPhysics`，可选择收轮过程中机轮物理在何时关闭，默认值为 0.4</indent>
 \nYou can view these release notes in your browser <color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">here</link></color>.	\n您可以在浏览器中<color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">此处</link></color>查看这些更新说明。

@@ -47,3 +47,48 @@ jobs:
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --bench
       - name: manifest 解析回归（dictBuild 为 JSON 数字，必须被正确读出）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
+      - name: manifest 签名回归（有效签名通过 / 篡改与缺失被拒绝）
+        run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --sig manifest.json manifest.json.sig
+
+  installer:
+    name: 安装器编译 / PowerShell 语法与验签
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: 编译 WPF 安装器（resources 缺失时仅做编译检查）
+        run: dotnet build dist/setup/SP2Chinese.Setup.csproj -c Release --nologo
+      - name: PowerShell 语法解析（Windows PowerShell 5.1）
+        shell: powershell
+        run: |
+          $bad = 0
+          foreach ($f in @('dist/install.ps1', 'dist/Gui.ps1')) {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $f).Path, [ref]$null, [ref]$errors)
+            if ($errors.Count) {
+              $errors | ForEach-Object {
+                Write-Host ("{0}:{1} {2}" -f $f, $_.Extent.StartLineNumber, $_.Message)
+              }
+              $bad = 1
+            }
+          }
+          if ($bad) { exit 1 }
+          Write-Host 'PowerShell syntax OK'
+      - name: PS 安装器公钥验签（真实 manifest + .sig）
+        shell: powershell
+        run: |
+          $ps = Get-Content dist/install.ps1 -Raw -Encoding UTF8
+          $m = [regex]::Match($ps, "\`$script:ManifestPublicKeyXml\s*=\s*'([^']+)'")
+          if (-not $m.Success) { throw 'ManifestPublicKeyXml not found' }
+          $rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider
+          $rsa.PersistKeyInCsp = $false
+          $rsa.FromXmlString($m.Groups[1].Value)
+          $data = [IO.File]::ReadAllBytes((Resolve-Path manifest.json).Path)
+          $sig = [Convert]::FromBase64String((Get-Content manifest.json.sig -Raw).Trim())
+          if (-not $rsa.VerifyData($data, [System.Security.Cryptography.CryptoConfig]::MapNameToOID('SHA256'), $sig)) {
+            throw 'manifest signature invalid'
+          }
+          Write-Host 'PS signature OK'

@@ -30,8 +30,8 @@
     <Copyright>Copyright © 2026 白杨木 (baiyangmuzz)</Copyright>
     <RepositoryUrl>https://github.com/baiyangmuzz/SP2Chinese</RepositoryUrl>
 
-    <Version>1.7.5</Version>
-    <FileVersion>1.7.5.0</FileVersion>
+    <Version>1.8.0</Version>
+    <FileVersion>1.8.0.0</FileVersion>
     <AssemblyTitle>SimplePlanes 2 简体中文汉化安装程序</AssemblyTitle>
   </PropertyGroup>
 
@@ -46,6 +46,7 @@
     <Compile Include="src\Program.cs" />
     <Compile Include="src\GameLocator.cs" />
     <Compile Include="src\Manifest.cs" />
+    <Compile Include="src\ManifestSignature.cs" />
     <Compile Include="src\Payload.cs" />
     <Compile Include="src\Installer.cs" />
     <Compile Include="src\Updater.cs" />
@@ -74,11 +75,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="resources\payload.zip">
+    <!-- resources/ 由 build_setup.py 生成且被 gitignore 排除；Condition 让没有资源的
+         CI 也能只做编译检查（产出的 exe 不可分发，正式包必须由 build_setup.py 生成）。 -->
+    <EmbeddedResource Include="resources\payload.zip" Condition="Exists('resources\payload.zip')">
       <LogicalName>SP2Chinese.Setup.payload.zip</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="resources\manifest.json">
+    <EmbeddedResource Include="resources\manifest.json" Condition="Exists('resources\manifest.json')">
       <LogicalName>SP2Chinese.Setup.manifest.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="resources\manifest.json.sig" Condition="Exists('resources\manifest.json.sig')">
+      <LogicalName>SP2Chinese.Setup.manifest.json.sig</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

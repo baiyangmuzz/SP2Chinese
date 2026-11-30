@@ -1,3 +1,9 @@
 # 词库以字节为单位发布，插件按 manifest 里的 SHA256 校验下载结果，
 # 禁止 Git 做换行转换，否则 raw 文件哈希会和 manifest 对不上。
 *.tsv -text
+
+# manifest 与 detached 签名都按原始字节校验（RSA 签名对换行敏感），
+# 检出时必须保持 LF，不能跟着 core.autocrlf 变成 CRLF。
+manifest.json -text
+manifest.json.sig -text
+dist/manifest.json -text
