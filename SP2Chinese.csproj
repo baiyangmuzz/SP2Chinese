@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <Compile Include="src\Plugin.cs" />
+    <Compile Include="src\FontLoader.cs" />
+    <Compile Include="src\TextHooks.cs" />
     <Compile Include="src\Translator.cs" />
     <Compile Include="src\CommonChars.cs" />
     <Compile Include="src\Identifiers.cs" />

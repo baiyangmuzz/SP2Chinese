@@ -44,6 +44,10 @@
     <SolidColorBrush x:Key="DangerBorderBrush" Color="#FF5B2D2D" />
     <SolidColorBrush x:Key="DangerHoverBgBrush" Color="#FF2A1A1C" />
     <SolidColorBrush x:Key="SecondaryHoverBgBrush" Color="{StaticResource CardColor}" />
+    <SolidColorBrush x:Key="TitleBtnHoverBgBrush" Color="#FF242429" />
+    <SolidColorBrush x:Key="ListSelectedBgBrush" Color="#FF2C3D55" />
+    <SolidColorBrush x:Key="ListHoverBgBrush" Color="#FF262B35" />
+    <SolidColorBrush x:Key="MiniHoverBgBrush" Color="#FF27272C" />
 
     <!-- 窗口投影：放在独立容器 Border 上，与画圆角的 Border 分离 -->
     <DropShadowEffect x:Key="WindowShadow"
@@ -155,6 +159,35 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource BorderBrush2}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 轻量内联小按钮：用于切换游戏目录、复制日志等辅助动作 -->
+    <Style x:Key="MiniActionButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource MiniHoverBgBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource DimBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

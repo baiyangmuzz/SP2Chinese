@@ -3,32 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SimplePlanes 2 简体中文汉化</title>
+<title>SimplePlanes 2 简体中文汉化 · 正在跳转</title>
 <meta http-equiv="refresh" content="0; url=https://sp2chinese-10j3b3qz.maozi.io/">
 <link rel="canonical" href="https://sp2chinese-10j3b3qz.maozi.io/">
 <meta name="robots" content="noindex">
 <style>
+  :root {
+    --bg: #f6f8fc;
+    --sf: #ffffff;
+    --ink: #0f1b2d;
+    --mut: #51607a;
+    --line: #dfe6f0;
+    --ac: #1463e6;
+    --acx: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b111d;
+      --sf: #121a2a;
+      --ink: #ebf1fa;
+      --mut: #9aa8c0;
+      --line: #223047;
+      --ac: #4d8dff;
+      --acx: #06142e;
+    }
+  }
+  * { box-sizing: border-box; }
   html, body {
     margin: 0;
     height: 100%;
-    background: #0d1117;
-    color: #c9d1d9;
-    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 24px;
   }
-  .box { text-align: center; padding: 24px; }
-  h1 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
-  p { font-size: 14px; margin: 0; color: #8b949e; }
-  a { color: #58a6ff; text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  .box {
+    text-align: center;
+    padding: 32px 28px;
+    background: var(--sf);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    max-width: 380px;
+    width: 100%;
+  }
+  .spin {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    border: 2.5px solid var(--line);
+    border-top-color: var(--ac);
+    animation: r .8s linear infinite;
+  }
+  @keyframes r { to { transform: rotate(360deg); } }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+  p { font-size: 14px; margin: 0 0 18px; color: var(--mut); }
+  a.btn {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 8px;
+    background: var(--ac);
+    color: var(--acx);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  a.btn:hover { opacity: .92; }
 </style>
 </head>
 <body>
 <div class="box">
+  <div class="spin" aria-hidden="true"></div>
   <h1>SimplePlanes 2 简体中文汉化</h1>
-  <p>正在跳转到项目主页，如未自动跳转请点击 <a href="https://sp2chinese-10j3b3qz.maozi.io/">这里</a></p>
+  <p>正在前往项目主页，如果浏览器没有自动跳转，请点击下方按钮。</p>
+  <a class="btn" href="https://sp2chinese-10j3b3qz.maozi.io/">立即前往主页</a>
 </div>
 </body>
 </html>

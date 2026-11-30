@@ -41,50 +41,76 @@
                 </Grid.RowDefinitions>
 
                 <!-- ══ Header ══
-                     拖动由窗口根容器 RootGrid 统一处理（手动捕获鼠标） -->
-                <Grid x:Name="HeaderGrid" Grid.Row="0" Margin="24,20,24,20"
-                      Background="Transparent">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                     底部统一画 1px 横分隔线，左右两栏自然对齐；拖动由 RootGrid 处理 -->
+                <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1"
+                        Background="Transparent">
+                    <Grid x:Name="HeaderGrid" Margin="24,18,20,18" Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="SimplePlanes 2 简体中文汉化"
-                                   Foreground="{StaticResource TextBrush}"
-                                   FontFamily="{StaticResource UiFont}"
-                                   FontSize="18" FontWeight="SemiBold" />
-                        <Border x:Name="VersionBadgeBox"
-                                Background="{StaticResource CardBrush}"
-                                BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
-                                CornerRadius="6" Padding="8,4" Margin="12,0,0,0"
-                                VerticalAlignment="Center">
-                            <TextBlock x:Name="VersionBadge" Text="v1.6.3"
-                                       Foreground="{StaticResource MutedBrush}"
-                                       FontFamily="{StaticResource UiFont}" FontSize="12" />
-                        </Border>
-                    </StackPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="SimplePlanes 2 简体中文汉化"
+                                       Foreground="{StaticResource TextBrush}"
+                                       FontFamily="{StaticResource UiFont}"
+                                       FontSize="18" FontWeight="SemiBold" />
+                            <Border x:Name="VersionBadgeBox"
+                                    Background="{StaticResource CardBrush}"
+                                    BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
+                                    CornerRadius="6" Padding="8,4" Margin="12,0,0,0"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="VersionBadge" Text="v1.8.0"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           FontFamily="{StaticResource UiFont}" FontSize="12" />
+                            </Border>
+                        </StackPanel>
 
-                    <Button x:Name="CloseButton" Grid.Column="1"
-                            Width="30" Height="30" VerticalAlignment="Center" Cursor="Hand"
-                            ToolTip="关闭">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="bd" Background="Transparent" CornerRadius="6">
-                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets"
-                                               FontSize="12" Foreground="{StaticResource DimBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="bd" Property="Background" Value="#FF2A1A1C" />
-                                        <Setter Property="Foreground" Value="{StaticResource ErrBrush}" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-                </Grid>
+                        <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
+                            <Button x:Name="MinButton"
+                                    Width="30" Height="30" Margin="0,0,4,0"
+                                    Foreground="{StaticResource DimBrush}"
+                                    Cursor="Hand" ToolTip="最小化">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                                            <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="11" Foreground="{TemplateBinding Foreground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{StaticResource TitleBtnHoverBgBrush}" />
+                                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button x:Name="CloseButton"
+                                    Width="30" Height="30"
+                                    Foreground="{StaticResource DimBrush}"
+                                    Cursor="Hand" ToolTip="关闭">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="12" Foreground="{TemplateBinding Foreground}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{StaticResource DangerHoverBgBrush}" />
+                                                <Setter Property="Foreground" Value="{StaticResource ErrBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
                 <!-- ══ 主体：左面板 + 右日志 ══ -->
                 <Grid Grid.Row="1">
@@ -94,8 +120,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- ── 左侧：状态与操作 ── -->
-                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto"
-                                  BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,1,1,0">
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,20,24,20">
                             <TextBlock Text="当前状态" Style="{StaticResource SectionTitle}" />
 
@@ -120,16 +145,27 @@
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
-                                    <!-- 游戏目录 -->
+                                    <!-- 游戏目录 + 手动切换按钮 -->
                                     <Border Grid.Row="1" Background="{StaticResource LogBrush}"
-                                            CornerRadius="6" Padding="8,6"
+                                            CornerRadius="6" Padding="8,4,4,4"
                                             BorderBrush="{StaticResource BorderBrush2}"
                                             BorderThickness="1" Margin="0,0,0,14">
-                                        <TextBlock x:Name="PathText" Text=""
-                                                   Foreground="{StaticResource MutedBrush}"
-                                                   FontFamily="{StaticResource MonoFont}" FontSize="12"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="PathText" Grid.Column="0" Text=""
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                            <Button x:Name="BrowseButton" Grid.Column="1"
+                                                    Style="{StaticResource MiniActionButton}"
+                                                    Content="更改" Margin="6,0,0,0"
+                                                    ToolTip="手动选择 SimplePlanes 2 游戏目录" />
+                                        </Grid>
                                     </Border>
 
                                     <!-- 进度条 -->
@@ -217,9 +253,9 @@
                          右下角必须自己圆：窗口的 ClipToBounds 只裁矩形，
                          日志背景若直伸到窗口圆角处，方角会戳出圆角外 -->
                     <Border Grid.Column="1" Background="{StaticResource LogBrush}"
-                            BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1,1,0,0"
+                            BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1,0,0,0"
                             CornerRadius="0,0,12,0">
-                        <Grid Margin="24,20,20,20">
+                        <Grid Margin="24,18,20,20">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
@@ -229,13 +265,20 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="控制台日志 (Console Output)"
                                            Foreground="{StaticResource DimBrush}"
-                                           FontFamily="{StaticResource MonoFont}" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="UTF-8"
+                                           FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <Button x:Name="CopyLogButton" Grid.Column="1"
+                                        Style="{StaticResource MiniActionButton}"
+                                        Content="复制日志" Margin="0,0,10,0"
+                                        ToolTip="复制全部日志用于问题反馈" />
+                                <TextBlock Grid.Column="2" Text="UTF-8"
                                            Foreground="{StaticResource DimBrush}"
-                                           FontFamily="{StaticResource MonoFont}" FontSize="12" />
+                                           FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                           VerticalAlignment="Center" />
                             </Grid>
 
                             <ScrollViewer x:Name="LogScroll" Grid.Row="1"

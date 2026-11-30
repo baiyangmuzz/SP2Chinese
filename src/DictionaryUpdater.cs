@@ -55,10 +55,21 @@ namespace SP2Chinese
 
         internal static volatile string LastStatus;
 
-        /// <summary>线上有更新的插件版本时非空；游戏内「汉化更新」按钮据此显示。</summary>
+        /// <summary>线上有更新的插件版本时非空；游戏内新闻面板与启动提示框据此显示。</summary>
         internal static volatile string RemoteModVersion;
 
         private static int _started;
+
+        // 复用单一 HttpClient，每次请求用独立 CancellationTokenSource 控制超时，避免频繁开关句柄。
+        private static readonly HttpClient SharedHttp = CreateSharedClient();
+
+        private static HttpClient CreateSharedClient()
+        {
+            var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+            // GitHub raw 需要 UA，否则可能被拒
+            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SP2Chinese-Updater");
+            return http;
+        }
 
         // 允许的最大下载体积（当前词典约 795 KB；给未来增长留足余量，同时挡住超大文件 DoS）。
         private const int MaxDictionaryBytes = 8 * 1024 * 1024;
@@ -250,46 +261,54 @@ namespace SP2Chinese
 
         private static string FetchManifest()
         {
-            // manifest 与签名逐个源并行请求：最快的验签通过就采纳，整体耗时约等于最慢的
-            // 单个请求（4 秒），而不是 4 个源依次超时。失败时继续用缓存/本地词库。
+            // manifest 与签名逐个源并行请求：最快的验签通过就采纳并立即取消其余源，
+            // 整体耗时约等于最快的可用源，失败时继续用缓存/本地词库。
             _manifestError = "manifest 获取失败，使用本地词库";
-            var pending = new List<Task<ManifestFetch>>();
+            using (var winnerCts = new CancellationTokenSource())
+            {
+                var ct = winnerCts.Token;
+                var pending = new List<Task<ManifestFetch>>(ManifestUrls.Length);
 
-            // Gitee 优先：先单独给它 700ms，验签通过就直接采纳；
-            // 超时/失败再并行拉其余源，不拖慢整体。
-            var gitee = Task.Run(() => FetchOneManifest(ManifestUrls[0]));
-            pending.Add(gitee);
-            if (Task.WaitAny(new Task[] { gitee }, 700) == 0)
-            {
-                ManifestFetch giteeResult = gitee.GetAwaiter().GetResult();
-                if (!string.IsNullOrEmpty(giteeResult.Text)) return giteeResult.Text;
-            }
-            for (var i = 1; i < ManifestUrls.Length; i++)
-            {
-                var url = ManifestUrls[i];
-                pending.Add(Task.Run(() => FetchOneManifest(url)));
-            }
-            var sawManifest = false;
-            while (pending.Count > 0)
-            {
-                var done = Task.WhenAny(pending).GetAwaiter().GetResult();
-                pending.Remove(done);
-                ManifestFetch result = done.GetAwaiter().GetResult();
-                if (result.SawManifest) sawManifest = true;
-                if (!string.IsNullOrEmpty(result.Text)) return result.Text;
-            }
+                // Gitee 优先：先单独给它 700ms，验签通过就直接采纳；
+                // 超时/失败再并行拉其余源，不拖慢整体。
+                var gitee = Task.Run(() => FetchOneManifest(ManifestUrls[0], ct));
+                pending.Add(gitee);
+                if (Task.WaitAny(new Task[] { gitee }, 700) == 0)
+                {
+                    ManifestFetch giteeResult = gitee.GetAwaiter().GetResult();
+                    if (!string.IsNullOrEmpty(giteeResult.Text)) return giteeResult.Text;
+                }
+                for (var i = 1; i < ManifestUrls.Length; i++)
+                {
+                    var url = ManifestUrls[i];
+                    pending.Add(Task.Run(() => FetchOneManifest(url, ct)));
+                }
+                var sawManifest = false;
+                while (pending.Count > 0)
+                {
+                    var done = Task.WhenAny(pending).GetAwaiter().GetResult();
+                    pending.Remove(done);
+                    ManifestFetch result = done.GetAwaiter().GetResult();
+                    if (result.SawManifest) sawManifest = true;
+                    if (!string.IsNullOrEmpty(result.Text))
+                    {
+                        winnerCts.Cancel();
+                        return result.Text;
+                    }
+                }
 
-            if (sawManifest) _manifestError = "manifest 签名校验失败，已拒绝更新";
-            return null;
+                if (sawManifest) _manifestError = "manifest 签名校验失败，已拒绝更新";
+                return null;
+            }
         }
 
-        private static ManifestFetch FetchOneManifest(string url)
+        private static ManifestFetch FetchOneManifest(string url, CancellationToken parentToken)
         {
             var result = new ManifestFetch();
             try
             {
-                var bodyTask = Task.Run(() => FetchBytes(url, 4));
-                var sigTask = Task.Run(() => Fetch(url + ".sig", 4));
+                var bodyTask = Task.Run(() => FetchBytes(url, 4, parentToken));
+                var sigTask = Task.Run(() => Fetch(url + ".sig", 4, parentToken));
                 Task.WaitAll(bodyTask, sigTask);
                 var bytes = bodyTask.Result;
                 if (bytes == null || bytes.Length == 0) return result;
@@ -314,13 +333,19 @@ namespace SP2Chinese
             return data;
         }
 
-        private static string Fetch(string url, int timeoutSeconds)
+        private static string Fetch(string url, int timeoutSeconds, CancellationToken parentToken = default)
         {
             try
             {
-                using (var http = NewClient(timeoutSeconds))
+                using (var cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken))
                 {
-                    return http.GetStringAsync(url).GetAwaiter().GetResult();
+                    cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+                    using (var resp = SharedHttp.GetAsync(url, HttpCompletionOption.ResponseContentRead, cts.Token)
+                                                .GetAwaiter().GetResult())
+                    {
+                        resp.EnsureSuccessStatusCode();
+                        return resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    }
                 }
             }
             catch
@@ -329,29 +354,33 @@ namespace SP2Chinese
             }
         }
 
-        private static byte[] FetchBytes(string url, int timeoutSeconds = 20)
+        private static byte[] FetchBytes(string url, int timeoutSeconds = 20, CancellationToken parentToken = default)
         {
             try
             {
-                using (var http = NewClient(timeoutSeconds))
-                using (var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead)
-                                         .GetAwaiter().GetResult())
+                using (var cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken))
                 {
-                    resp.EnsureSuccessStatusCode();
-                    // Content-Length 能在读完响应体之前就拒绝明显超大的文件。
-                    var declared = resp.Content.Headers.ContentLength;
-                    if (declared.HasValue && declared.Value > MaxDictionaryBytes) return null;
-                    using (var stream = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
-                    using (var ms = new MemoryStream())
+                    cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+                    using (var resp = SharedHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token)
+                                                .GetAwaiter().GetResult())
                     {
-                        var buf = new byte[64 * 1024];
-                        int n;
-                        while ((n = stream.Read(buf, 0, buf.Length)) > 0)
+                        resp.EnsureSuccessStatusCode();
+                        // Content-Length 能在读完响应体之前就拒绝明显超大的文件。
+                        var declared = resp.Content.Headers.ContentLength;
+                        if (declared.HasValue && declared.Value > MaxDictionaryBytes) return null;
+                        using (var stream = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
+                        using (var ms = new MemoryStream())
                         {
-                            if (ms.Length + n > MaxDictionaryBytes) return null;
-                            ms.Write(buf, 0, n);
+                            var buf = new byte[64 * 1024];
+                            int n;
+                            while ((n = stream.Read(buf, 0, buf.Length)) > 0)
+                            {
+                                cts.Token.ThrowIfCancellationRequested();
+                                if (ms.Length + n > MaxDictionaryBytes) return null;
+                                ms.Write(buf, 0, n);
+                            }
+                            return ms.ToArray();
                         }
-                        return ms.ToArray();
                     }
                 }
             }
@@ -379,15 +408,6 @@ namespace SP2Chinese
                    host.EndsWith(".jsdelivr.net", StringComparison.Ordinal) ||
                    host == "cdn.jsdelivr.net" ||
                    host == "fastly.jsdelivr.net";
-        }
-
-        private static HttpClient NewClient(int timeoutSeconds)
-        {
-            var http = new HttpClient();
-            http.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
-            // GitHub raw 需要 UA，否则可能被拒
-            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SP2Chinese-Updater");
-            return http;
         }
 
         private static bool IsNewer(string remote, string local)
@@ -490,7 +510,7 @@ namespace SP2Chinese
             }
         }
 
-        private static string Sha256OfBytes(byte[] data)
+        internal static string Sha256OfBytes(byte[] data)
         {
             using (var sha = SHA256.Create())
                 return Hex(sha.ComputeHash(data));

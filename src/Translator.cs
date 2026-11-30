@@ -33,7 +33,9 @@ namespace SP2Chinese
 
         private static readonly Regex Tag = new Regex("<[^>]*>", RegexOptions.Compiled);
         private static readonly Regex Number = new Regex("-?\\d+(?:\\.\\d+)?", RegexOptions.Compiled);
-        private static readonly Regex NameOf = new Regex("^<\\s*/?\\s*([a-zA-Z0-9]+)");
+        private static readonly Regex NameOf = new Regex("^<\\s*/?\\s*([a-zA-Z0-9]+)", RegexOptions.Compiled);
+        private static readonly char[] Digits = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+        private static readonly string[] WildcardSep = { Wildcard };
 
         // "[SaveAircraft]" is a binding reference, not display text: the game swaps it for the
         // real key combo ("Ctrl + S") before the string reaches the screen. So the rendered
@@ -216,7 +218,7 @@ namespace SP2Chinese
                     // Segment templates: fixed text separated by {*} holes.
                     if (key.IndexOf(Wildcard, StringComparison.Ordinal) >= 0)
                     {
-                        var segs = key.Split(new[] { Wildcard }, StringSplitOptions.None);
+                        var segs = key.Split(WildcardSep, StringSplitOptions.None);
                         if (segs.Length >= 2)
                         {
                             var seg = new SegmentEntry { Parts = segs, Value = val };
@@ -317,7 +319,7 @@ namespace SP2Chinese
             if (key == val) return;   // identity rows are deliberately not translated
 
             var fixedText = FormatToken.Replace(key, "");
-            var plain = fixedText.IndexOfAny(new[] { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' }) < 0;
+            var plain = fixedText.IndexOfAny(Digits) < 0;
             for (var i = 0; i < keyMatches.Count && plain; i++)
                 if (keyMatches[i].Value != "{" + i.ToString(CultureInfo.InvariantCulture) + "}")
                     plain = false;
@@ -494,17 +496,28 @@ namespace SP2Chinese
         /// 这些都不该再走一遍匹配流水线，更不该被记进 untranslated.txt —— 否则
         /// 每次 Scan/Awake 回写都会把译文当成「漏译」刷进日志，淹没真实缺口。
         /// </summary>
-        private static bool ContainsCjk(string s)
+        internal static bool ContainsCjk(string s)
         {
+            if (string.IsNullOrEmpty(s)) return false;
             for (var i = 0; i < s.Length; i++)
-            {
-                var c = s[i];
-                if (c >= '\u2e80' && c <= '\u9fff') return true;
-                if (c >= '\uf900' && c <= '\ufaff') return true;
-                if (c >= '\uff00' && c <= '\uffef') return true;
-                if (c >= '\u3000' && c <= '\u303f') return true;
-            }
+                if (IsCjkChar(s[i])) return true;
             return false;
+        }
+
+        internal static bool ContainsCjk(StringBuilder sb)
+        {
+            if (sb == null) return false;
+            for (var i = 0; i < sb.Length; i++)
+                if (IsCjkChar(sb[i])) return true;
+            return false;
+        }
+
+        private static bool IsCjkChar(char c)
+        {
+            return (c >= '\u2e80' && c <= '\u9fff') ||
+                   (c >= '\uf900' && c <= '\ufaff') ||
+                   (c >= '\uff00' && c <= '\uffef') ||
+                   (c >= '\u3000' && c <= '\u303f');
         }
 
         public string Apply(string text)

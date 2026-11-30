@@ -53,6 +53,9 @@ namespace SP2Chinese.Setup
             RollbackButton.Click += (s, e) => DoRollback();
             UninstallButton.Click += async (s, e) => await DoUninstallAsync();
             SelfUpdateButton.Click += async (s, e) => await DoSelfUpdateAsync();
+            BrowseButton.Click += (s, e) => { if (!_busy) ChooseGameDirManually(); };
+            CopyLogButton.Click += (s, e) => CopyConsoleLog();
+            MinButton.Click += (s, e) => WindowState = WindowState.Minimized;
             CloseButton.Click += (s, e) => { if (!_busy) Close(); };
 
             // 无边框窗口：Header 拖动 + 双击最大化由 XAML 的
@@ -611,17 +614,18 @@ namespace SP2Chinese.Setup
             }
 
             StatusText.Text = text;
-            Color c;
+            string key;
             switch (tone)
             {
-                case "Ok": c = (Color)ColorConverter.ConvertFromString("#10B981"); break;
-                case "Warn": c = (Color)ColorConverter.ConvertFromString("#E6B44E"); break;
-                case "Err": c = (Color)ColorConverter.ConvertFromString("#EF4444"); break;
-                case "Accent": c = (Color)ColorConverter.ConvertFromString("#3B82F6"); break;
-                default: c = (Color)ColorConverter.ConvertFromString("#A1A1AA"); break;
+                case "Ok": key = "OkBrush"; break;
+                case "Warn": key = "WarnBrush"; break;
+                case "Err": key = "ErrBrush"; break;
+                case "Accent": key = "AccentBrush"; break;
+                default: key = "MutedBrush"; break;
             }
-            StatusText.Foreground = new SolidColorBrush(c);
-            StatusDot.Fill = new SolidColorBrush(c);
+            var brush = TryFindResource(key) as Brush ?? Brushes.Gray;
+            StatusText.Foreground = brush;
+            StatusDot.Fill = brush;
         }
 
         /// <summary>
@@ -641,7 +645,7 @@ namespace SP2Chinese.Setup
             _progress = Math.Max(0, Math.Min(100, percent));
 
             double total = ProgressTrack.ActualWidth;
-            if (total <= 0) total = 620;   // 布局尚未完成时的兜底
+            if (total <= 0) total = 300;   // 布局尚未完成时的兜底（匹配左侧卡片内宽）
             double target = _progress / 100.0 * total;
 
             double from = ProgressFill.Width;
@@ -721,6 +725,7 @@ namespace SP2Chinese.Setup
             UpdateButton.IsEnabled = !busy;
             RollbackButton.IsEnabled = !busy;
             UninstallButton.IsEnabled = !busy;
+            BrowseButton.IsEnabled = !busy;
             CloseButton.IsEnabled = !busy;
             Cursor = busy ? Cursors.AppStarting : Cursors.Arrow;
             // 只控制可用性，不改按钮文字：
@@ -812,6 +817,28 @@ namespace SP2Chinese.Setup
 
         private void RepoLink_OnClick(object sender, MouseButtonEventArgs e) { OpenRepo(); }
         private void QqLink_OnClick(object sender, MouseButtonEventArgs e) { CopyQqGroup(); }
+
+        private void CopyConsoleLog()
+        {
+            string text = LogText.Text ?? "";
+            if (string.IsNullOrWhiteSpace(text)) return;
+            try
+            {
+                Clipboard.SetText(text);
+                CopyLogButton.Content = "已复制";
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+                timer.Tick += (s, e) =>
+                {
+                    timer.Stop();
+                    CopyLogButton.Content = "复制日志";
+                };
+                timer.Start();
+            }
+            catch (Exception ex)
+            {
+                AppendLog("复制日志失败：" + ex.Message);
+            }
+        }
 
         /// <summary>复制群号到剪贴板，给一个轻量反馈而不是弹框打断。</summary>
         private void CopyQqGroup()
