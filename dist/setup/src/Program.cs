@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using System.Text;
 using System.Windows;
 
 namespace SP2Chinese.Setup
@@ -16,6 +17,39 @@ namespace SP2Chinese.Setup
 
         [DllImport("shcore.dll", SetLastError = true)]
         private static extern int SetProcessDpiAwareness(int value);
+
+        private const int SW_RESTORE = 9;
+        private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindowAsync(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern void SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
+
+        [DllImport("user32.dll")]
+        private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
 
         private static void EnableDpiAwareness()
         {
@@ -74,6 +108,128 @@ namespace SP2Chinese.Setup
             return sb.ToString();
         }
 
+        private static bool IsInstallerProcess(int pid)
+        {
+            try
+            {
+                using (var process = Process.GetProcessById(pid))
+                {
+                    if ((process.ProcessName ?? "").IndexOf(
+                            "SP2Chinese", StringComparison.OrdinalIgnoreCase) >= 0)
+                        return true;
+                    try
+                    {
+                        string file = process.MainModule.FileName;
+                        if (!string.IsNullOrEmpty(file) && file.IndexOf(
+                                "SP2Chinese", StringComparison.OrdinalIgnoreCase) >= 0)
+                            return true;
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool HasOtherInstallerProcess()
+        {
+            int currentPid = Process.GetCurrentProcess().Id;
+            try
+            {
+                foreach (var process in Process.GetProcesses())
+                {
+                    try
+                    {
+                        if (process.Id != currentPid && IsInstallerProcess(process.Id))
+                            return true;
+                    }
+                    finally { process.Dispose(); }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static IntPtr FindExistingInstallerWindow()
+        {
+            IntPtr found = IntPtr.Zero;
+            int currentPid = Process.GetCurrentProcess().Id;
+            EnumWindows((hWnd, lParam) =>
+            {
+                if (!IsWindowVisible(hWnd)) return true;
+                var title = new StringBuilder(512);
+                if (GetWindowText(hWnd, title, title.Capacity) <= 0) return true;
+                if (title.ToString().IndexOf("SimplePlanes 2", StringComparison.OrdinalIgnoreCase) < 0)
+                    return true;
+                uint pid;
+                GetWindowThreadProcessId(hWnd, out pid);
+                if (pid == 0 || pid == currentPid) return true;
+                if (!IsInstallerProcess((int)pid)) return true;
+                found = hWnd;
+                return false;
+            }, IntPtr.Zero);
+            return found;
+        }
+
+        private static void ActivateWindow(IntPtr hWnd)
+        {
+            ShowWindowAsync(hWnd, SW_RESTORE);
+            uint targetThread = GetWindowThreadProcessId(hWnd, out _);
+            uint currentThread = GetCurrentThreadId();
+            bool attached = false;
+            try
+            {
+                if (targetThread != 0 && targetThread != currentThread)
+                    attached = AttachThreadInput(currentThread, targetThread, true);
+            }
+            catch { }
+            try
+            {
+                SetForegroundWindow(hWnd);
+                BringWindowToTop(hWnd);
+                SwitchToThisWindow(hWnd, true);
+            }
+            finally
+            {
+                if (attached)
+                {
+                    try { AttachThreadInput(currentThread, targetThread, false); }
+                    catch { }
+                }
+            }
+        }
+
+        /// <summary>已有实例可能还在 UAC/初始化阶段，等它的窗口出现再切过去。</summary>
+        private static bool TryActivateExistingWindow(int timeoutMs)
+        {
+            var watch = Stopwatch.StartNew();
+            do
+            {
+                IntPtr hWnd = FindExistingInstallerWindow();
+                if (hWnd != IntPtr.Zero)
+                {
+                    ActivateWindow(hWnd);
+                    LogInstance("activated existing window " + hWnd);
+                    return true;
+                }
+                System.Threading.Thread.Sleep(200);
+            } while (watch.ElapsedMilliseconds < timeoutMs);
+            LogInstance("no existing window after " + timeoutMs + " ms");
+            return false;
+        }
+
+        private static void LogInstance(string message)
+        {
+            try
+            {
+                File.AppendAllText(Path.Combine(Path.GetTempPath(), "sp2-single-instance.log"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+                    + " pid=" + Process.GetCurrentProcess().Id + " " + message
+                    + Environment.NewLine);
+            }
+            catch { }
+        }
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -110,24 +266,54 @@ namespace SP2Chinese.Setup
             bool createdNew;
             using (var mutex = new System.Threading.Mutex(true, MutexName, out createdNew))
             {
+                bool ownsMutex = createdNew;
                 if (!createdNew)
                 {
-                    MessageBox.Show(
-                        "安装器已经在运行了。\n\n请切到那个窗口继续操作；如果找不到，"
-                        + "在任务栏里找一下「SimplePlanes 2 汉化」。",
-                        "SimplePlanes 2 汉化", MessageBoxButton.OK, MessageBoxImage.Information);
-                    return 0;
+                    // 前一个实例可能刚释放、也可能是崩溃后留下的 abandoned mutex。
+                    // 只有确实还被人持有，才算「已在运行」。
+                    try { ownsMutex = mutex.WaitOne(0); }
+                    catch (System.Threading.AbandonedMutexException) { ownsMutex = true; }
+                    bool otherInstaller = HasOtherInstallerProcess();
+                    LogInstance("existing mutex, owned=" + ownsMutex
+                        + ", otherInstaller=" + otherInstaller);
+
+                    if (!ownsMutex)
+                    {
+                        // 锁存在但找不到实际安装器进程：可能是别的 Windows 会话/别的程序
+                        // 占用了同名对象，不能因此把本会话的首次启动挡死。
+                        if (!otherInstaller)
+                        {
+                            LogInstance("mutex held but no installer process; continuing");
+                            return RunGui();
+                        }
+
+                        // 旧实例可能还在 UAC 或初始化，窗口尚未创建；等它出现后切过去，
+                        // 不要立即弹一个「已经在运行」的死路提示。
+                        if (TryActivateExistingWindow(10000)) return 0;
+
+                        MessageBox.Show(
+                            "另一个安装器正在启动或运行，但窗口暂时没有出现。\n\n"
+                            + "请稍等几秒再从任务栏打开；如果一直找不到，"
+                            + "请在任务管理器结束「SP2Chinese-Setup」后重试。",
+                            "SimplePlanes 2 简体中文汉化",
+                            MessageBoxButton.OK, MessageBoxImage.Information);
+                        return 0;
+                    }
+                    LogInstance("acquired released/abandoned mutex");
                 }
                 try { return RunGui(); }
-                finally { try { mutex.ReleaseMutex(); } catch { } }
+                finally { if (ownsMutex) try { mutex.ReleaseMutex(); } catch { } }
             }
         }
 
         /// <summary>渲染宣传图时隐藏版本徽标（--no-version），避免截图随版本过时。</summary>
         internal static bool HideVersionBadge;
 
-        /// <summary>互斥体名字。加 Global\ 前缀以便跨会话也能拦住。</summary>
-        private const string MutexName = "Global\\SP2Chinese.Setup.Instance";
+        /// <summary>
+        /// 只拦当前 Windows 会话：跨会话的旧进程/旧锁无法把窗口切出来，
+        /// 却会让本会话首次启动误报「已经在运行」。
+        /// </summary>
+        private const string MutexName = "Local\\SP2Chinese.Setup.Instance";
 
         private static int RunGui()
         {
