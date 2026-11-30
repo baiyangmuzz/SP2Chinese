@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimplePlanes 2 简体中文汉化 · SP2Chinese</title>
 <meta name="description" content="SimplePlanes 2 社区简体中文汉化。10,470 条词库，单文件安装器，数字签名校验、自动回滚、游戏内热更新。免费开源。">
-<meta name="theme-color" content="#0c1320">
+<meta name="theme-color" content="#111112">
 <!-- 图标按尺寸分别指定：
      16/32 用单字「2」（三字母在 16px 下必然糊），48+ 用完整 SP2 设计。
      不要写 sizes="any"，那会让浏览器期待 SVG 而跳过 ICO。 -->
@@ -22,301 +22,271 @@
 (function(){
   try{
     var s=localStorage.getItem("sp2zh-theme");
-    if(s==="dark"||s==="light"){document.documentElement.setAttribute("data-theme",s)}
+    if(s==="light"||s==="dark"){document.documentElement.setAttribute("data-theme",s)}
   }catch(e){}
 })();
 </script>
 <style>
+/* 与安装器 Theme.xaml 保持同一套中性灰三层色系，默认暗色与 App 界面自然衔接 */
 :root{
-  --bg:#f6f8fc;--bg-top:rgba(246,248,252,.82);--sf:#ffffff;--sf2:#f0f4fa;
-  --ink:#0f1b2d;--mut:#51607a;--dim:#7b8aa3;--line:#dfe6f0;--line2:#c7d3e6;
-  --ac:#1463e6;--ac-h:#0e52c4;--acx:#fff;--soft:#e9f1fe;--code:#edf2f9;
-  --ok:#0f9d6c;--ok-soft:#e6f7f1;--warn:#b8750b;--warn-soft:#fef6e6;
-  --glow:radial-gradient(60% 45% at 50% 0%,rgba(20,99,230,.10) 0%,rgba(20,99,230,0) 75%);
-  --sh:0 18px 44px -24px rgba(15,27,45,.28);
-  --sh-sm:0 6px 20px -12px rgba(15,27,45,.18);
+  --bg:#111112;
+  --sf:#161618;
+  --card:#1c1c1f;
+  --line:#2a2a2d;
+  --line2:#3f3f46;
+  --ink:#f4f4f5;
+  --mut:#a1a1aa;
+  --dim:#71717a;
+  --ac:#3b82f6;
+  --ac-h:#2563eb;
+  --ok:#10b981;
+  --link:#8fb8e8;
+  --top-bg:rgba(17,17,18,.88);
+  --sh:0 24px 54px -20px rgba(0,0,0,.75);
 }
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0b111d;--bg-top:rgba(11,17,29,.82);--sf:#121a2a;--sf2:#172236;
-    --ink:#ebf1fa;--mut:#9aa8c0;--dim:#6f7f9b;--line:#223047;--line2:#314463;
-    --ac:#4d8dff;--ac-h:#6ba0ff;--acx:#06142e;--soft:rgba(77,141,255,.14);--code:#182336;
-    --ok:#34d399;--ok-soft:rgba(52,211,153,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.13);
-    --glow:radial-gradient(60% 45% at 50% 0%,rgba(77,141,255,.16) 0%,rgba(77,141,255,0) 75%);
-    --sh:0 24px 56px -24px rgba(0,0,0,.72);
-    --sh-sm:0 8px 24px -12px rgba(0,0,0,.45);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0b111d;--bg-top:rgba(11,17,29,.82);--sf:#121a2a;--sf2:#172236;
-  --ink:#ebf1fa;--mut:#9aa8c0;--dim:#6f7f9b;--line:#223047;--line2:#314463;
-  --ac:#4d8dff;--ac-h:#6ba0ff;--acx:#06142e;--soft:rgba(77,141,255,.14);--code:#182336;
-  --ok:#34d399;--ok-soft:rgba(52,211,153,.13);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.13);
-  --glow:radial-gradient(60% 45% at 50% 0%,rgba(77,141,255,.16) 0%,rgba(77,141,255,0) 75%);
-  --sh:0 24px 56px -24px rgba(0,0,0,.72);
-  --sh-sm:0 8px 24px -12px rgba(0,0,0,.45);
+:root[data-theme="light"]{
+  --bg:#fafafa;
+  --sf:#ffffff;
+  --card:#f4f4f5;
+  --line:#e4e4e7;
+  --line2:#d4d4d8;
+  --ink:#18181b;
+  --mut:#52525b;
+  --dim:#71717a;
+  --ac:#2563eb;
+  --ac-h:#1d4ed8;
+  --ok:#059669;
+  --link:#2563eb;
+  --top-bg:rgba(250,250,250,.90);
+  --sh:0 18px 44px -22px rgba(24,24,27,.18);
 }
 
 *{box-sizing:border-box}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-html{scroll-padding-top:76px}
+html{scroll-padding-top:72px}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Hiragino Sans GB",sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15.5px/1.75 "Microsoft YaHei UI",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif;
   -webkit-font-smoothing:antialiased;
-  background-image:var(--glow);background-repeat:no-repeat;
 }
-a{color:var(--ac);text-decoration:none;transition:color .16s ease}
+a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
-.w{max-width:1060px;margin:0 auto;padding:0 24px}
-code{background:var(--code);padding:2px 7px;border-radius:5px;font:13px Consolas,"SF Mono",Menlo,monospace;word-break:break-all;border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+.w{max-width:1000px;margin:0 auto;padding:0 24px}
+code{
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:1px 6px;
+  border-radius:5px;
+  font:12.5px Consolas,"SF Mono",Menlo,monospace;
+  color:var(--ink);
+  word-break:break-all;
+}
 h1,h2,h3,h4{margin:0;line-height:1.3}
 p{margin:0}
 
 /* ── 顶栏 ── */
 .top{
   position:sticky;top:0;z-index:20;
-  background:var(--bg-top);
-  backdrop-filter:saturate(180%) blur(12px);
-  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  background:var(--top-bg);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
 }
-.top .w{display:flex;align-items:center;gap:24px;height:62px}
-.brand{font-weight:750;color:var(--ink);font-size:17px;display:flex;align-items:center;gap:10px;letter-spacing:-.2px;flex:none}
+.top .w{display:flex;align-items:center;gap:24px;height:56px}
+.brand{
+  font-weight:600;color:var(--ink);font-size:15.5px;
+  display:flex;align-items:center;gap:9px;flex:none;
+}
 .brand:hover{text-decoration:none}
-.brand img{width:24px;height:24px;border-radius:6px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.top nav{display:flex;gap:6px;flex:1;font-size:14px}
-.top nav a{color:var(--mut);padding:6px 11px;border-radius:7px;transition:color .15s,background .15s}
-.top nav a:hover{color:var(--ink);background:var(--sf2);text-decoration:none}
+.brand img{width:20px;height:20px;border-radius:5px;display:block}
+.ver-badge{
+  font:12px/1 Consolas,"SF Mono",monospace;
+  color:var(--mut);background:var(--card);border:1px solid var(--line);
+  padding:4px 8px;border-radius:6px;
+}
+.top nav{display:flex;gap:20px;flex:1;font-size:14px}
+.top nav a{color:var(--mut)}
+.top nav a:hover{color:var(--ink);text-decoration:none}
 .top-act{display:flex;align-items:center;gap:8px;flex:none}
-.icon-btn{
-  width:36px;height:36px;border-radius:8px;border:1px solid var(--line);
-  background:var(--sf);color:var(--mut);display:inline-flex;align-items:center;justify-content:center;
-  cursor:pointer;padding:0;transition:border-color .16s,color .16s,background .16s;
+.tbtn{
+  height:32px;padding:0 10px;border-radius:6px;
+  border:1px solid var(--line);background:transparent;color:var(--mut);
+  font:13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
 }
-.icon-btn:hover{border-color:var(--line2);color:var(--ink);background:var(--sf2)}
-.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tbtn:hover{background:var(--card);border-color:var(--line2);color:var(--ink);text-decoration:none}
 
-/* 移动端快捷导航栏 */
-.mnav{display:none;border-top:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mnav{display:none;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .mnav::-webkit-scrollbar{display:none}
-.mnav .w{display:flex;gap:6px;height:42px;align-items:center;padding-top:0;padding-bottom:0}
-.mnav a{font-size:13.5px;color:var(--mut);padding:4px 10px;border-radius:6px;white-space:nowrap}
-.mnav a:hover{color:var(--ink);background:var(--sf2);text-decoration:none}
+.mnav .w{display:flex;gap:16px;height:38px;align-items:center}
+.mnav a{font-size:13px;color:var(--mut);white-space:nowrap}
+.mnav a:hover{color:var(--ink);text-decoration:none}
 
-/* ── 按钮 ── */
+/* ── 按钮：与安装器 AccentButton / GhostButton 同款 ── */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  font:600 15px/1 inherit;padding:13px 22px;border-radius:9px;
-  background:var(--ac);color:var(--acx);border:1px solid var(--ac);
+  display:inline-flex;align-items:center;justify-content:center;
+  font:500 14.5px/1 inherit;padding:12px 20px;border-radius:8px;
+  background:var(--ac);color:#fff;border:1px solid var(--ac);
   cursor:pointer;font-family:inherit;white-space:nowrap;
-  transition:background .16s,border-color .16s,color .16s,transform .14s,box-shadow .16s;
+  transition:background .12s,border-color .12s,color .12s;
 }
-.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.btn:hover{text-decoration:none;background:var(--ac-h);border-color:var(--ac-h);transform:translateY(-1px);box-shadow:var(--sh-sm)}
-.btn:active{transform:translateY(0)}
-.btn.o{background:var(--sf);color:var(--ink);border-color:var(--line)}
-.btn.o:hover{background:var(--soft);border-color:var(--ac);color:var(--ac);box-shadow:none}
-.btn.s{padding:9px 15px;font-size:13.5px;border-radius:8px}
+.btn:hover{text-decoration:none;background:var(--ac-h);border-color:var(--ac-h)}
+.btn:active{transform:translateY(1px)}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.o:hover{background:var(--card);border-color:var(--mut);color:var(--ink)}
+.btn.s{padding:8px 14px;font-size:13.5px}
 
 /* ── 首屏 ── */
-.hero{padding:56px 0 52px}
-.pill{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:5px 12px 5px 9px;border-radius:999px;
-  background:var(--sf);border:1px solid var(--line);
-  font-size:13px;color:var(--mut);margin-bottom:18px;
-  box-shadow:0 2px 8px rgba(0,0,0,.04);
+.hero{padding:56px 0 48px}
+.hero h1{font-size:clamp(28px,3.8vw,40px);font-weight:700;letter-spacing:-.5px}
+.lead{margin-top:14px;font-size:16px;color:var(--mut);max-width:60ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.meta{
+  margin-top:14px;font:13px/1.6 Consolas,"SF Mono",Menlo,monospace;color:var(--dim);
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
 }
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 3px var(--ok-soft)}
-.pill b{color:var(--ink);font-weight:600}
-.hero h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.9px;line-height:1.18}
-.lead{margin-top:16px;font-size:17px;color:var(--mut);max-width:60ch;line-height:1.72}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.meta{margin-top:14px;font-size:13.5px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.meta span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
 
-/* 截图窗口框 */
-.frame{
-  margin-top:34px;border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  background:var(--sf);box-shadow:var(--sh);position:relative;
-  transition:border-color .2s,transform .2s;
+/* 安装器原生截图：本身已有窗口顶栏与圆角，不再套假浏览器框 */
+.shot{
+  margin-top:32px;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--sf);
+  box-shadow:var(--sh);
 }
-.frame:hover{border-color:var(--line2)}
-.bar{
-  display:flex;align-items:center;gap:7px;padding:11px 16px;
-  border-bottom:1px solid var(--line);background:var(--sf2);
-}
-.bar i{width:10px;height:10px;border-radius:50%;background:var(--line2);flex:none}
-.bar span{margin-left:8px;font-size:12.5px;color:var(--mut);font-family:Consolas,monospace;flex:1}
-.bar .zoom-hint{font-size:12px;color:var(--dim);font-family:inherit;flex:none}
 .shot-btn{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
-.frame img{display:block;width:100%;height:auto}
+.shot img{display:block;width:100%;height:auto}
+.shot-cap{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 14px;border-top:1px solid var(--line);background:var(--sf);
+  font-size:12.5px;color:var(--dim);
+}
+.shot-cap span:first-child{font-family:Consolas,"SF Mono",monospace}
 
 /* 数据条 */
 .stats{
-  display:grid;grid-template-columns:repeat(4,1fr);margin-top:28px;
-  border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sf);
+  display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sf);
 }
-.stats>div{padding:20px 22px;border-left:1px solid var(--line)}
+.stats>div{padding:18px 20px;border-left:1px solid var(--line)}
 .stats>div:first-child{border-left:0}
-.stats b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.stats .accent{color:var(--ac)}
-.stats span{font-size:13px;color:var(--mut);display:block;margin-top:2px}
-.cov{margin-top:12px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--dim)}
-.cov-bar{flex:1;height:6px;border-radius:999px;background:var(--sf2);overflow:hidden;border:1px solid var(--line)}
-.cov-fill{height:100%;width:83.6%;background:linear-gradient(90deg,var(--ac),var(--ok));border-radius:999px}
+.stats b{display:block;font-size:23px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px;color:var(--dim);display:block;margin-top:2px}
 
 /* ── 区块通用 ── */
-section{padding:64px 0;border-top:1px solid var(--line)}
-h2{font-size:24px;font-weight:750;letter-spacing:-.4px}
-.sub{margin-top:8px;color:var(--mut);max-width:64ch;font-size:15.5px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:20px;font-weight:600;letter-spacing:-.2px}
+.sub{margin-top:6px;color:var(--mut);font-size:14.5px;max-width:62ch}
 
-/* 特性卡片网格 */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
-.card{
-  background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:22px 22px 24px;
-  transition:border-color .18s,transform .18s,box-shadow .18s;
-}
-.card:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--sh-sm)}
-.card-ico{
-  width:38px;height:38px;border-radius:9px;background:var(--soft);color:var(--ac);
-  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
-}
-.card-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-.card h3{font-size:16px;margin-bottom:7px;font-weight:680}
-.card p{color:var(--mut);font-size:14.5px;line-height:1.68}
+/* 特性：克制无框网格，贴近软件文档气质 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px;margin-top:28px}
+.grid h3{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.grid p{color:var(--mut);font-size:14px;line-height:1.7}
 
-/* 安装：步骤 + 需求表 */
-.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:32px;align-items:start}
+/* 安装：步骤 + 环境信息卡 */
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:28px;align-items:start}
 ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
-ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 46px;font-size:15px;color:var(--mut)}
-ol.steps li:not(:last-child)::after{
-  content:"";position:absolute;left:14px;top:33px;bottom:4px;width:1px;background:var(--line);
-}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 38px;font-size:14.5px;color:var(--mut)}
 ol.steps li:last-child{padding-bottom:0}
 ol.steps li::before{
-  content:counter(s);position:absolute;left:0;top:1px;width:29px;height:29px;border-radius:50%;
-  background:var(--soft);color:var(--ac);border:1px solid var(--line);
-  font-weight:700;font-size:13.5px;text-align:center;line-height:27px;
+  content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:6px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);
+  font:600 12.5px/22px Consolas,"SF Mono",monospace;text-align:center;
 }
-ol.steps b{color:var(--ink);font-weight:650}
-.req-box{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:6px 20px}
+ol.steps b{color:var(--ink);font-weight:600}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:4px 18px}
 dl.req{margin:0}
-dl.req div{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+dl.req div{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 dl.req div:last-child{border-bottom:0}
-dl.req dt{width:72px;flex:none;color:var(--mut)}
+dl.req dt{width:68px;flex:none;color:var(--dim)}
 dl.req dd{margin:0;color:var(--ink)}
 
 /* 下载表 */
-.tw{overflow-x:auto;margin-top:28px;background:var(--sf);border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:560px}
-th{text-align:left;font-weight:500;font-size:12.5px;color:var(--dim);padding:13px 18px;border-bottom:1px solid var(--line);background:var(--sf2)}
-td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tw{overflow-x:auto;margin-top:24px;background:var(--sf);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:540px}
+th{
+  text-align:left;font-weight:500;font-size:12.5px;color:var(--dim);
+  padding:11px 16px;border-bottom:1px solid var(--line);background:var(--card);
+}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 td:last-child,th:last-child{text-align:right}
-.tag{
-  display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;
-  vertical-align:middle;margin-left:6px;line-height:1.4;
-}
-.tag.rec{background:var(--ok-soft);color:var(--ok)}
-.tag.new{background:var(--soft);color:var(--ac)}
-.tag.sec{background:var(--warn-soft);color:var(--warn)}
+.note-tag{font-size:12px;color:var(--ok);margin-left:8px}
 .hash-bar{
-  margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
-  padding:12px 16px;border-radius:10px;background:var(--sf);border:1px solid var(--line);
-  font-size:13.5px;color:var(--mut);
+  margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:8px;background:var(--sf);border:1px solid var(--line);
+  font-size:13px;color:var(--dim);
 }
-.hash-bar code{font-size:12.5px;flex:1;min-width:220px}
-.copy-mini{
-  font:500 12.5px/1 inherit;padding:6px 11px;border-radius:6px;
-  border:1px solid var(--line);background:var(--sf2);color:var(--ink);
-  cursor:pointer;font-family:inherit;transition:border-color .15s,color .15s,background .15s;
-}
-.copy-mini:hover{border-color:var(--ac);color:var(--ac);background:var(--soft)}
-.fine{margin-top:14px;font-size:13.5px;color:var(--mut)}
+.hash-bar code{background:transparent;border:0;padding:0;color:var(--mut);flex:1;min-width:220px}
+.fine{margin-top:14px;font-size:13.5px;color:var(--dim)}
 
-/* 更新日志时间轴 */
-.rel{margin-top:30px;border-left:2px solid var(--line);padding-left:26px;display:flex;flex-direction:column;gap:28px}
-.rel-item{position:relative}
-.rel-item::before{
-  content:"";position:absolute;left:-32px;top:6px;width:10px;height:10px;border-radius:50%;
-  background:var(--sf);border:2px solid var(--line2);
-}
-.rel-item.latest::before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--soft)}
-.rel h3{font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.rel h3 small{font-size:13px;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
-.rel ul{margin:12px 0 0;padding-left:18px;color:var(--mut);font-size:14.5px}
-.rel li{margin:6px 0}
+/* 更新日志 */
+.rel{margin-top:24px;border-left:1px solid var(--line2);padding-left:22px;display:flex;flex-direction:column;gap:24px}
+.rel h3{font-size:16.5px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.rel h3 small{font:12.5px Consolas,"SF Mono",monospace;color:var(--dim)}
+.rel ul{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+.rel li{margin:5px 0}
 .rel li b{color:var(--ink);font-weight:600}
 
 /* FAQ */
-.faq{margin-top:28px;background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-details{border-bottom:1px solid var(--line);transition:background .15s}
-details:last-of-type{border-bottom:0}
-details[open]{background:var(--sf2)}
+.faq{margin-top:24px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
 summary{
-  cursor:pointer;list-style:none;padding:18px 46px 18px 20px;font-weight:600;
-  position:relative;font-size:15px;user-select:none;
+  cursor:pointer;list-style:none;padding:16px 32px 16px 0;font-weight:500;
+  position:relative;font-size:14.5px;color:var(--ink);user-select:none;
 }
 summary::-webkit-details-marker{display:none}
-summary:hover{color:var(--ac)}
+summary:hover{color:var(--link)}
 summary::after{
-  content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);
-  font-size:20px;font-weight:400;color:var(--mut);line-height:1;
+  content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  font-size:18px;font-weight:400;color:var(--dim);line-height:1;
 }
-details[open] summary::after{content:"\2212";color:var(--ac)}
-details p{padding:0 20px 18px;color:var(--mut);font-size:14.5px;max-width:740px;line-height:1.72}
+details[open] summary::after{content:"\2212";color:var(--mut)}
+details p{padding:0 0 16px;color:var(--mut);font-size:14px;max-width:720px;line-height:1.72}
 
-/* 社区 */
-.join{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.join{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
 
 /* 页脚 */
-footer{border-top:1px solid var(--line);padding:40px 0 48px;font-size:14px;color:var(--mut);background:var(--sf)}
-footer .w{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:32px}
-footer h4{margin:0 0 10px;font-size:13px;color:var(--ink);letter-spacing:.2px}
-footer a{display:block;color:var(--mut);margin:5px 0;width:fit-content}
-footer a:hover{color:var(--ac)}
-footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;font-size:13px;margin-top:8px;color:var(--dim)}
+footer{border-top:1px solid var(--line);padding:36px 0 44px;font-size:13.5px;color:var(--dim);background:var(--sf)}
+footer .w{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:28px}
+footer h4{margin:0 0 8px;font-size:13px;color:var(--ink);font-weight:600}
+footer p{color:var(--mut)}
+footer a{display:block;color:var(--mut);margin:4px 0;width:fit-content}
+footer a:hover{color:var(--ink)}
+footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;font-size:12.5px;margin-top:6px;color:var(--dim)}
 
 /* 灯箱 */
 .lb{
-  position:fixed;inset:0;z-index:50;background:rgba(6,10,18,.84);
-  backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px;
-  cursor:zoom-out;
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.84);
+  display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;
 }
 .lb.open{display:flex}
-.lb img{max-width:min(1240px,96vw);max-height:90vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.12)}
-
-/* 轻提示 Toast */
-.toast{
-  position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
-  background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;
-  font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;z-index:60;
-  transition:opacity .2s,transform .2s;box-shadow:0 10px 28px rgba(0,0,0,.28);
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.lb img{max-width:min(1200px,96vw);max-height:90vh;border-radius:14px;border:1px solid var(--line2)}
 
 @media(max-width:860px){
   .top nav{display:none}
   .top .w{justify-content:space-between}
   .mnav{display:block}
-  html{scroll-padding-top:116px}
-  .grid{grid-template-columns:1fr 1fr}
+  html{scroll-padding-top:102px}
+  .grid{grid-template-columns:1fr 1fr;gap:24px 28px}
 }
-@media(max-width:760px){
-  .hero{padding:38px 0 40px}
+@media(max-width:740px){
+  .hero{padding:36px 0 36px}
+  .ver-badge{display:none}
   .stats{grid-template-columns:1fr 1fr}
   .stats>div:nth-child(3){border-left:0}
   .stats>div:nth-child(n+3){border-top:1px solid var(--line)}
-  .cols{grid-template-columns:1fr;gap:26px}
+  .cols{grid-template-columns:1fr;gap:24px}
   .grid{grid-template-columns:1fr}
   footer .w{grid-template-columns:1fr 1fr}
   footer .w>div:first-child{grid-column:1/-1}
   .cta .btn{flex:1 1 100%}
-  .bar .zoom-hint{display:none}
-  section{padding:46px 0}
+  .shot-cap span:last-child{display:none}
+  section{padding:40px 0}
 }
 </style>
 </head>
@@ -325,6 +295,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 <header class="top">
   <div class="w">
     <a class="brand" href="#"><img src="assets/icon-64.png" alt="">SP2Chinese</a>
+    <span class="ver-badge">v1.8.0</span>
     <nav aria-label="主导航">
       <a href="#features">特性</a>
       <a href="#install">安装</a>
@@ -333,10 +304,8 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
       <a href="#faq">常见问题</a>
     </nav>
     <div class="top-act">
-      <button class="icon-btn" type="button" id="theme-toggle" aria-label="切换深色/浅色主题" title="切换深色/浅色主题">
-        <svg id="theme-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
-      <a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
+      <button class="tbtn" type="button" id="theme-toggle" aria-label="切换浅色或深色主题">浅色</button>
+      <a class="tbtn" href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
   <div class="mnav" aria-label="快捷导航">
@@ -346,86 +315,76 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
       <a href="#download">下载</a>
       <a href="#changelog">更新日志</a>
       <a href="#faq">常见问题</a>
-      <a href="#community">交流群</a>
+      <a href="#community">交流</a>
     </div>
   </div>
 </header>
 
 <main>
 <div class="w hero">
-  <div class="pill"><i></i><b>v1.8.0</b><span>· 免费开源 · 清单数字签名校验</span></div>
   <h1>SimplePlanes 2 简体中文汉化</h1>
-  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面。游戏运行时无侵入替换界面、聊天和载具说明文本，词库共 10,470 条。免费、开源，一个安装器即可完成。</p>
+  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面。游戏运行时替换菜单、设计器、聊天和载具说明文本，词库共 10,470 条。开源免费，一个单文件安装器即可完成。</p>
   <div class="cta">
-    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      下载安装器 v1.8.0（国内直连）
-    </a>
-    <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">
-      从 GitHub 下载
-    </a>
+    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">下载安装器 v1.8.0</a>
+    <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
   </div>
   <div class="meta">
+    <span class="dot" aria-hidden="true"></span>
     <span>Windows 10 / 11</span>
     <span>·</span>
     <span>1.23 MB</span>
     <span>·</span>
-    <span>更新于 2026-11-30</span>
+    <span>Build 202611301020</span>
+    <span>·</span>
+    <span>2026-11-30</span>
   </div>
 
-  <div class="frame">
-    <div class="bar"><i></i><i></i><i></i><span>SP2Chinese 安装器</span><span class="zoom-hint">点击查看大图</span></div>
-    <button class="shot-btn" type="button" id="shot-open" aria-label="点击放大查看安装器截图">
-      <img src="assets/screenshot.png" alt="安装器界面：左侧为状态与操作按钮，右侧为实时日志" width="1750" height="1120">
+  <div class="shot">
+    <button class="shot-btn" type="button" id="shot-open" aria-label="点击放大查看安装器界面">
+      <img src="assets/screenshot.png" alt="安装器界面：左侧为状态与操作按钮，右侧为控制台日志" width="1750" height="1120">
     </button>
+    <div class="shot-cap">
+      <span>SP2Chinese-Setup-v1.8.0.exe</span>
+      <span>点击截图查看大图</span>
+    </div>
   </div>
 
   <div class="stats">
     <div><b>10,470</b><span>词库总条目</span></div>
-    <div><b class="accent">8,752</b><span>已精校汉化</span></div>
-    <div><b>1,718</b><span>刻意保留英文术语</span></div>
-    <div><b>1.23 MB</b><span>单文件安装器</span></div>
-  </div>
-  <div class="cov" aria-label="词库构成">
-    <div class="cov-bar"><div class="cov-fill"></div></div>
-    <span>83.6% 中文译文 · 16.4% 专有代码/术语保留</span>
+    <div><b>8,752</b><span>已翻译</span></div>
+    <div><b>1,718</b><span>刻意保留英文</span></div>
+    <div><b>1.23 MB</b><span>安装包大小</span></div>
   </div>
 </div>
 
 <section id="features">
   <div class="w">
-    <h2>核心特性</h2>
-    <p class="sub">只改界面显示，不碰游戏逻辑；安装与更新全程可校验、可回滚。</p>
+    <h2>特性</h2>
+    <p class="sub">只改界面显示，不碰游戏逻辑；安装与更新过程可校验、可回滚。</p>
     <div class="grid">
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg></div>
-        <h3>运行时无侵入替换</h3>
-        <p>通过 BepInEx 在游戏运行时替换显示文本，覆盖主菜单、设计器、设置、聊天与载具说明，不篡改游戏原文件。</p>
+      <div>
+        <h3>运行时替换</h3>
+        <p>通过 BepInEx 在游戏运行时替换显示文本，覆盖菜单、设计器、设置、聊天与载具说明，不修改游戏原文件。</p>
       </div>
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></div>
-        <h3>词库游戏内热更新</h3>
-        <p>新词库在游戏启动后后台自动校验并热重载，无需重启或重装；插件大版本更新会在原生新闻面板提醒。</p>
+      <div>
+        <h3>词库热更新</h3>
+        <p>新词库在游戏内后台校验并热重载，无需重装；插件本体大版本更新会在原生新闻面板提示。</p>
       </div>
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>数字签名与自动回滚</h3>
-        <p>更新清单采用 RSA-2048 签名校验，写入后逐文件核对 SHA256。任一步异常即自动恢复到安装前状态。</p>
+      <div>
+        <h3>签名校验与回滚</h3>
+        <p>更新清单采用 RSA-2048 签名校验，写入后逐文件核对 SHA256。任一步失败自动恢复到安装前状态。</p>
       </div>
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
-        <h3>历史备份一键恢复</h3>
-        <p>每次覆盖安装自动留存历史备份，可在安装器「回滚版本」中随时切回任意旧版本。</p>
+      <div>
+        <h3>历史版本备份</h3>
+        <p>每次覆盖安装都会留存备份，可在安装器「回滚版本」中随时切回任意旧版。</p>
       </div>
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
-        <h3>自动定位游戏目录</h3>
-        <p>自动扫描 Steam 游戏库定位 SimplePlanes 2 安装路径，多库或非默认目录也支持一键手动更改。</p>
+      <div>
+        <h3>自动定位目录</h3>
+        <p>自动查找 Steam 游戏库中的 SimplePlanes 2，也支持在目录栏直接点「更改」手动指定路径。</p>
       </div>
-      <div class="card">
-        <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div>
-        <h3>与其它模组友好共存</h3>
-        <p>不覆盖已有 BepInEx 与其他插件；卸载时只移走汉化目录并保留备份，不影响其它模组运行。</p>
+      <div>
+        <h3>与其它模组共存</h3>
+        <p>不覆盖已有 BepInEx 与其他插件；卸载时只移走汉化目录到备份区，不删除文件。</p>
       </div>
     </div>
   </div>
@@ -433,21 +392,21 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 
 <section id="install">
   <div class="w">
-    <h2>快速安装</h2>
-    <p class="sub">安装前请先退出游戏，覆盖旧版无需提前卸载。</p>
+    <h2>安装</h2>
+    <p class="sub">安装前请先退出游戏，覆盖旧版无需先卸载。</p>
     <div class="cols">
       <ol class="steps">
-        <li><b>下载安装器。</b>点击上方或下方链接下载 <code>SP2Chinese-Setup-v1.8.0.exe</code>。在 Release 页面不要选 Source code（那是源码包）。</li>
-        <li><b>运行并授权。</b>双击运行安装器，在 Windows 管理员授权提示中点击「是」。</li>
-        <li><b>一键安装。</b>确认自动识别到的游戏目录无误后，点「开始安装」，提示「安装完成」即可启动游戏。</li>
-        <li><b>卸载或回滚。</b>随时重新打开安装器，可点击「回滚版本」恢复历史备份，或点「卸载汉化」安全移除。</li>
+        <li><b>下载安装器。</b>获取 <code>SP2Chinese-Setup-v1.8.0.exe</code>。在 Release 页面不要下 Source code（那是源码包）。</li>
+        <li><b>运行并授权。</b>双击运行，在管理员授权提示中选「是」。</li>
+        <li><b>开始安装。</b>确认自动识别到的游戏目录后点「开始安装」，提示「安装完成」即可进游戏。</li>
+        <li><b>回滚或卸载。</b>再次打开安装器，可点「回滚版本」恢复备份，或点「卸载汉化」安全移除。</li>
       </ol>
-      <div class="req-box">
+      <div class="panel">
         <dl class="req">
-          <div><dt>操作系统</dt><dd>Windows 10 / 11（64 位）</dd></div>
-          <div><dt>运行环境</dt><dd>.NET Framework 4.8（系统自带）</dd></div>
-          <div><dt>支持游戏</dt><dd>SimplePlanes 2（Steam）</dd></div>
-          <div><dt>授权协议</dt><dd>完全免费 · 开源社区项目</dd></div>
+          <div><dt>系统</dt><dd>Windows 10 / 11</dd></div>
+          <div><dt>运行库</dt><dd>.NET Framework 4.8（系统自带）</dd></div>
+          <div><dt>游戏</dt><dd>SimplePlanes 2（Steam）</dd></div>
+          <div><dt>费用</dt><dd>开源免费，无任何收费</dd></div>
         </dl>
       </div>
     </div>
@@ -456,33 +415,33 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 
 <section id="download">
   <div class="w">
-    <h2>下载安装器</h2>
-    <p class="sub">两个渠道内容完全一致，国内网络优先选 Gitee 直连。</p>
+    <h2>下载</h2>
+    <p class="sub">两个渠道文件一致，国内网络优先选 Gitee。</p>
     <div class="tw">
       <table>
-        <thead><tr><th>渠道</th><th>文件</th><th>大小</th><th>操作</th></tr></thead>
+        <thead><tr><th>渠道</th><th>文件</th><th>大小</th><th></th></tr></thead>
         <tbody>
           <tr>
-            <td>Gitee<span class="tag rec">国内推荐</span></td>
+            <td>Gitee<span class="note-tag">国内直连</span></td>
             <td><code>SP2Chinese-Setup-v1.8.0.exe</code></td>
             <td>1.23 MB</td>
-            <td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">直接下载</a></td>
+            <td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe" download="SP2Chinese-Setup-v1.8.0.exe">下载</a></td>
           </tr>
           <tr>
             <td>GitHub</td>
             <td><code>SP2Chinese-Setup-v1.8.0.exe</code></td>
             <td>1.23 MB</td>
-            <td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往 Releases</a></td>
+            <td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往</a></td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="hash-bar">
-      <span>安装包 SHA256</span>
+      <span>SHA256</span>
       <code id="sha-val">58805516704b198c0dd8e7587347bca3c485f24792c6a9f71ca71abdbc5d51ca</code>
-      <button class="copy-mini" type="button" id="copy-sha">复制校验码</button>
+      <button class="tbtn" type="button" id="copy-sha">复制</button>
     </div>
-    <p class="fine">脚本或自动化部署请使用 Release 中的 <code>SP2Chinese-v1.8.0-*.zip</code> 压缩包。</p>
+    <p class="fine">脚本或 CI 批量部署请使用 Release 中的 <code>SP2Chinese-v1.8.0-20261130.zip</code>。</p>
   </div>
 </section>
 
@@ -490,26 +449,26 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
   <div class="w">
     <h2>更新日志</h2>
     <div class="rel">
-      <div class="rel-item latest">
-        <h3>v1.8.0 <span class="tag new">最新</span> <small>2026-11-30</small></h3>
+      <div>
+        <h3>v1.8.0<small>2026-11-30</small></h3>
         <ul>
-          <li><b>新增</b>：进入主菜单弹出原生「汉化更新」对话框，新闻面板同步保留提示，新闻按钮显示未读提醒。</li>
-          <li><b>安全</b>：更新清单接入 RSA-2048 签名校验，验签不通过直接拒绝更新。</li>
-          <li><b>改进</b>：事件驱动架构与运行开销优化，设置面板加载大量文本时不卡顿，稳态零轮询扫描。</li>
-          <li><b>修复</b>：教程操作提示显示为英文方括号标记的问题；精校多条不符合语境的译文。</li>
-          <li>词库 10,470 条（8,752 已翻译，1,718 刻意保留英文）。</li>
+          <li><b>新增</b>：进入主菜单弹出原生「汉化更新」对话框，新闻面板同步保留，新闻按钮显示未读提醒。</li>
+          <li><b>安全</b>：更新清单接入 RSA-2048 签名校验，验证不通过则拒绝更新。</li>
+          <li><b>改进</b>：插件重构为事件驱动并降低运行开销；安装器新增手动更改目录、一键复制日志与最小化按钮。</li>
+          <li><b>修复</b>：教程操作提示显示为英文方括号标记的问题；修正少量不符合语境的译文。</li>
+          <li>词库 10,470 条（8,752 译文，1,718 保留英文）。</li>
         </ul>
       </div>
-      <div class="rel-item">
-        <h3>v1.7.5 <small>2026-11-28</small></h3>
+      <div>
+        <h3>v1.7.5<small>2026-11-28</small></h3>
         <ul>
-          <li>国内网络下检查更新优先走 Gitee 镜像，无需等待 GitHub 超时。</li>
+          <li>国内网络下检查更新优先走 Gitee，无需等待 GitHub 超时。</li>
           <li>1.7.4 及更早版本需手动覆盖安装一次本版，之后走新的更新通道。</li>
           <li>词库与 1.7.4 相同，本次无翻译改动。</li>
         </ul>
       </div>
-      <div class="rel-item">
-        <h3>v1.7.4 <small>2026-11-28</small></h3>
+      <div>
+        <h3>v1.7.4<small>2026-11-28</small></h3>
         <ul>
           <li>修复按键绑定对话框「移除」「替换」点击无响应。</li>
           <li>修复贴纸、涂装分类点击后列表为空，并恢复分类中文名。</li>
@@ -518,7 +477,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
         </ul>
       </div>
     </div>
-    <p class="fine"><a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">在 GitHub 查看全部历史版本 →</a></p>
+    <p class="fine"><a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">查看全部版本</a></p>
   </div>
 </section>
 
@@ -527,19 +486,19 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
     <h2>常见问题</h2>
     <div class="faq">
       <details><summary>Windows 提示「已保护你的电脑」怎么办？</summary>
-        <p>安装器尚未购买商业代码签名证书，Windows SmartScreen 会对未签名程序弹出提示。点击「更多信息」→「仍要运行」即可。全部源码与打包脚本均在仓库公开，欢迎自行核验或编译比对。</p></details>
+        <p>安装器尚未做代码签名，Windows 会对未签名程序弹出此提示。点「更多信息」→「仍要运行」即可。全部源码与打包脚本都在仓库公开，可以自行编译比对。</p></details>
       <details><summary>装完进游戏还是英文？</summary>
-        <p>汉化通过 BepInEx 在运行时替换文本，建议从 Steam 正常启动游戏。如果装了其它 BepInEx 插件，可能存在加载顺序或钩子冲突，请先查看游戏目录下的 <code>BepInEx\LogOutput.log</code>。</p></details>
-      <details><summary>怎么卸载？会破坏游戏文件吗？</summary>
-        <p>不会。再次运行安装器并点「卸载汉化」，汉化插件目录会被移到 <code>BepInEx\_mod_backups</code> 留档，不会删除任何游戏原文件，BepInEx 本体和其它模组也不受影响。</p></details>
+        <p>汉化通过 BepInEx 在运行时替换文本，建议从 Steam 正常启动游戏。如果装了其它 BepInEx 插件，可能存在冲突，请先查看 <code>BepInEx\LogOutput.log</code>。</p></details>
+      <details><summary>怎么卸载？</summary>
+        <p>再次运行安装器，点「卸载汉化」。插件目录会被移到 <code>BepInEx\_mod_backups</code>，不会删除文件；BepInEx 本体和其它模组不受影响。</p></details>
       <details><summary>游戏更新后还能用吗？</summary>
-        <p>绝大多数小版本更新后都可以直接继续使用。若游戏新增界面文本，词库支持在游戏内自动热更新，无需重装；仅在游戏底层接口变化时才需要下载新版安装器。</p></details>
+        <p>多数情况下可以直接使用。游戏更新导致部分文本对不上时，等待新词库或插件即可。词库支持游戏内热更新，无需重装。</p></details>
       <details><summary>会影响联机吗？</summary>
-        <p>汉化只修改客户端界面显示文本，不改动任何物理、武器或联机逻辑。联机时请遵守各服务器规则；与其它功能型模组混用时请留意插件兼容性。</p></details>
+        <p>汉化只替换界面显示文本，不改动游戏逻辑。联机时请遵守服务器规则；与其它模组同时使用时请留意兼容性。</p></details>
       <details><summary>自动更新失败了怎么办？</summary>
-        <p>更新检查与下载优先走 Gitee，失败时自动回落 GitHub 与 jsDelivr。如果所有镜像均不可达，回到本页下载新版安装器覆盖安装即可，历史备份都会保留。</p></details>
+        <p>更新检查与下载优先走 Gitee，失败时回落 GitHub。如果都不可达，回到本页下载新版覆盖安装即可，词库和备份都会保留。</p></details>
       <details><summary>需要付费吗？</summary>
-        <p>完全免费。本项目开源且仅通过 GitHub 与 Gitee 官方发布。任何收费倒卖、付费网盘或加群收费均与作者无关，请直接举报。</p></details>
+        <p>不需要。本项目开源免费，官方渠道只有 GitHub 和 Gitee。如果有人向你收费，那不是我们，请直接举报。</p></details>
     </div>
   </div>
 </section>
@@ -547,12 +506,9 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 <section id="community">
   <div class="w">
     <h2>反馈与交流</h2>
-    <p class="sub">遇到漏译、误译或安装异常，欢迎提交 Issue 并附上 <code>BepInEx\LogOutput.log</code>；也可以加入 QQ 群交流或参与词库校对。</p>
+    <p class="sub">遇到问题请提交 Issue，并附上 <code>BepInEx\LogOutput.log</code>。也欢迎加入 QQ 群交流或参与词条校对。</p>
     <div class="join">
-      <button class="btn" type="button" id="qq">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="qq-label">QQ 群 1128992783 · 点击复制</span>
-      </button>
+      <button class="btn" type="button" id="qq">QQ 群 1128992783 · 点击复制</button>
       <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">提交 Issue</a>
     </div>
   </div>
@@ -561,95 +517,69 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;fo
 
 <footer>
   <div class="w">
-    <div>
-      <h4>SP2Chinese</h4>
-      <p>SimplePlanes 2 社区简体中文汉化项目。作者：白杨木。</p>
-    </div>
-    <div>
-      <h4>项目链接</h4>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub 仓库</a>
-      <a href="https://gitee.com/baiyangmuzz/sp2-chinese" target="_blank" rel="noopener">Gitee 镜像</a>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">历史发行版</a>
-    </div>
-    <div>
-      <h4>快速帮助</h4>
+    <div><h4>SP2Chinese</h4><p>SimplePlanes 2 简体中文汉化。作者：白杨木。</p></div>
+    <div><h4>项目</h4>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://gitee.com/baiyangmuzz/sp2-chinese" target="_blank" rel="noopener">Gitee</a>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">发行版</a></div>
+    <div><h4>帮助</h4>
       <a href="#install">安装指南</a>
       <a href="#faq">常见问题</a>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">问题反馈</a>
-    </div>
-    <p class="cp">词库与代码分离授权，详见仓库 LICENSE。本项目为社区作品，与游戏开发商 Jundroo 无隶属关系。</p>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">问题反馈</a></div>
+    <p class="cp">词库与代码分离授权，详见仓库 LICENSE。本项目为社区作品，与游戏开发商无隶属关系。</p>
   </div>
 </footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="安装器截图大图预览">
   <img src="assets/screenshot.png" alt="安装器界面大图">
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
-  var toast=document.getElementById("toast"),toastTimer;
-  function showToast(msg){
-    toast.textContent=msg;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){toast.classList.remove("show")},1800);
-  }
-  function copyText(text,okMsg,onDone){
+  function copyText(text,onDone){
     function fb(){
       var a=document.createElement("textarea");
       a.value=text;a.style.position="fixed";a.style.opacity="0";
       document.body.appendChild(a);a.select();
-      try{document.execCommand("copy");showToast(okMsg);if(onDone)onDone()}catch(e){}
+      try{document.execCommand("copy");onDone()}catch(e){}
       document.body.removeChild(a);
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){showToast(okMsg);if(onDone)onDone()},fb);
+      navigator.clipboard.writeText(text).then(onDone,fb);
     }else{fb()}
   }
 
-  // 复制 QQ 群号
-  var qqBtn=document.getElementById("qq"),qqLabel=document.getElementById("qq-label"),qqTimer,qqNum="1128992783";
-  qqBtn.addEventListener("click",function(){
-    copyText(qqNum,"已复制 QQ 群号 "+qqNum,function(){
-      qqLabel.textContent="已复制群号 "+qqNum;
+  var qq=document.getElementById("qq"),qqNum="1128992783",qqTimer;
+  qq.addEventListener("click",function(){
+    copyText(qqNum,function(){
+      qq.textContent="已复制群号 "+qqNum;
       clearTimeout(qqTimer);
-      qqTimer=setTimeout(function(){qqLabel.textContent="QQ 群 "+qqNum+" · 点击复制"},1800);
+      qqTimer=setTimeout(function(){qq.textContent="QQ 群 "+qqNum+" · 点击复制"},1600);
     });
   });
 
-  // 复制 SHA256
   var shaBtn=document.getElementById("copy-sha"),shaVal=document.getElementById("sha-val"),shaTimer;
   shaBtn.addEventListener("click",function(){
-    copyText(shaVal.textContent.trim(),"已复制完整 SHA256 校验码",function(){
+    copyText(shaVal.textContent.trim(),function(){
       shaBtn.textContent="已复制";
       clearTimeout(shaTimer);
-      shaTimer=setTimeout(function(){shaBtn.textContent="复制校验码"},1800);
+      shaTimer=setTimeout(function(){shaBtn.textContent="复制"},1600);
     });
   });
 
-  // 亮暗主题切换
-  var tBtn=document.getElementById("theme-toggle"),tIco=document.getElementById("theme-ico");
-  var sunSvg='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
-  var moonSvg='<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  function isDark(){
-    var attr=document.documentElement.getAttribute("data-theme");
-    if(attr==="dark")return true;
-    if(attr==="light")return false;
-    return window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
-  }
-  function syncThemeIcon(){tIco.innerHTML=isDark()?sunSvg:moonSvg}
-  syncThemeIcon();
+  var tBtn=document.getElementById("theme-toggle");
+  function isLight(){return document.documentElement.getAttribute("data-theme")==="light"}
+  function syncThemeBtn(){tBtn.textContent=isLight()?"深色":"浅色"}
+  syncThemeBtn();
   tBtn.addEventListener("click",function(){
-    var next=isDark()?"light":"dark";
+    var next=isLight()?"dark":"light";
     document.documentElement.setAttribute("data-theme",next);
     try{localStorage.setItem("sp2zh-theme",next)}catch(e){}
-    syncThemeIcon();
+    syncThemeBtn();
   });
 
-  // 截图灯箱
-  var lb=document.getElementById("lb"),shotOpen=document.getElementById("shot-open");
-  shotOpen.addEventListener("click",function(){lb.classList.add("open")});
+  var lb=document.getElementById("lb");
+  document.getElementById("shot-open").addEventListener("click",function(){lb.classList.add("open")});
   lb.addEventListener("click",function(){lb.classList.remove("open")});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")lb.classList.remove("open")});
 })();
