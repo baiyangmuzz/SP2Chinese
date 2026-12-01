@@ -71,24 +71,27 @@ namespace SP2Chinese
 
                 var leftover = Populate(asset, pending);
                 var fitted = pending.Count - leftover.Count;
-                // 已装满的图集切回 Static，避免 TMP 运行期遇到生僻字时在满图集上反复尝试动态排布。
-                if (leftover.Count > 0)
-                    asset.atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
-                Assets.Add(asset);
-                TotalGlyphs += fitted;
-                if (perAtlas == 0) perAtlas = fitted;
-
                 Debug.Log("[SP2Chinese] atlas " + (pass + 1) + " (" + size + "px): " + fitted +
                           " glyphs, " + leftover.Count + " left");
 
                 if (fitted == 0 || leftover.Count == pending.Count)
                 {
+                    UnityEngine.Object.Destroy(asset);
                     unresolved = leftover;
                     break;
                 }
 
+                Assets.Add(asset);
+                TotalGlyphs += fitted;
+                if (perAtlas == 0) perAtlas = fitted;
+
                 pending = leftover;
             }
+
+            // 若溢出了多张图集，把前面已装满的图集切回 Static，只保留最后一张为 Dynamic
+            // （这样既避免 TMP 在满图集上反复尝试排布，又保留生僻聊天字的动态补字能力）。
+            for (var i = 0; i < Assets.Count - 1; i++)
+                if (Assets[i] != null) Assets[i].atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
 
             if (pending.Count > 0 && unresolved.Count == 0) unresolved = pending;
             if (unresolved.Count > 0 && perAtlas > 0)

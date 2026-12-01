@@ -15,7 +15,7 @@ https://github.com/baiyangmuzz/SP2Chinese
 ```
 SP2Chinese-Setup-v1.8.0.exe
 大小   1285632 字节
-SHA256 f5a41161795cd5d3a161849156ba46ba2f32dd290a95338db66d4ae465027062
+SHA256 4e2ac5c20779d55b7a59a720a54075b30060fa02626fb36d05ab79d1de692335
 ```
 
 ## 1.8.0 更新
