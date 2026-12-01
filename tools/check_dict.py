@@ -36,6 +36,30 @@ WILDCARD = "{*}"
 BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\]")
 INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile):")
 INPUT_TAG_NAME = re.compile(r"\[([A-Za-z][A-Za-z0-9_]*):")
+SINGLE_ASCII_WORD = re.compile(r"^[A-Za-z]{2,15}$")
+NARROW_WARNING_PREFIX = re.compile(r"^(小心|注意|当心)")
+CTX_PREFIX = "@ctx:"
+
+# 经人工核对、确认不与设计器部件/属性/菜单撞车的纯贴纸警示单词白名单。
+# 新增单词若译为「小心*/注意*/当心*」且不在此表，必须核实语境或改用 @ctx:<scope>::<key>。
+DECAL_WARNING_ALLOWLIST = {
+    "Crush",
+    "Electricity",
+    "Entangle",
+    "Explosives",
+    "Flammable",
+    "Lasers",
+    "Pinch",
+    "Radiation",
+    "Stickman",
+}
+
+# 成对/同组枚举的一致性守卫：同一组里的选项要么全翻译、要么全保留，避免一半中文一半英文。
+PAIRED_OPTION_GROUPS = [
+    ("V. Striped", "H. Striped", "Checkered"),
+    ("Steady", "Slow Blink", "Quick Blink"),
+    ("Indicator", "Face"),
+]
 
 
 def unescape(s):
@@ -109,10 +133,13 @@ def main():
     bad_wildcard = []
     bad_binding = []
     bad_input_tag = []
+    bad_ctx = []
+    narrow_warning = []
     sentinel = []
     empty_value = 0
     identity = 0
     cjk_value = 0
+    ctx_count = 0
     for n, c in tab_counts:
         if c != 1:
             problems.append("live line %d has %d TABs (need exactly 1)" % (n, c))
@@ -125,6 +152,19 @@ def main():
             identity += 1
         if has_cjk(v):
             cjk_value += 1
+        if k.startswith(CTX_PREFIX):
+            ctx_count += 1
+            body = k[len(CTX_PREFIX):]
+            if "::" not in body:
+                bad_ctx.append((k, v))
+            else:
+                scope, src_key = body.split("::", 1)
+                if not scope.strip() or not src_key:
+                    bad_ctx.append((k, v))
+            continue
+        if (SINGLE_ASCII_WORD.match(k) and NARROW_WARNING_PREFIX.match(v)
+                and k not in DECAL_WARNING_ALLOWLIST):
+            narrow_warning.append((k, v))
         uk, uv = unescape(k), unescape(v)
         if sorted(ARG.findall(uk)) != sorted(ARG.findall(uv)):
             bad_placeholder.append((k, v))
@@ -156,6 +196,21 @@ def main():
     if sentinel:
         problems.append("%d row(s) still use the '保留' sentinel (should be identity rows), e.g. %r" % (
             len(sentinel), sentinel[0][:60]))
+    if bad_ctx:
+        problems.append("%d context-override row(s) have invalid @ctx:<scope>::<key> syntax, e.g. %r" % (
+            len(bad_ctx), bad_ctx[0][0][:60]))
+    if narrow_warning:
+        problems.append(
+            "%d single-word key(s) translated as narrow warning sign (小心/注意/当心) outside allowlist, "
+            "e.g. %r -> %r (use neutral global meaning + @ctx:<scope>::<key> if decal-specific)" % (
+                len(narrow_warning), narrow_warning[0][0], narrow_warning[0][1]))
+
+    for group in PAIRED_OPTION_GROUPS:
+        present = [g for g in group if g in live_map]
+        if len(present) == len(group):
+            tr = [g for g in present if live_map[g] != g]
+            if 0 < len(tr) < len(present):
+                problems.append("paired option group partially translated: %s" % (group,))
 
     # --- 4) do-not-translate ---
     dnt = os.path.join(dict_dir, "do-not-translate.txt")
@@ -213,6 +268,8 @@ def main():
     print("unique keys   : %d" % len(live_map))
     print("identity rows : %d" % identity)
     print("CJK values    : %d" % cjk_value)
+    if ctx_count:
+        print("ctx overrides : %d" % ctx_count)
     print("batch keys    : %d" % len(merged))
     if problems:
         print("\nRESULT: FAILED")

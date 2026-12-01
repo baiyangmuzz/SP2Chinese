@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using BepInEx;
@@ -10,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.0")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.1")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -169,6 +170,9 @@ namespace SP2Chinese
 
         private void Update()
         {
+            // 按键检测必须每帧执行，不能受 1 秒节流门控影响。
+            ToggleKey.Update();
+
             // 每秒一次的门控，用真实时间而非帧计数。
             var nowRt = Time.realtimeSinceStartup;
             if (nowRt < _nextTick) return;
@@ -311,6 +315,39 @@ namespace SP2Chinese
                     }
                 }
                 catch (Exception e2) { Logger.LogWarning("rollback failed: " + e2.Message); }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 修复 BepInEx Doorstop（游戏根目录 winhttp.dll）在 Windows 上导致
+    /// Application.OpenURL 拉起 explorer.exe 时误加载代理 DLL 报 0xc0000142 的问题。
+    /// 仅接管 http/https 链接，将子进程工作目录切到 System32 后交由系统默认浏览器打开。
+    /// </summary>
+    [HarmonyPatch(typeof(Application), "OpenURL", new Type[] { typeof(string) })]
+    internal static class OpenUrlDoorstopPatch
+    {
+        private static bool Prefix(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return true;
+            if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true,
+                    WorkingDirectory = Environment.SystemDirectory
+                });
+                return false;
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[SP2Chinese] OpenURL workaround failed: " + e.Message);
+                return true;
             }
         }
     }

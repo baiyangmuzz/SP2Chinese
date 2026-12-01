@@ -74,6 +74,19 @@ namespace SP2Chinese
         private const int MaxFormatInputLength = 2048;
         private const int MaxShortTemplateInputLength = 512;
 
+        // 上下文作用域覆盖（@ctx:<scope>::<key>\t<value>）：
+        // 解决极少数“同一英文词在不同面板必须翻成不同中文”的冲突（如 Gas 在贴纸选择器里是「小心毒气」，
+        // 在踏板属性里是「油门」）。只有命中 _contextRules 的词才会触发 UI 上下文查询，对 99.99% 文本零开销。
+        private const string ContextPrefix = "@ctx:";
+        private readonly Dictionary<string, List<ContextRule>> _contextRules =
+            new Dictionary<string, List<ContextRule>>(StringComparer.Ordinal);
+
+        private sealed class ContextRule
+        {
+            internal string Scope;
+            internal string Value;
+        }
+
         private sealed class FormatEntry
         {
             internal Regex Pattern;
@@ -160,6 +173,7 @@ namespace SP2Chinese
             _segmentIndex.Clear();
             _formatIndex.Clear();
             _trimmedIndex.Clear();
+            _contextRules.Clear();
             if (File.Exists(path))
             {
                 foreach (var line in File.ReadAllLines(path))
@@ -172,6 +186,30 @@ namespace SP2Chinese
                     // "保留" 是历史批次里表示「不翻译、保留英文原文」的标记值，不是译文。
                     // 把它归一成恒等行，避免运行时把文本翻成「保留」二字并丢掉 {0} 占位符。
                     if (val == "\u4fdd\u7559") val = key;
+
+                    if (key.StartsWith(ContextPrefix, StringComparison.Ordinal))
+                    {
+                        var body = key.Substring(ContextPrefix.Length);
+                        var sep = body.IndexOf("::", StringComparison.Ordinal);
+                        if (sep > 0 && sep + 2 < body.Length)
+                        {
+                            var scope = body.Substring(0, sep).Trim();
+                            var srcKey = body.Substring(sep + 2);
+                            if (scope.Length > 0 && srcKey.Length > 0)
+                            {
+                                List<ContextRule> rules;
+                                if (!_contextRules.TryGetValue(srcKey, out rules))
+                                {
+                                    rules = new List<ContextRule>();
+                                    _contextRules[srcKey] = rules;
+                                }
+                                rules.Add(new ContextRule { Scope = scope, Value = val });
+                                foreach (var c in val)
+                                    if (c > 127) used.Add(c);
+                            }
+                        }
+                        continue;
+                    }
 
                     map[key] = val;
 
@@ -527,9 +565,34 @@ namespace SP2Chinese
                    (c >= '\u3000' && c <= '\u303f');
         }
 
+        /// <summary>True when <paramref name="text"/> has at least one context-scoped override.</summary>
+        public bool HasContextOverride(string text)
+        {
+            return _contextRules.Count > 0 && !string.IsNullOrEmpty(text) && _contextRules.ContainsKey(text);
+        }
+
         public string Apply(string text)
         {
+            return Apply(text, null);
+        }
+
+        public string Apply(string text, Func<string> contextProvider)
+        {
             if (string.IsNullOrEmpty(text)) return text;
+
+            if (_contextRules.Count > 0 && contextProvider != null &&
+                _contextRules.TryGetValue(text, out var rules))
+            {
+                var ctx = contextProvider();
+                if (!string.IsNullOrEmpty(ctx))
+                {
+                    for (var r = 0; r < rules.Count; r++)
+                    {
+                        if (ctx.IndexOf(rules[r].Scope, StringComparison.OrdinalIgnoreCase) >= 0)
+                            return rules[r].Value;
+                    }
+                }
+            }
 
             // 已译中文（含回写触发的二次 Apply）：直接返回，不缓存也不记 Miss。
             // 不缓存是为了让字典里若真有中文 key（当前为 0 条）时仍可命中；

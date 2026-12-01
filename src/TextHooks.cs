@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
@@ -66,13 +67,163 @@ namespace SP2Chinese
         }
     }
 
+    /// <summary>
+    /// 仅为命中的多义冲突词解析所属 UI 面板上下文（如 TexturePicker / PartProperties）。
+    /// 99.99% 的普通文本不经过这里，零运行时开销。
+    /// </summary>
+    internal static class UiContext
+    {
+        private static bool _inited;
+        private static Type _widgetType;
+        private static PropertyInfo _widgetIdProp;
+        private static Type _widgetScriptType;
+
+        private static void EnsureInit()
+        {
+            if (_inited) return;
+            _inited = true;
+            _widgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.Widget");
+            if (_widgetType != null) _widgetIdProp = _widgetType.GetProperty("Id");
+            _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.WidgetScript");
+        }
+
+        internal static string Resolve(Component c)
+        {
+            if (c == null) return null;
+            EnsureInit();
+            var sb = new StringBuilder(128);
+            var cur = c.transform;
+            for (var depth = 0; depth < 16 && cur != null; depth++)
+            {
+                var go = cur.gameObject;
+                if (go != null)
+                {
+                    if (sb.Length > 0) sb.Append('/');
+                    sb.Append(go.name);
+                    if (_widgetType != null && _widgetIdProp != null)
+                    {
+                        var w = go.GetComponent(_widgetType);
+                        if (w != null)
+                        {
+                            var id = _widgetIdProp.GetValue(w) as string;
+                            if (!string.IsNullOrEmpty(id))
+                            {
+                                sb.Append('#').Append(id);
+                            }
+                        }
+                    }
+                    if (_widgetScriptType != null)
+                    {
+                        var ws = go.GetComponent(_widgetScriptType);
+                        if (ws != null)
+                        {
+                            sb.Append(':').Append(ws.GetType().Name);
+                        }
+                    }
+                }
+                cur = cur.parent;
+            }
+            return sb.ToString();
+        }
+    }
+
     internal static class TmpHook
     {
+        private sealed class SourceRecord
+        {
+            public string Original;
+            public string Translated;
+            public TMPro.TMP_FontAsset OriginalFont;
+            public TMPro.FontWeight OriginalFontWeight;
+            public bool HasOriginalFont;
+        }
+
+        // 记录每个已翻译文本组件的原文与译文，供「中英文对照」热键瞬间切换；
+        // 使用 ConditionalWeakTable，UI 销毁后自动回收，不会造成内存泄漏。
+        private static readonly ConditionalWeakTable<UnityEngine.Object, SourceRecord> SourceTable =
+            new ConditionalWeakTable<UnityEngine.Object, SourceRecord>();
+
+        private static bool _replaying;
+
+        internal static string TranslateFor(Component c, string text)
+        {
+            if (_replaying || !ToggleKey.Enabled) return text;
+            var tr = Translator.I;
+            if (tr == null || string.IsNullOrEmpty(text)) return text;
+            var result = tr.HasContextOverride(text)
+                ? tr.Apply(text, () => UiContext.Resolve(c))
+                : tr.Apply(text);
+            if (result != text && c != null)
+            {
+                var rec = SourceTable.GetOrCreateValue(c);
+                rec.Original = text;
+                rec.Translated = result;
+            }
+            return result;
+        }
+
+        internal static void RefreshAllForToggle(bool enabled)
+        {
+            if (enabled)
+            {
+                ScanActiveScene();
+                return;
+            }
+
+            _replaying = true;
+            try
+            {
+                foreach (var t in Resources.FindObjectsOfTypeAll<TMPro.TMP_Text>())
+                {
+                    if (t == null || !t.gameObject.scene.IsValid()) continue;
+                    if (SourceTable.TryGetValue(t, out var rec) &&
+                        !string.IsNullOrEmpty(rec.Original) &&
+                        t.text == rec.Translated)
+                    {
+                        if (rec.HasOriginalFont && rec.OriginalFont != null)
+                        {
+                            t.font = rec.OriginalFont;
+                            t.fontWeight = rec.OriginalFontWeight;
+                        }
+                        t.text = rec.Original;
+                    }
+                }
+
+                foreach (var t in Resources.FindObjectsOfTypeAll<Text>())
+                {
+                    if (t == null || !t.gameObject.scene.IsValid()) continue;
+                    if (SourceTable.TryGetValue(t, out var rec) &&
+                        !string.IsNullOrEmpty(rec.Original) &&
+                        t.text == rec.Translated)
+                    {
+                        t.text = rec.Original;
+                    }
+                }
+            }
+            finally
+            {
+                _replaying = false;
+            }
+        }
+
+        private static void RememberOriginalFont(TMPro.TMP_Text t, TMPro.TMP_FontAsset cjkFont)
+        {
+            if (t == null || t.font == null || t.font == cjkFont) return;
+            var rec = SourceTable.GetOrCreateValue(t);
+            if (!rec.HasOriginalFont)
+            {
+                rec.OriginalFont = t.font;
+                rec.OriginalFontWeight = t.fontWeight;
+                rec.HasOriginalFont = true;
+            }
+        }
+
         internal static void Force(TMPro.TMP_Text t, string s)
         {
             if (t == null || string.IsNullOrEmpty(s)) return;
             var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
             if (font == null || !Translator.ContainsCjk(s)) return;
+            RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
         }
@@ -82,6 +233,7 @@ namespace SP2Chinese
             if (t == null || sb == null || sb.Length == 0) return;
             var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
             if (font == null || !Translator.ContainsCjk(sb)) return;
+            RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
         }
@@ -100,7 +252,7 @@ namespace SP2Chinese
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
                 var orig = t.text;
                 if (string.IsNullOrEmpty(orig) || MachineText.Skip(orig, t)) continue;
-                var translated = tr.Apply(orig);
+                var translated = TranslateFor(t, orig);
                 if (translated != orig) t.text = translated;
             }
 
@@ -109,7 +261,7 @@ namespace SP2Chinese
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
                 var orig = t.text;
                 if (string.IsNullOrEmpty(orig) || MachineText.Skip(orig, t)) continue;
-                var translated = tr.Apply(orig);
+                var translated = TranslateFor(t, orig);
                 if (translated != orig) t.text = translated;
             }
         }
@@ -139,11 +291,10 @@ namespace SP2Chinese
 
         internal static void Translate(TMPro.TMP_Text t)
         {
-            var tr = Translator.I;
-            if (tr == null || t == null) return;
+            if (Translator.I == null || t == null) return;
             var s = t.text;
             if (string.IsNullOrEmpty(s) || MachineText.Skip(s, t)) return;
-            var r = tr.Apply(s);
+            var r = TmpHook.TranslateFor(t, s);
             if (r != s) t.text = r;
         }
     }
@@ -167,11 +318,10 @@ namespace SP2Chinese
         private static void Postfix(UnityEngine.EventSystems.UIBehaviour __instance)
         {
             var t = __instance as Text;
-            var tr = Translator.I;
-            if (t == null || tr == null) return;
+            if (t == null || Translator.I == null) return;
             var s = t.text;
             if (string.IsNullOrEmpty(s) || MachineText.Skip(s, t)) return;
-            var r = tr.Apply(s);
+            var r = TmpHook.TranslateFor(t, s);
             if (r != s) t.text = r;
         }
     }
@@ -181,10 +331,9 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string value)
         {
-            var tr = Translator.I;
-            if (tr == null || string.IsNullOrEmpty(value)) return;
+            if (Translator.I == null || string.IsNullOrEmpty(value)) return;
             if (MachineText.Skip(value, __instance)) return;
-            value = tr.Apply(value);
+            value = TmpHook.TranslateFor(__instance, value);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string value)
@@ -198,10 +347,9 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            var tr = Translator.I;
-            if (tr == null || string.IsNullOrEmpty(sourceText)) return;
+            if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
             if (MachineText.Skip(sourceText, __instance)) return;
-            sourceText = tr.Apply(sourceText);
+            sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
@@ -224,10 +372,9 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            var tr = Translator.I;
-            if (tr == null || string.IsNullOrEmpty(sourceText)) return;
+            if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
             if (MachineText.Skip(sourceText, __instance)) return;
-            sourceText = tr.Apply(sourceText);
+            sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
@@ -241,11 +388,10 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
         {
-            var tr = Translator.I;
-            if (tr == null || sourceText == null || sourceText.Length == 0) return;
+            if (Translator.I == null || sourceText == null || sourceText.Length == 0) return;
             var before = sourceText.ToString();
             if (MachineText.Skip(before, __instance)) return;
-            var after = tr.Apply(before);
+            var after = TmpHook.TranslateFor(__instance, before);
             if (after == before) return;
             sourceText.Clear();
             sourceText.Append(after);
@@ -262,10 +408,9 @@ namespace SP2Chinese
     {
         private static void Prefix(Text __instance, ref string value)
         {
-            var tr = Translator.I;
-            if (tr == null || string.IsNullOrEmpty(value)) return;
+            if (Translator.I == null || string.IsNullOrEmpty(value)) return;
             if (MachineText.Skip(value, __instance)) return;
-            value = tr.Apply(value);
+            value = TmpHook.TranslateFor(__instance, value);
         }
     }
 

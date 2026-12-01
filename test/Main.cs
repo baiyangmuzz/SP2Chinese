@@ -89,6 +89,30 @@ internal static class Program
             return 0;
         }
 
+        if (probe == "--context")
+        {
+            var cases = new[]
+            {
+                new[] { "Gas", "", "油门" },
+                new[] { "Gas", "PartProperties", "油门" },
+                new[] { "Gas", "Root/TexturePicker:TexturePickerScript", "小心毒气" },
+                new[] { "Magnet", "", "磁铁" },
+                new[] { "Magnet", "Root/TexturePicker:TexturePickerScript", "小心磁场" },
+            };
+            var fail = 0;
+            foreach (var c in cases)
+            {
+                var got = string.IsNullOrEmpty(c[1]) ? t.Apply(c[0]) : t.Apply(c[0], () => c[1]);
+                if (got != c[2])
+                {
+                    fail++;
+                    Console.WriteLine("CTX FAIL [" + c[0] + " @ " + c[1] + "] expect=[" + c[2] + "] got=[" + got + "]");
+                }
+            }
+            Console.WriteLine(fail == 0 ? "RESULT: context overrides OK" : "RESULT: FAILED - " + fail + " case(s)");
+            return fail == 0 ? 0 : 1;
+        }
+
         if (probe == null)
         {
             // sanity: dictionary round trip and placeholder audit

@@ -3,51 +3,594 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SimplePlanes 2 简体中文汉化</title>
-<meta http-equiv="refresh" content="0; url=https://sp2chinese-10j3b3qz.maozi.io/">
-<link rel="canonical" href="https://sp2chinese-10j3b3qz.maozi.io/">
-<meta name="robots" content="noindex">
+<title>SimplePlanes 2 简体中文汉化 · SP2Chinese</title>
+<meta name="description" content="SimplePlanes 2 社区简体中文汉化。10,496 条词库，单文件安装器，数字签名校验、自动回滚、游戏内热更新。免费开源。">
+<meta name="theme-color" content="#111112">
+<!-- 图标按尺寸分别指定：
+     16/32 用单字「2」（三字母在 16px 下必然糊），48+ 用完整 SP2 设计。
+     不要写 sizes="any"，那会让浏览器期待 SVG 而跳过 ICO。 -->
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+<link rel="icon" href="assets/icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/icon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SimplePlanes 2 简体中文汉化">
+<meta property="og:description" content="10,496 条词条，单文件安装器，支持签名校验、自动回滚与词库热更新。">
+<meta property="og:image" content="assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+(function(){
+  try{
+    var s=localStorage.getItem("sp2zh-theme");
+    if(s==="light"||s==="dark"){document.documentElement.setAttribute("data-theme",s)}
+  }catch(e){}
+})();
+</script>
 <style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #111112;
-    color: #f4f4f5;
-    font: 15px/1.6 "Microsoft YaHei UI", -apple-system, "Segoe UI", sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
-  .box {
-    text-align: center;
-    padding: 28px 26px;
-    background: #161618;
-    border: 1px solid #2a2a2d;
-    border-radius: 10px;
-    max-width: 360px;
-    width: 100%;
-  }
-  h1 { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
-  p { font-size: 13.5px; margin: 0 0 16px; color: #a1a1aa; }
-  a {
-    display: inline-block;
-    padding: 8px 16px;
-    border-radius: 8px;
-    background: #3b82f6;
-    color: #fff;
-    font-size: 13.5px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  a:hover { background: #2563eb; }
+/* 与安装器 Theme.xaml 保持同一套中性灰三层色系，默认暗色与 App 界面自然衔接 */
+:root{
+  --bg:#111112;
+  --sf:#161618;
+  --card:#1c1c1f;
+  --line:#2a2a2d;
+  --line2:#3f3f46;
+  --ink:#f4f4f5;
+  --mut:#a1a1aa;
+  --dim:#71717a;
+  --ac:#3b82f6;
+  --ac-h:#2563eb;
+  --ok:#10b981;
+  --link:#8fb8e8;
+  --top-bg:rgba(17,17,18,.88);
+  --sh:0 24px 54px -20px rgba(0,0,0,.75);
+}
+:root[data-theme="light"]{
+  --bg:#fafafa;
+  --sf:#ffffff;
+  --card:#f4f4f5;
+  --line:#e4e4e7;
+  --line2:#d4d4d8;
+  --ink:#18181b;
+  --mut:#52525b;
+  --dim:#71717a;
+  --ac:#2563eb;
+  --ac-h:#1d4ed8;
+  --ok:#059669;
+  --link:#2563eb;
+  --top-bg:rgba(250,250,250,.90);
+  --sh:0 18px 44px -22px rgba(24,24,27,.18);
+}
+
+*{box-sizing:border-box}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+html{scroll-padding-top:72px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15.5px/1.75 "Microsoft YaHei UI",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+.w{max-width:1000px;margin:0 auto;padding:0 24px}
+code{
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:1px 6px;
+  border-radius:5px;
+  font:12.5px Consolas,"SF Mono",Menlo,monospace;
+  color:var(--ink);
+  word-break:break-all;
+}
+h1,h2,h3,h4{margin:0;line-height:1.3}
+p{margin:0}
+
+/* ── 顶栏 ── */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--top-bg);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top .w{display:flex;align-items:center;gap:24px;height:56px}
+.brand{
+  font-weight:600;color:var(--ink);font-size:15.5px;
+  display:flex;align-items:center;gap:9px;flex:none;
+}
+.brand:hover{text-decoration:none}
+.brand img{width:20px;height:20px;border-radius:5px;display:block}
+.ver-badge{
+  font:12px/1 Consolas,"SF Mono",monospace;
+  color:var(--mut);background:var(--card);border:1px solid var(--line);
+  padding:4px 8px;border-radius:6px;
+}
+.top nav{display:flex;gap:20px;flex:1;font-size:14px}
+.top nav a{color:var(--mut)}
+.top nav a:hover{color:var(--ink);text-decoration:none}
+.top-act{display:flex;align-items:center;gap:8px;flex:none}
+.tbtn{
+  height:32px;padding:0 10px;border-radius:6px;
+  border:1px solid var(--line);background:transparent;color:var(--mut);
+  font:13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.tbtn:hover{background:var(--card);border-color:var(--line2);color:var(--ink);text-decoration:none}
+
+.mnav{display:none;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.mnav::-webkit-scrollbar{display:none}
+.mnav .w{display:flex;gap:16px;height:38px;align-items:center}
+.mnav a{font-size:13px;color:var(--mut);white-space:nowrap}
+.mnav a:hover{color:var(--ink);text-decoration:none}
+
+/* ── 按钮：与安装器 AccentButton / GhostButton 同款 ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font:500 14.5px/1 inherit;padding:12px 20px;border-radius:8px;
+  background:var(--ac);color:#fff;border:1px solid var(--ac);
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.btn:hover{text-decoration:none;background:var(--ac-h);border-color:var(--ac-h)}
+.btn:active{transform:translateY(1px)}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.o:hover{background:var(--card);border-color:var(--mut);color:var(--ink)}
+.btn.s{padding:8px 14px;font-size:13.5px}
+
+/* ── 首屏 ── */
+.hero{padding:56px 0 48px}
+.hero h1{font-size:clamp(28px,3.8vw,40px);font-weight:700;letter-spacing:-.5px}
+.lead{margin-top:14px;font-size:16px;color:var(--mut);max-width:60ch}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.meta{
+  margin-top:14px;font:13px/1.6 Consolas,"SF Mono",Menlo,monospace;color:var(--dim);
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+
+/* 安装器原生截图：本身已有窗口顶栏与圆角，不再套假浏览器框 */
+.shot{
+  margin-top:32px;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--sf);
+  box-shadow:var(--sh);
+}
+.shot-btn{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.shot-cap{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 14px;border-top:1px solid var(--line);background:var(--sf);
+  font-size:12.5px;color:var(--dim);
+}
+.shot-cap span:first-child{font-family:Consolas,"SF Mono",monospace}
+
+/* 数据条 */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);margin-top:24px;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sf);
+}
+.stats>div{padding:18px 20px;border-left:1px solid var(--line)}
+.stats>div:first-child{border-left:0}
+.stats b{display:block;font-size:23px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px;color:var(--dim);display:block;margin-top:2px}
+
+/* ── 区块通用 ── */
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:20px;font-weight:600;letter-spacing:-.2px}
+.sub{margin-top:6px;color:var(--mut);font-size:14.5px;max-width:62ch}
+
+/* 特性：克制无框网格，贴近软件文档气质 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 36px;margin-top:28px}
+.grid h3{font-size:15px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.grid p{color:var(--mut);font-size:14px;line-height:1.7}
+
+/* 安装：步骤 + 环境信息卡 */
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:28px;align-items:start}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 38px;font-size:14.5px;color:var(--mut)}
+ol.steps li:last-child{padding-bottom:0}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:6px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);
+  font:600 12.5px/22px Consolas,"SF Mono",monospace;text-align:center;
+}
+ol.steps b{color:var(--ink);font-weight:600}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:4px 18px}
+dl.req{margin:0}
+dl.req div{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+dl.req div:last-child{border-bottom:0}
+dl.req dt{width:68px;flex:none;color:var(--dim)}
+dl.req dd{margin:0;color:var(--ink)}
+
+/* 下载表 */
+.tw{overflow-x:auto;margin-top:24px;background:var(--sf);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:540px}
+th{
+  text-align:left;font-weight:500;font-size:12.5px;color:var(--dim);
+  padding:11px 16px;border-bottom:1px solid var(--line);background:var(--card);
+}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td:last-child,th:last-child{text-align:right}
+.note-tag{font-size:12px;color:var(--ok);margin-left:8px}
+.hash-bar{
+  margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:8px;background:var(--sf);border:1px solid var(--line);
+  font-size:13px;color:var(--dim);
+}
+.hash-bar code{background:transparent;border:0;padding:0;color:var(--mut);flex:1;min-width:220px}
+.fine{margin-top:14px;font-size:13.5px;color:var(--dim)}
+
+/* 更新日志 */
+.rel{margin-top:24px;border-left:1px solid var(--line2);padding-left:22px;display:flex;flex-direction:column;gap:24px}
+.rel h3{font-size:16.5px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.rel h3 small{font:12.5px Consolas,"SF Mono",monospace;color:var(--dim)}
+.rel ul{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+.rel li{margin:5px 0}
+.rel li b{color:var(--ink);font-weight:600}
+
+/* FAQ */
+.faq{margin-top:24px;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{
+  cursor:pointer;list-style:none;padding:16px 32px 16px 0;font-weight:500;
+  position:relative;font-size:14.5px;color:var(--ink);user-select:none;
+}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--link)}
+summary::after{
+  content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  font-size:18px;font-weight:400;color:var(--dim);line-height:1;
+}
+details[open] summary::after{content:"\2212";color:var(--mut)}
+details p{padding:0 0 16px;color:var(--mut);font-size:14px;max-width:720px;line-height:1.72}
+
+.join{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:36px 0 44px;font-size:13.5px;color:var(--dim);background:var(--sf)}
+footer .w{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:28px}
+footer h4{margin:0 0 8px;font-size:13px;color:var(--ink);font-weight:600}
+footer p{color:var(--mut)}
+footer a{display:block;color:var(--mut);margin:4px 0;width:fit-content}
+footer a:hover{color:var(--ink)}
+footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;font-size:12.5px;margin-top:6px;color:var(--dim)}
+
+/* 灯箱 */
+.lb{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.84);
+  display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;
+}
+.lb.open{display:flex}
+.lb img{max-width:min(1200px,96vw);max-height:90vh;border-radius:14px;border:1px solid var(--line2)}
+
+@media(max-width:860px){
+  .top nav{display:none}
+  .top .w{justify-content:space-between}
+  .mnav{display:block}
+  html{scroll-padding-top:102px}
+  .grid{grid-template-columns:1fr 1fr;gap:24px 28px}
+}
+@media(max-width:740px){
+  .hero{padding:36px 0 36px}
+  .ver-badge{display:none}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats>div:nth-child(3){border-left:0}
+  .stats>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .cols{grid-template-columns:1fr;gap:24px}
+  .grid{grid-template-columns:1fr}
+  footer .w{grid-template-columns:1fr 1fr}
+  footer .w>div:first-child{grid-column:1/-1}
+  .cta .btn{flex:1 1 100%}
+  .shot-cap span:last-child{display:none}
+  section{padding:40px 0}
+}
 </style>
 </head>
 <body>
-<div class="box">
+
+<header class="top">
+  <div class="w">
+    <a class="brand" href="#"><img src="assets/icon-64.png" alt="">SP2Chinese</a>
+    <span class="ver-badge">v1.8.1</span>
+    <nav aria-label="主导航">
+      <a href="#features">特性</a>
+      <a href="#install">安装</a>
+      <a href="#download">下载</a>
+      <a href="#changelog">更新日志</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="top-act">
+      <button class="tbtn" type="button" id="theme-toggle" aria-label="切换浅色或深色主题">浅色</button>
+      <a class="tbtn" href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="mnav" aria-label="快捷导航">
+    <div class="w">
+      <a href="#features">特性</a>
+      <a href="#install">安装</a>
+      <a href="#download">下载</a>
+      <a href="#changelog">更新日志</a>
+      <a href="#faq">常见问题</a>
+      <a href="#community">交流</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="w hero">
   <h1>SimplePlanes 2 简体中文汉化</h1>
-  <p>正在跳转到项目主页，如未自动跳转请点击下方按钮。</p>
-  <a href="https://sp2chinese-10j3b3qz.maozi.io/">前往主页</a>
+  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面，随游戏更新与玩家反馈持续校对。词库共 10,496 条，开源免费，一个单文件安装器即可完成。</p>
+  <div class="cta">
+    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.1/SP2Chinese-Setup-v1.8.1.exe" download="SP2Chinese-Setup-v1.8.1.exe">下载安装器 v1.8.1</a>
+    <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+  </div>
+  <div class="meta">
+    <span class="dot" aria-hidden="true"></span>
+    <span>Windows 10 / 11</span>
+    <span>·</span>
+    <span>1.23 MB</span>
+    <span>·</span>
+    <span>Build 202612011053</span>
+    <span>·</span>
+    <span>2026-12-01</span>
+  </div>
+
+  <div class="shot">
+    <button class="shot-btn" type="button" id="shot-open" aria-label="点击放大查看安装器界面">
+      <img src="assets/screenshot.png" alt="安装器界面：左侧为状态与操作按钮，右侧为控制台日志" width="1750" height="1120">
+    </button>
+    <div class="shot-cap">
+      <span>SP2Chinese-Setup-v1.8.1.exe</span>
+      <span>点击截图查看大图</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><b>10,496</b><span>词库总条目</span></div>
+    <div><b>8,779</b><span>已翻译</span></div>
+    <div><b>1,717</b><span>刻意保留英文</span></div>
+    <div><b>1.23 MB</b><span>安装包大小</span></div>
+  </div>
 </div>
+
+<section id="features">
+  <div class="w">
+    <h2>特性</h2>
+    <p class="sub">只改界面显示，不碰游戏逻辑；安装与更新过程可校验、可回滚。</p>
+    <div class="grid">
+      <div>
+        <h3>运行时替换</h3>
+        <p>通过 BepInEx 在游戏运行时替换显示文本，覆盖菜单、设计器、设置、聊天与载具说明，不修改游戏原文件。</p>
+      </div>
+      <div>
+        <h3>词库热更新</h3>
+        <p>新词库在游戏内后台校验并热重载，无需重装；插件本体大版本更新会在原生新闻面板提示。</p>
+      </div>
+      <div>
+        <h3>签名校验与回滚</h3>
+        <p>更新清单采用 RSA-2048 签名校验，写入后逐文件核对 SHA256。任一步失败自动恢复到安装前状态。</p>
+      </div>
+      <div>
+        <h3>历史版本备份</h3>
+        <p>每次覆盖安装都会留存备份，可在安装器「回滚版本」中随时切回任意旧版。</p>
+      </div>
+      <div>
+        <h3>自动定位目录</h3>
+        <p>自动查找 Steam 游戏库中的 SimplePlanes 2，也支持在目录栏直接点「更改」手动指定路径。</p>
+      </div>
+      <div>
+        <h3>与其它模组共存</h3>
+        <p>不覆盖已有 BepInEx 与其他插件；卸载时只移走汉化目录到备份区，不删除文件。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="w">
+    <h2>安装</h2>
+    <p class="sub">安装前请先退出游戏，覆盖旧版无需先卸载。</p>
+    <div class="cols">
+      <ol class="steps">
+        <li><b>下载安装器。</b>获取 <code>SP2Chinese-Setup-v1.8.1.exe</code>。在 Release 页面不要下 Source code（那是源码包）。</li>
+        <li><b>运行并授权。</b>双击运行，在管理员授权提示中选「是」。</li>
+        <li><b>开始安装。</b>确认自动识别到的游戏目录后点「开始安装」，提示「安装完成」即可进游戏。</li>
+        <li><b>回滚或卸载。</b>再次打开安装器，可点「回滚版本」恢复备份，或点「卸载汉化」安全移除。</li>
+      </ol>
+      <div class="panel">
+        <dl class="req">
+          <div><dt>系统</dt><dd>Windows 10 / 11</dd></div>
+          <div><dt>运行库</dt><dd>.NET Framework 4.8（系统自带）</dd></div>
+          <div><dt>游戏</dt><dd>SimplePlanes 2（Steam）</dd></div>
+          <div><dt>费用</dt><dd>开源免费，无任何收费</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="w">
+    <h2>下载</h2>
+    <p class="sub">两个渠道文件一致，国内网络优先选 Gitee。</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>渠道</th><th>文件</th><th>大小</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Gitee<span class="note-tag">国内直连</span></td>
+            <td><code>SP2Chinese-Setup-v1.8.1.exe</code></td>
+            <td>1.23 MB</td>
+            <td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.1/SP2Chinese-Setup-v1.8.1.exe" download="SP2Chinese-Setup-v1.8.1.exe">下载</a></td>
+          </tr>
+          <tr>
+            <td>GitHub</td>
+            <td><code>SP2Chinese-Setup-v1.8.1.exe</code></td>
+            <td>1.23 MB</td>
+            <td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hash-bar">
+      <span>SHA256</span>
+      <code id="sha-val">6171d685790715a76ea9e6edf4d2bf3634e408b577947900786d6a50600c5d99</code>
+      <button class="tbtn" type="button" id="copy-sha">复制</button>
+    </div>
+    <p class="fine">脚本或 CI 批量部署请使用 Release 中的 <code>SP2Chinese-v1.8.1-20261202.zip</code>。</p>
+  </div>
+</section>
+
+<section id="changelog">
+  <div class="w">
+    <h2>更新日志</h2>
+    <div class="rel">
+      <div>
+        <h3>v1.8.1<small>2026-12-02</small></h3>
+        <ul>
+          <li><b>新增</b>：一键中英文对照热键（默认 <code>F1</code>），可在游戏「控制设置 → 其他」自由改键，切回英文时同步还原原版字体。</li>
+          <li><b>修复</b>：修复零件属性与贴纸面板串译（如油门、磁铁、表盘、常亮、表达式等），补全并校对多项设计器选项。</li>
+          <li>词库 10,496 条（8,779 译文，1,717 保留英文）。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>v1.8.0<small>2026-11-30</small></h3>
+        <ul>
+          <li><b>新增</b>：进入主菜单弹出原生「汉化更新」对话框，新闻面板同步保留，新闻按钮显示未读提醒。</li>
+          <li><b>安全</b>：更新清单接入 RSA-2048 签名校验，验证不通过则拒绝更新。</li>
+          <li><b>改进</b>：插件重构为事件驱动并降低运行开销；安装器新增手动更改目录、一键复制日志与最小化按钮。</li>
+          <li><b>修复</b>：教程操作提示显示为英文方括号标记的问题；修正少量不符合语境的译文。</li>
+          <li>词库 10,470 条（8,752 译文，1,718 保留英文）。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>v1.7.5<small>2026-11-28</small></h3>
+        <ul>
+          <li>国内网络下检查更新优先走 Gitee，无需等待 GitHub 超时。</li>
+          <li>1.7.4 及更早版本需手动覆盖安装一次本版，之后走新的更新通道。</li>
+          <li>词库与 1.7.4 相同，本次无翻译改动。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>v1.7.4<small>2026-11-28</small></h3>
+        <ul>
+          <li>修复按键绑定对话框「移除」「替换」点击无响应。</li>
+          <li>修复贴纸、涂装分类点击后列表为空，并恢复分类中文名。</li>
+          <li>精校航空术语，补回 130 条涂装样式编号。</li>
+          <li>词库 10,469 条（8,757 已翻译，1,712 保留英文）。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine"><a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">查看全部版本</a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="w">
+    <h2>常见问题</h2>
+    <div class="faq">
+      <details><summary>Windows 提示「已保护你的电脑」怎么办？</summary>
+        <p>安装器尚未做代码签名，Windows 会对未签名程序弹出此提示。点「更多信息」→「仍要运行」即可。全部源码与打包脚本都在仓库公开，可以自行编译比对。</p></details>
+      <details><summary>装完进游戏还是英文？</summary>
+        <p>汉化通过 BepInEx 在运行时替换文本，建议从 Steam 正常启动游戏。如果装了其它 BepInEx 插件，可能存在冲突，请先查看 <code>BepInEx\LogOutput.log</code>。</p></details>
+      <details><summary>怎么卸载？</summary>
+        <p>再次运行安装器，点「卸载汉化」。插件目录会被移到 <code>BepInEx\_mod_backups</code>，不会删除文件；BepInEx 本体和其它模组不受影响。</p></details>
+      <details><summary>游戏更新后还能用吗？</summary>
+        <p>多数情况下可以直接使用。游戏更新导致部分文本对不上时，等待新词库或插件即可。词库支持游戏内热更新，无需重装。</p></details>
+      <details><summary>会影响联机吗？</summary>
+        <p>汉化只替换界面显示文本，不改动游戏逻辑。联机时请遵守服务器规则；与其它模组同时使用时请留意兼容性。</p></details>
+      <details><summary>自动更新失败了怎么办？</summary>
+        <p>更新检查与下载优先走 Gitee，失败时回落 GitHub。如果都不可达，回到本页下载新版覆盖安装即可，词库和备份都会保留。</p></details>
+      <details><summary>需要付费吗？</summary>
+        <p>不需要。本项目开源免费，官方渠道只有 GitHub 和 Gitee。如果有人向你收费，那不是我们，请直接举报。</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="community">
+  <div class="w">
+    <h2>反馈与交流</h2>
+    <p class="sub">遇到问题请提交 Issue，并附上 <code>BepInEx\LogOutput.log</code>。也欢迎加入 QQ 群交流或参与词条校对。</p>
+    <div class="join">
+      <button class="btn" type="button" id="qq">QQ 群 1128992783 · 点击复制</button>
+      <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">提交 Issue</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w">
+    <div><h4>SP2Chinese</h4><p>SimplePlanes 2 简体中文汉化。作者：白杨木。</p></div>
+    <div><h4>项目</h4>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://gitee.com/baiyangmuzz/sp2-chinese" target="_blank" rel="noopener">Gitee</a>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">发行版</a></div>
+    <div><h4>帮助</h4>
+      <a href="#install">安装指南</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">问题反馈</a></div>
+    <p class="cp">词库与代码分离授权，详见仓库 LICENSE。本项目为社区作品，与游戏开发商无隶属关系。</p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="安装器截图大图预览">
+  <img src="assets/screenshot.png" alt="安装器界面大图">
+</div>
+
+<script>
+(function(){
+  function copyText(text,onDone){
+    function fb(){
+      var a=document.createElement("textarea");
+      a.value=text;a.style.position="fixed";a.style.opacity="0";
+      document.body.appendChild(a);a.select();
+      try{document.execCommand("copy");onDone()}catch(e){}
+      document.body.removeChild(a);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(onDone,fb);
+    }else{fb()}
+  }
+
+  var qq=document.getElementById("qq"),qqNum="1128992783",qqTimer;
+  qq.addEventListener("click",function(){
+    copyText(qqNum,function(){
+      qq.textContent="已复制群号 "+qqNum;
+      clearTimeout(qqTimer);
+      qqTimer=setTimeout(function(){qq.textContent="QQ 群 "+qqNum+" · 点击复制"},1600);
+    });
+  });
+
+  var shaBtn=document.getElementById("copy-sha"),shaVal=document.getElementById("sha-val"),shaTimer;
+  shaBtn.addEventListener("click",function(){
+    copyText(shaVal.textContent.trim(),function(){
+      shaBtn.textContent="已复制";
+      clearTimeout(shaTimer);
+      shaTimer=setTimeout(function(){shaBtn.textContent="复制"},1600);
+    });
+  });
+
+  var tBtn=document.getElementById("theme-toggle");
+  function isLight(){return document.documentElement.getAttribute("data-theme")==="light"}
+  function syncThemeBtn(){tBtn.textContent=isLight()?"深色":"浅色"}
+  syncThemeBtn();
+  tBtn.addEventListener("click",function(){
+    var next=isLight()?"dark":"light";
+    document.documentElement.setAttribute("data-theme",next);
+    try{localStorage.setItem("sp2zh-theme",next)}catch(e){}
+    syncThemeBtn();
+  });
+
+  var lb=document.getElementById("lb");
+  document.getElementById("shot-open").addEventListener("click",function(){lb.classList.add("open")});
+  lb.addEventListener("click",function(){lb.classList.remove("open")});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")lb.classList.remove("open")});
+})();
+</script>
 </body>
 </html>

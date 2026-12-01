@@ -1752,8 +1752,8 @@ Effective	生效
 Electric	电动
 Electronic Warfare	电子战
 Emergency response coming through!	应急救援来了！
-Emission Day	日间排放
-Emission Night	夜间排放
+Emission Day	日间发光
+Emission Night	夜间发光
 Emit: 	发射：
 Empty Weight	空重
 Enable	启用
@@ -1862,7 +1862,7 @@ FLY SOLO	单人飞行
 FUSELAGE SHAPE	机身形状
 FYI: The selected collider (below the ground) was not a wheel.	温馨提示：所选碰撞体（地面下方）不是车轮。
 FYI: Your engines aren't getting enough air.	温馨提示：发动机进气不足。
-Face	脸部
+Face	表盘
 Failed optimising function: 	函数优化失败：
 Failed to Join Team	加入队伍失败
 Failed to add debug expression: no current aircraft being tracked.	添加调试表达式失败：当前没有受跟踪的飞机。
@@ -2044,7 +2044,7 @@ Full Screen: 	全屏：
 Fullscreen	全屏
 Function not found: 	找不到函数：
 Function {0} takes {1} arguments, {2} were given.	函数 {0} 接受 {1} 个参数，但给出了 {2} 个。
-Funky	奇特
+Funky	表达式
 Funky Trees	Funky Trees
 Funny	有趣
 Fuselage	机身
@@ -2158,7 +2158,7 @@ Gun-1	Gun-1
 Guns	机炮
 Gust Mode	阵风模式
 Gyroscope	陀螺仪
-H. Striped	H. Striped
+H. Striped	横条纹
 HB-	HB-
 HBAO:	HBAO：
 HH:mm:ss	HH:mm:ss
@@ -2556,7 +2556,7 @@ MP_Steam_Join	MP_Steam_Join
 MPa	兆帕
 MTU: reliable = {0}, unreliable = {1}	MTU：可靠 = {0}，不可靠 = {1}
 MULTIPLAYER SETTINGS	多人游戏设置
-Magnet	小心磁场
+Magnet	磁铁
 Main	主
 Main Drive Shaft	主传动轴
 Main Rotor	主旋翼
@@ -3975,7 +3975,7 @@ Static	静态
 Status	状态
 Stay put, fire hazard!	待着别动，火灾隐患！
 Stay still, fire isn't a joke!	别动，火灾不是玩笑！
-Steady	稳定
+Steady	常亮
 Stealth	隐身
 Steam	Steam
 Steam ID: {0}	Steam ID：{0}
@@ -4859,7 +4859,7 @@ Using Cruise Altitude	使用巡航高度
 Utility.LoadCompressedCraftXml	Utility.LoadCompressedCraftXml
 Utility.LoadCraftXmlFromBytes	Utility.LoadCraftXmlFromBytes
 Utility.LoadCraftXmlFromBytesCommon	Utility.LoadCraftXmlFromBytesCommon
-V. Striped	V. 条纹
+V. Striped	竖条纹
 VR Only	仅 VR
 VR cannot be disabled in VR exclusive builds	VR 专属版本无法禁用 VR
 VR headset not found.  Please connect the headset and try again.	未找到 VR 头显。请连接头显后重试。
@@ -8175,8 +8175,8 @@ Blade Style	桨叶样式
 Blade Thickness	桨叶厚度
 Blade Width	桨叶宽度
 Blink Style	闪烁样式
-Boot A	整流罩 A
-Boot B	整流罩 B
+Boot A	防尘套 A
+Boot B	防尘套 B
 Bottom Offset	底部偏移
 Bottom Width	底宽
 Bounciness	弹性
@@ -8243,11 +8243,11 @@ Exit Rotation	出口旋转
 Explosiveness	爆炸威力
 Extension	伸出量
 FPV Tracking	FPV 跟踪
-Face Emission Day	表面日间发光
-Face Emission Night	表面夜间发光
-Face Input	表面输入
-Face Input Multiplier	表面输入倍率
-Face Zero	表面零位
+Face Emission Day	表盘日间发光
+Face Emission Night	表盘夜间发光
+Face Input	表盘输入
+Face Input Multiplier	表盘输入倍率
+Face Zero	表盘零位
 Fin Mode	尾翼模式
 Final Gear Ratio	最终传动比
 Firing Delay	开火延迟
@@ -8268,7 +8268,7 @@ Gimbal Speed	矢量偏转速率
 Glass	玻璃
 Gradient	渐变
 Ground Effect	地面效应
-Growth	增长
+Growth	扩散度
 Guidance Activation Delay	制导启动延迟
 Guidance Type	制导类型
 Gun Reticle	机炮准星
@@ -8280,7 +8280,7 @@ Gyroscopic Stability	陀螺稳定性
 H. Align	水平对齐
 Haptics	触感反馈
 Hide Base	隐藏底座
-Hide Face	隐藏表面
+Hide Face	隐藏表盘
 Hide Glass	隐藏玻璃
 Hide Trim	隐藏边框
 Hinge Position 1	铰链位置 1
@@ -8304,7 +8304,7 @@ Left Knee	左膝
 Lifetime	寿命
 Light Strength	灯光强度
 Linkage Speed (s)	联动速度(秒)
-Lofting	放样
+Lofting	高抛弹道
 Look At Cockpit	注视座舱
 Magic Engine	魔法引擎
 Maintain Head Rotation	保持头部旋转
@@ -8329,7 +8329,7 @@ Padding	内边距
 Parent Animator	父级动画器
 Particle Size	粒子大小
 Peak Torque	峰值扭矩
-Pitch Control	俯仰控制
+Pitch Control	桨距控制
 Pitch Range	桨距范围
 Power	功率
 Powered Stiffness	动力刚度
@@ -8369,7 +8369,7 @@ Rotor Tensor	旋翼张量
 Secondary Color	副色
 Seeker FOV	导引头视场
 Select Engine	选择发动机
-Set As Main	设为主发动机
+Set As Main	设为主控
 Shaft Power	轴功率
 Shift Down RPM	降挡转速
 Shift Up RPM	升挡转速
@@ -8408,8 +8408,8 @@ Tracking Rate	跟踪速率
 Traction	牵引力
 Translational Lift	平移升力
 Tread	胎面
-Trim Scale	微调比例
-Trim Size	微调尺寸
+Trim Scale	配平比例
+Trim Size	饰边尺寸
 Turbine Temp	涡轮温度
 Turbine Tuning	涡轮调校
 Turn Rate	转弯速率
@@ -10077,7 +10077,7 @@ Your hands were not close enough together when gripped. \nRelease your grips, mo
 The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以从零开始打造飞机、汽车，以及几乎任何你能想象的东西。\n\n在本次公开测试中，设计器功能受限，但你仍然可以载入并涂装载具，使其成为你的专属载具。
 New Personal Best!\n	新的个人最佳纪录！\n
 You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解锁了{0}！\n隐藏载具 {1}/{2}
-Gas	小心毒气
+Gas	油门
 Manage Bans	管理封禁
 BANS	封禁
 Add Ban	添加封禁
@@ -10154,6 +10154,30 @@ Signs	标志
 Stripes	条纹
 Vegetation	植被
 STOL	STOL
+Attitude	姿态
+Compass	罗盘
+Cropped	切尖
+Diagonal	对角
+Explosive	高爆
+Fixed	固定
+Generic	通用
+Horizontal	水平
+LandingGear	起落架
+Lower Right	右下
+Middle	居中
+On	开启
+Option 5	选项 5
+Rate	速率
+Rugged	重型
+Scimitar	弯刀
+Set	设置
+Slug	实心弹
+Swept	后掠
+Tapered	锥削
+Vertical	垂直
+Vertical-S	垂直速度
+Warbird	战机
+Toggle Chinese Translation	切换中英文对照
 ACCOUNT	账号
 AUTO	自动
 CANCEL	取消
@@ -10314,7 +10338,7 @@ Look Roll	视角滚转
 Look Yaw	视角偏航
 N1	N1 转速
 N2	N2 转速
-Offroad	越野中
+Offroad	越野
 OutputTorque	输出扭矩
 Pitch Angle	俯仰角
 Pitch Rate	俯仰角速度
@@ -10467,4 +10491,6 @@ Variables Error:\n	变量错误：\n
 Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n	道路总长：{0:n1}km。平均长度：{1:n2}km。中位长度：{2:n2}km
 '{0}' Road Length: {1:n1}km\n	“{0}”的道路长度：{1:n1}km\n
 Total Drag Comparison\n	总阻力对比
+@ctx:texturepicker::Gas	小心毒气
+@ctx:texturepicker::Magnet	小心磁场
 {*} stole an orb from {*}!	{*} 从 {*} 处偷走了一颗光球！
