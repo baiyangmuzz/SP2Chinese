@@ -120,10 +120,10 @@ namespace SP2Chinese
             if (_widgetType != null)
             {
                 _widgetIdProp = _widgetType.GetProperty("Id");
-                _findParentWidgetMethod = _widgetType.GetMethod("FindParentWidget", new[] { typeof(string) });
-                _findWidgetMethod = _widgetType.GetMethod("FindWidget", new[] { typeof(string) });
-                _addClassMethod = _widgetType.GetMethod("AddClass", new[] { typeof(string) });
-                _removeClassMethod = _widgetType.GetMethod("RemoveClass", new[] { typeof(string) });
+                _findParentWidgetMethod = FindStringMethod(_widgetType, "FindParentWidget");
+                _findWidgetMethod = FindStringMethod(_widgetType, "FindWidget");
+                _addClassMethod = FindStringMethod(_widgetType, "AddClass");
+                _removeClassMethod = FindStringMethod(_widgetType, "RemoveClass");
             }
 
             Type textWidgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.TextWidget");
@@ -141,6 +141,17 @@ namespace SP2Chinese
                 _createDialogMethod = uiType.GetMethod("CreateMessageDialog",
                     new[] { typeof(string), typeof(string), typeof(string), actionType });
             }
+        }
+
+        private static MethodInfo FindStringMethod(Type type, string name)
+        {
+            foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (m.IsGenericMethodDefinition || m.Name != name) continue;
+                var ps = m.GetParameters();
+                if (ps.Length == 1 && ps[0].ParameterType == typeof(string)) return m;
+            }
+            return null;
         }
 
         internal static void OnSceneLoaded(string sceneName)

@@ -1,10 +1,10 @@
 {
   "modVersion": "1.8.0",
   "dictVersion": "53055992a7c7",
-  "dictBuild": 202611301020,
+  "dictBuild": 202612011040,
   "dictRows": 10470,
   "dictSha256": "53055992a7c7a4ff5334313786906d69de1351ad6382cc03bd8381b6462a9902",
-  "generatedAt": "2026-11-30T18:20:06+08:00",
+  "generatedAt": "2026-12-01T18:40:36+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
   "repository": "https://github.com/baiyangmuzz/SP2Chinese",
@@ -94,7 +94,7 @@
       "size": 78973
     },
     "BepInEx/plugins/SP2Chinese/dict.build": {
-      "sha256": "a549b04fbd9f9d579957a6b9a55ab5c47567f17c45bb8c5a158befb5e633535e",
+      "sha256": "800dd0396b8b631b716e0fe2c6d3de8f7f1b8faa15bce88c15a0c17708d49f50",
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
@@ -102,8 +102,8 @@
       "size": 803176
     },
     "BepInEx/plugins/SP2Chinese/SP2Chinese.dll": {
-      "sha256": "bdcc17008373543835d43ce2225f2cb1262f2819812baa3562bb9ebe8e045e7e",
-      "size": 125440
+      "sha256": "266cfe62179facdc8ab3e6bd5cc9aa0744506c94159001897f1d3c526a0271d0",
+      "size": 125952
     }
   },
   "update": {
@@ -112,7 +112,7 @@
   },
   "setup": {
     "version": "1.8.0",
-    "sha256": "58805516704b198c0dd8e7587347bca3c485f24792c6a9f71ca71abdbc5d51ca",
+    "sha256": "f5a41161795cd5d3a161849156ba46ba2f32dd290a95338db66d4ae465027062",
     "size": 1285120,
     "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe",
     "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.8.0/SP2Chinese-Setup-v1.8.0.exe"

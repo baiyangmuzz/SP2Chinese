@@ -70,6 +70,10 @@ namespace SP2Chinese
         private readonly Dictionary<char, List<FormatEntry>> _formatIndex =
             new Dictionary<char, List<FormatEntry>>();
 
+        private static readonly TimeSpan FormatRegexTimeout = TimeSpan.FromMilliseconds(100);
+        private const int MaxFormatInputLength = 2048;
+        private const int MaxShortTemplateInputLength = 512;
+
         private sealed class FormatEntry
         {
             internal Regex Pattern;
@@ -364,7 +368,8 @@ namespace SP2Chinese
             Regex rx;
             try
             {
-                rx = new Regex(pattern.ToString(), RegexOptions.Compiled | RegexOptions.CultureInvariant);
+                rx = new Regex(pattern.ToString(), RegexOptions.Compiled | RegexOptions.CultureInvariant,
+                    FormatRegexTimeout);
             }
             catch (ArgumentException)
             {
@@ -440,7 +445,9 @@ namespace SP2Chinese
                     // claim unrelated strings that happen to end in "d ". Require two non-space
                     // literal characters before this row is allowed to translate anything.
                     if (e.AnchorChars < 2) continue;
-                    var m = e.Pattern.Match(s);
+                    Match m;
+                    try { m = e.Pattern.Match(s); }
+                    catch (RegexMatchTimeoutException) { continue; }
                     if (!m.Success) continue;
                     var sb = new StringBuilder();
                     for (var p = 0; p < e.ValueGroups.Length; p++)
@@ -583,59 +590,65 @@ namespace SP2Chinese
                     return string.Concat(prefix, trimmedHit, suffix);
             }
 
-            var masked = MaskNumbers(stripped);
-            if (masked.Item1 != stripped &&
-                _map.TryGetValue(masked.Item1, out var template) &&
-                template != masked.Item1)
+            if (stripped.Length <= MaxFormatInputLength)
             {
-                string formatted = null;
-                try
+                var masked = MaskNumbers(stripped);
+                if (masked.Item1 != stripped &&
+                    _map.TryGetValue(masked.Item1, out var template) &&
+                    template != masked.Item1)
                 {
-                    // 捕获的是运行时文本里的数字「字符串」。若直接传给 string.Format，
-                    // {0:n1} / {0,8:P1} / {1:F0} 这类格式说明符会被忽略（对齐仍生效），
-                    // 精度丢失。尽量还原成数值，失败再退回字符串。
-                    var args = new object[masked.Item2.Length];
-                    for (var a = 0; a < masked.Item2.Length; a++)
+                    string formatted = null;
+                    try
                     {
-                        var raw = masked.Item2[a];
-                        decimal dec;
-                        if (decimal.TryParse(raw, System.Globalization.NumberStyles.Float,
-                                             System.Globalization.CultureInfo.InvariantCulture, out dec))
-                            args[a] = dec;
-                        else
-                            args[a] = raw;
+                        // 捕获的是运行时文本里的数字「字符串」。若直接传给 string.Format，
+                        // {0:n1} / {0,8:P1} / {1:F0} 这类格式说明符会被忽略（对齐仍生效），
+                        // 精度丢失。尽量还原成数值，失败再退回字符串。
+                        var args = new object[masked.Item2.Length];
+                        for (var a = 0; a < masked.Item2.Length; a++)
+                        {
+                            var raw = masked.Item2[a];
+                            decimal dec;
+                            if (decimal.TryParse(raw, System.Globalization.NumberStyles.Float,
+                                                 System.Globalization.CultureInfo.InvariantCulture, out dec))
+                                args[a] = dec;
+                            else
+                                args[a] = raw;
+                        }
+                        formatted = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                                  template, args);
                     }
-                    formatted = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                                              template, args);
-                }
-                catch
-                {
-                    // 模板里的日期/自定义格式对数值也可能不适用，最后一次尝试用原始字符串。
-                    try { formatted = string.Format(template, masked.Item2); }
-                    catch { formatted = null; }
+                    catch
+                    {
+                        // 模板里的日期/自定义格式对数值也可能不适用，最后一次尝试用原始字符串。
+                        try { formatted = string.Format(template, masked.Item2); }
+                        catch { formatted = null; }
+                    }
+
+                    if (formatted != null)
+                        return string.Concat(prefix, formatted, suffix);
                 }
 
-                if (formatted != null)
-                    return string.Concat(prefix, formatted, suffix);
+                // Second pass: C# format templates whose rendered numbers MaskNumbers cannot
+                // reproduce verbatim (format specifiers, non-zero indices, literal digits in the
+                // fixed text, named placeholders). Runs after the fast path so plain {0} rows win.
+                var viaFormat = TryFormat(stripped);
+                if (viaFormat != null) return string.Concat(prefix, viaFormat, suffix);
             }
 
-            // Second pass: C# format templates whose rendered numbers MaskNumbers cannot
-            // reproduce verbatim (format specifiers, non-zero indices, literal digits in the
-            // fixed text, named placeholders). Runs after the fast path so plain {0} rows win.
-            var viaFormat = TryFormat(stripped);
-            if (viaFormat != null) return string.Concat(prefix, viaFormat, suffix);
+            if (stripped.Length <= MaxShortTemplateInputLength)
+            {
+                // Third pass: the rendered string has the key binding already substituted in
+                // ("Shortcut: Ctrl + S"), so the bracket form stored in the dictionary will never
+                // match by equality. Match on the text around the binding and reuse the captured
+                // key combo in the translation.
+                var viaShortcut = TryShortcut(stripped);
+                if (viaShortcut != null) return string.Concat(prefix, viaShortcut, suffix);
 
-            // Third pass: the rendered string has the key binding already substituted in
-            // ("Shortcut: Ctrl + S"), so the bracket form stored in the dictionary will never
-            // match by equality. Match on the text around the binding and reuse the captured
-            // key combo in the translation.
-            var viaShortcut = TryShortcut(stripped);
-            if (viaShortcut != null) return string.Concat(prefix, viaShortcut, suffix);
-
-            // Fourth pass: concatenated messages with one or more embedded values, matched on the
-            // fixed text around the {*} holes.
-            var viaSegment = TrySegment(stripped);
-            if (viaSegment != null) return string.Concat(prefix, viaSegment, suffix);
+                // Fourth pass: concatenated messages with one or more embedded values, matched on the
+                // fixed text around the {*} holes.
+                var viaSegment = TrySegment(stripped);
+                if (viaSegment != null) return string.Concat(prefix, viaSegment, suffix);
+            }
 
             Miss(text);
             return text;

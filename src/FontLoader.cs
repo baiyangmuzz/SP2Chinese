@@ -71,6 +71,9 @@ namespace SP2Chinese
 
                 var leftover = Populate(asset, pending);
                 var fitted = pending.Count - leftover.Count;
+                // 已装满的图集切回 Static，避免 TMP 运行期遇到生僻字时在满图集上反复尝试动态排布。
+                if (leftover.Count > 0)
+                    asset.atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
                 Assets.Add(asset);
                 TotalGlyphs += fitted;
                 if (perAtlas == 0) perAtlas = fitted;
@@ -137,8 +140,11 @@ namespace SP2Chinese
             for (var i = 0; i < Assets.Count && missing.Count > 0; i++)
             {
                 if (Assets[i] == null) continue;
+                var prevMode = Assets[i].atlasPopulationMode;
                 var left = Populate(Assets[i], missing);
                 TotalGlyphs += missing.Count - left.Count;
+                if (left.Count > 0 || prevMode == TMPro.AtlasPopulationMode.Static)
+                    Assets[i].atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
                 missing = left;
             }
 

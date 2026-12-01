@@ -20,11 +20,9 @@ namespace SP2Chinese
 
         // 全部计时改用不受帧率影响的真实时间（原先 _frame % 60 / % 300 / _updateDelay -= 1
         // 都隐含 60 FPS 假设：144Hz 时延迟只有约 6 秒，30Hz 时长达 30 秒）。
-        private float _nextScan;               // realtimeSinceStartup，全场景兜底扫描
         private float _nextTick;               // realtimeSinceStartup，每秒一次的门控
         private float _nextRetry;              // 检查失败后的下一次重试时间（0 = 不重试）
         private int _updateAttempts;
-        private const float ScanInterval = 15f;       // 全场景兜底扫描间隔（秒）；Awake/sceneLoaded 已覆盖主路径
         private const float RetryInterval = 120f;     // 失败后 2 分钟重试
         private const int MaxUpdateAttempts = 3;
 
@@ -122,7 +120,6 @@ namespace SP2Chinese
             SceneManager.sceneLoaded += OnSceneLoaded;
             var now = Time.realtimeSinceStartup;
             _nextTick = now + 1f;
-            _nextScan = now + ScanInterval;
             Logger.LogInfo("SP2 chinese " + localVersion + " by \u767d\u6768\u6728 | QQ\u7fa4 1128992783 | " +
                 "github.com/baiyangmuzz/SP2Chinese | " + MachineIdentifiers.Count + " identifiers, patches " + patches);
         }
@@ -176,15 +173,6 @@ namespace SP2Chinese
             var nowRt = Time.realtimeSinceStartup;
             if (nowRt < _nextTick) return;
             _nextTick = nowRt + 1f;
-
-            // Belt and braces: the Awake hooks cover instantiated prefabs, but if one ever
-            // fails to attach (or a component slips past them) this sweep still gets the text
-            // translated within ScanInterval seconds instead of never.
-            if (nowRt >= _nextScan)
-            {
-                _nextScan = nowRt + ScanInterval;
-                TmpHook.ScanActiveScene();
-            }
 
             PollDictionaryUpdater(nowRt);
             PollLocalHotReload();
