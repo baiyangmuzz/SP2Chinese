@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sp2chinese-10j3b3qz.maozi.io/sitemap.xml
