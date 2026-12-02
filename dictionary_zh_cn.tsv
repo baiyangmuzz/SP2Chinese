@@ -10178,6 +10178,9 @@ Vertical	垂直
 Vertical-S	垂直速度
 Warbird	战机
 Toggle Chinese Translation	切换中英文对照
+Single / Connected Part Modifier Key\\n  (Select / Clone / Transform / Symmetry)	单个/相连部件修饰键\n  （选择/克隆/变换/对称）
+Click here to\\nde-select part	点击此处\n取消选择部件
+This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.\\n\\n	这架载具被作者手工编辑过，使用了游戏本身并不直接支持的功能。许多进阶玩家会用 XML 改造来绕过游戏的限制，实现原本做不到的有趣功能。驾驶它完全安全，但你自己改动这架载具可能会重置它的特殊属性，或导致意外行为。\n\n
 ACCOUNT	账号
 AUTO	自动
 CANCEL	取消
