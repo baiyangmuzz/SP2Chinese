@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.1")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 繁體中文 by anonTokyo", "1.8.1")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -48,11 +48,11 @@ namespace SP2Chinese
             var translator = new Translator(_dictPath, _logPath);
             var localVersion = Info.Metadata.Version.ToString();
 
-            _autoUpdate = Config.Bind("更新", "自动检查词库更新", true,
-                "插件加载后立即检查 GitHub 是否发布了新词库。只下载词典（数据文件），不会下载或替换程序本体。");
+            _autoUpdate = Config.Bind("更新", "自動檢查詞庫更新", true,
+                "外掛載入後立即檢查 GitHub 是否發布了新詞庫。只下載詞典（資料檔），不會下載或替換程式本體。");
             // 仅用于本地验证新闻面板里的更新提示：填 9.9.9 后游戏原生新闻面板会显示提示。
-            _testRemoteVersion = Config.Bind("更新", "测试用远端版本", "",
-                "本地测试用：填一个高于当前版本的版本号（如 9.9.9），游戏原生新闻面板会显示更新提示。正式使用请留空。");
+            _testRemoteVersion = Config.Bind("更新", "測試用遠端版本", "",
+                "本地測試用：填一個高於目前版本的版本號（如 9.9.9），遊戲原生新聞面板會顯示更新提示。正式使用請留空。");
 
             MachineIdentifiers.Load();
             _mtime = File.GetLastWriteTime(_dictPath);
@@ -121,8 +121,8 @@ namespace SP2Chinese
             SceneManager.sceneLoaded += OnSceneLoaded;
             var now = Time.realtimeSinceStartup;
             _nextTick = now + 1f;
-            Logger.LogInfo("SP2 chinese " + localVersion + " by \u767d\u6768\u6728 | QQ\u7fa4 1128992783 | " +
-                "github.com/baiyangmuzz/SP2Chinese | " + MachineIdentifiers.Count + " identifiers, patches " + patches);
+            Logger.LogInfo("SP2 Traditional Chinese " + localVersion + " by anonTokyo | based on SP2Chinese | " +
+                "github.com/7884857/SP2-TraditionalChinese | " + MachineIdentifiers.Count + " identifiers, patches " + patches);
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -205,8 +205,8 @@ namespace SP2Chinese
                 _lastUpdateStatus = status;
                 Logger.LogInfo("[更新] " + status);
                 // 明确的终态（成功/已是最新）不再重试；网络类失败则安排一次重试。
-                if (status.StartsWith("manifest 获取失败") || status.StartsWith("词库下载失败") ||
-                    status.StartsWith("更新检查异常"))
+                if (status.StartsWith("manifest 獲取失敗") || status.StartsWith("词库下载失败") || status.StartsWith("詞庫下載失敗") ||
+                    status.StartsWith("更新检查异常") || status.StartsWith("更新檢查異常"))
                 {
                     if (_updateAttempts < MaxUpdateAttempts)
                     {

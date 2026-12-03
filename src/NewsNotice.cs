@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 namespace SP2Chinese
 {
     /// <summary>
-    /// 把汉化更新提示接入游戏原生 UI：
-    /// 1. 进入主菜单时弹出一次原生「汉化更新」消息框（只读提示 + 「知道了」）；
+    /// 把漢化更新提示接入遊戲原生 UI：
+    /// 1. 進入主選單時彈出一次原生「漢化更新」訊息框（唯讀提示 + 「知道了」）；
     /// 2. 通过 Harmony 拦截 <c>NewsScript.SetNewsText</c> / <c>NewsScript.Start</c> /
     ///    <c>NewsScript.OnWidgetInitialized</c>，将提示拼在官方新闻原文前；
     /// 3. 给原生新闻按钮加 <c>news-button-unseen</c> 未读提醒，点击新闻按钮后（即使离线）清除。
@@ -171,10 +171,10 @@ namespace SP2Chinese
             if (remoteVersion == _noticeRemote && !string.IsNullOrEmpty(_notice)) return;
 
             _noticeRemote = remoteVersion;
-            _notice = "【汉化更新】v" + remoteVersion + " 可用（当前 v" + localVersion + "）。\n" +
-                      "可以重新运行安装器，点「检查更新」自动升级；\n" +
-                      "也可以到 GitHub Releases 或项目主页下载最新版。\n" +
-                      "词库会继续自动更新，本提示只涉及插件本体。";
+            _notice = "【漢化更新】v" + remoteVersion + " 可用（目前 v" + localVersion + "）。\n" +
+                      "可以重新執行安裝器，點「檢查更新」自動升級；\n" +
+                      "也可以到 GitHub Releases 或專案主頁下載最新版。\n" +
+                      "詞庫會繼續自動更新，本提示只涉及外掛本體。";
             _appliedInScene = false;
             _markedInScene = false;
             Log.LogInfo("[SP2Chinese] news notice set: remote " + remoteVersion);
@@ -220,7 +220,7 @@ namespace SP2Chinese
         // ---- Harmony 钩子 ----
 
         /// <summary>
-        /// 拦截 NewsScript.SetNewsText：保存游戏原文为 base，再把汉化提示顶到最前面。
+        /// 攔截 NewsScript.SetNewsText：保存遊戲原文為 base，再把漢化提示頂到最前面。
         /// </summary>
         private static void SetNewsTextPrefix(MonoBehaviour __instance, ref string text)
         {
@@ -269,7 +269,7 @@ namespace SP2Chinese
 
         /// <summary>
         /// 从飞行/设计器返回主菜单时，NewsScript.Start 直接用 _cachedWhatsNewText 覆盖 _newsText.Text，
-        /// 不再走 SetNewsText；这里当帧补回汉化提示，且不丢失原新闻文本。
+        /// 不再走 SetNewsText；這裡當幀補回漢化提示，且不遺失原新聞文本。
         /// </summary>
         private static void OnNewsStartPostfix(MonoBehaviour __instance)
         {
@@ -323,7 +323,7 @@ namespace SP2Chinese
                 object ui = _userInterfaceProp.GetValue(game);
                 if (ui == null) return false;
 
-                object dialog = _createDialogMethod.Invoke(ui, new object[] { _notice, "汉化更新", "知道了", null });
+                object dialog = _createDialogMethod.Invoke(ui, new object[] { _notice, "漢化更新", "知道了", null });
                 return dialog != null;
             }
             catch (Exception e)
