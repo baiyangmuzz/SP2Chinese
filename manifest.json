@@ -1,13 +1,13 @@
 {
-  "modVersion": "1.8.1",
-  "dictVersion": "e06655866f78",
-  "dictBuild": "202612020831",
+  "modVersion": "1.8.1-zh-tw",
+  "dictVersion": "14f881b5d5b0",
+  "dictBuild": "202612032300",
   "dictRows": 10499,
-  "dictSha256": "e06655866f7831a952aaf72621e98e2f5a31f85220aea979a1a982eaebca9c52",
-  "generatedAt": "2026-12-02T01:33:30+08:00",
-  "author": "白杨木",
-  "qqGroup": "1128992783",
-  "repository": "https://github.com/baiyangmuzz/SP2Chinese",
+  "dictSha256": "14f881b5d5b0e63e5459ae83a5a53c04bcf554164f615be3dbd0742014e5376a",
+  "generatedAt": "2026-12-03T23:00:00+08:00",
+  "author": "anonTokyo",
+  "qqGroup": "",
+  "repository": "https://github.com/7884857/SP2-TraditionalChinese",
   "files": {
     ".doorstop_version": {
       "sha256": "2744735fee2ee237e29f592f88ab669dc8d478fca31e6da4caf9a4a1b3abb7f1",
@@ -107,8 +107,8 @@
     }
   },
   "update": {
-    "dictionary": "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/dictionary_zh_cn.tsv",
-    "release": "https://github.com/baiyangmuzz/SP2Chinese/releases/latest"
+    "dictionary": "https://raw.githubusercontent.com/7884857/SP2-TraditionalChinese/main/dictionary_zh_cn.tsv",
+    "release": "https://github.com/7884857/SP2-TraditionalChinese/releases/latest"
   },
   "setup": {
     "version": "1.8.1",
