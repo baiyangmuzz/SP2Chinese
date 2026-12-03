@@ -12,13 +12,13 @@ using System.Windows.Threading;
 namespace SP2Chinese.Setup
 {
     /// <summary>
-    /// 主窗口（WPF）。
+    /// 主視窗（WPF）。
     ///
-    /// 相比 WinForms 版的关键差异：
-    ///   · 无边框窗口 + 整窗圆角 + 柔和阴影（现代桌面的通行做法）
-    ///   · 矢量渲染，任意缩放下文字都清晰
-    ///   · 进度条与状态条带动画，不是瞬间跳变
-    ///   · 单色系三层背景（窗口 / 卡片 / 日志），有明确层级感
+    /// 相比 WinForms 版的關鍵差異：
+    ///   · 無邊框視窗 + 整窗圓角 + 柔和陰影（現代桌面的通行做法）
+    ///   · 向量渲染，任意縮放下文字都清晰
+    ///   · 進度條與狀態條帶動畫，不是瞬間跳變
+    ///   · 單色系三層背景（視窗 / 卡片 / 日誌），有明確層級感
     /// </summary>
     public partial class SetupWindow : Window
     {
@@ -35,16 +35,16 @@ namespace SP2Chinese.Setup
             _manifest = manifest;
             InitializeComponent();
 
-            // 两行信息要分清：
-            //   · v1.6.3 是这个 exe 自身的版本，词库更新不会替换安装器/DLL，永远不变
-            //   · build 是「当前 exe 打包时带的词库版本」，装完可能已被换成更新的
-            // 所以更新成功后要刷新这一行，并明确标出「已更新」，否则用户会以为没生效。
+            // 兩行資訊要分清：
+            //   · v1.6.3 是這個 exe 自身的版本，詞庫更新不會替換安裝器/DLL，永遠不變
+            //   · build 是「當前 exe 打包時帶的詞庫版本」，裝完可能已被換成更新的
+            // 所以更新成功後要重新整理這一行，並明確標出「已更新」，否則使用者會以為沒生效。
             RefreshSubtitle(null);
-            DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + _manifest.DictBuild;
-            // 徽标在 XAML 里是占位文本，必须按实际 manifest 版本改写，
-            // 否则 1.7.0 的包也会显示成写死的旧版本号。
+            DictInfoRun.Text = _manifest.DictRows + " 條 · Build " + _manifest.DictBuild;
+            // 徽標在 XAML 裡是佔位文字，必須按實際 manifest 版本改寫，
+            // 否則 1.7.0 的包也會顯示成寫死的舊版本號。
             VersionBadge.Text = "v" + _manifest.ModVersion;
-            // 宣传图模式：整块隐藏，截图不会因为版本号过时而作废
+            // 宣傳圖模式：整塊隱藏，截圖不會因為版本號過時而作廢
             if (hideVersion && VersionBadgeBox != null)
                 VersionBadgeBox.Visibility = Visibility.Collapsed;
 
@@ -58,21 +58,21 @@ namespace SP2Chinese.Setup
             MinButton.Click += (s, e) => WindowState = WindowState.Minimized;
             CloseButton.Click += (s, e) => { if (!_busy) Close(); };
 
-            // 无边框窗口：Header 拖动 + 双击最大化由 XAML 的
-            // MouseLeftButtonDown="HeaderGrid_OnMouseLeftButtonDown" 注册。
-            // 这里不能再 +=（会一次点击触发两次 DragMove，第二次鼠标已松开会抛异常）。
+            // 無邊框視窗：Header 拖動 + 雙擊最大化由 XAML 的
+            // MouseLeftButtonDown="HeaderGrid_OnMouseLeftButtonDown" 註冊。
+            // 這裡不能再 +=（會一次點選觸發兩次 DragMove，第二次滑鼠已鬆開會拋異常）。
 
-            // 无边框窗口：整个 Header 区域都可拖动（日志区滚动不能抢拖动，
-            // 所以不用整窗 MouseLeftButtonDown，只认 Header 内的空白区）。
-            // 简化实现：标题文字与徽标所在的 Grid 命中测试即可。
+            // 無邊框視窗：整個 Header 區域都可拖動（日誌區滾動不能搶拖動，
+            // 所以不用整窗 MouseLeftButtonDown，只認 Header 內的空白區）。
+            // 簡化實現：標題文字與徽標所在的 Grid 命中測試即可。
         }
 
         /// <summary>
-        /// 刷新顶部副标题。
+        /// 重新整理頂部副標題。
         ///
-        /// installedBuild 为 null 时显示「这个 exe 自带」的词库版本；
-        /// 传入实际值说明词库已被更新，需要如实显示并标注，避免用户看到旧 build
-        /// 以为更新没生效（旧版 exe 更新词库后顶部仍显示 202611011750 的 bug）。
+        /// installedBuild 為 null 時顯示「這個 exe 自帶」的詞庫版本；
+        /// 傳入實際值說明詞庫已被更新，需要如實顯示並標註，避免使用者看到舊 build
+        /// 以為更新沒生效（舊版 exe 更新詞庫後頂部仍顯示 202611011750 的 bug）。
         /// </summary>
         private void RefreshSubtitle(long? installedBuild)
         {
@@ -85,11 +85,11 @@ namespace SP2Chinese.Setup
             long builtIn = _manifest.DictBuild;
             if (!installedBuild.HasValue || installedBuild.Value == builtIn)
             {
-                DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + builtIn;
+                DictInfoRun.Text = _manifest.DictRows + " 條 · Build " + builtIn;
             }
             else
             {
-                DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + installedBuild.Value
+                DictInfoRun.Text = _manifest.DictRows + " 條 · Build " + installedBuild.Value
                     + "（已更新，原 " + builtIn + "）";
             }
         }
@@ -97,43 +97,43 @@ namespace SP2Chinese.Setup
         protected override async void OnContentRendered(EventArgs e)
         {
             base.OnContentRendered(e);
-            AppendLog("欢迎使用 SimplePlanes 2 简体中文汉化安装程序");
+            AppendLog("歡迎使用 SimplePlanes 2 繁體中文漢化安裝程式");
             await LocateGameDirAsync();
         }
 
         // ────────────────────────────────────────────────────────────
-        // 找游戏目录
+        // 找遊戲目錄
         // ────────────────────────────────────────────────────────────
 
         private async System.Threading.Tasks.Task LocateGameDirAsync()
         {
-            SetBusy(true, "正在查找游戏目录…", "Muted");
+            SetBusy(true, "正在查詢遊戲目錄…", "Muted");
             string found = await System.Threading.Tasks.Task.Run(() => GameLocator.Find());
             SetBusy(false);
 
             if (found != null) { ApplyGameDir(found); return; }
 
-            SetStatus("没能自动找到游戏目录", "Warn");
-            AppendLog("没能自动找到游戏目录，请手动选择。");
+            SetStatus("沒能自動找到遊戲目錄", "Warn");
+            AppendLog("沒能自動找到遊戲目錄，請手動選擇。");
             ChooseGameDirManually();
         }
 
         private void ApplyGameDir(string dir)
         {
             _gameDir = dir;
-            SetStatus("已找到游戏目录，可以开始安装", "Ok");
+            SetStatus("已找到遊戲目錄，可以開始安裝", "Ok");
             PathText.Text = dir;
-            AppendLog("游戏目录：" + dir);
+            AppendLog("遊戲目錄：" + dir);
             InstallButton.IsEnabled = true;
         }
 
         /// <summary>
-        /// 用 Win32 SHBrowseForFolder 选目录（不依赖 WinForms，避免多引一个 UI 框架）。
-        /// 取消或失败则让玩家走「手动输入」路径。
+        /// 用 Win32 SHBrowseForFolder 選目錄（不依賴 WinForms，避免多引一個 UI 框架）。
+        /// 取消或失敗則讓玩家走「手動輸入」路徑。
         /// </summary>
         private void ChooseGameDirManually()
         {
-            string picked = PickFolder("请选择 SimplePlanes 2 的安装文件夹（里面应有 SimplePlanes 2.exe）");
+            string picked = PickFolder("請選擇 SimplePlanes 2 的安裝資料夾（裡面應有 SimplePlanes 2.exe）");
 
             if (picked != null)
             {
@@ -141,13 +141,13 @@ namespace SP2Chinese.Setup
                 string fixedPath = TryFix(picked);
                 if (fixedPath != null) { ApplyGameDir(fixedPath); return; }
                 MessageBox.Show(this,
-                    "这个文件夹里没有 SimplePlanes 2.exe。\n\n请选择包含它的一层，不是 SimplePlanes 2_Data，也不是 Steam 的 common 文件夹。",
-                    "目录不对", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "這個資料夾裡沒有 SimplePlanes 2.exe。\n\n請選擇包含它的一層，不是 SimplePlanes 2_Data，也不是 Steam 的 common 資料夾。",
+                    "目錄不對", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             else
             {
-                SetStatus("未选择游戏目录", "Warn");
-                AppendLog("已取消选择。可以点「开始安装」重新选择。");
+                SetStatus("未選擇遊戲目錄", "Warn");
+                AppendLog("已取消選擇。可以點「開始安裝」重新選擇。");
             }
         }
 
@@ -209,7 +209,7 @@ namespace SP2Chinese.Setup
         }
 
         // ────────────────────────────────────────────────────────────
-        // 安装 / 卸载
+        // 安裝 / 解除安裝
         // ────────────────────────────────────────────────────────────
 
         private async System.Threading.Tasks.Task DoInstallAsync()
@@ -224,31 +224,31 @@ namespace SP2Chinese.Setup
             if (IsGameRunning())
             {
                 var r = MessageBox.Show(this,
-                    "游戏正在运行，安装会覆盖正在使用的文件。\n\n请先在游戏里保存进度并完全退出。\n\n要现在强制关闭游戏吗？",
-                    "游戏正在运行", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
+                    "遊戲正在執行，安裝會覆蓋正在使用的檔案。\n\n請先在遊戲裡儲存進度並完全退出。\n\n要現在強制關閉遊戲嗎？",
+                    "遊戲正在執行", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning);
                 if (r == MessageBoxResult.Cancel) return;
-                if (r == MessageBoxResult.Yes && !KillGame()) { AppendLog("关闭游戏失败，请手动退出后重试。"); return; }
+                if (r == MessageBoxResult.Yes && !KillGame()) { AppendLog("關閉遊戲失敗，請手動退出後重試。"); return; }
             }
 
-            SetBusy(true, "正在安装…", "Accent");
+            SetBusy(true, "正在安裝…", "Accent");
             ResetProgress();
             AppendLog("");
-            AppendLog("开始安装：" + _gameDir);
+            AppendLog("開始安裝：" + _gameDir);
 
             var installer = new Installer(_payload, _manifest,
                 (p, s) => Dispatcher.BeginInvoke(new Action(() => { SetProgress(p); if (s != null) StatusText.Text = s; })),
                 s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
 
             string gameDir = _gameDir;
-            // 安装本身在后台线程跑（有磁盘 IO），但回调统一由 Installer 的
-            // progress/log 委托转到 UI 线程，不会跨线程碰控件。
+            // 安裝本身在後臺執行緒跑（有磁碟 IO），但回撥統一由 Installer 的
+            // progress/log 委託轉到 UI 執行緒，不會跨執行緒碰控制元件。
             Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(
                 () => installer.Install(gameDir));
 
             foreach (string note in outcome.Notes) AppendLog(note);
 
-            // 词库更新后如实刷新顶部版本号；同时读取安装后游戏目录里真实的
-            // dict.build（keepDict 保留本地较新词库时它比包内值大，也要显示出来）
+            // 詞庫更新後如實重新整理頂部版本號；同時讀取安裝後遊戲目錄裡真實的
+            // dict.build（keepDict 保留本地較新詞庫時它比包內值大，也要顯示出來）
             long? effectiveBuild = null;
             if (outcome.Success)
             {
@@ -263,34 +263,34 @@ namespace SP2Chinese.Setup
             if (outcome.Success)
             {
                 SetProgress(100);
-                SetStatus("安装完成，可以启动游戏了", "Ok");
+                SetStatus("安裝完成，可以啟動遊戲了", "Ok");
                 AppendLog("");
-                AppendLog("=== 安装完成 ===");
+                AppendLog("=== 安裝完成 ===");
                 if (!string.IsNullOrEmpty(outcome.BackupName))
-                    AppendLog("旧版备份：BepInEx\\_mod_backups\\" + outcome.BackupName);
-                InstallButton.Content = "重新安装";
+                    AppendLog("舊版備份：BepInEx\\_mod_backups\\" + outcome.BackupName);
+                InstallButton.Content = "重新安裝";
 
-                // Star 提示只在「真的装好了」之后出现一次，别在打开时就打扰
+                // Star 提示只在「真的裝好了」之後出現一次，別在開啟時就打擾
                 ShowStarHint();
             }
             else
             {
-                SetStatus("安装未完成", "Err");
+                SetStatus("安裝未完成", "Err");
                 AppendLog("!!! " + outcome.Message);
                 MessageBox.Show(this,
-                    "安装没有完成：\n\n" + outcome.Message +
-                    "\n\n游戏目录已保持安装前状态。如果反复失败，请把日志发给 QQ 群 1128992783。",
-                    "安装失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "安裝沒有完成：\n\n" + outcome.Message +
+                    "\n\n遊戲目錄已保持安裝前狀態。如果反覆失敗，請把日誌發給 QQ 群 1128992783。",
+                    "安裝失敗", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         /// <summary>
-        /// 安装成功后顺带取一次最新词库。
+        /// 安裝成功後順帶取一次最新詞庫。
         ///
-        /// 注意整个方法在 UI 线程上跑：网络请求本身是 await 的（不阻塞界面），
-        /// 而它内部的 AppendLog 就不会与安装阶段的日志回调交错。
+        /// 注意整個方法在 UI 執行緒上跑：網路請求本身是 await 的（不阻塞介面），
+        /// 而它內部的 AppendLog 就不會與安裝階段的日誌回撥交錯。
         /// </summary>
-        /// <returns>更新后的词库 build；没有更新返回 null。</returns>
+        /// <returns>更新後的詞庫 build；沒有更新返回 null。</returns>
         private async System.Threading.Tasks.Task<long?> ApplyNewerDictAsync(string gameDir)
         {
             try
@@ -311,14 +311,14 @@ namespace SP2Chinese.Setup
                 File.Delete(dictPath);
                 File.Move(tmp, dictPath);
                 File.WriteAllText(Path.Combine(pluginDir, "dict.build"), up.Build + "\n");
-                AppendLog("已顺带更新到最新词库（build " + up.Build + "）");
-                AppendLog("注意：词库已更新，但安装器/插件本体仍是 v" + _manifest.ModVersion
-                        + "，如需新功能请到 Releases 下载新安装包。");
+                AppendLog("已順帶更新到最新詞庫（build " + up.Build + "）");
+                AppendLog("注意：詞庫已更新，但安裝器/外掛本體仍是 v" + _manifest.ModVersion
+                        + "，如需新功能請到 Releases 下載新安裝包。");
                 return up.Build > 0 ? up.Build : (long?)null;
             }
             catch (Exception ex)
             {
-                AppendLog("词库更新跳过：" + ex.Message);
+                AppendLog("詞庫更新跳過：" + ex.Message);
                 return null;
             }
         }
@@ -333,11 +333,11 @@ namespace SP2Chinese.Setup
             }
 
             var confirm = MessageBox.Show(this,
-                "确定要卸载汉化吗？\n\n插件目录会被移到 BepInEx\\_mod_backups，不会删除文件。\nBepInEx 本体和其它模组不受影响。",
-                "卸载汉化", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "確定要解除安裝漢化嗎？\n\n外掛目錄會被移到 BepInEx\\_mod_backups，不會刪除檔案。\nBepInEx 本體和其它模組不受影響。",
+                "解除安裝漢化", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
-            SetBusy(true, "正在卸载…", "Warn");
+            SetBusy(true, "正在解除安裝…", "Warn");
             ResetProgress();
 
             string gameDir = _gameDir;
@@ -350,29 +350,29 @@ namespace SP2Chinese.Setup
 
             if (outcome.NothingToDo)
             {
-                // 本来就没装：中性提示，不该显示成「失败」
+                // 本來就沒裝：中性提示，不該顯示成「失敗」
                 SetProgress(100);
-                SetStatus("没有安装汉化，无需卸载", "Muted");
+                SetStatus("沒有安裝漢化，無需解除安裝", "Muted");
                 AppendLog(outcome.Message);
             }
             else if (outcome.Success)
             {
                 SetProgress(100);
-                SetStatus("已卸载，插件目录保留在 _mod_backups", "Ok");
+                SetStatus("已解除安裝，外掛目錄保留在 _mod_backups", "Ok");
                 AppendLog(outcome.Message);
             }
             else
             {
-                SetStatus("卸载未完成", "Err");
+                SetStatus("解除安裝未完成", "Err");
                 AppendLog("!!! " + outcome.Message);
             }
         }
 
         /// <summary>
-        /// 回滚：列出历史备份 → 让玩家选一份 → 恢复。
+        /// 回滾：列出歷史備份 → 讓玩家選一份 → 恢復。
         ///
-        /// 交互分两步是为了避免误操作：选择窗口里明确显示时间、版本、备份类型，
-        /// 确认后才动文件。回滚本身会把当前版本先备份，随时能再滚回来。
+        /// 互動分兩步是為了避免誤操作：選擇視窗裡明確顯示時間、版本、備份型別，
+        /// 確認後才動檔案。回滾本身會把當前版本先備份，隨時能再滾回來。
         /// </summary>
         private void DoRollback()
         {
@@ -392,15 +392,15 @@ namespace SP2Chinese.Setup
 
             string chosen = dlg.SelectedName;
             var confirm = MessageBox.Show(this,
-                "确定回滚到以下版本吗？\n\n" + chosen +
-                "\n\n当前版本会先自动备份到 _mod_backups，随时可以再滚回来。",
-                "确认回滚", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "確定回滾到以下版本嗎？\n\n" + chosen +
+                "\n\n當前版本會先自動備份到 _mod_backups，隨時可以再滾回來。",
+                "確認回滾", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
-            SetBusy(true, "正在回滚…", "Warn");
+            SetBusy(true, "正在回滾…", "Warn");
             ResetProgress();
             AppendLog("");
-            AppendLog("回滚到：" + chosen);
+            AppendLog("回滾到：" + chosen);
 
             var installer = new Installer(_payload, _manifest,
                 (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p))),
@@ -418,37 +418,37 @@ namespace SP2Chinese.Setup
                     if (outcome != null && outcome.Success)
                     {
                         SetProgress(100);
-                        SetStatus("已回滚到 " + chosen, "Ok");
-                        AppendLog("=== 回滚完成 ===");
-                        // 回滚后词库版本可能变了，如实刷新顶部
+                        SetStatus("已回滾到 " + chosen, "Ok");
+                        AppendLog("=== 回滾完成 ===");
+                        // 回滾後詞庫版本可能變了，如實重新整理頂部
                         long real = Installer.ReadBuildFile(
                             Path.Combine(gameDir, "BepInEx", "plugins", "SP2Chinese"));
                         RefreshSubtitle(real > 0 ? real : (long?)null);
                     }
                     else
                     {
-                        SetStatus("回滚失败", "Err");
-                        AppendLog("!!! " + (outcome == null ? "未知错误" : outcome.Message));
+                        SetStatus("回滾失敗", "Err");
+                        AppendLog("!!! " + (outcome == null ? "未知錯誤" : outcome.Message));
                     }
                 }));
             });
         }
 
         /// <summary>
-        /// 检查更新。
+        /// 檢查更新。
         ///
-        /// 三类检查：插件本体 / 词库 / 安装器自身。
-        /// 收尾必须显式设置状态与进度 —— 否则「已是最新」这条路径会把界面
-        /// 停在「正在检查更新…」，用户以为卡死了。
+        /// 三類檢查：外掛本體 / 詞庫 / 安裝器自身。
+        /// 收尾必須顯式設定狀態與進度 —— 否則「已是最新」這條路徑會把介面
+        /// 停在「正在檢查更新…」，使用者以為卡死了。
         /// </summary>
         private async System.Threading.Tasks.Task DoUpdateCheckAsync()
         {
             if (_busy) return;
 
-            SetBusy(true, "正在检查更新…", "Accent");
+            SetBusy(true, "正在檢查更新…", "Accent");
             ResetProgress();
             AppendLog("");
-            AppendLog("正在检查更新…");
+            AppendLog("正在檢查更新…");
 
             string localVersion = _manifest.ModVersion;
             long localBuild = _manifest.DictBuild;
@@ -470,7 +470,7 @@ namespace SP2Chinese.Setup
             }
             catch (Exception ex)
             {
-                SetStatus("检查更新失败", "Err");
+                SetStatus("檢查更新失敗", "Err");
                 AppendLog("!!! " + ex.Message);
                 SetBusy(false);
                 return;
@@ -479,65 +479,65 @@ namespace SP2Chinese.Setup
             bool dictUpdate = false;
             bool pluginUpdate = false;
 
-            // —— 插件本体 ——
+            // —— 外掛本體 ——
             if (ver != null && ver.Online)
             {
                 if (ver.Message.StartsWith("新版"))
                 {
                     pluginUpdate = true;
-                    AppendLog("插件：" + ver.Message + "（词库安装后已自动带上，无需单独操作）");
+                    AppendLog("外掛：" + ver.Message + "（詞庫安裝後已自動帶上，無需單獨操作）");
                 }
                 else
                 {
-                    AppendLog("插件：已是 v" + localVersion + "（最新）");
+                    AppendLog("外掛：已是 v" + localVersion + "（最新）");
                 }
             }
             else
             {
-                AppendLog("插件：无法连接更新服务器（" + (ver == null ? "未知原因" : ver.Message) + "）");
+                AppendLog("外掛：無法連線更新伺服器（" + (ver == null ? "未知原因" : ver.Message) + "）");
             }
 
-            // —— 词库 ——
+            // —— 詞庫 ——
             if (dict != null)
             {
-                AppendLog("词库：" + dict.Message);
+                AppendLog("詞庫：" + dict.Message);
                 if (dict.HasUpdate)
                 {
                     dictUpdate = true;
-                    AppendLog("      词库有更新，点「开始安装」会自动换成新词库（不会重装 BepInEx）");
+                    AppendLog("      詞庫有更新，點「開始安裝」會自動換成新詞庫（不會重灌 BepInEx）");
                 }
             }
 
-            // —— 安装器自更新 ——
+            // —— 安裝器自更新 ——
             string finalStatus = null;
             string finalTone = "Warn";
 
             if (instUpd != null && instUpd.Available)
             {
                 _installerUpdate = instUpd;
-                SelfUpdateText.Text = "安装器有新版本 v" + instUpd.Version
-                    + "（当前 v" + localVersion + "，"
+                SelfUpdateText.Text = "安裝器有新版本 v" + instUpd.Version
+                    + "（當前 v" + localVersion + "，"
                     + (instUpd.Size / 1024.0 / 1024.0).ToString("F2") + " MB）";
                 SelfUpdateBar.Visibility = Visibility.Visible;
-                AppendLog("安装器：" + instUpd.Message);
-                AppendLog("      点「立即更新」会下载并自动替换重启。");
-                finalStatus = "安装器有新版本 v" + instUpd.Version + "，点「立即更新」";
+                AppendLog("安裝器：" + instUpd.Message);
+                AppendLog("      點「立即更新」會下載並自動替換重啟。");
+                finalStatus = "安裝器有新版本 v" + instUpd.Version + "，點「立即更新」";
             }
             else if (instUpd != null && instUpd.Online
                      && !string.IsNullOrEmpty(instUpd.Version)
                      && CompareVersionStrings(instUpd.Version, localVersion) > 0)
             {
-                finalStatus = "安装器有新版本 v" + instUpd.Version + "（需手动下载）";
-                AppendLog("安装器：" + instUpd.Message);
+                finalStatus = "安裝器有新版本 v" + instUpd.Version + "（需手動下載）";
+                AppendLog("安裝器：" + instUpd.Message);
                 AppendLog("      " + instUpd.DownloadUrl);
             }
             else
             {
                 if (instUpd != null && !string.IsNullOrEmpty(instUpd.Message))
-                    AppendLog("安装器：" + instUpd.Message);
+                    AppendLog("安裝器：" + instUpd.Message);
             }
 
-            // —— 收尾：一定要给状态和进度一个明确终值 ——
+            // —— 收尾：一定要給狀態和進度一個明確終值 ——
             SetProgress(100);
             if (finalStatus != null)
             {
@@ -545,11 +545,11 @@ namespace SP2Chinese.Setup
             }
             else if (dictUpdate)
             {
-                SetStatus("发现新词库（build " + dict.Build + "），点「开始安装」即可更新", "Warn");
+                SetStatus("發現新詞庫（build " + dict.Build + "），點「開始安裝」即可更新", "Warn");
             }
             else if (pluginUpdate)
             {
-                SetStatus("发现新版本 v" + (ver != null ? ver.ModVersion : "") + "，点「开始安装」即可更新", "Warn");
+                SetStatus("發現新版本 v" + (ver != null ? ver.ModVersion : "") + "，點「開始安裝」即可更新", "Warn");
             }
             else
             {
@@ -568,45 +568,45 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 「立即更新」：下载新版安装器 → 校验 → 写替换脚本 → 退出。
-        /// 脚本会在本进程退出后完成覆盖并重启新版。
+        /// 「立即更新」：下載新版安裝器 → 校驗 → 寫替換指令碼 → 退出。
+        /// 指令碼會在本程序退出後完成覆蓋並重啟新版。
         /// </summary>
         private async System.Threading.Tasks.Task DoSelfUpdateAsync()
         {
             if (_busy || _installerUpdate == null || !_installerUpdate.Available) return;
 
-            SetBusy(true, "正在下载新版安装器…", "Accent");
+            SetBusy(true, "正在下載新版安裝器…", "Accent");
             ResetProgress();
             AppendLog("");
-            AppendLog("下载新版安装器 v" + _installerUpdate.Version + " …");
+            AppendLog("下載新版安裝器 v" + _installerUpdate.Version + " …");
 
             string path = await Updater.DownloadInstallerAsync(_installerUpdate);
             if (path == null)
             {
                 SetBusy(false);
-                SetStatus("下载失败，请稍后重试或到 Releases 手动下载", "Err");
-                AppendLog("!!! 下载失败：" + _installerUpdate.DownloadUrl);
+                SetStatus("下載失敗，請稍後重試或到 Releases 手動下載", "Err");
+                AppendLog("!!! 下載失敗：" + _installerUpdate.DownloadUrl);
                 return;
             }
 
             SetProgress(60);
-            AppendLog("已下载并校验通过：" + path);
-            AppendLog("即将退出并由新版本接管（自动替换、自动重启）……");
+            AppendLog("已下載並校驗透過：" + path);
+            AppendLog("即將退出並由新版本接管（自動替換、自動重啟）……");
 
             SetProgress(100);
             Updater.ScheduleSelfReplace(path, _installerUpdate.Version);
-            // 给新进程一点启动时间，然后退出本进程；新进程会等我们退出后完成覆盖
+            // 給新程序一點啟動時間，然後退出本程序；新程序會等我們退出後完成覆蓋
             await System.Threading.Tasks.Task.Delay(800);
             Application.Current.Shutdown();
         }
 
         // ────────────────────────────────────────────────────────────
-        // 视觉状态
+        // 視覺狀態
         // ────────────────────────────────────────────────────────────
 
         private void SetStatus(string text, string tone)
         {
-            // 所有 UI 写入都要求 UI 线程；后台回调可能直接调到这里
+            // 所有 UI 寫入都要求 UI 執行緒；後臺回撥可能直接調到這裡
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.BeginInvoke(new Action(() => SetStatus(text, tone)));
@@ -629,10 +629,10 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 进度条宽度按比例设置。
+        /// 進度條寬度按比例設定。
         ///
-        /// 之前这里有个 bug：安装完成后进度条停在 100%，紧接着点卸载时它还是满的，
-        /// 看起来像「卸载没开始」。所以每次新操作开始前必须显式 ResetProgress()。
+        /// 之前這裡有個 bug：安裝完成後進度條停在 100%，緊接著點解除安裝時它還是滿的，
+        /// 看起來像「解除安裝沒開始」。所以每次新操作開始前必須顯式 ResetProgress()。
         /// </summary>
         private void SetProgress(int percent)
         {
@@ -645,7 +645,7 @@ namespace SP2Chinese.Setup
             _progress = Math.Max(0, Math.Min(100, percent));
 
             double total = ProgressTrack.ActualWidth;
-            if (total <= 0) total = 300;   // 布局尚未完成时的兜底（匹配左侧卡片内宽）
+            if (total <= 0) total = 300;   // 佈局尚未完成時的兜底（匹配左側卡片內寬）
             double target = _progress / 100.0 * total;
 
             double from = ProgressFill.Width;
@@ -668,7 +668,7 @@ namespace SP2Chinese.Setup
             ProgressFill.BeginAnimation(WidthProperty, anim);
         }
 
-        /// <summary>新操作开始前把进度条清零（带动画，避免突然跳回）。</summary>
+        /// <summary>新操作開始前把進度條清零（帶動畫，避免突然跳回）。</summary>
         private void ResetProgress()
         {
             if (!Dispatcher.CheckAccess())
@@ -681,13 +681,13 @@ namespace SP2Chinese.Setup
 
         private void OnTrackSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            // 窗口尺寸变化后按当前百分比重算宽度，否则进度条会按旧轨道宽度缩放
+            // 視窗尺寸變化後按當前百分比重算寬度，否則進度條會按舊軌道寬度縮放
             SetProgress((int)_progress);
         }
 
         private void AppendLog(string line)
         {
-            // 后台线程会经由 Installer 的回调打日志，必须切回 UI 线程
+            // 後臺執行緒會經由 Installer 的回撥打日誌，必須切回 UI 執行緒
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.BeginInvoke(new Action(() => AppendLog(line)));
@@ -701,7 +701,7 @@ namespace SP2Chinese.Setup
             }
             else
             {
-                // 日志过长会拖慢渲染，只保留最后约 300 行
+                // 日誌過長會拖慢渲染，只保留最後約 300 行
                 if (text.Length > 20000)
                 {
                     int cut = text.IndexOf('\n', text.Length - 8000);
@@ -728,23 +728,23 @@ namespace SP2Chinese.Setup
             BrowseButton.IsEnabled = !busy;
             CloseButton.IsEnabled = !busy;
             Cursor = busy ? Cursors.AppStarting : Cursors.Arrow;
-            // 只控制可用性，不改按钮文字：
-            // 安装完成后按钮是「重新安装」，若这里改回「开始安装」会误导用户。
+            // 只控制可用性，不改按鈕文字：
+            // 安裝完成後按鈕是「重新安裝」，若這裡改回「開始安裝」會誤導使用者。
             if (busy && statusIfBusy != null) SetStatus(statusIfBusy, tone ?? "Muted");
         }
 
         private const string QqGroup = "1128992783";
         private const string RepoUrl = "https://github.com/baiyangmuzz/SP2Chinese";
 
-        private Updater.NewInstaller _installerUpdate;   // 检查到的安装器新版本
+        private Updater.NewInstaller _installerUpdate;   // 檢查到的安裝器新版本
         private bool _maximized;
 
         /// <summary>
-        /// 窗口拖动（手动实现，不用 DragMove）。
+        /// 視窗拖動（手動實現，不用 DragMove）。
         ///
-        /// DragMove 依赖系统模态移动循环，在无边框 + AllowsTransparency 窗口上
-        /// 表现不稳定；改成自己捕获鼠标、实时改 Left/Top，行为可预测且可自动化验证。
-        /// 挂在根容器上，所以要排除按钮 / 滚动区 / 链接，避免误触。
+        /// DragMove 依賴系統模態移動迴圈，在無邊框 + AllowsTransparency 視窗上
+        /// 表現不穩定；改成自己捕獲滑鼠、實時改 Left/Top，行為可預測且可自動化驗證。
+        /// 掛在根容器上，所以要排除按鈕 / 滾動區 / 連結，避免誤觸。
         /// </summary>
         private bool _dragging;
         private Point _dragStartScreen;
@@ -780,19 +780,19 @@ namespace SP2Chinese.Setup
             RootGrid.ReleaseMouseCapture();
         }
 
-        /// <summary>点击源是否落在应自行处理鼠标的控件内。</summary>
+        /// <summary>點選源是否落在應自行處理滑鼠的控制元件內。</summary>
         private static bool IsInteractiveSource(DependencyObject d)
         {
             while (d != null)
             {
                 if (d is ButtonBase || d is ScrollBar || d is TextBox) return true;
-                if (d is ScrollViewer) return true;   // 日志区 / 历史列表
+                if (d is ScrollViewer) return true;   // 日誌區 / 歷史列表
                 d = System.Windows.Media.VisualTreeHelper.GetParent(d);
             }
             return false;
         }
 
-        /// <summary>双击切换最大化。</summary>
+        /// <summary>雙擊切換最大化。</summary>
         private void ToggleMaximize()
         {
             if (_maximized)
@@ -809,7 +809,7 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>安装成功后显示 Star 提示（只此一处，避免打扰）。</summary>
+        /// <summary>安裝成功後顯示 Star 提示（只此一處，避免打擾）。</summary>
         private void ShowStarHint()
         {
             if (StarHint != null) StarHint.Visibility = Visibility.Visible;
@@ -825,41 +825,41 @@ namespace SP2Chinese.Setup
             try
             {
                 Clipboard.SetText(text);
-                CopyLogButton.Content = "已复制";
+                CopyLogButton.Content = "已複製";
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
                 timer.Tick += (s, e) =>
                 {
                     timer.Stop();
-                    CopyLogButton.Content = "复制日志";
+                    CopyLogButton.Content = "複製日誌";
                 };
                 timer.Start();
             }
             catch (Exception ex)
             {
-                AppendLog("复制日志失败：" + ex.Message);
+                AppendLog("複製日誌失敗：" + ex.Message);
             }
         }
 
-        /// <summary>复制群号到剪贴板，给一个轻量反馈而不是弹框打断。</summary>
+        /// <summary>複製群號到剪貼簿，給一個輕量反饋而不是彈框打斷。</summary>
         private void CopyQqGroup()
         {
             try
             {
                 Clipboard.SetText(QqGroup);
-                SetStatus("已复制 QQ 群号：" + QqGroup + "（免费，谨防收费诈骗）", "Ok");
+                SetStatus("已複製 QQ 群號：" + QqGroup + "（免費，謹防收費詐騙）", "Ok");
             }
             catch (Exception ex)
             {
-                // 剪贴板偶尔被其它进程占用
-                SetStatus("复制失败，群号：" + QqGroup, "Warn");
-                AppendLog("复制剪贴板失败：" + ex.Message);
+                // 剪貼簿偶爾被其它程序佔用
+                SetStatus("複製失敗，群號：" + QqGroup, "Warn");
+                AppendLog("複製剪貼簿失敗：" + ex.Message);
             }
         }
 
         private void OpenRepo()
         {
             try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
-            catch (Exception ex) { AppendLog("打开浏览器失败：" + ex.Message); }
+            catch (Exception ex) { AppendLog("開啟瀏覽器失敗：" + ex.Message); }
         }
 
         private bool IsGameRunning()

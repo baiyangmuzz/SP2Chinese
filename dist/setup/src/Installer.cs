@@ -6,13 +6,13 @@ using System.Linq;
 namespace SP2Chinese.Setup
 {
     /// <summary>
-    /// 安装/卸载核心。
+    /// 安裝/解除安裝核心。
     ///
-    /// 关键约束（都是上一版 PowerShell 脚本踩过坑总结出来的）：
-    ///   1. 覆盖写盘之前先验证 payload 自身完整 —— 坏包不能直接把旧版搬走
-    ///   2. 校验的期望值只能来自随包 manifest，绝不能用「源文件自身哈希」自证
-    ///   3. 旧版先移到 BepInEx\_mod_backups（不能留在 plugins 下，否则会被 BepInEx 二次加载）
-    ///   4. 写盘失败要能回滚，不能留下「旧版搬走了、新版只拷一半」
+    /// 關鍵約束（都是上一版 PowerShell 指令碼踩過坑總結出來的）：
+    ///   1. 覆蓋寫盤之前先驗證 payload 自身完整 —— 壞包不能直接把舊版搬走
+    ///   2. 校驗的期望值只能來自隨包 manifest，絕不能用「原始檔自身雜湊」自證
+    ///   3. 舊版先移到 BepInEx\_mod_backups（不能留在 plugins 下，否則會被 BepInEx 二次載入）
+    ///   4. 寫盤失敗要能回滾，不能留下「舊版搬走了、新版只拷一半」
     /// </summary>
     internal sealed class Installer
     {
@@ -21,7 +21,7 @@ namespace SP2Chinese.Setup
         internal const string BuildRel = "BepInEx/plugins/SP2Chinese/dict.build";
         internal const string DllRel = "BepInEx/plugins/SP2Chinese/SP2Chinese.dll";
 
-        /// <summary>manifest 里不列、但需要随包复制的文件（不写入游戏目录语义不同，单独处理）。</summary>
+        /// <summary>manifest 裡不列、但需要隨包複製的檔案（不寫入遊戲目錄語義不同，單獨處理）。</summary>
         private static readonly string[] ExtraFiles = { "BepInEx/config/BepInEx.cfg" };
 
         internal sealed class Outcome
@@ -31,9 +31,9 @@ namespace SP2Chinese.Setup
             public string InstalledDir = "";
             public string BackupName = "";
             public bool KeptLocalDict;
-            /// <summary>没装过 / 已经是最新 —— 不是错误，界面上不该标红。</summary>
+            /// <summary>沒裝過 / 已經是最新 —— 不是錯誤，介面上不該標紅。</summary>
             public bool NothingToDo;
-            /// <summary>部分非致命问题（例如已有 BepInEx 就跳过了 core）。</summary>
+            /// <summary>部分非致命問題（例如已有 BepInEx 就跳過了 core）。</summary>
             public readonly List<string> Notes = new List<string>();
         }
 
@@ -52,7 +52,7 @@ namespace SP2Chinese.Setup
         }
 
         // ────────────────────────────────────────────────────────────
-        // 安装
+        // 安裝
         // ────────────────────────────────────────────────────────────
 
         internal Outcome Install(string gameDir)
@@ -62,9 +62,9 @@ namespace SP2Chinese.Setup
 
             try
             {
-                _progress(5, "检查安装包完整性…");
-                // 先扫一遍包里所有条目路径，再校验哈希。
-                // 顺序很重要：路径检查不依赖 manifest，即使清单被一起换掉也拦得住。
+                _progress(5, "檢查安裝包完整性…");
+                // 先掃一遍包裡所有條目路徑，再校驗雜湊。
+                // 順序很重要：路徑檢查不依賴 manifest，即使清單被一起換掉也攔得住。
                 _payload.ValidateAllPaths();
                 VerifyPayloadIntegrity();
                 EnsureFreeSpace(gameDir);
@@ -74,32 +74,32 @@ namespace SP2Chinese.Setup
                 long installedBuild = ReadBuildFile(pluginDir);
                 bool hasDict = File.Exists(Path.Combine(pluginDir, "dictionary_zh_cn.tsv"));
 
-                // 机器上已装的词库比包内新（游戏内热更新过）就保留，不覆盖
+                // 機器上已裝的詞庫比包內新（遊戲內熱更新過）就保留，不覆蓋
                 bool keepDict = hasBepInEx && hasDict && installedBuild > pkgBuild;
                 outcome.KeptLocalDict = keepDict;
                 if (keepDict)
-                    _log(string.Format("已装词库 build {0} 比包内 {1} 新，保留", installedBuild, pkgBuild));
+                    _log(string.Format("已裝詞庫 build {0} 比包內 {1} 新，保留", installedBuild, pkgBuild));
 
-                _progress(20, "备份旧版本…");
+                _progress(20, "備份舊版本…");
                 string backupPath = BackupExisting(pluginDir, outcome);
 
-                _progress(35, "写入文件…");
+                _progress(35, "寫入檔案…");
                 var written = new List<string>();
                 try
                 {
                     if (!hasBepInEx)
                         WriteBepInExCore(gameDir, written);
                     else
-                        outcome.Notes.Add("检测到已安装 BepInEx，沿用现有版本（不改动 core）");
+                        outcome.Notes.Add("檢測到已安裝 BepInEx，沿用現有版本（不改動 core）");
 
                     WritePlugin(gameDir, written, keepDict, backupPath, pluginDir);
 
-                    _progress(75, "校验写入结果…");
+                    _progress(75, "校驗寫入結果…");
                     VerifyWritten(gameDir, written);
                 }
                 catch
                 {
-                    _log("写入失败，正在回滚…");
+                    _log("寫入失敗，正在回滾…");
                     Rollback(pluginDir, backupPath, written);
                     throw;
                 }
@@ -108,7 +108,7 @@ namespace SP2Chinese.Setup
 
                 _progress(95, "收尾…");
                 outcome.Success = true;
-                outcome.Message = "安装完成";
+                outcome.Message = "安裝完成";
                 if (!string.IsNullOrEmpty(backupPath)) outcome.BackupName = Path.GetFileName(backupPath);
                 _progress(100, "完成");
                 return outcome;
@@ -121,7 +121,7 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>覆盖之前先按 manifest 校验整个 payload，坏包在这里就拦下，游戏目录完全不动。</summary>
+        /// <summary>覆蓋之前先按 manifest 校驗整個 payload，壞包在這裡就攔下，遊戲目錄完全不動。</summary>
         private void VerifyPayloadIntegrity()
         {
             var bad = new List<string>();
@@ -129,18 +129,18 @@ namespace SP2Chinese.Setup
             foreach (var kv in _manifest.Files)
             {
                 i++;
-                if (i % 4 == 0) _progress(5 + (int)(10.0 * i / Math.Max(1, total)), "校验 " + i + "/" + total);
+                if (i % 4 == 0) _progress(5 + (int)(10.0 * i / Math.Max(1, total)), "校驗 " + i + "/" + total);
 
-                if (!_payload.Contains(kv.Key)) { bad.Add(kv.Key + "（包内缺失）"); continue; }
+                if (!_payload.Contains(kv.Key)) { bad.Add(kv.Key + "（包內缺失）"); continue; }
                 string expect = kv.Value.Sha256;
-                if (string.IsNullOrEmpty(expect)) { bad.Add(kv.Key + "（清单缺哈希）"); continue; }
+                if (string.IsNullOrEmpty(expect)) { bad.Add(kv.Key + "（清單缺雜湊）"); continue; }
 
                 string actual = Payload.Sha256OfBytes(_payload.Read(kv.Key));
                 if (!string.Equals(actual, expect, StringComparison.OrdinalIgnoreCase))
-                    bad.Add(kv.Key + "（内容不符）");
+                    bad.Add(kv.Key + "（內容不符）");
             }
             if (bad.Count > 0)
-                throw new InvalidDataException("安装包已损坏，请重新下载：" + string.Join("；", bad.Take(5)));
+                throw new InvalidDataException("安裝包已損壞，請重新下載：" + string.Join("；", bad.Take(5)));
         }
 
         private string BackupExisting(string pluginDir, Outcome outcome)
@@ -153,7 +153,7 @@ namespace SP2Chinese.Setup
             string dest = UniqueDir(backupRoot,
                 "SP2Chinese-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
             Directory.Move(pluginDir, dest);
-            _log("旧版已备份到 BepInEx\\_mod_backups\\" + Path.GetFileName(dest));
+            _log("舊版已備份到 BepInEx\\_mod_backups\\" + Path.GetFileName(dest));
             return dest;
         }
 
@@ -176,19 +176,19 @@ namespace SP2Chinese.Setup
                 }
                 if (!wanted) continue;
 
-                string dest = SafeCombine(gameDir, kv.Key, "BepInEx 文件");
+                string dest = SafeCombine(gameDir, kv.Key, "BepInEx 檔案");
                 _payload.WriteTo(kv.Key, dest);
                 written.Add(dest);
             }
-            _log("BepInEx 运行环境已就位");
+            _log("BepInEx 執行環境已就位");
         }
 
         /// <summary>
-        /// 检查目标盘剩余空间。
+        /// 檢查目標盤剩餘空間。
         ///
-        /// 不检查的后果：盘快满时写到一半失败，回滚又要写，可能连回滚都失败，
-        /// 留下半装的目录。要求「包体大小 × 3 + 20 MB」余量：
-        /// 一份用于解压，一份用于备份，一份留给回滚和临时文件。
+        /// 不檢查的後果：盤快滿時寫到一半失敗，回滾又要寫，可能連回滾都失敗，
+        /// 留下半裝的目錄。要求「包體大小 × 3 + 20 MB」餘量：
+        /// 一份用於解壓，一份用於備份，一份留給回滾和臨時檔案。
         /// </summary>
         private void EnsureFreeSpace(string gameDir)
         {
@@ -204,46 +204,46 @@ namespace SP2Chinese.Setup
                 if (drive.AvailableFreeSpace < need)
                 {
                     throw new IOException(string.Format(
-                        "磁盘空间不足：{0} 还剩 {1:N0} MB，安装需要约 {2:N0} MB。\n请清理后重试。",
+                        "磁碟空間不足：{0} 還剩 {1:N0} MB，安裝需要約 {2:N0} MB。\n請清理後重試。",
                         root, drive.AvailableFreeSpace / 1048576, need / 1048576));
                 }
             }
             catch (IOException) { throw; }
-            catch { /* 读不到盘信息时不阻塞安装 */ }
+            catch { /* 讀不到盤資訊時不阻塞安裝 */ }
         }
 
         /// <summary>
-        /// 把包内相对路径安全地拼到游戏目录下。
+        /// 把包內相對路徑安全地拼到遊戲目錄下。
         ///
-        /// 为什么必须校验：payload 里的路径来自 zip，如果包被替换成含
-        /// "../../Windows/System32/xxx" 的条目，直接 Path.Combine 会把文件写到
-        /// 游戏目录之外。SHA256 校验只保证「包没被改动」，不保证「路径安全」，
-        /// 所以这里独立做一次约束：结果必须仍在 gameDir 之内。
+        /// 為什麼必須校驗：payload 裡的路徑來自 zip，如果包被替換成含
+        /// "../../Windows/System32/xxx" 的條目，直接 Path.Combine 會把檔案寫到
+        /// 遊戲目錄之外。SHA256 校驗只保證「包沒被改動」，不保證「路徑安全」，
+        /// 所以這裡獨立做一次約束：結果必須仍在 gameDir 之內。
         /// </summary>
         private static string SafeCombine(string gameDir, string rel, string what)
         {
-            if (string.IsNullOrEmpty(rel)) throw new InvalidDataException(what + " 路径为空");
+            if (string.IsNullOrEmpty(rel)) throw new InvalidDataException(what + " 路徑為空");
 
-            // 绝对路径、盘符、UNC 一律拒绝
+            // 絕對路徑、磁碟機代號、UNC 一律拒絕
             if (rel.StartsWith("\\\\") || rel.StartsWith("/")
                 || (rel.Length >= 2 && rel[1] == ':')
                 || Path.IsPathRooted(rel))
-                throw new InvalidDataException(what + " 使用了绝对路径：" + rel);
+                throw new InvalidDataException(what + " 使用了絕對路徑：" + rel);
 
-            // 逐段检查 ".." —— 不能只查子串，否则 "..hidden" 会被误判
+            // 逐段檢查 ".." —— 不能只查子串，否則 "..hidden" 會被誤判
             foreach (string seg in rel.Split('/', '\\'))
             {
                 if (seg == "..")
-                    throw new InvalidDataException(what + " 含上级目录引用：" + rel);
+                    throw new InvalidDataException(what + " 含上級目錄引用：" + rel);
             }
 
             string root = Path.GetFullPath(gameDir);
             string full = Path.GetFullPath(Path.Combine(root, rel.Replace('/', '\\')));
 
-            // 去掉末尾分隔符再比前缀，避免 "C:\game-evil" 误判为 "C:\game" 的子路径
+            // 去掉末尾分隔符再比字首，避免 "C:\game-evil" 誤判為 "C:\game" 的子路徑
             if (!full.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(full, root, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException(what + " 越出游戏目录：" + rel);
+                throw new InvalidDataException(what + " 越出遊戲目錄：" + rel);
 
             return full;
         }
@@ -251,29 +251,29 @@ namespace SP2Chinese.Setup
         private void WritePlugin(string gameDir, List<string> written, bool keepDict,
                                  string backupPath, string pluginDir)
         {
-            // dict.build 不在循环里处理：它的值取决于「是否保留本地词库」，
-            // 需要在末尾按单一规则写一次，避免先写包内值再覆盖的重复逻辑。
+            // dict.build 不在迴圈裡處理：它的值取決於「是否保留本地詞庫」，
+            // 需要在末尾按單一規則寫一次，避免先寫包內值再覆蓋的重複邏輯。
             string[] pluginFiles = { DllRel, DictRel };
 
             foreach (string rel in pluginFiles)
             {
-                string dest = SafeCombine(gameDir, rel, "插件文件");
+                string dest = SafeCombine(gameDir, rel, "外掛檔案");
 
-                // 只保留「词库」相关文件。DLL 始终用包内的：
-                // 玩家拿旧 exe 重装时，本来就是为了换上新的安装器/插件本体。
+                // 只保留「詞庫」相關檔案。DLL 始終用包內的：
+                // 玩家拿舊 exe 重灌時，本來就是為了換上新的安裝器/外掛本體。
                 if (keepDict && backupPath != null
                     && !rel.EndsWith("SP2Chinese.dll", StringComparison.OrdinalIgnoreCase))
                 {
-                    // 从备份里把较新的本地词库捞回来
+                    // 從備份裡把較新的本地詞庫撈回來
                     string fromBackup = Path.Combine(backupPath, Path.GetFileName(rel));
                     if (File.Exists(fromBackup))
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(dest));
                         if (File.Exists(dest)) { try { File.SetAttributes(dest, FileAttributes.Normal); } catch { } }
                         File.Copy(fromBackup, dest, true);
-                        // 记录「这个文件按它自己的来源校验」，而不是按包内 manifest。
-                        // 否则「保留本地较新词库」必然被判成内容不符：
-                        // 包里声明的是旧哈希，实际写的是本地那份新词库。
+                        // 記錄「這個檔案按它自己的來源校驗」，而不是按包內 manifest。
+                        // 否則「保留本地較新詞庫」必然被判成內容不符：
+                        // 包裡宣告的是舊雜湊，實際寫的是本地那份新詞庫。
                         _keptFromBackup[dest] = Payload.Sha256OfFile(fromBackup);
                         written.Add(dest);
                         continue;
@@ -287,8 +287,8 @@ namespace SP2Chinese.Setup
             }
 
             // ── dict.build ──
-            // 保留本地词库时沿用备份里那个更大的 build；否则用包内值。
-            // 两种写法都带行尾 LF（manifest 里的哈希是对 "xxx\n" 算的）。
+            // 保留本地詞庫時沿用備份裡那個更大的 build；否則用包內值。
+            // 兩種寫法都帶行尾 LF（manifest 裡的雜湊是對 "xxx\n" 算的）。
             string buildPath = SafeCombine(gameDir, BuildRel, "dict.build");
             Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
 
@@ -305,17 +305,17 @@ namespace SP2Chinese.Setup
             File.WriteAllText(buildPath, buildText);
             written.Add(buildPath);
 
-            // 若这个值是本地来的（不是包内 manifest 声明的），按自身来源校验
+            // 若這個值是本地來的（不是包內 manifest 宣告的），按自身來源校驗
             if (keepDict && buildText.Trim() != _manifest.DictBuild.ToString())
                 _keptFromBackup[buildPath] = Payload.Sha256OfBytes(
                     System.Text.Encoding.UTF8.GetBytes(buildText));
         }
 
-        /// <summary>保留自备份的文件 -> 它自己的哈希，供 VerifyWritten 按来源校验。</summary>
+        /// <summary>保留自備份的檔案 -> 它自己的雜湊，供 VerifyWritten 按來源校驗。</summary>
         private readonly Dictionary<string, string> _keptFromBackup =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>写完后逐个核对哈希。期望值来自 manifest，不用源文件自证。</summary>
+        /// <summary>寫完後逐個核對雜湊。期望值來自 manifest，不用原始檔自證。</summary>
         private void VerifyWritten(string gameDir, List<string> written)
         {
             var bad = new List<string>();
@@ -323,27 +323,27 @@ namespace SP2Chinese.Setup
             {
                 if (!File.Exists(dest)) { bad.Add(Path.GetFileName(dest) + "（缺失）"); continue; }
 
-                // 从备份捞回来的文件按它自己的来源校验（见 WritePlugin 里的说明）
+                // 從備份撈回來的檔案按它自己的來源校驗（見 WritePlugin 裡的說明）
                 string ownHash;
                 if (_keptFromBackup.TryGetValue(dest, out ownHash))
                 {
                     string got = Payload.Sha256OfFile(dest);
                     if (!string.Equals(got, ownHash, StringComparison.OrdinalIgnoreCase))
-                        bad.Add(Path.GetFileName(dest) + "（复制损坏）");
+                        bad.Add(Path.GetFileName(dest) + "（複製損壞）");
                     continue;
                 }
 
                 string rel = MakeRelative(gameDir, dest).Replace('\\', '/');
                 Manifest.FileHash expect;
-                if (!_manifest.Files.TryGetValue(rel, out expect)) continue;   // 非清单文件
+                if (!_manifest.Files.TryGetValue(rel, out expect)) continue;   // 非清單檔案
 
                 string actual = Payload.Sha256OfFile(dest);
                 if (!string.Equals(actual, expect.Sha256, StringComparison.OrdinalIgnoreCase))
-                    bad.Add(Path.GetFileName(dest) + "（内容不符）");
+                    bad.Add(Path.GetFileName(dest) + "（內容不符）");
             }
             if (bad.Count > 0)
-                throw new InvalidDataException("写入后校验失败：" + string.Join("；", bad));
-            _log("哈希校验通过（" + written.Count + " 个文件）");
+                throw new InvalidDataException("寫入後校驗失敗：" + string.Join("；", bad));
+            _log("雜湊校驗透過（" + written.Count + " 個檔案）");
         }
 
         private void Rollback(string pluginDir, string backupPath, List<string> written)
@@ -358,25 +358,25 @@ namespace SP2Chinese.Setup
                     if (Directory.Exists(pluginDir))
                         try { Directory.Delete(pluginDir, true); } catch { }
                     Directory.Move(backupPath, pluginDir);
-                    _log("已恢复安装前的版本");
+                    _log("已恢復安裝前的版本");
                 }
             }
             catch (Exception ex)
             {
-                _log("回滚失败：" + ex.Message + "，请到 BepInEx\\_mod_backups 手动恢复");
+                _log("回滾失敗：" + ex.Message + "，請到 BepInEx\\_mod_backups 手動恢復");
             }
         }
 
         // ────────────────────────────────────────────────────────────
-        // 回滚 / 历史
+        // 回滾 / 歷史
         // ────────────────────────────────────────────────────────────
 
         internal sealed class HistoryItem
         {
-            // 必须是属性而非公开字段：WPF 的 {Binding} 只解析 CLR 属性，
-            // 绑到公开字段会静默失败，列表里只剩空的选中条（玩家看到的蓝条无字）。
-            // 每个引用类型属性都要给初值：Version 曾因缺初始化为 null，
-            // 在 ListHistory 里 item.Version.Length 直接抛 NRE，导致整个列表返回空。
+            // 必須是屬性而非公開欄位：WPF 的 {Binding} 只解析 CLR 屬性，
+            // 綁到公開欄位會靜默失敗，列表裡只剩空的選中條（玩家看到的藍條無字）。
+            // 每個引用型別屬性都要給初值：Version 曾因缺初始化為 null，
+            // 在 ListHistory 裡 item.Version.Length 直接拋 NRE，導致整個列表返回空。
             public string Name { get; set; } = "";
             public string FullPath { get; set; } = "";
             public DateTime Time { get; set; }
@@ -387,11 +387,11 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 列出可回滚的历史备份。
+        /// 列出可回滾的歷史備份。
         ///
-        /// 安装备份、卸载备份、回滚前备份都能回滚 —— 它们内容一样，都是完整插件目录。
-        /// 卸载备份尤其有用：玩家卸载后想反悔，可以直接从那里恢复。
-        /// 按时间倒序（新的在前），并排除明显损坏的（缺 SP2Chinese.dll）。
+        /// 安裝備份、解除安裝備份、回滾前備份都能回滾 —— 它們內容一樣，都是完整外掛目錄。
+        /// 解除安裝備份尤其有用：玩家解除安裝後想反悔，可以直接從那裡恢復。
+        /// 按時間倒序（新的在前），並排除明顯損壞的（缺 SP2Chinese.dll）。
         /// </summary>
         internal static List<HistoryItem> ListHistory(string gameDir)
         {
@@ -413,11 +413,11 @@ namespace SP2Chinese.Setup
                         Build = ReadBuildFile(d.FullName)
                     };
 
-                    if (d.Name.Contains("-uninstalled-")) item.Kind = "卸载备份";
-                    else if (d.Name.Contains("-pre-rollback-")) item.Kind = "回滚前备份";
-                    else item.Kind = "安装备份";
+                    if (d.Name.Contains("-uninstalled-")) item.Kind = "解除安裝備份";
+                    else if (d.Name.Contains("-pre-rollback-")) item.Kind = "回滾前備份";
+                    else item.Kind = "安裝備份";
 
-                    // 版本信息优先从 loaded-build.txt 第一列读
+                    // 版本資訊優先從 loaded-build.txt 第一列讀
                     string lb = Path.Combine(d.FullName, "loaded-build.txt");
                     if (File.Exists(lb))
                     {
@@ -439,8 +439,8 @@ namespace SP2Chinese.Setup
             }
             catch (Exception ex)
             {
-                // 不再静默吞掉：ListHistory 返回空时界面会显示「没有历史备份」，
-                // 用户无从判断是「真的没有」还是「读取异常」。把原因暴露给诊断层。
+                // 不再靜默吞掉：ListHistory 返回空時介面會顯示「沒有歷史備份」，
+                // 使用者無從判斷是「真的沒有」還是「讀取異常」。把原因暴露給診斷層。
                 try
                 {
                     File.WriteAllText(
@@ -453,11 +453,11 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 回滚到指定备份。
+        /// 回滾到指定備份。
         ///
-        /// 关键：回滚本身不能变成不可逆操作 —— 先把当前插件目录挪到
-        /// "-pre-rollback-" 备份，再把选中的历史备份复制回来。
-        /// 用复制而不是移动，这样选中的那份历史备份仍然留着，可以再次回滚。
+        /// 關鍵：回滾本身不能變成不可逆操作 —— 先把當前外掛目錄挪到
+        /// "-pre-rollback-" 備份，再把選中的歷史備份複製回來。
+        /// 用複製而不是移動，這樣選中的那份歷史備份仍然留著，可以再次回滾。
         /// </summary>
         internal Outcome RollbackTo(string gameDir, string backupName)
         {
@@ -468,44 +468,44 @@ namespace SP2Chinese.Setup
 
             try
             {
-                // 防目录穿越：backupName 必须是 _mod_backups 下的直接子目录名
+                // 防目錄穿越：backupName 必須是 _mod_backups 下的直接子目錄名
                 if (string.IsNullOrEmpty(backupName) || backupName.Contains("\\") || backupName.Contains("/")
                     || !Directory.Exists(source))
                 {
                     outcome.Success = false;
-                    outcome.Message = "选中的备份不存在";
+                    outcome.Message = "選中的備份不存在";
                     return outcome;
                 }
                 if (!File.Exists(Path.Combine(source, "SP2Chinese.dll")))
                 {
                     outcome.Success = false;
-                    outcome.Message = "选中的备份不完整（缺少 SP2Chinese.dll）";
+                    outcome.Message = "選中的備份不完整（缺少 SP2Chinese.dll）";
                     return outcome;
                 }
 
-                _progress(25, "备份当前版本…");
+                _progress(25, "備份當前版本…");
                 Directory.CreateDirectory(backupRoot);
                 if (Directory.Exists(pluginDir))
                 {
                     string pre = UniqueDir(backupRoot,
                         "SP2Chinese-pre-rollback-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                     Directory.Move(pluginDir, pre);
-                    _log("当前版本已备份到 " + Path.GetFileName(pre));
+                    _log("當前版本已備份到 " + Path.GetFileName(pre));
                 }
 
-                _progress(60, "恢复选中的版本…");
+                _progress(60, "恢復選中的版本…");
                 CopyDirectory(source, pluginDir);
-                _progress(90, "整理备份…");
+                _progress(90, "整理備份…");
                 PruneHistory(gameDir);
 
-                // 校验恢复结果
+                // 校驗恢復結果
                 if (!File.Exists(Path.Combine(pluginDir, "SP2Chinese.dll"))
                     || !File.Exists(Path.Combine(pluginDir, "dictionary_zh_cn.tsv")))
-                    throw new IOException("回滚后文件不完整");
+                    throw new IOException("回滾後檔案不完整");
 
                 outcome.Success = true;
-                outcome.Message = "已回滚到 " + backupName;
-                _log("已回滚到 " + backupName + "（原版本仍保留在历史备份里）");
+                outcome.Message = "已回滾到 " + backupName;
+                _log("已回滾到 " + backupName + "（原版本仍保留在歷史備份裡）");
                 _progress(100, "完成");
                 return outcome;
             }
@@ -523,7 +523,7 @@ namespace SP2Chinese.Setup
             foreach (string file in Directory.GetFiles(src))
             {
                 string name = Path.GetFileName(file);
-                // 诊断日志不跟着回滚（那是当时那次运行产生的，不是版本内容）
+                // 診斷日誌不跟著回滾（那是當時那次執行產生的，不是版本內容）
                 if (name == "untranslated.txt" || name == "font_missing.txt") continue;
                 string dest = Path.Combine(dst, name);
                 if (File.Exists(dest)) { try { File.SetAttributes(dest, FileAttributes.Normal); } catch { } }
@@ -534,7 +534,7 @@ namespace SP2Chinese.Setup
         }
 
         // ────────────────────────────────────────────────────────────
-        // 卸载 / 历史清理
+        // 解除安裝 / 歷史清理
         // ────────────────────────────────────────────────────────────
 
         internal Outcome Uninstall(string gameDir)
@@ -545,26 +545,26 @@ namespace SP2Chinese.Setup
             {
                 if (!Directory.Exists(pluginDir))
                 {
-                    // 「本来就没装」是正常状态，不是失败
+                    // 「本來就沒裝」是正常狀態，不是失敗
                     outcome.Success = true;
                     outcome.NothingToDo = true;
-                    outcome.Message = "没有安装汉化，无需卸载";
+                    outcome.Message = "沒有安裝漢化，無需解除安裝";
                     return outcome;
                 }
 
-                _progress(30, "移动插件目录…");
+                _progress(30, "移動外掛目錄…");
                 string backupRoot = Path.Combine(gameDir, "BepInEx", "_mod_backups");
                 Directory.CreateDirectory(backupRoot);
                 string dest = UniqueDir(backupRoot,
                     "SP2Chinese-uninstalled-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                 Directory.Move(pluginDir, dest);
 
-                // 卸载也清理一次：反复「卸载 → 重装」会不断堆积备份
+                // 解除安裝也清理一次：反覆「解除安裝 → 重灌」會不斷堆積備份
                 PruneHistory(gameDir);
 
                 outcome.Success = true;
-                outcome.Message = "已卸载（移入 BepInEx\\_mod_backups，没有删除）";
-                _log("插件目录已移到 " + Path.GetFileName(dest));
+                outcome.Message = "已解除安裝（移入 BepInEx\\_mod_backups，沒有刪除）";
+                _log("外掛目錄已移到 " + Path.GetFileName(dest));
                 _progress(100, "完成");
                 return outcome;
             }
@@ -577,15 +577,15 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 清理历史备份。
+        /// 清理歷史備份。
         ///
-        /// 分三类处理，不能一刀切：
-        ///   · 安装备份（SP2Chinese-xxx）—— 留最近 3 份，用于「回滚到上一版」
-        ///   · 卸载备份（-uninstalled-）—— 用户主动卸载留下的，留最近 3 份
-        ///     卸载 → 重装 → 再卸载是常见操作，不清理会一直堆积（每份约 900 KB）
-        ///   · 回滚前备份（-pre-rollback-）—— 只留最近 2 份
+        /// 分三類處理，不能一刀切：
+        ///   · 安裝備份（SP2Chinese-xxx）—— 留最近 3 份，用於「回滾到上一版」
+        ///   · 解除安裝備份（-uninstalled-）—— 使用者主動解除安裝留下的，留最近 3 份
+        ///     解除安裝 → 重灌 → 再解除安裝是常見操作，不清理會一直堆積（每份約 900 KB）
+        ///   · 回滾前備份（-pre-rollback-）—— 只留最近 2 份
         ///
-        /// 都不能删光：清理只是控量，最后几份要留给用户手动找回。
+        /// 都不能刪光：清理只是控量，最後幾份要留給使用者手動找回。
         /// </summary>
         private void PruneHistory(string gameDir)
         {
@@ -601,7 +601,7 @@ namespace SP2Chinese.Setup
                 PruneKind(all, "-uninstalled-", 3);
                 PruneKind(all, "-pre-rollback-", 2);
 
-                // 其余（普通安装备份）留 3 份
+                // 其餘（普通安裝備份）留 3 份
                 var installs = all.Where(d =>
                     !d.Name.Contains("-uninstalled-") && !d.Name.Contains("-pre-rollback-"))
                     .ToList();
@@ -619,11 +619,11 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// 生成不冲突的备份目录名。
+        /// 生成不衝突的備份目錄名。
         ///
-        /// 备份名用「秒级时间戳」，同一秒内连续操作（自动化测试、快速装卸载）
-        /// 会撞名，Directory.Move 抛「当文件已存在时，无法创建该文件」。
-        /// 这里在冲突时追加 -2、-3……直到不重名。
+        /// 備份名用「秒級時間戳」，同一秒內連續操作（自動化測試、快速裝解除安裝）
+        /// 會撞名，Directory.Move 拋「當檔案已存在時，無法建立該檔案」。
+        /// 這裡在衝突時追加 -2、-3……直到不重名。
         /// </summary>
         private static string UniqueDir(string root, string baseName)
         {
@@ -635,7 +635,7 @@ namespace SP2Chinese.Setup
                 path = Path.Combine(root, baseName + "-" + i);
                 if (!Directory.Exists(path) && !File.Exists(path)) return path;
             }
-            // 极端情况：用完整时间戳兜底
+            // 極端情況：用完整時間戳兜底
             return Path.Combine(root, baseName + "-" + DateTime.Now.ToString("fffffff"));
         }
 

@@ -8,12 +8,12 @@ using System.Windows.Media;
 
 namespace SP2Chinese.Setup
 {
-    /// <summary>历史版本选择窗口。返回用户选中的备份名，取消返回 null。</summary>
+    /// <summary>歷史版本選擇視窗。返回使用者選中的備份名，取消返回 null。</summary>
     public partial class HistoryWindow : Window
     {
         internal string SelectedName { get; private set; }
 
-        // 手动拖拽状态（与主窗口一致：DragMove 在无边框+透明窗口上不可靠）
+        // 手動拖拽狀態（與主視窗一致：DragMove 在無邊框+透明視窗上不可靠）
         private bool _dragging;
         private Point _dragStartScreen;
         private Point _windowStart;
@@ -31,7 +31,7 @@ namespace SP2Chinese.Setup
             else
             {
                 HistoryList.ItemsSource = items;
-                HistoryList.SelectedIndex = 0;   // 默认选最新的那份
+                HistoryList.SelectedIndex = 0;   // 預設選最新的那份
             }
 
             OkButton.Click += (s, e) =>
@@ -44,7 +44,7 @@ namespace SP2Chinese.Setup
             };
             CancelButton.Click += (s, e) => { DialogResult = false; Close(); };
 
-            // 无边框窗口拖动：自己捕获鼠标改 Left/Top
+            // 無邊框視窗拖動：自己捕獲滑鼠改 Left/Top
             MouseLeftButtonDown += OnDown;
             MouseMove += OnMove;
             MouseLeftButtonUp += OnUp;

@@ -1,7 +1,7 @@
 <Window x:Class="SP2Chinese.Setup.SetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SimplePlanes 2 简体中文汉化"
+        Title="SimplePlanes 2 繁體中文漢化"
         Width="1000" Height="640"
         MinWidth="860" MinHeight="560"
         WindowStyle="None"
@@ -23,9 +23,9 @@
     </Window.Resources>
 
     <!--
-      结构：单块 Border 统一画「圆角 + 描边 + 背景」，内层同圆角 Border 裁内容。
-      不要在外面留透明 Margin：AllowsTransparency 下那块透明边会透出桌面，
-      看起来像窗口外多出一个方框。
+      結構：單塊 Border 統一畫「圓角 + 描邊 + 背景」，內層同圓角 Border 裁內容。
+      不要在外面留透明 Margin：AllowsTransparency 下那塊透明邊會透出桌面，
+      看起來像視窗外多出一個方框。
     -->
     <Grid x:Name="RootGrid" Background="Transparent"
           MouseLeftButtonDown="RootGrid_OnMouseLeftButtonDown"
@@ -37,11 +37,11 @@
                 <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />   <!-- Header -->
-                    <RowDefinition Height="*" />      <!-- 主体分栏 -->
+                    <RowDefinition Height="*" />      <!-- 主體分欄 -->
                 </Grid.RowDefinitions>
 
                 <!-- ══ Header ══
-                     底部统一画 1px 横分隔线，左右两栏自然对齐；拖动由 RootGrid 处理 -->
+                     底部統一畫 1px 橫分隔線，左右兩欄自然對齊；拖動由 RootGrid 處理 -->
                 <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1"
                         Background="Transparent">
                     <Grid x:Name="HeaderGrid" Margin="24,18,20,18" Background="Transparent">
@@ -51,7 +51,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="SimplePlanes 2 简体中文汉化"
+                            <TextBlock Text="SimplePlanes 2 繁體中文漢化"
                                        Foreground="{StaticResource TextBrush}"
                                        FontFamily="{StaticResource UiFont}"
                                        FontSize="18" FontWeight="SemiBold" />
@@ -91,7 +91,7 @@
                             <Button x:Name="CloseButton"
                                     Width="30" Height="30"
                                     Foreground="{StaticResource DimBrush}"
-                                    Cursor="Hand" ToolTip="关闭">
+                                    Cursor="Hand" ToolTip="關閉">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="bd" Background="Transparent" CornerRadius="6">
@@ -112,17 +112,17 @@
                     </Grid>
                 </Border>
 
-                <!-- ══ 主体：左面板 + 右日志 ══ -->
+                <!-- ══ 主體：左面板 + 右日誌 ══ -->
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="380" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- ── 左侧：状态与操作 ── -->
+                    <!-- ── 左側：狀態與操作 ── -->
                     <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24,20,24,20">
-                            <TextBlock Text="当前状态" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="當前狀態" Style="{StaticResource SectionTitle}" />
 
                             <Border Style="{StaticResource Card}" Margin="0,0,0,24">
                                 <Grid>
@@ -132,12 +132,12 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <!-- 状态行：圆点 + 文字 -->
+                                    <!-- 狀態行：圓點 + 文字 -->
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                         <Ellipse x:Name="StatusDot" Width="8" Height="8"
                                                  Fill="{StaticResource OkBrush}"
                                                  VerticalAlignment="Center" />
-                                        <TextBlock x:Name="StatusText" Text="正在查找游戏目录…"
+                                        <TextBlock x:Name="StatusText" Text="正在查詢遊戲目錄…"
                                                    Foreground="{StaticResource TextBrush}"
                                                    FontFamily="{StaticResource UiFont}" FontSize="14"
                                                    FontWeight="Medium"
@@ -145,7 +145,7 @@
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
-                                    <!-- 游戏目录 + 手动切换按钮 -->
+                                    <!-- 遊戲目錄 + 手動切換按鈕 -->
                                     <Border Grid.Row="1" Background="{StaticResource LogBrush}"
                                             CornerRadius="6" Padding="8,4,4,4"
                                             BorderBrush="{StaticResource BorderBrush2}"
@@ -164,11 +164,11 @@
                                             <Button x:Name="BrowseButton" Grid.Column="1"
                                                     Style="{StaticResource MiniActionButton}"
                                                     Content="更改" Margin="6,0,0,0"
-                                                    ToolTip="手动选择 SimplePlanes 2 游戏目录" />
+                                                    ToolTip="手動選擇 SimplePlanes 2 遊戲目錄" />
                                         </Grid>
                                     </Border>
 
-                                    <!-- 进度条 -->
+                                    <!-- 進度條 -->
                                     <Border Grid.Row="2" Height="6" Background="{StaticResource BgBrush}"
                                             CornerRadius="3" ClipToBounds="True"
                                             x:Name="ProgressTrack" SizeChanged="OnTrackSizeChanged">
@@ -182,7 +182,7 @@
 
                             <StackPanel>
                                 <Button x:Name="InstallButton" Style="{StaticResource AccentButton}"
-                                        Content="开始安装" HorizontalAlignment="Stretch"
+                                        Content="開始安裝" HorizontalAlignment="Stretch"
                                         Margin="0,0,0,12" />
 
                                 <Grid Margin="0,0,0,12">
@@ -192,16 +192,16 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <Button x:Name="UpdateButton" Grid.Column="0"
-                                            Style="{StaticResource GhostButton}" Content="检查更新" />
+                                            Style="{StaticResource GhostButton}" Content="檢查更新" />
                                     <Button x:Name="RollbackButton" Grid.Column="2"
-                                            Style="{StaticResource GhostButton}" Content="回滚版本" />
+                                            Style="{StaticResource GhostButton}" Content="回滾版本" />
                                 </Grid>
 
                                 <Button x:Name="UninstallButton" Style="{StaticResource DangerButton}"
-                                        Content="卸载汉化" HorizontalAlignment="Stretch" />
+                                        Content="解除安裝漢化" HorizontalAlignment="Stretch" />
                             </StackPanel>
 
-                            <!-- 自更新提示条 -->
+                            <!-- 自更新提示條 -->
                             <Border x:Name="SelfUpdateBar" Background="#FF1C2A44"
                                     BorderBrush="#FF2D4A7A" BorderThickness="1"
                                     CornerRadius="8" Padding="12,10" Margin="0,20,0,0"
@@ -218,40 +218,40 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Star 提示：装完才显示 -->
+                            <!-- Star 提示：裝完才顯示 -->
                             <TextBlock x:Name="StarHint" Margin="0,20,0,0"
                                        Foreground="{StaticResource DimBrush}"
                                        FontFamily="{StaticResource UiFont}" FontSize="12"
                                        LineHeight="18" Visibility="Collapsed" TextWrapping="Wrap">
-                                <Run Text="如果这个汉化帮到了你，欢迎去 " />
-                                <Run Text="GitHub 点个 Star" Foreground="#FFD8B44E" Cursor="Hand"
+                                <Run Text="如果這個漢化幫到了你，歡迎去 " />
+                                <Run Text="GitHub 點個 Star" Foreground="#FFD8B44E" Cursor="Hand"
                                      MouseLeftButtonDown="RepoLink_OnClick" />
-                                <Run Text="，让更多玩家能搜到它（免费的，就一下下）。" />
+                                <Run Text="，讓更多玩家能搜到它（免費的，就一下下）。" />
                             </TextBlock>
 
-                            <!-- 底部声明 -->
+                            <!-- 底部宣告 -->
                             <StackPanel Margin="0,24,0,0">
                                 <TextBlock Foreground="{StaticResource DimBrush}"
                                            FontFamily="{StaticResource UiFont}" FontSize="12"
                                            LineHeight="17">
-                                    <Run Text="词库版本：" /><Run x:Name="DictInfoRun" Text="" /><LineBreak />
-                                    <Run Text="本软件开源免费，若有人向你收费即为诈骗。" />
+                                    <Run Text="詞庫版本：" /><Run x:Name="DictInfoRun" Text="" /><LineBreak />
+                                    <Run Text="本軟體開源免費，若有人向你收費即為詐騙。" />
                                 </TextBlock>
                                 <TextBlock Margin="0,10,0,0" FontSize="12" LineHeight="19"
                                            FontFamily="{StaticResource UiFont}">
-                                    <Run Text="反馈与支持：" Foreground="{StaticResource DimBrush}" /><LineBreak />
+                                    <Run Text="反饋與支援：" Foreground="{StaticResource DimBrush}" /><LineBreak />
                                     <Run Text="GitHub: baiyangmuzz/SP2Chinese" Foreground="#FF8FB8E8"
                                          Cursor="Hand" MouseLeftButtonDown="RepoLink_OnClick" /><LineBreak />
-                                    <Run Text="QQ 群：1128992783（点击复制）" Foreground="#FF8FB8E8"
+                                    <Run Text="QQ 群：1128992783（點選複製）" Foreground="#FF8FB8E8"
                                          Cursor="Hand" MouseLeftButtonDown="QqLink_OnClick" />
                                 </TextBlock>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- ── 右侧：控制台日志 ──
-                         右下角必须自己圆：窗口的 ClipToBounds 只裁矩形，
-                         日志背景若直伸到窗口圆角处，方角会戳出圆角外 -->
+                    <!-- ── 右側：控制檯日誌 ──
+                         右下角必須自己圓：視窗的 ClipToBounds 只裁矩形，
+                         日誌背景若直伸到視窗圓角處，方角會戳出圓角外 -->
                     <Border Grid.Column="1" Background="{StaticResource LogBrush}"
                             BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1,0,0,0"
                             CornerRadius="0,0,12,0">
@@ -267,14 +267,14 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="控制台日志 (Console Output)"
+                                <TextBlock Grid.Column="0" Text="控制檯日誌 (Console Output)"
                                            Foreground="{StaticResource DimBrush}"
                                            FontFamily="{StaticResource MonoFont}" FontSize="12"
                                            VerticalAlignment="Center" />
                                 <Button x:Name="CopyLogButton" Grid.Column="1"
                                         Style="{StaticResource MiniActionButton}"
-                                        Content="复制日志" Margin="0,0,10,0"
-                                        ToolTip="复制全部日志用于问题反馈" />
+                                        Content="複製日誌" Margin="0,0,10,0"
+                                        ToolTip="複製全部日誌用於問題反饋" />
                                 <TextBlock Grid.Column="2" Text="UTF-8"
                                            Foreground="{StaticResource DimBrush}"
                                            FontFamily="{StaticResource MonoFont}" FontSize="12"

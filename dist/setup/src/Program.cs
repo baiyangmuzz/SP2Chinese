@@ -67,7 +67,7 @@ namespace SP2Chinese.Setup
             catch { return false; }
         }
 
-        /// <summary>以管理员权限重启自己；用户取消 UAC 时返回 false。</summary>
+        /// <summary>以管理員許可權重啟自己；使用者取消 UAC 時返回 false。</summary>
         private static bool RelaunchElevated(string[] args)
         {
             try
@@ -85,7 +85,7 @@ namespace SP2Chinese.Setup
             }
             catch (Win32Exception)
             {
-                return false;   // 用户拒绝 UAC，安静退出
+                return false;   // 使用者拒絕 UAC，安靜退出
             }
             catch (Exception ex)
             {
@@ -199,7 +199,7 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>已有实例可能还在 UAC/初始化阶段，等它的窗口出现再切过去。</summary>
+        /// <summary>已有例項可能還在 UAC/初始化階段，等它的視窗出現再切過去。</summary>
         private static bool TryActivateExistingWindow(int timeoutMs)
         {
             var watch = Stopwatch.StartNew();
@@ -235,42 +235,42 @@ namespace SP2Chinese.Setup
         {
             EnableDpiAwareness();
 
-            // 自测模式：不显示界面，直接跑一遍安装核心逻辑。
-            // 用于 CI / 打包后自动验证「exe 里的 payload 与安装代码真的能用」，
-            // 而不只是「能编译、能开窗」。
+            // 自測模式：不顯示介面，直接跑一遍安裝核心邏輯。
+            // 用於 CI / 打包後自動驗證「exe 裡的 payload 與安裝程式碼真的能用」，
+            // 而不只是「能編譯、能開窗」。
             bool selfTest = args.Length >= 2 && args[0] == "--selftest";
 
-            // 清单是 asInvoker：安装/更新需要管理员，安装器自己提权；
-            // --selftest 只写临时目录，普通权限即可（否则 CI 无法自动跑）。
+            // 清單是 asInvoker：安裝/更新需要管理員，安裝器自己提權；
+            // --selftest 只寫臨時目錄，普通許可權即可（否則 CI 無法自動跑）。
             if (!selfTest && !IsElevated() && !RelaunchElevated(args)) return 1;
 
             if (selfTest)
                 return SelfTest.Run(args[1]);
 
-            // 自替换：由「新 exe」启动，等旧进程退出后覆盖旧 exe 并重启。
-            // args: --replace-self <旧exe路径> <旧PID> <新版本号>
+            // 自替換：由「新 exe」啟動，等舊程序退出後覆蓋舊 exe 並重啟。
+            // args: --replace-self <舊exe路徑> <舊PID> <新版本號>
             if (args.Length >= 4 && args[0] == "--replace-self")
                 return Updater.RunReplaceSelf(args[1], args[2], args[3],
                     Path.Combine(Path.GetTempPath(), "sp2-selfupdate-error.txt"));
 
-            // 渲染宣传图用：隐藏版本徽标，截图不会因版本变化而过时
+            // 渲染宣傳圖用：隱藏版本徽標，截圖不會因版本變化而過時
             foreach (string a in args)
                 if (a == "--no-version") HideVersionBadge = true;
 
-            // 回滚窗口预览（开发验证用）：列出指定游戏目录的历史备份并弹出选择框
+            // 回滾視窗預覽（開發驗證用）：列出指定遊戲目錄的歷史備份並彈出選擇框
             if (args.Length >= 2 && args[0] == "--show-history")
                 return ShowHistoryPreview(args[1]);
 
-            // 单实例保护：两个安装器同时跑会互相覆盖文件，还可能争抢备份目录。
-            // 用命名互斥体拦住第二个实例，把已有的窗口叫到前台。
+            // 單例項保護：兩個安裝器同時跑會互相覆蓋檔案，還可能爭搶備份目錄。
+            // 用命名互斥體攔住第二個例項，把已有的視窗叫到前臺。
             bool createdNew;
             using (var mutex = new System.Threading.Mutex(true, MutexName, out createdNew))
             {
                 bool ownsMutex = createdNew;
                 if (!createdNew)
                 {
-                    // 前一个实例可能刚释放、也可能是崩溃后留下的 abandoned mutex。
-                    // 只有确实还被人持有，才算「已在运行」。
+                    // 前一個例項可能剛釋放、也可能是崩潰後留下的 abandoned mutex。
+                    // 只有確實還被人持有，才算「已在執行」。
                     try { ownsMutex = mutex.WaitOne(0); }
                     catch (System.Threading.AbandonedMutexException) { ownsMutex = true; }
                     bool otherInstaller = HasOtherInstallerProcess();
@@ -279,23 +279,23 @@ namespace SP2Chinese.Setup
 
                     if (!ownsMutex)
                     {
-                        // 锁存在但找不到实际安装器进程：可能是别的 Windows 会话/别的程序
-                        // 占用了同名对象，不能因此把本会话的首次启动挡死。
+                        // 鎖存在但找不到實際安裝器程序：可能是別的 Windows 會話/別的程式
+                        // 佔用了同名物件，不能因此把本會話的首次啟動擋死。
                         if (!otherInstaller)
                         {
                             LogInstance("mutex held but no installer process; continuing");
                             return RunGui();
                         }
 
-                        // 旧实例可能还在 UAC 或初始化，窗口尚未创建；等它出现后切过去，
-                        // 不要立即弹一个「已经在运行」的死路提示。
+                        // 舊例項可能還在 UAC 或初始化，視窗尚未建立；等它出現後切過去，
+                        // 不要立即彈一個「已經在執行」的死路提示。
                         if (TryActivateExistingWindow(10000)) return 0;
 
                         MessageBox.Show(
-                            "另一个安装器正在启动或运行，但窗口暂时没有出现。\n\n"
-                            + "请稍等几秒再从任务栏打开；如果一直找不到，"
-                            + "请在任务管理器结束「SP2Chinese-Setup」后重试。",
-                            "SimplePlanes 2 简体中文汉化",
+                            "另一個安裝器正在啟動或執行，但視窗暫時沒有出現。\n\n"
+                            + "請稍等幾秒再從工作列開啟；如果一直找不到，"
+                            + "請在工作管理員結束「SP2Chinese-Setup」後重試。",
+                            "SimplePlanes 2 繁體中文漢化",
                             MessageBoxButton.OK, MessageBoxImage.Information);
                         return 0;
                     }
@@ -306,12 +306,12 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>渲染宣传图时隐藏版本徽标（--no-version），避免截图随版本过时。</summary>
+        /// <summary>渲染宣傳圖時隱藏版本徽標（--no-version），避免截圖隨版本過時。</summary>
         internal static bool HideVersionBadge;
 
         /// <summary>
-        /// 只拦当前 Windows 会话：跨会话的旧进程/旧锁无法把窗口切出来，
-        /// 却会让本会话首次启动误报「已经在运行」。
+        /// 只攔當前 Windows 會話：跨會話的舊程序/舊鎖無法把視窗切出來，
+        /// 卻會讓本會話首次啟動誤報「已經在執行」。
         /// </summary>
         private const string MutexName = "Local\\SP2Chinese.Setup.Instance";
 
@@ -339,7 +339,7 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>开发用：直接弹出历史版本选择窗口，验证布局与列表内容。</summary>
+        /// <summary>開發用：直接彈出歷史版本選擇視窗，驗證佈局與列表內容。</summary>
         private static int ShowHistoryPreview(string gameDir)
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -349,8 +349,8 @@ namespace SP2Chinese.Setup
             Console.WriteLine("[show-history] " + items.Count + " backups");
 
             var win = new HistoryWindow(items);
-            // 把列表数据写成文本，证明绑定源本身正确（RenderTargetBitmap 对
-            // ListBox 虚拟化项的抓取有已知局限，文字可能不出现在位图里）
+            // 把列表資料寫成文字，證明繫結源本身正確（RenderTargetBitmap 對
+            // ListBox 虛擬化項的抓取有已知侷限，文字可能不出現在點陣圖裡）
             try
             {
                 var lines = new System.Text.StringBuilder();
@@ -363,8 +363,8 @@ namespace SP2Chinese.Setup
             {
                 try
                 {
-                    // 必须等布局完成 + 强制刷新一次，否则 ListBox 的虚拟化项
-                    // 还没生成，RenderTargetBitmap 只能抓到空的选中条。
+                    // 必須等佈局完成 + 強制重新整理一次，否則 ListBox 的虛擬化項
+                    // 還沒生成，RenderTargetBitmap 只能抓到空的選中條。
                     win.UpdateLayout();
                     win.Dispatcher.BeginInvoke(
                         System.Windows.Threading.DispatcherPriority.ApplicationIdle,
@@ -383,7 +383,7 @@ namespace SP2Chinese.Setup
                                 using (var fs = File.Create(outPath)) enc.Save(fs);
                             }
                             catch (Exception ex) { Console.WriteLine("[show-history] render failed: " + ex.Message); }
-                            // 留 4 秒供 UIAutomation / 人工核对，之后自动退出
+                            // 留 4 秒供 UIAutomation / 人工核對，之後自動退出
                             var timer = new System.Windows.Threading.DispatcherTimer
                             {
                                 Interval = TimeSpan.FromSeconds(4)
@@ -408,16 +408,16 @@ namespace SP2Chinese.Setup
                 using (var reader = new StreamReader(s, System.Text.Encoding.UTF8, true))
                     return Manifest.Parse(reader.ReadToEnd());
             }
-            throw new InvalidOperationException("安装包不完整：缺少内嵌 manifest.json");
+            throw new InvalidOperationException("安裝包不完整：缺少內嵌 manifest.json");
         }
 
         private static void ShowFatal(Exception ex)
         {
-            string msg = ex == null ? "未知错误" : ex.Message;
+            string msg = ex == null ? "未知錯誤" : ex.Message;
             MessageBox.Show(
-                "安装程序遇到问题：\n\n" + msg +
-                "\n\n请截图发给 QQ 群 1128992783，或到 GitHub 提 Issue。",
-                "SimplePlanes 2 简体中文汉化",
+                "安裝程式遇到問題：\n\n" + msg +
+                "\n\n請截圖發給 QQ 群 1128992783，或到 GitHub 提 Issue。",
+                "SimplePlanes 2 繁體中文漢化",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

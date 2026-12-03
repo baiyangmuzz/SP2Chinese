@@ -1,7 +1,7 @@
 <Window x:Class="SP2Chinese.Setup.HistoryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="选择要回滚的版本"
+        Title="選擇要回滾的版本"
         Width="560" Height="380"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -32,13 +32,13 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="回滚到历史版本"
+                <TextBlock Grid.Row="0" Text="回滾到歷史版本"
                            Foreground="{StaticResource TextBrush}"
                            FontFamily="{StaticResource UiFont}"
                            FontSize="19" FontWeight="Bold" />
 
                 <TextBlock Grid.Row="1" Margin="0,8,0,0"
-                           Text="选一个备份。当前版本会先自动备份，随时可以再回滚回来。"
+                           Text="選一個備份。當前版本會先自動備份，隨時可以再回滾回來。"
                            Foreground="{StaticResource MutedBrush}"
                            FontFamily="{StaticResource UiFont}"
                            FontSize="12" TextWrapping="Wrap" />
@@ -47,8 +47,8 @@
                         BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
                         Margin="0,16,0,0" Padding="8">
                     <!--
-                      用 ListBox + 关闭虚拟化：备份最多 6 条，不需要虚拟化，
-                      而且 RenderTargetBitmap 抓不到虚拟化项的内容（截图会只剩空条）。
+                      用 ListBox + 關閉虛擬化：備份最多 6 條，不需要虛擬化，
+                      而且 RenderTargetBitmap 抓不到虛擬化項的內容（截圖會只剩空條）。
                     -->
                     <ListBox x:Name="HistoryList"
                              Background="Transparent" BorderThickness="0"
@@ -71,7 +71,7 @@
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
-                        <!-- 选中项高亮 -->
+                        <!-- 選中項高亮 -->
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="Padding" Value="0" />
@@ -101,7 +101,7 @@
                 </Border>
 
                 <TextBlock x:Name="EmptyHint" Grid.Row="2"
-                           Text="没有可回滚的历史备份。每次安装会自动保留最近 3 份。"
+                           Text="沒有可回滾的歷史備份。每次安裝會自動保留最近 3 份。"
                            Foreground="{StaticResource DimBrush}"
                            FontFamily="{StaticResource UiFont}" FontSize="13"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -116,7 +116,7 @@
                     <Button x:Name="CancelButton" Grid.Column="1"
                             Style="{StaticResource GhostButton}" Content="取消" MinWidth="88" />
                     <Button x:Name="OkButton" Grid.Column="2"
-                            Style="{StaticResource AccentButton}" Content="回滚到这个版本"
+                            Style="{StaticResource AccentButton}" Content="回滾到這個版本"
                             MinWidth="140" Margin="10,0,0,0" />
                 </Grid>
             </Grid>
