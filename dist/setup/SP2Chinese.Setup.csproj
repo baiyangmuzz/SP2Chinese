@@ -10,11 +10,11 @@
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
 
-    <!-- WPF：现代渲染（抗锯齿、亚像素定位、圆角、阴影），远好于 WinForms 的 GDI+ -->
+    <!-- WPF：現代渲染（抗鋸齒、亞畫素定位、圓角、陰影），遠好於 WinForms 的 GDI+ -->
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <!-- SDK 默认会通配 xaml，与下面显式 Page 声明冲突 -->
+    <!-- SDK 預設會通配 xaml，與下面顯式 Page 宣告衝突 -->
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
 
@@ -23,16 +23,16 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
 
-    <Authors>白杨木</Authors>
-    <Company>白杨木</Company>
-    <Product>SimplePlanes 2 简体中文汉化</Product>
-    <Description>SimplePlanes 2 社区简体中文汉化补丁安装程序（非官方）</Description>
-    <Copyright>Copyright © 2026 白杨木 (baiyangmuzz)</Copyright>
-    <RepositoryUrl>https://github.com/baiyangmuzz/SP2Chinese</RepositoryUrl>
+    <Authors>anonTokyo</Authors>
+    <Company>anonTokyo</Company>
+    <Product>SimplePlanes 2 繁體中文漢化</Product>
+    <Description>SimplePlanes 2 社群繁體中文漢化補丁安裝程式（非官方）</Description>
+    <Copyright>Copyright © 2026 白楊木 (baiyangmuzz)</Copyright>
+    <RepositoryUrl>https://github.com/7884857/SP2-TraditionalChinese</RepositoryUrl>
 
     <Version>1.8.1</Version>
     <FileVersion>1.8.1.0</FileVersion>
-    <AssemblyTitle>SimplePlanes 2 简体中文汉化安装程序</AssemblyTitle>
+    <AssemblyTitle>SimplePlanes 2 繁體中文漢化安裝程式</AssemblyTitle>
   </PropertyGroup>
 
   <ItemGroup>
@@ -42,7 +42,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 逻辑层：与 UI 无关，WPF 与旧 WinForms 版共用 -->
+    <!-- 邏輯層：與 UI 無關，WPF 與舊 WinForms 版共用 -->
     <Compile Include="src\Program.cs" />
     <Compile Include="src\GameLocator.cs" />
     <Compile Include="src\Manifest.cs" />
@@ -51,7 +51,7 @@
     <Compile Include="src\Installer.cs" />
     <Compile Include="src\Updater.cs" />
     <Compile Include="src\SelfTest.cs" />
-    <!-- UI 层：WPF 重写 -->
+    <!-- UI 層：WPF 重寫 -->
     <Compile Include="src\SetupWindow.xaml.cs">
       <DependentUpon>SetupWindow.xaml</DependentUpon>
     </Compile>
@@ -75,8 +75,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- resources/ 由 build_setup.py 生成且被 gitignore 排除；Condition 让没有资源的
-         CI 也能只做编译检查（产出的 exe 不可分发，正式包必须由 build_setup.py 生成）。 -->
+    <!-- resources/ 由 build_setup.py 生成且被 gitignore 排除；Condition 讓沒有資源的
+         CI 也能只做編譯檢查（產出的 exe 不可分發，正式包必須由 build_setup.py 生成）。 -->
     <EmbeddedResource Include="resources\payload.zip" Condition="Exists('resources\payload.zip')">
       <LogicalName>SP2Chinese.Setup.payload.zip</LogicalName>
     </EmbeddedResource>
