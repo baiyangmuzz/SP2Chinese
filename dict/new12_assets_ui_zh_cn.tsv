@@ -1,72 +1,72 @@
-Environment Settings	环境设置
-Show/hide the environment settings	显示/隐藏环境设置
-Random Weather	随机天气
+Environment Settings	環境設置
+Show/hide the environment settings	顯示/隱藏環境設置
+Random Weather	隨機天氣
 Wave Height	浪高
-Cloud Range	云层高度
-Thermals	热气流
+Cloud Range	雲層高度
+Thermals	熱氣流
 Turbulence	湍流
 Ridge Lift	山脊升力
-Wind	风
-Altitude of the cloud base and top	云底与云顶高度
-Gusts and bumps that scale with wind speed	随风速增强的阵风与颠簸
-Let the weather set the wind speed again	改由天气控制风速
-Let the weather set the wind heading again	改由天气控制风向
-Let the weather set the wave height again	改由天气控制浪高
-Let the weather drift on its own over time	让天气随时间自行演变
-These settings are controlled by the host.	这些设置由主机控制。
-Overall conditions, from clear skies to storms	整体天气状况，从晴空到暴风雨
-Wind speed. Follows the weather unless set here.	风速。除非在此指定，否则跟随天气。
-Direction the wind blows from. Follows the weather unless set here.	风的来向。除非在此指定，否则跟随天气。
-Height of the waves. Follows the weather unless set here.	浪高。除非在此指定，否则跟随天气。
-Real minutes per full day. Forever freezes the time of day.	每个完整昼夜对应的现实分钟数。-1 表示永远冻结当前时刻。
-Current time of day	当前时刻
-Air rises where wind blows up a slope and sinks on the far side	风吹上坡处空气上升，背风侧则下沉
-Columns of rising air, strongest in clear weather and light wind	上升空气柱，晴天微风时最强
-Maximum number of cars on the roads	道路上的最大车辆数
-Set the angle increment (in degrees) for rotation snapping.	设置旋转吸附的角度增量（单位为度）。
-Open the game settings	打开游戏设置
+Wind	風
+Altitude of the cloud base and top	雲底與雲頂高度
+Gusts and bumps that scale with wind speed	隨風速增強的陣風與顛簸
+Let the weather set the wind speed again	改由天氣控制風速
+Let the weather set the wind heading again	改由天氣控制風向
+Let the weather set the wave height again	改由天氣控制浪高
+Let the weather drift on its own over time	讓天氣隨時間自行演變
+These settings are controlled by the host.	這些設置由主機控制。
+Overall conditions, from clear skies to storms	整體天氣狀況，從晴空到暴風雨
+Wind speed. Follows the weather unless set here.	風速。除非在此指定，否則跟隨天氣。
+Direction the wind blows from. Follows the weather unless set here.	風的來向。除非在此指定，否則跟隨天氣。
+Height of the waves. Follows the weather unless set here.	浪高。除非在此指定，否則跟隨天氣。
+Real minutes per full day. Forever freezes the time of day.	每個完整晝夜對應的現實分鐘數。-1 表示永遠凍結當前時刻。
+Current time of day	當前時刻
+Air rises where wind blows up a slope and sinks on the far side	風吹上坡處空氣上升，背風側則下沉
+Columns of rising air, strongest in clear weather and light wind	上升空氣柱，晴天微風時最強
+Maximum number of cars on the roads	道路上的最大車輛數
+Set the angle increment (in degrees) for rotation snapping.	設置旋轉吸附的角度增量（單位爲度）。
+Open the game settings	打開遊戲設置
 Depth of Field	景深
 Focal Size	焦距尺寸
 Aperture	光圈
-Add Screenshot	添加截图
-Delete Screenshot	删除截图
-Move Screenshot Up	上移截图
-Move Screenshot Down	下移截图
-Select tags used to filter the list of craft	选择用于筛选载具列表的标签
-Select the tags which best define this craft	选择最能描述该载具的标签
-No tags selected	未选择标签
-Load Here	在此载入
-Load at Spawn	在出生点载入
-Load the craft selected above at the spawn location	在出生点载入上方选中的载具
-Load the craft selected above at your current location	在当前位置载入上方选中的载具
-Reposition at Spawn	在出生点重新定位
-Repositions your craft at your starting position without reloading it.	把载具重新放回起点，无需重新载入。
-Spawn AI Craft	生成 AI 载具
-Landing Difficulty: Hard	着陆难度：困难
-Wishlist SimplePlanes 2 on Steam!	在 Steam 上把 SimplePlanes 2 加入愿望单！
-Check out our Discord server!	来看看我们的 Discord 服务器！
-When toggled, apply changes to the mirrored part as well (if there is one)	开启后，改动会同时应用到镜像部件（若存在）。
-Choose the coordinate space for movement: local (part's orientation) or world.	选择移动所用的坐标系：局部（部件朝向）或世界。
-Choose the coordinate space for rotation: local (part's orientation) or world.	选择旋转所用的坐标系：局部（部件朝向）或世界。
-Disabled while under AI control.	AI 控制时禁用。
-This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.	这架载具被作者手工编辑过，使用了游戏本身并不直接支持的功能。许多进阶玩家会用 XML 改造来绕过游戏的限制，实现原本做不到的有趣功能。驾驶它完全安全，但你自己改动这架载具可能会重置它的特殊属性，或导致意外行为。\n\n
-2D Thrust Vectoring	二维推力矢量
+Add Screenshot	添加截圖
+Delete Screenshot	刪除截圖
+Move Screenshot Up	上移截圖
+Move Screenshot Down	下移截圖
+Select tags used to filter the list of craft	選擇用於篩選載具列表的標籤
+Select the tags which best define this craft	選擇最能描述該載具的標籤
+No tags selected	未選擇標籤
+Load Here	在此載入
+Load at Spawn	在出生點載入
+Load the craft selected above at the spawn location	在出生點載入上方選中的載具
+Load the craft selected above at your current location	在當前位置載入上方選中的載具
+Reposition at Spawn	在出生點重新定位
+Repositions your craft at your starting position without reloading it.	把載具重新放回起點，無需重新載入。
+Spawn AI Craft	生成 AI 載具
+Landing Difficulty: Hard	着陸難度：困難
+Wishlist SimplePlanes 2 on Steam!	在 Steam 上把 SimplePlanes 2 加入願望單！
+Check out our Discord server!	來看看我們的 Discord 服務器！
+When toggled, apply changes to the mirrored part as well (if there is one)	開啓後，改動會同時應用到鏡像部件（若存在）。
+Choose the coordinate space for movement: local (part's orientation) or world.	選擇移動所用的座標系：局部（部件朝向）或世界。
+Choose the coordinate space for rotation: local (part's orientation) or world.	選擇旋轉所用的座標系：局部（部件朝向）或世界。
+Disabled while under AI control.	AI 控制時禁用。
+This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.	這架載具被作者手工編輯過，使用了遊戲本身並不直接支持的功能。許多進階玩家會用 XML 改造來繞過遊戲的限制，實現原本做不到的有趣功能。駕駛它完全安全，但你自己改動這架載具可能會重置它的特殊屬性，或導致意外行爲。\n\n
+2D Thrust Vectoring	二維推力矢量
 AoA Limiter	迎角限制器
 Alt Hold	高度保持
-Attitude Hold	姿态保持
-Attitude hold	姿态保持
-Anti-Lock Brakes	防抱死刹车
-Anti lock brakes	防抱死刹车
-Bank angle	倾斜角
-Controls Limiter	操纵限制器
-Changes Limiter Profile	切换限制器配置
-Disables Control Limits	禁用操纵限制
+Attitude Hold	姿態保持
+Attitude hold	姿態保持
+Anti-Lock Brakes	防抱死剎車
+Anti lock brakes	防抱死剎車
+Bank angle	傾斜角
+Controls Limiter	操縱限制器
+Changes Limiter Profile	切換限制器配置
+Disables Control Limits	禁用操縱限制
 Disables Limits	禁用限制
 Cruise mode	巡航模式
 Cutting Type	切割方式
-DRS Manual Open	DRS 手动开启
-Fine/reduced Control	精细/减量操纵
-Flap Controls	襟翼操纵
+DRS Manual Open	DRS 手動開啓
+Fine/reduced Control	精細/減量操縱
+Flap Controls	襟翼操縱
 Flap Lever	襟翼手柄
 Flap lever	襟翼手柄
 Flap Handle	襟翼手柄
@@ -74,138 +74,138 @@ Gear Lever	起落架手柄
 Gear lever	起落架手柄
 Landing Gear Lever	起落架手柄
 Gear position indicator	起落架位置指示器
-Hook control	尾钩控制
-Lock Slats	锁定缝翼
-Lower Hook	放下吊钩
-Lower/Raise Hook	放下/收起尾钩
-Main Power (INOP)	主电源（失效）
-Manual Mode	手动模式
-Master Arm	总军械开关
-Master Power	总电源
-Nitro Boost	氮气加速
-Pit Limiter	维修区限速
-Prop Rpm	螺旋桨转速
-Propeller Pitch	螺旋桨桨距
-Reverse Blade Pitch	反转桨距
-Rotor Brake	旋翼刹车
-Rotor brake	旋翼刹车
-Stabilizing Gyro	增稳陀螺
-Start/Stop Engine	启动/停止发动机
-Steer assist	转向辅助
-Steering Assist	转向辅助
-Storage Switch	收纳开关
-Switch Targeting Mode	切换瞄准模式
-Tail hook	尾钩
-Tail hook lever	尾钩手柄
-Tail Wheel	尾轮
-Target Tracker	目标跟踪器
-Taxi Mode Toggle	滑行模式开关
-Throttle #1	油门 #1
-Throttle #2	油门 #2
-Thrust Control Lever	推力控制杆
-Tilt Forward/Back	前倾/后仰
-Toggle Gunner's HMD	切换炮手头盔显示器
-Traction Control	牵引力控制
-Traction control	牵引力控制
+Hook control	尾鉤控制
+Lock Slats	鎖定縫翼
+Lower Hook	放下吊鉤
+Lower/Raise Hook	放下/收起尾鉤
+Main Power (INOP)	主電源（失效）
+Manual Mode	手動模式
+Master Arm	總軍械開關
+Master Power	總電源
+Nitro Boost	氮氣加速
+Pit Limiter	維修區限速
+Prop Rpm	螺旋槳轉速
+Propeller Pitch	螺旋槳槳距
+Reverse Blade Pitch	反轉槳距
+Rotor Brake	旋翼剎車
+Rotor brake	旋翼剎車
+Stabilizing Gyro	增穩陀螺
+Start/Stop Engine	啓動/停止發動機
+Steer assist	轉向輔助
+Steering Assist	轉向輔助
+Storage Switch	收納開關
+Switch Targeting Mode	切換瞄準模式
+Tail hook	尾鉤
+Tail hook lever	尾鉤手柄
+Tail Wheel	尾輪
+Target Tracker	目標跟蹤器
+Taxi Mode Toggle	滑行模式開關
+Throttle #1	油門 #1
+Throttle #2	油門 #2
+Thrust Control Lever	推力控制桿
+Tilt Forward/Back	前傾/後仰
+Toggle Gunner's HMD	切換炮手頭盔顯示器
+Traction Control	牽引力控制
+Traction control	牽引力控制
 Trim Reset	重置配平
 Reset Trim	重置配平
-Turn Signal	转向灯
-Turns off engines	关闭发动机
-Turns on lights	开启灯光
-Water Spawn	水上出生点
-Winch Magnet	绞盘磁铁
-Window Roll Down	摇下车窗
-Wing Lights	机翼灯
-Wing Position Lever	机翼位置手柄
-Wing fold	机翼折叠
-Yaw-To-Target Mode	偏航指向目标模式
-More elevator authority	增大升降舵权限
-More clearance!	提高离地间隙！
-Emergency Stop	紧急停止
-Emergency Jettison	紧急抛弃
-Emergency Jettison Button	紧急抛弃按钮
-Emergency Escape Hatch	紧急逃生舱门
-Deploy Air Brakes	展开减速板
-Deploys The Engines	展开发动机
-Disarm	解除武装
-Engine On/Off	发动机开/关
-Engine Switch	发动机开关
-Engine on	发动机开启
-Engine on/off (condition)	发动机开/关（条件）
-Engine on/off button	发动机开/关按钮
-Ignition	点火
-Jettison	抛弃
-Airbrakes	减速板
-Speedbrake	减速板
-Speedbrakes	减速板
-AutoHover	自动悬停
-Autohover	自动悬停
-Brakes	刹车
-Handbrake	手刹
-Gearshift	换挡
-Shifter	换挡杆
-Collective	总距
-Cyclic	周期变距杆
+Turn Signal	轉向燈
+Turns off engines	關閉發動機
+Turns on lights	開啓燈光
+Water Spawn	水上出生點
+Winch Magnet	絞盤磁鐵
+Window Roll Down	搖下車窗
+Wing Lights	機翼燈
+Wing Position Lever	機翼位置手柄
+Wing fold	機翼摺疊
+Yaw-To-Target Mode	偏航指向目標模式
+More elevator authority	增大升降舵權限
+More clearance!	提高離地間隙！
+Emergency Stop	緊急停止
+Emergency Jettison	緊急拋棄
+Emergency Jettison Button	緊急拋棄按鈕
+Emergency Escape Hatch	緊急逃生艙門
+Deploy Air Brakes	展開減速板
+Deploys The Engines	展開發動機
+Disarm	解除武裝
+Engine On/Off	發動機開/關
+Engine Switch	發動機開關
+Engine on	發動機開啓
+Engine on/off (condition)	發動機開/關（條件）
+Engine on/off button	發動機開/關按鈕
+Ignition	點火
+Jettison	拋棄
+Airbrakes	減速板
+Speedbrake	減速板
+Speedbrakes	減速板
+AutoHover	自動懸停
+Autohover	自動懸停
+Brakes	剎車
+Handbrake	手剎
+Gearshift	換擋
+Shifter	換擋桿
+Collective	總距
+Cyclic	週期變距杆
 PitchDamper	俯仰阻尼器
-Lights	灯光
-Headlight	前灯
-Headlights	前灯
-Main headlights	主前灯
-Beacon	信标灯
-Foglights	雾灯
-Caution light	警告灯
-Collision Light	防撞灯
-Formation lights	编队灯
-Formation/Ident Lights	编队/识别灯
-Green Ident Light	绿色识别灯
-Red Ident Light	红色识别灯
-Yellow Ident Light	黄色识别灯
-Hazard Lights	危险警示灯
-Landing Lights	着陆灯
-Nav Light	航行灯
-Nav Lights	航行灯
-Navigation Lights	航行灯
-Nose Light	机鼻灯
-Exterior Lights	外部灯光
-External Lights	外部灯光
-Morse-Code/Nav Light	摩尔斯码/航行灯
-Canopy Open	座舱盖开启
-Canopy Open/Close	座舱盖开/关
-Canopy Switch	座舱盖开关
-Canopy Slide	座舱盖滑轨
-Canopy opener	座舱盖开启器
-Open Canopy	打开座舱盖
-Open/Close Canopy	开/关座舱盖
-Open/Close Cockpit	开/关驾驶舱
-Open/Close WIndow	开/关车窗
-Open door	打开舱门
-Open/close door	开/关舱门
-Opens Canopy	开启座舱盖
-Opens canopy	开启座舱盖
-Close and Lock Canopy	关闭并锁定座舱盖
-Cockpit Door	驾驶舱门
-Cockpit Doors	驾驶舱门
-Crew Door	乘员舱门
-Cabin Main Door	客舱主舱门
-Cargo Ramp	货舱坡道
-Door Handle	舱门把手
-Door Gun	舱门机枪
-Arm Door Turret	武装舱门炮塔
-Arm Rear Gun	武装尾炮
-Front Doors	前门
-Rear Doors	后门
-Left Side Doors	左侧车门
-Right Side Doors	右侧车门
-Driver Side Door	驾驶侧车门
-Passenger Side Door	副驾侧车门
-Hood Latch	引擎盖锁扣
+Lights	燈光
+Headlight	前燈
+Headlights	前燈
+Main headlights	主前燈
+Beacon	信標燈
+Foglights	霧燈
+Caution light	警告燈
+Collision Light	防撞燈
+Formation lights	編隊燈
+Formation/Ident Lights	編隊/識別燈
+Green Ident Light	綠色識別燈
+Red Ident Light	紅色識別燈
+Yellow Ident Light	黃色識別燈
+Hazard Lights	危險警示燈
+Landing Lights	着陸燈
+Nav Light	航行燈
+Nav Lights	航行燈
+Navigation Lights	航行燈
+Nose Light	機鼻燈
+Exterior Lights	外部燈光
+External Lights	外部燈光
+Morse-Code/Nav Light	摩爾斯碼/航行燈
+Canopy Open	座艙蓋開啓
+Canopy Open/Close	座艙蓋開/關
+Canopy Switch	座艙蓋開關
+Canopy Slide	座艙蓋滑軌
+Canopy opener	座艙蓋開啓器
+Open Canopy	打開座艙蓋
+Open/Close Canopy	開/關座艙蓋
+Open/Close Cockpit	開/關駕駛艙
+Open/Close WIndow	開/關車窗
+Open door	打開艙門
+Open/close door	開/關艙門
+Opens Canopy	開啓座艙蓋
+Opens canopy	開啓座艙蓋
+Close and Lock Canopy	關閉並鎖定座艙蓋
+Cockpit Door	駕駛艙門
+Cockpit Doors	駕駛艙門
+Crew Door	乘員艙門
+Cabin Main Door	客艙主艙門
+Cargo Ramp	貨艙坡道
+Door Handle	艙門把手
+Door Gun	艙門機槍
+Arm Door Turret	武裝艙門炮塔
+Arm Rear Gun	武裝尾炮
+Front Doors	前門
+Rear Doors	後門
+Left Side Doors	左側車門
+Right Side Doors	右側車門
+Driver Side Door	駕駛側車門
+Passenger Side Door	副駕側車門
+Hood Latch	引擎蓋鎖釦
 Fuel Probe	受油探管
 Refueling Probe	受油探管
-Drag Chute	减速伞
-Drogue Chute	阻力伞
+Drag Chute	減速傘
+Drogue Chute	阻力傘
 Drop Tanks	副油箱
-Next Weapons	下一组武器
-Prev Weapons	上一组武器
-Prev Target	上一个目标
-Previous Target	上一个目标
+Next Weapons	下一組武器
+Prev Weapons	上一組武器
+Prev Target	上一個目標
+Previous Target	上一個目標
 Previous Weapon	上一件武器

@@ -1,56 +1,56 @@
-Blueprint failed to load:\n	蓝图加载失败：\n
-Error saving blueprints:\n	保存蓝图时出错：\n
-Could not generate part XML. Do you have duplicate part properties?\nCheck log for error details.	无法生成部件 XML。是否存在重复的部件属性？\n查看日志了解详细错误信息。
-\nAutomatically created {0} {1} parts.	\n已自动创建 {0} 个{1}部件。
-\nAutomatically linked {0} existing sets of {1} parts.	\n已自动关联 {0} 组现有的{1}部件。
-.\nDeleted {0} symmetric parts.	。\n已删除 {0} 个对称部件。
-.\nDeleted symmetric part 	。\n已删除对称部件
-A symmetric target part could not be found.\nSymmetry has been disabled for part '{0} (ID: {1})'	未找到对称的目标部件。\n已为部件“{0}（ID：{1}）”关闭对称功能
-The root part of the craft has been moved.\nThe mirror plane for all symmetric parts has been updated.	载具根部件已移动。\n所有对称部件的镜像平面已更新。
-You are moving the root part of the craft.\nThis will change the position of the mirror plane for all symmetric parts.	你正在移动载具的根部件。\n这会改变所有对称部件的镜像平面位置。
-The target part does not have a mirrored symmetric part.\nUnable to mirror and attach the selected parts.	目标部件没有对应的镜像对称部件。\n无法镜像并连接所选部件。
-The target part does not lie on the mirror plane. Unable to mirror the selected parts.\nThe target fuselage has a non-zero amount of 'Run', shifting its position off the mirror plane\nand making it asymmetrical.	目标部件不在镜像平面上，无法镜像所选部件。\n目标机身的“Run”值不为零，使其位置偏离镜像平面\n并导致不对称。
-The target fuselage lies on the mirror plane but,\nthe fuselage has a non-zero amount of 'Run', making it asymmetrical.	目标机身位于镜像平面上，但\n该机身的“Run”值不为零，导致其不对称。
-The airplane uses one or more 'mods'.\nContact the airplane designer to find out more.	该载具使用了一个或多个“模组”。\n请联系载具设计者了解详情。
-There are two possible reasons for this:\n1) You need to update to the newest version of SimplePlanes (check your app store)\n2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	可能有两个原因：\n1）你需要把 SimplePlanes 更新到最新版本（请查看你的应用商店）\n2）该载具使用了“模组”，需要联系载具设计者了解详情。
-This airplane requires missing part(s):\n	该载具缺少以下部件：\n
-This is the airplane designer and this is where you will build your masterpiece.\n\nClick 'Start' and let's build an airplane together!	这就是载具设计器，你将在此打造自己的杰作。\n\n点击“开始”，让我们一起造一架飞机吧！
-This will convert the selected fuselage to the new fuselage part.\n\nThe conversion is experimental! Please inspect the result and use Undo if needed.\n\nDo you want to continue?	这会把所选机身转换为新的机身部件。\n\n该转换仍处于实验阶段！请检查结果，如有需要请使用“撤销”。\n\n是否继续？
-The fuselage could not be upgraded:\n\n	机身无法升级：\n\n
-Upgrade complete with warnings:\n\n	升级完成，但有警告：\n\n
-Invalid expression on part {0}: Click for details\n{1}\nExpressions: {2}	部件 {0} 上的表达式无效：点击查看详情\n{1}\n表达式：{2}
-Invalid syntax in expression on part {0}: Click for details\n{1}\nExpressions: {2}	部件 {0} 上的表达式语法无效：点击查看详情\n{1}\n表达式：{2}
-Error calculating bounds for part '{0}' (ID: {1}). \n{2}	计算部件“{0}”（ID：{1}）的边界时出错。\n{2}
-FYI: Your engines aren't getting enough air.\nTry putting some inlets on your plane.	提示：你的发动机进气不足。\n试试在飞机上加装进气道。
-Click\nFlip Switch\nPush Button	点击\n翻转开关\n按下按钮
-Switch Throttle/VTOL	切换 油门/VTOL
+Blueprint failed to load:\n	藍圖加載失敗：\n
+Error saving blueprints:\n	保存藍圖時出錯：\n
+Could not generate part XML. Do you have duplicate part properties?\nCheck log for error details.	無法生成部件 XML。是否存在重複的部件屬性？\n查看日誌瞭解詳細錯誤信息。
+\nAutomatically created {0} {1} parts.	\n已自動創建 {0} 個{1}部件。
+\nAutomatically linked {0} existing sets of {1} parts.	\n已自動關聯 {0} 組現有的{1}部件。
+.\nDeleted {0} symmetric parts.	。\n已刪除 {0} 個對稱部件。
+.\nDeleted symmetric part 	。\n已刪除對稱部件
+A symmetric target part could not be found.\nSymmetry has been disabled for part '{0} (ID: {1})'	未找到對稱的目標部件。\n已爲部件“{0}（ID：{1}）”關閉對稱功能
+The root part of the craft has been moved.\nThe mirror plane for all symmetric parts has been updated.	載具根部件已移動。\n所有對稱部件的鏡像平面已更新。
+You are moving the root part of the craft.\nThis will change the position of the mirror plane for all symmetric parts.	你正在移動載具的根部件。\n這會改變所有對稱部件的鏡像平面位置。
+The target part does not have a mirrored symmetric part.\nUnable to mirror and attach the selected parts.	目標部件沒有對應的鏡像對稱部件。\n無法鏡像並連接所選部件。
+The target part does not lie on the mirror plane. Unable to mirror the selected parts.\nThe target fuselage has a non-zero amount of 'Run', shifting its position off the mirror plane\nand making it asymmetrical.	目標部件不在鏡像平面上，無法鏡像所選部件。\n目標機身的“Run”值不爲零，使其位置偏離鏡像平面\n並導致不對稱。
+The target fuselage lies on the mirror plane but,\nthe fuselage has a non-zero amount of 'Run', making it asymmetrical.	目標機身位於鏡像平面上，但\n該機身的“Run”值不爲零，導致其不對稱。
+The airplane uses one or more 'mods'.\nContact the airplane designer to find out more.	該載具使用了一個或多個“模組”。\n請聯繫載具設計者瞭解詳情。
+There are two possible reasons for this:\n1) You need to update to the newest version of SimplePlanes (check your app store)\n2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	可能有兩個原因：\n1）你需要把 SimplePlanes 更新到最新版本（請查看你的應用商店）\n2）該載具使用了“模組”，需要聯繫載具設計者瞭解詳情。
+This airplane requires missing part(s):\n	該載具缺少以下部件：\n
+This is the airplane designer and this is where you will build your masterpiece.\n\nClick 'Start' and let's build an airplane together!	這就是載具設計器，你將在此打造自己的傑作。\n\n點擊“開始”，讓我們一起造一架飛機吧！
+This will convert the selected fuselage to the new fuselage part.\n\nThe conversion is experimental! Please inspect the result and use Undo if needed.\n\nDo you want to continue?	這會把所選機身轉換爲新的機身部件。\n\n該轉換仍處於實驗階段！請檢查結果，如有需要請使用“撤銷”。\n\n是否繼續？
+The fuselage could not be upgraded:\n\n	機身無法升級：\n\n
+Upgrade complete with warnings:\n\n	升級完成，但有警告：\n\n
+Invalid expression on part {0}: Click for details\n{1}\nExpressions: {2}	部件 {0} 上的表達式無效：點擊查看詳情\n{1}\n表達式：{2}
+Invalid syntax in expression on part {0}: Click for details\n{1}\nExpressions: {2}	部件 {0} 上的表達式語法無效：點擊查看詳情\n{1}\n表達式：{2}
+Error calculating bounds for part '{0}' (ID: {1}). \n{2}	計算部件“{0}”（ID：{1}）的邊界時出錯。\n{2}
+FYI: Your engines aren't getting enough air.\nTry putting some inlets on your plane.	提示：你的發動機進氣不足。\n試試在飛機上加裝進氣道。
+Click\nFlip Switch\nPush Button	點擊\n翻轉開關\n按下按鈕
+Switch Throttle/VTOL	切換 油門/VTOL
  and 	 和 
-\n\nDo you want to replace it? You may also choose to add the assignment to this action as well.	\n\n要替换它吗？你也可以把该绑定同时添加到此操作上。
-\n\nModifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	\n\n也可以使用修饰键。若要单独绑定某个修饰键，请长按它 1 秒。
-\n\nWould you like to remove or replace this binding?	\n\n你要移除还是替换此绑定？
- is already in use by:\n	 已被以下内容占用：\n
-Now press a button or move an axis to assign it to\n	现在按下按钮或移动摇杆轴，将其绑定到\n
-Press a key to assign it to\n	请按一个键，将其绑定到\n
-Press any button or move an axis on the controller you would like to use. \n \n	请按下想使用的控制器上的任意按钮，或移动其摇杆轴。\n \n
-This will reset all inputs to the default input configuration, removing any custom input mappings. \n\n Are you certain you want to do this?	这会把所有输入重置为默认输入配置，并移除所有自定义输入映射。\n\n你确定要这样做吗？
-The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed. \n\n For players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 2 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
-The mobile version of SimplePlanes does not require any additional keyboards or controllers to be fully enjoyed.\n\nFor players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
-[mobile:You can also zoom in and out by pinching with two fingers. Go ahead and try it out.|steamdeck:You can also zoom in and out with the mouse wheel. Go ahead and try it out.|keyboard:You can also zoom in and out with the mouse wheel. Go ahead and try it out.]	[mobile:你也可以用双指捏合来缩放。快来试试吧。|steamdeck:你也可以用鼠标滚轮缩放。快来试试吧。|keyboard:你也可以用鼠标滚轮缩放。快来试试吧。]
-[mobile:You can also pan the view around with a two-finger drag. Go ahead and give it a try.|steamdeck:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.|keyboard:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.]	[mobile:你也可以用双指拖动来平移视角。快来试试吧。|steamdeck:你也可以右键[clicking:]并拖动来平移视角。快来试试吧。|keyboard:你也可以右键[clicking:]并拖动来平移视角。快来试试吧。]
-\n How does this look?\nReverting resolution change in [t] seconds, just in case something went wrong.	\n这样看起来如何？\n若一切正常，将在 [t] 秒后撤销分辨率更改，以防万一。
-Screen Size: {0}x{1}, Requested: {2}x{3}@{4}hz\nResolution: {5}x{6}@{7}hz, Full Screen: {8}	屏幕尺寸：{0}x{1}，请求：{2}x{3}@{4}hz\n分辨率：{5}x{6}@{7}hz，全屏：{8}
-Screen Size: {0}x{1}, Requested: {2}x{3}\nNative Resolution: {4}x{5}@{6}Hz\nMobile Resolution Scale: {7}	屏幕尺寸：{0}x{1}，请求：{2}x{3}\n原生分辨率：{4}x{5}@{6}Hz\n移动端分辨率缩放：{7}
-Screen Size: {0}x{1}, Requested: {2}x{3}\nResolution: {4}x{5}@{6}hz, Full Screen: {7}	屏幕尺寸：{0}x{1}，请求：{2}x{3}\n分辨率：{4}x{5}@{6}hz，全屏：{7}
-Default HDR Format: {0}\n	默认 HDR 格式：{0}\n
-Default LDR Format: {0}\n	默认 LDR 格式：{0}\n
-There are warnings for some settings you changed:\n\n	你更改的部分设置存在警告：\n\n
-There is a warning for a setting you changed:\n\n	你更改的部分设置存在警告：\n\n
-You have unsaved character settings.\n\n Save changes?	角色设置尚未保存。\n\n要保存更改吗？
-You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.\n\n<color=#ffae00>	你修改了某些风险很高的属性，可能导致出现问题。\n请阅读以下警告，并确认是否要应用这些更改。\n\n<color=#ffae00>
-Move your hands while holding down the \ngrip buttons to adjust your camera offset.	按住 \n握持按钮并移动双手，以调整视角偏移。
-Press the grip button on both controllers \nwhile keeping your hands close together.	双手靠拢，\n同时按下两个手柄上的握持按钮。
-Well done. \nNow let go of the grip buttons to complete the adjustment.	做得好。\n现在松开握持按钮以完成调整。
-Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下握持键时，你的双手靠得不够近。\n松开握持键，把双手移得更近一些再试。
-The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以从零开始打造飞机、汽车，以及几乎任何你能想象的东西。\n\n在本次公开测试中，设计器功能受限，但你仍然可以载入并涂装载具，使其成为你的专属载具。
-New Personal Best!\n	新的个人最佳纪录！\n
-You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解锁了{0}！\n隐藏载具 {1}/{2}
+\n\nDo you want to replace it? You may also choose to add the assignment to this action as well.	\n\n要替換它嗎？你也可以把該綁定同時添加到此操作上。
+\n\nModifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	\n\n也可以使用修飾鍵。若要單獨綁定某個修飾鍵，請長按它 1 秒。
+\n\nWould you like to remove or replace this binding?	\n\n你要移除還是替換此綁定？
+ is already in use by:\n	 已被以下內容佔用：\n
+Now press a button or move an axis to assign it to\n	現在按下按鈕或移動搖桿軸，將其綁定到\n
+Press a key to assign it to\n	請按一個鍵，將其綁定到\n
+Press any button or move an axis on the controller you would like to use. \n \n	請按下想使用的控制器上的任意按鈕，或移動其搖桿軸。\n \n
+This will reset all inputs to the default input configuration, removing any custom input mappings. \n\n Are you certain you want to do this?	這會把所有輸入重置爲默認輸入配置，並移除所有自定義輸入映射。\n\n你確定要這樣做嗎？
+The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed. \n\n For players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 2 的移動版無需額外鍵盤或手柄也能完整遊玩。\n\n如果你想使用這些設備，可通過此對話框進行相關設置。
+The mobile version of SimplePlanes does not require any additional keyboards or controllers to be fully enjoyed.\n\nFor players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 的移動版無需額外鍵盤或手柄也能完整遊玩。\n\n如果你想使用這些設備，可通過此對話框進行相關設置。
+[mobile:You can also zoom in and out by pinching with two fingers. Go ahead and try it out.|steamdeck:You can also zoom in and out with the mouse wheel. Go ahead and try it out.|keyboard:You can also zoom in and out with the mouse wheel. Go ahead and try it out.]	[mobile:你也可以用雙指捏合來縮放。快來試試吧。|steamdeck:你也可以用鼠標滾輪縮放。快來試試吧。|keyboard:你也可以用鼠標滾輪縮放。快來試試吧。]
+[mobile:You can also pan the view around with a two-finger drag. Go ahead and give it a try.|steamdeck:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.|keyboard:You can also pan the view around by right [clicking:] and dragging. Go ahead and give it a try.]	[mobile:你也可以用雙指拖動來平移視角。快來試試吧。|steamdeck:你也可以右鍵[clicking:]並拖動來平移視角。快來試試吧。|keyboard:你也可以右鍵[clicking:]並拖動來平移視角。快來試試吧。]
+\n How does this look?\nReverting resolution change in [t] seconds, just in case something went wrong.	\n這樣看起來如何？\n若一切正常，將在 [t] 秒後撤銷分辨率更改，以防萬一。
+Screen Size: {0}x{1}, Requested: {2}x{3}@{4}hz\nResolution: {5}x{6}@{7}hz, Full Screen: {8}	屏幕尺寸：{0}x{1}，請求：{2}x{3}@{4}hz\n分辨率：{5}x{6}@{7}hz，全屏：{8}
+Screen Size: {0}x{1}, Requested: {2}x{3}\nNative Resolution: {4}x{5}@{6}Hz\nMobile Resolution Scale: {7}	屏幕尺寸：{0}x{1}，請求：{2}x{3}\n原生分辨率：{4}x{5}@{6}Hz\n移動端分辨率縮放：{7}
+Screen Size: {0}x{1}, Requested: {2}x{3}\nResolution: {4}x{5}@{6}hz, Full Screen: {7}	屏幕尺寸：{0}x{1}，請求：{2}x{3}\n分辨率：{4}x{5}@{6}hz，全屏：{7}
+Default HDR Format: {0}\n	默認 HDR 格式：{0}\n
+Default LDR Format: {0}\n	默認 LDR 格式：{0}\n
+There are warnings for some settings you changed:\n\n	你更改的部分設置存在警告：\n\n
+There is a warning for a setting you changed:\n\n	你更改的部分設置存在警告：\n\n
+You have unsaved character settings.\n\n Save changes?	角色設置尚未保存。\n\n要保存更改嗎？
+You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.\n\n<color=#ffae00>	你修改了某些風險很高的屬性，可能導致出現問題。\n請閱讀以下警告，並確認是否要應用這些更改。\n\n<color=#ffae00>
+Move your hands while holding down the \ngrip buttons to adjust your camera offset.	按住 \n握持按鈕並移動雙手，以調整視角偏移。
+Press the grip button on both controllers \nwhile keeping your hands close together.	雙手靠攏，\n同時按下兩個手柄上的握持按鈕。
+Well done. \nNow let go of the grip buttons to complete the adjustment.	做得好。\n現在鬆開握持按鈕以完成調整。
+Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下握持鍵時，你的雙手靠得不夠近。\n鬆開握持鍵，把雙手移得更近一些再試。
+The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以從零開始打造飛機、汽車，以及幾乎任何你能想象的東西。\n\n在本次公開測試中，設計器功能受限，但你仍然可以載入並塗裝載具，使其成爲你的專屬載具。
+New Personal Best!\n	新的個人最佳紀錄！\n
+You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解鎖了{0}！\n隱藏載具 {1}/{2}

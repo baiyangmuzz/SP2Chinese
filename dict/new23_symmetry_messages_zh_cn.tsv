@@ -1,13 +1,13 @@
-Mirroring enabled for part {*}	已为部件 {*} 开启镜像
-Symmetry enabled for part {*}	已为部件 {*} 开启对称
-Symmetry enabled for part {*} and automatically linked to {*} other parts	已为部件 {*} 开启对称，并自动链接到另外 {*} 个部件
-Symmetry enabled for part {*} and {*} other sets of parts	已为部件 {*} 开启对称，涉及另外 {*} 组部件
-Symmetry enabled for part {*} and automatically created {*} symmetric parts	已为部件 {*} 开启对称，并自动创建了 {*} 个对称部件
-Symmetry enabled for part {*} and {*} sets of symmetric parts were created	已为部件 {*} 开启对称，创建了 {*} 组对称部件
-Mirroring enabled for part {*} and {*} other parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。
-Symmetry enabled for part {*} and {*} other parts.	已为部件 {*} 及另外 {*} 个部件开启对称。
-Mirroring enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of mirrored parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。\n自动链接了 {*} 组已有的镜像部件。
-Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of symmetric parts.	已为部件 {*} 及另外 {*} 个部件开启对称。\n自动链接了 {*} 组已有的对称部件。
-Mirroring enabled for part {*} and {*} other parts.\nAutomatically created {*} mirrored parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。\n自动创建了 {*} 个镜像部件。
-Symmetry enabled for part {*} and {*} other parts.\nAutomatically created {*} symmetric parts.	已为部件 {*} 及另外 {*} 个部件开启对称。\n自动创建了 {*} 个对称部件。
-Symmetry disabled for part {*} and {*} other parts	已为部件 {*} 及另外 {*} 个部件关闭对称
+Mirroring enabled for part {*}	已爲部件 {*} 開啓鏡像
+Symmetry enabled for part {*}	已爲部件 {*} 開啓對稱
+Symmetry enabled for part {*} and automatically linked to {*} other parts	已爲部件 {*} 開啓對稱，並自動鏈接到另外 {*} 個部件
+Symmetry enabled for part {*} and {*} other sets of parts	已爲部件 {*} 開啓對稱，涉及另外 {*} 組部件
+Symmetry enabled for part {*} and automatically created {*} symmetric parts	已爲部件 {*} 開啓對稱，並自動創建了 {*} 個對稱部件
+Symmetry enabled for part {*} and {*} sets of symmetric parts were created	已爲部件 {*} 開啓對稱，創建了 {*} 組對稱部件
+Mirroring enabled for part {*} and {*} other parts.	已爲部件 {*} 及另外 {*} 個部件開啓鏡像。
+Symmetry enabled for part {*} and {*} other parts.	已爲部件 {*} 及另外 {*} 個部件開啓對稱。
+Mirroring enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of mirrored parts.	已爲部件 {*} 及另外 {*} 個部件開啓鏡像。\n自動鏈接了 {*} 組已有的鏡像部件。
+Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of symmetric parts.	已爲部件 {*} 及另外 {*} 個部件開啓對稱。\n自動鏈接了 {*} 組已有的對稱部件。
+Mirroring enabled for part {*} and {*} other parts.\nAutomatically created {*} mirrored parts.	已爲部件 {*} 及另外 {*} 個部件開啓鏡像。\n自動創建了 {*} 個鏡像部件。
+Symmetry enabled for part {*} and {*} other parts.\nAutomatically created {*} symmetric parts.	已爲部件 {*} 及另外 {*} 個部件開啓對稱。\n自動創建了 {*} 個對稱部件。
+Symmetry disabled for part {*} and {*} other parts	已爲部件 {*} 及另外 {*} 個部件關閉對稱

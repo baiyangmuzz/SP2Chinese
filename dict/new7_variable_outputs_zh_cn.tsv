@@ -1,66 +1,66 @@
-Bomb	炸弹
-CameraVantage	摄像视角
-CarEngine	汽车发动机
-Cockpit	驾驶舱
-CounterMeasureDispenser	干扰弹发射器
-Engine	发动机
-HeliMainRotor	直升机主旋翼
-JEngine	发动机
-JointRotator	关节转盘
-Missile	导弹
-PropellerAssembly	螺旋桨总成
-ResizableWheel	可调轮组
-Suspension	悬挂
-Turboshaft	涡轮轴发动机
-Wing	机翼
+Bomb	炸彈
+CameraVantage	攝像視角
+CarEngine	汽車發動機
+Cockpit	駕駛艙
+CounterMeasureDispenser	干擾彈發射器
+Engine	發動機
+HeliMainRotor	直升機主旋翼
+JEngine	發動機
+JointRotator	關節轉盤
+Missile	導彈
+PropellerAssembly	螺旋槳總成
+ResizableWheel	可調輪組
+Suspension	懸掛
+Turboshaft	渦輪軸發動機
+Wing	機翼
 Altitude	高度
-Ammo	弹药量
-Current Angle	当前角度
+Ammo	彈藥量
+Current Angle	當前角度
 Drag Force	阻力
-Fired	已发射
-Forward Slip	纵向滑移
-Gear	挡位
-GearRatio	传动比
+Fired	已發射
+Forward Slip	縱向滑移
+Gear	擋位
+GearRatio	傳動比
 Heading Angle	航向角
-InputTorque	输入扭矩
+InputTorque	輸入扭矩
 Is Active	已激活
-Latitude	纬度
+Latitude	緯度
 Lift Force	升力
-Longitude	经度
-Look Pitch	视角俯仰
-Look Roll	视角滚转
-Look Yaw	视角偏航
-N1	N1 转速
-N2	N2 转速
+Longitude	經度
+Look Pitch	視角俯仰
+Look Roll	視角滾轉
+Look Yaw	視角偏航
+N1	N1 轉速
+N2	N2 轉速
 Offroad	越野
-OutputTorque	输出扭矩
+OutputTorque	輸出扭矩
 Pitch Angle	俯仰角
 Pitch Rate	俯仰角速度
 PitchAngle	俯仰角
-RPM	转速
-Roll Angle	滚转角
-Roll Rate	滚转角速度
-Sideways Slip	横向滑移
+RPM	轉速
+Roll Angle	滾轉角
+Roll Rate	滾轉角速度
+Sideways Slip	橫向滑移
 Torque	扭矩
 TorqueRatio	扭矩比
-View Offset X	视角偏移 X
-View Offset Y	视角偏移 Y
-View Offset Z	视角偏移 Z
+View Offset X	視角偏移 X
+View Offset Y	視角偏移 Y
+View Offset Z	視角偏移 Z
 Yaw Rate	偏航角速度
-Variable Name	变量名
-JWing	机翼
-JetEngine	喷气发动机
-JEngine	发动机
-Airbrake	减速板
+Variable Name	變量名
+JWing	機翼
+JetEngine	噴氣發動機
+JEngine	發動機
+Airbrake	減速板
 Floating Part	漂浮部件
 FloatingPart	漂浮部件
-Joint Motor	关节马达
-JointMotor	关节马达
-Thrust Port	推力喷口
-ThrustPort	推力喷口
-Advanced Performance Scalars	高级性能参数
+Joint Motor	關節馬達
+JointMotor	關節馬達
+Thrust Port	推力噴口
+ThrustPort	推力噴口
+Advanced Performance Scalars	高級性能參數
 Activator	激活器
 Overload	Overload
-Overload XML Editor	Overload XML 编辑器
+Overload XML Editor	Overload XML 編輯器
 Overload XML Modification	Overload XML 修改
-Enables Overload, an advanced part property XML Editor, in the designer.	在设计器中启用 Overload（高级部件属性 XML 编辑器）。
+Enables Overload, an advanced part property XML Editor, in the designer.	在設計器中啓用 Overload（高級部件屬性 XML 編輯器）。

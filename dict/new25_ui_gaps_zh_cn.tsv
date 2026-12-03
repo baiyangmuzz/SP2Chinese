@@ -1,47 +1,47 @@
-Friends Only	仅好友
-OG PLAYTESTERS	元老测试员
-Huge thank you to our original playtesters!	衷心感谢我们的元老测试员！
-Propeller, Fighter, World War II	螺旋桨、战斗机、二战
-Selected Part Cost	选中部件造价
-Per Corner	每个角
-Per Edge	每条边
-Cropped Bevel	切角斜边
-Deployable Curved	可展开曲面
-Deployable Slanted	可展开斜面
-Fin Hinge	尾翼铰链
-Fin Hinge Square	方形尾翼铰链
-Hard Point	挂点
-Knife Edge	刀锋
-Pointed Advanced	高级尖头
+Friends Only	僅好友
+OG PLAYTESTERS	元老測試員
+Huge thank you to our original playtesters!	衷心感謝我們的元老測試員！
+Propeller, Fighter, World War II	螺旋槳、戰鬥機、二戰
+Selected Part Cost	選中部件造價
+Per Corner	每個角
+Per Edge	每條邊
+Cropped Bevel	切角斜邊
+Deployable Curved	可展開曲面
+Deployable Slanted	可展開斜面
+Fin Hinge	尾翼鉸鏈
+Fin Hinge Square	方形尾翼鉸鏈
+Hard Point	掛點
+Knife Edge	刀鋒
+Pointed Advanced	高級尖頭
 Pointed Chamfer	尖角倒棱
 Reverse Trapezoid	倒梯形
-S Curve	S 形曲线
+S Curve	S 形曲線
 Flat Chevron	扁平人字
-Pointy Large	尖头（大）
-Pointy Spiral	尖头（螺旋）
-Round Large	圆形（大）
-Round Spiral	圆形（螺旋）
-Engine Performance	发动机性能
-Friction Force Point	摩擦力作用点
-Manual Shift	手动换挡
-Left Foot Target	左脚目标
-Right Foot Target	右脚目标
-Left Elbow Target	左肘目标
-Right Elbow Target	右肘目标
-Left Shoulder Target	左肩目标
-Right Shoulder Target	右肩目标
-Body Target	身体目标
+Pointy Large	尖頭（大）
+Pointy Spiral	尖頭（螺旋）
+Round Large	圓形（大）
+Round Spiral	圓形（螺旋）
+Engine Performance	發動機性能
+Friction Force Point	摩擦力作用點
+Manual Shift	手動換擋
+Left Foot Target	左腳目標
+Right Foot Target	右腳目標
+Left Elbow Target	左肘目標
+Right Elbow Target	右肘目標
+Left Shoulder Target	左肩目標
+Right Shoulder Target	右肩目標
+Body Target	身體目標
 Is Primary	是否主控
-Yaw Input	偏航输入
-Pitch Input	俯仰输入
-Roll Input	滚转输入
-Throttle Input	油门输入
-Tail Input	尾桨输入
-Tail Trim	尾桨配平
-Active Radar	主动雷达
-Semi-Active Radar	半主动雷达
+Yaw Input	偏航輸入
+Pitch Input	俯仰輸入
+Roll Input	滾轉輸入
+Throttle Input	油門輸入
+Tail Input	尾槳輸入
+Tail Trim	尾槳配平
+Active Radar	主動雷達
+Semi-Active Radar	半主動雷達
 Thrust Vector	推力矢量
-Rotor RPM	旋翼转速
+Rotor RPM	旋翼轉速
 Speed 200	速度 200
 Speed 400	速度 400
 Speed 600	速度 600
@@ -49,41 +49,41 @@ Vert. Speed	垂直速度
 Upper Left	左上
 Upper Right	右上
 Lower Left	左下
-Floor Mount	地板安装
-Button Sizes	按钮尺寸
-Option 1	选项 1
-Option 2	选项 2
-Option 3	选项 3
-Option 4	选项 4
-Option 6	选项 6
-Option 7	选项 7
-Front Canopy	前座舱盖
-Back Canopy	后座舱盖
-Nozzle 2	喷管 2
-Nozzle 3	喷管 3
-Nozzle 4	喷管 4
+Floor Mount	地板安裝
+Button Sizes	按鈕尺寸
+Option 1	選項 1
+Option 2	選項 2
+Option 3	選項 3
+Option 4	選項 4
+Option 6	選項 6
+Option 7	選項 7
+Front Canopy	前座艙蓋
+Back Canopy	後座艙蓋
+Nozzle 2	噴管 2
+Nozzle 3	噴管 3
+Nozzle 4	噴管 4
 Head Hold	航向保持
-Collective Pitch	总距
-Collective Pitch (alt)	总距（备用）
-Cyclic Pitch	周期变距（俯仰）
-Cyclic Pitch (alt)	周期变距（俯仰·备用）
-Cyclic Roll	周期变距（滚转）
-Cyclic Roll (alt)	周期变距（滚转·备用）
-Performance Cost	性能开销
-Snap Points To Road	吸附点到路面
-Building Style	建筑样式
-Select Part By ID	按 ID 选择部件
-Foam Simulation Rate	泡沫模拟频率
-Toggle Wind Settings	切换风设置
-Save Aircraft	保存载具
-Allow players to copy your craft	允许玩家复制你的载具
-SERVER SETTINGS	服务器设置
-Server Settings	服务器设置
-Scattered Clouds	稀疏云
-Broken Clouds	碎云
-Light Fog	轻雾
-Heavy Fog	重雾
-No targeting pods available.	没有可用的瞄准吊舱。
-Select a target for the Right Knee.	为右膝选择一个目标。
-Autopilot disabled. 	自动驾驶已关闭。 
-Autopilot enabled. Wing Leveling Mode	自动驾驶已开启。机翼自平模式
+Collective Pitch	總距
+Collective Pitch (alt)	總距（備用）
+Cyclic Pitch	週期變距（俯仰）
+Cyclic Pitch (alt)	週期變距（俯仰·備用）
+Cyclic Roll	週期變距（滾轉）
+Cyclic Roll (alt)	週期變距（滾轉·備用）
+Performance Cost	性能開銷
+Snap Points To Road	吸附點到路面
+Building Style	建築樣式
+Select Part By ID	按 ID 選擇部件
+Foam Simulation Rate	泡沫模擬頻率
+Toggle Wind Settings	切換風設置
+Save Aircraft	保存載具
+Allow players to copy your craft	允許玩家複製你的載具
+SERVER SETTINGS	服務器設置
+Server Settings	服務器設置
+Scattered Clouds	稀疏雲
+Broken Clouds	碎雲
+Light Fog	輕霧
+Heavy Fog	重霧
+No targeting pods available.	沒有可用的瞄準吊艙。
+Select a target for the Right Knee.	爲右膝選擇一個目標。
+Autopilot disabled. 	自動駕駛已關閉。 
+Autopilot enabled. Wing Leveling Mode	自動駕駛已開啓。機翼自平模式
