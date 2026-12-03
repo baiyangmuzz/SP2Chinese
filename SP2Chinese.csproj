@@ -18,13 +18,13 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 
     <!-- 署名：会写进程序集元数据，右键 DLL 属性能看到作者 -->
-    <Authors>白杨木</Authors>
-    <Company>白杨木</Company>
-    <Product>SimplePlanes 2 简体中文汉化</Product>
-    <Description>SimplePlanes 2 社区简体中文汉化补丁（运行时文本替换，非官方）</Description>
-    <Copyright>Copyright © 2026 白杨木 (baiyangmuzz)</Copyright>
-    <RepositoryUrl>https://github.com/baiyangmuzz/SP2Chinese</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/baiyangmuzz/SP2Chinese</PackageProjectUrl>
+    <Authors>anonTokyo</Authors>
+    <Company>anonTokyo</Company>
+    <Product>SimplePlanes 2 繁體中文漢化</Product>
+    <Description>SimplePlanes 2 社群繁體中文漢化補丁（執行時文字替換，非官方；基於 SP2Chinese）</Description>
+    <Copyright>Copyright © 2026 anonTokyo; based on SP2Chinese by 白杨木 (baiyangmuzz)</Copyright>
+    <RepositoryUrl>https://github.com/7884857/SP2-TraditionalChinese</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/7884857/SP2-TraditionalChinese</PackageProjectUrl>
   </PropertyGroup>
 
   <ItemGroup>
