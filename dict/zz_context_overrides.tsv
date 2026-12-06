@@ -1,2 +1,5 @@
 @ctx:texturepicker::Gas	小心毒气
 @ctx:texturepicker::Magnet	小心磁场
+@ctx:settingsdialog::Default	默认
+@ctx:windsettings::Clear	晴朗
+@ctx:environment::Clear	晴朗

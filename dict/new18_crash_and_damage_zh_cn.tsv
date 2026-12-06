@@ -1,26 +1,69 @@
 Part damaged: {*}	部件受损：{*}
-{*} had a bad landing	{*} 着陆不太妙
-{*} hit the eject button too late	{*} 弹射按钮按晚了
-{*} forgot how physics works	{*} 忘了物理是怎么运作的
-{*} became one with the ground	{*} 与大地合而为一
-{*} met an unfortunate end	{*} 遭遇了不幸的结局
-{*} ran out of skill points	{*} 技能点用完了
-{*} had a gravity check	{*} 做了次重力检测
-{*} went out with a bang	{*} 轰然谢幕
-{*} went splat	{*} 摔成了一摊
-{*} bounced a little too hard	{*} 弹得有点太狠
-{*} forgot to brake	{*} 忘了刹车
-{*} crash-tested their vehicle	{*} 给自己的载具做了碰撞测试
-{*} landed, but not in one piece	{*} 着陆了，只是不太完整
-{*} took an unintended shortcut	{*} 走了条没打算走的捷径
-{*} performed an unplanned disassembly	{*} 表演了一次计划外解体
-{*} forgot where the ground was	{*} 忘了地面在哪儿
-{*} tried to defy gravity and lost	{*} 想挑战重力，结果输了
-{*} experienced rapid unplanned deceleration	{*} 经历了快速的非计划减速
-{*} gave the ground a high-five	{*} 和地面来了个击掌
-{*} became a landmark	{*} 成了一处地标
-{*} took a dirt nap	{*} 睡了个土觉
-{*} had an unscheduled meeting with terrain	{*} 和地形开了个临时会议
-{*} face-planted their ride	{*} 让爱机来了个脸着地
-{*} achieved a perfect score in ground impact	{*} 在地面撞击项目上拿了满分
-{*} redecorated the scenery	{*} 给风景重新装修了一番
+{*} had a bad landing	{*} 着陆不太理想
+{*} hit the eject button too late	{*} 弹射按钮按晚了一步
+{*} forgot how physics works	{*} 一时忘了物理定律
+{*} became one with the ground	{*} 与大地融为一体
+{*} met an unfortunate end	{*} 迎来了不幸的结局
+{*} ran out of skill points	{*} 技术点数用完了
+{*} had a gravity check	{*} 做了一次重力核验
+{*} went out with a bang	{*} 在一声巨响中谢幕
+{*} went splat	{*} 重重拍在了地上
+{*} bounced a little too hard	{*} 弹跳幅度稍微超标
+{*} forgot to brake	{*} 忘了踩刹车
+{*} crash-tested their vehicle	{*} 给座驾做了一次碰撞测试
+{*} landed, but not in one piece	{*} 成功着陆，只是不太完整
+{*} took an unintended shortcut	{*} 走了一条计划外的捷径
+{*} performed an unplanned disassembly	{*} 执行了一次非计划解体
+{*} forgot where the ground was	{*} 误判了地面的位置
+{*} tried to defy gravity and lost	{*} 试图违抗重力，结果失败了
+{*} experienced rapid unplanned deceleration	{*} 经历了剧烈的非计划减速
+{*} gave the ground a high-five	{*} 和地面击了个掌
+{*} became a landmark	{*} 变成了一处新地标
+{*} took a dirt nap	{*} 原地入土了
+{*} had an unscheduled meeting with terrain	{*} 和地形开了场临时会议
+{*} face-planted their ride	{*} 让座驾以机头先行着陆
+{*} achieved a perfect score in ground impact	{*} 在触地冲击测试中拿到满分
+{*} redecorated the scenery	{*} 顺手重新装修了周围地形
+{*} was killed by {*}	{*} 被 {*} 击毁
+{*} was wasted by {*}	{*} 被 {*} 彻底报销
+{*} was obliterated by {*}	{*} 被 {*} 轰得粉身碎骨
+{*} was smashed by {*}	{*} 被 {*} 砸得粉碎
+{*} was owned by {*}	{*} 被 {*} 彻底压制
+{*} was embarrassed by {*}	{*} 被 {*} 打得毫无还手之力
+{*} was made dead by {*}	{*} 被 {*} 宣告出局
+{*} was crushed by {*}	{*} 被 {*} 碾压击溃
+{*} was demolished by {*}	{*} 被 {*} 彻底拆毁
+{*} was ended by {*}	{*} 被 {*} 终结了航程
+{*} was stomped by {*}	{*} 被 {*} 强势碾压
+{*} was annihilated by {*}	{*} 被 {*} 彻底歼灭
+{*} was erased by {*}	{*} 被 {*} 从雷达上抹除
+{*} was obliviated by {*}	{*} 被 {*} 打得踪影全无
+{*} was terminated by {*}	{*} 被 {*} 正式终结
+{*} was neutralized by {*}	{*} 被 {*} 解除威胁
+{*} was zapped by {*}	{*} 被 {*} 瞬间击穿
+{*} was dispatched by {*}	{*} 被 {*} 干脆利落地解决
+{*} was wrecked by {*}	{*} 被 {*} 击成残骸
+{*} was vaporized by {*}	{*} 被 {*} 轰得灰飞烟灭
+{*} was pummeled by {*}	{*} 被 {*} 一顿痛击
+{*} was flattened by {*}	{*} 被 {*} 彻底拍平
+{*} was destroyed by {*}	{*} 被 {*} 摧毁
+{*} was mopped up by {*}	{*} 被 {*} 顺手清场
+{*} was atomized by {*}	{*} 被 {*} 分解成了原子
+{*} was smoked by {*}	{*} 被 {*} 打得浓烟滚滚
+{*} was dusted by {*}	{*} 被 {*} 轰成了尘埃
+{*} was wrecking balled by {*}	{*} 被 {*} 像拆迁铁球一样撞碎
+{*} was shattered by {*}	{*} 被 {*} 击得四分五裂
+{*} was thrashed by {*}	{*} 被 {*} 狠狠教训了一顿
+{*} was overpowered by {*}	{*} 被 {*} 用火力彻底压制
+{*} was deleted by {*}	{*} 被 {*} 直接除名
+{*} was dominated by {*}	{*} 被 {*} 全面压制
+{*} was announced as deceased by {*}	{*} 被 {*} 当场宣告阵亡
+{*} was absolutely wrecked by {*}	{*} 被 {*} 打得体无完肤
+{*} was KO'd by {*}	{*} 被 {*} 一击 KO
+{*} was clobbered by {*}	{*} 被 {*} 重击击溃
+{*} was yeeted by {*}	{*} 被 {*} 直接甩飞出去
+{*} was smothered by {*}	{*} 被 {*} 死死压制
+{*} was terminated with extreme prejudice by {*}	{*} 被 {*} 毫不留情地终结
+{*} was fragged by {*}	{*} 被 {*} 击落
+{*} was served a loss by {*}	{*} 被 {*} 送上一场败仗
+Target broke lock on {*}	目标已摆脱 {*} 的锁定

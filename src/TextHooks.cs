@@ -8,59 +8,64 @@ using UnityEngine.UI;
 
 namespace SP2Chinese
 {
-    /// <summary>豁免输入框编辑值、XML 机器属性名、玩家/AI 呼号以及玩家聊天发言。</summary>
+    /// <summary>豁免 3D 世界空间文本、载具零件屏幕（MFD/Label）、输入框编辑值、XML 属性名、玩家/AI 呼号以及玩家聊天发言。</summary>
     internal static class MachineText
     {
-        private enum WidgetRole
-        {
-            Normal,
-            Identity,
-            Chat
-        }
-
+        private static readonly object RoleNormal = new object();
+        private static readonly object RoleExempt = new object();
+        private static readonly object RoleChat = new object();
         private static readonly ConditionalWeakTable<Component, object> WidgetRoleCache =
             new ConditionalWeakTable<Component, object>();
 
-        private static WidgetRole GetWidgetRole(Component c)
+        private static object GetWidgetRole(Component c)
         {
-            if (c == null) return WidgetRole.Normal;
+            if (c == null) return RoleExempt;
             object cached;
             if (WidgetRoleCache.TryGetValue(c, out cached))
-                return (WidgetRole)cached;
+                return cached;
 
-            var role = (WidgetRole)UiContext.ResolveWidgetRole(c);
+            var role = ComputeWidgetRole(c);
             WidgetRoleCache.Add(c, role);
             return role;
         }
 
-        /// <summary>True when this text is the editable value of an input field (not its placeholder).</summary>
-        internal static bool IsExempt(TMPro.TMP_Text t)
+        private static object ComputeWidgetRole(Component c)
         {
-            if (t == null) return true;
-            if (GetWidgetRole(t) == WidgetRole.Identity) return true;
+            if (c is TMPro.TMP_Text tmp)
+            {
+                var field = tmp.GetComponentInParent<TMPro.TMP_InputField>(true);
+                if (field != null && ReferenceEquals(field.textComponent, tmp))
+                    return RoleExempt;
+            }
+            else if (c is Text uiText)
+            {
+                var field = uiText.GetComponentInParent<InputField>(true);
+                if (field != null && ReferenceEquals(field.textComponent, uiText))
+                    return RoleExempt;
+            }
 
-            var field = t.GetComponentInParent<TMPro.TMP_InputField>(true);
-            return field != null && ReferenceEquals(field.textComponent, t);
-        }
-
-        /// <summary>Legacy uGUI equivalent of the above.</summary>
-        internal static bool IsExempt(Text t)
-        {
-            if (t == null) return true;
-            if (GetWidgetRole(t) == WidgetRole.Identity) return true;
-
-            var field = t.GetComponentInParent<InputField>(true);
-            return field != null && ReferenceEquals(field.textComponent, t);
+            var kind = UiContext.ResolveWidgetRole(c);
+            if (kind == 1) return RoleExempt;
+            if (kind == 2) return RoleChat;
+            return RoleNormal;
         }
 
         internal static bool Skip(string s, UnityEngine.Object owner)
         {
-            if (MachineIdentifiers.Contains(s)) return true;
-            if (owner is Component comp && GetWidgetRole(comp) == WidgetRole.Chat &&
-                s != null && s.IndexOf("> ", StringComparison.Ordinal) > 0)
+            // 3D 世界空间 TextMeshPro（座舱 Label / 贴纸文字等）属于玩家载具内容，不参与 2D 界面汉化。
+            if (owner is TMPro.TextMeshPro) return true;
+            if (MachineIdentifiers.Contains(s) &&
+                (Translator.I == null || !Translator.I.HasContextOverride(s)))
                 return true;
-            if (owner is TMPro.TMP_Text t) return IsExempt(t);
-            if (owner is Text u) return IsExempt(u);
+
+            if (owner is Component comp)
+            {
+                var role = GetWidgetRole(comp);
+                if (ReferenceEquals(role, RoleExempt)) return true;
+                if (ReferenceEquals(role, RoleChat) &&
+                    s != null && s.IndexOf("> ", StringComparison.Ordinal) > 0)
+                    return true;
+            }
             return false;
         }
     }
@@ -75,6 +80,7 @@ namespace SP2Chinese
         private static Type _widgetType;
         private static PropertyInfo _widgetIdProp;
         private static Type _widgetScriptType;
+        private static Type _partScriptType;
 
         private static void EnsureInit()
         {
@@ -83,12 +89,19 @@ namespace SP2Chinese
             _widgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.Widget");
             if (_widgetType != null) _widgetIdProp = _widgetType.GetProperty("Id");
             _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.WidgetScript");
+            _partScriptType = AccessTools.TypeByName("Assets.Scripts.Craft.Parts.PartScript")
+                ?? AccessTools.TypeByName("PartScript");
         }
 
         internal static int ResolveWidgetRole(Component c)
         {
             if (c == null) return 0;
             EnsureInit();
+
+            // 挂在载具零件（PartScript，如 MFD 屏幕）下的文本一律豁免。
+            if (_partScriptType != null && c.GetComponentInParent(_partScriptType) != null)
+                return 1; // Exempt
+
             if (_widgetType == null || _widgetIdProp == null) return 0;
 
             var sawNameText = false;
@@ -106,7 +119,7 @@ namespace SP2Chinese
                         if (!string.IsNullOrEmpty(id))
                         {
                             if (id == "player-name" || id == "logged-in-username" || id == "server-name-text")
-                                return 1; // Identity
+                                return 1; // Exempt
                             if (id == "chat-messages" || id == "chat-preview-text")
                                 return 2; // Chat
                             if (depth <= 2 && id == "name-text")
@@ -114,14 +127,14 @@ namespace SP2Chinese
                             if (depth <= 2 && id == "name")
                                 sawPlainName = true;
                             if (sawNameText && id == "target-root-container")
-                                return 1; // Identity
+                                return 1; // Exempt
                         }
                     }
                     if (sawPlainName && _widgetScriptType != null)
                     {
                         var ws = go.GetComponent(_widgetScriptType);
-                        if (ws != null && ws.GetType().Name == "PlayerListItemScript")
-                            return 1; // Identity
+                        if (ws != null && ws.GetType().Name == "PlayerListRowScript")
+                            return 1; // Exempt
                     }
                 }
                 cur = cur.parent;
@@ -325,16 +338,6 @@ namespace SP2Chinese
             if (string.IsNullOrEmpty(s) || MachineText.Skip(s, t)) return;
             var r = TmpHook.TranslateFor(t, s);
             if (r != s) t.text = r;
-        }
-    }
-
-    /// <summary>3D TextMeshPro components, if the game ever uses them.</summary>
-    [HarmonyPatch(typeof(TMPro.TextMeshPro), "Awake")]
-    internal static class Tmp3DAwakePatch
-    {
-        private static void Postfix(TMPro.TextMeshPro __instance)
-        {
-            TmpAwakePatch.Translate(__instance);
         }
     }
 

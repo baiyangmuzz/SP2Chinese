@@ -611,9 +611,28 @@ namespace SP2Chinese
             return Apply(text, null);
         }
 
+        private static bool HasAsciiLetter(string s)
+        {
+            for (var i = 0; i < s.Length; i++)
+                if (IsAsciiLetter(s[i])) return true;
+            return false;
+        }
+
+        private static bool HasTranslatableSignal(string s)
+        {
+            for (var i = 0; i < s.Length; i++)
+            {
+                var c = s[i];
+                if (IsAsciiLetter(c) || c == '(') return true;
+            }
+            return false;
+        }
+
         public string Apply(string text, Func<string> contextProvider)
         {
             if (string.IsNullOrEmpty(text)) return text;
+            // 纯标量数值/符号（如仪表读数 248.3、坐标、角度 -12.5°）直接短路，不进正则也不污染缓存。
+            if (!HasTranslatableSignal(text)) return text;
 
             if (_contextRules.Count > 0 && contextProvider != null &&
                 _contextRules.TryGetValue(text, out var rules))
@@ -629,23 +648,29 @@ namespace SP2Chinese
                 }
             }
 
-            // 已译中文（含回写触发的二次 Apply）：直接返回，不缓存也不记 Miss。
-            // 不缓存是为了让字典里若真有中文 key（当前为 0 条）时仍可命中；
-            // 这类字符串数量不稳定，缓存收益低而污染风险高。
-            if (ContainsCjk(text) && !_map.ContainsKey(text)) return text;
+            // 纯中文直接短路；中英混排（如中文玩家 ID 拼入英文击杀播报）继续走模板匹配，
+            // 但不写入 _cache 也不记 Miss，避免玩家名污染缓存或把已译中英混排刷进漏译日志。
+            var hasCjk = ContainsCjk(text);
+            if (hasCjk && !HasAsciiLetter(text) && !_map.ContainsKey(text)) return text;
 
-            string cached;
-            if (_cache.TryGetValue(text, out cached))
+            if (!hasCjk)
             {
-                _cacheHits++;
-                return cached;
+                string cached;
+                if (_cache.TryGetValue(text, out cached))
+                {
+                    _cacheHits++;
+                    return cached;
+                }
             }
 
             _cacheMisses++;
             var result = ApplyUncached(text);
 
-            if (_cache.Count >= CacheLimit) _cache.Clear();
-            _cache[text] = result;
+            if (!hasCjk)
+            {
+                if (_cache.Count >= CacheLimit) _cache.Clear();
+                _cache[text] = result;
+            }
             return result;
         }
 
@@ -748,7 +773,7 @@ namespace SP2Chinese
                 if (viaSegment != null) return string.Concat(prefix, viaSegment, suffix);
             }
 
-            Miss(text);
+            if (!ContainsCjk(text)) Miss(text);
             return text;
         }
 
@@ -824,15 +849,7 @@ namespace SP2Chinese
 
                     var localized = e.Value;
                     for (var c = 0; c < caps.Count; c++)
-                    {
-                        var piece = caps[c];
-                        if (piece.Length > 0 && piece.Length <= 80 && piece.IndexOf('\n') < 0)
-                        {
-                            var translated = Apply(piece);
-                            if (translated != piece) piece = translated;
-                        }
-                        localized = ReplaceFirst(localized, Wildcard, piece);
-                    }
+                        localized = ReplaceFirst(localized, Wildcard, caps[c]);
                     return localized;
                 }
             }

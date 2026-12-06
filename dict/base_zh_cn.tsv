@@ -2025,9 +2025,9 @@ Found Default: 	已找到默认项：
 Found collider 	已找到碰撞体
 Found player for network character with owner {0}	已找到所有者 {0} 的网络角色对应玩家
 Found setting, but it is not of type '	已找到设置，但它不是以下类型：
-Fox One	福克斯一号
-Fox Three	福克斯三号
-Fox Two	福克斯二号
+Fox One	Fox One（半主动弹发射）
+Fox Three	Fox Three（主动弹发射）
+Fox Two	Fox Two（红外弹发射）
 Frame	帧
 France	法国
 Free Spin	自由旋转
@@ -6198,7 +6198,7 @@ toggle-option-selected	toggle-option-selected
 toggle-preview	toggle-preview
 toggle-sync	toggle-sync
 toggle-value	toggle-value
-took a dirt nap	入土小睡
+took a dirt nap	原地入土了
 took an unintended shortcut	走了条意外的捷径
 tool-button	tool-button
 tool-fuselage	tool-fuselage

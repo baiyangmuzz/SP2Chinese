@@ -270,12 +270,21 @@ internal static class Program
         }
         Console.WriteLine("plural probes: " + pluralCases.Length + ", miss " + pluralMiss);
 
-        // 回归：数值格式说明符（{0:n0} parts）不得吞普通英文句子。
+        // 回归：数值格式说明符（{0:n0} parts）不得吞普通英文句子；纯数字/符号直接短路保留。
         var guardCases = new[]
         {
             new[] { "1,234 parts", "1,234 个部件" },
             new[] { "F-16 custom parts", "F-16 custom parts" },
             new[] { "NovaTheFloof> and i have NO xml modded parts", "NovaTheFloof> and i have NO xml modded parts" },
+            new[] { "248.3", "248.3" },
+            new[] { "-12.5°", "-12.5°" },
+            new[] { "19,995", "19,995" },
+            new[] { "Tiger had a bad landing", "Tiger 着陆不太理想" },
+            new[] { "Tiger was yeeted by Sunset", "Tiger 被 Sunset 直接甩飞出去" },
+            new[] { "Peregrine was wrecked by 白杨_木", "Peregrine 被 白杨_木 击成残骸" },
+            new[] { "白杨_木 had a bad landing", "白杨_木 着陆不太理想" },
+            new[] { "Fox Three（主动弹发射）", "Fox Three（主动弹发射）" },
+            new[] { "Target broke lock on 77 - ARH", "目标已摆脱 77 - ARH 的锁定" },
         };
         var guardMiss = 0;
         foreach (var c in guardCases)

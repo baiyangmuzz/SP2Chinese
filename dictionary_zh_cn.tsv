@@ -2025,9 +2025,9 @@ Found Default: 	已找到默认项：
 Found collider 	已找到碰撞体
 Found player for network character with owner {0}	已找到所有者 {0} 的网络角色对应玩家
 Found setting, but it is not of type '	已找到设置，但它不是以下类型：
-Fox One	福克斯一号
-Fox Three	福克斯三号
-Fox Two	福克斯二号
+Fox One	Fox One（半主动弹发射）
+Fox Three	Fox Three（主动弹发射）
+Fox Two	Fox Two（红外弹发射）
 Frame	帧
 France	法国
 Free Spin	自由旋转
@@ -6198,7 +6198,7 @@ toggle-option-selected	toggle-option-selected
 toggle-preview	toggle-preview
 toggle-sync	toggle-sync
 toggle-value	toggle-value
-took a dirt nap	入土小睡
+took a dirt nap	原地入土了
 took an unintended shortcut	走了条意外的捷径
 tool-button	tool-button
 tool-fuselage	tool-fuselage
@@ -9423,11 +9423,11 @@ Airliner Rear\nA heavy airliner main gear riding a triple-wheel bogie. For the b
 Stout\nA short, stout main leg on a four-wheel bogie. Squat and strong for heavy loads.	粗短式\n配四轮转向架的短粗主支柱，低矮坚固，适合重载。
 Heavy\nA heavy-duty main leg on a four-wheel bogie. Built to haul serious weight.	重型\n配四轮转向架的重载主支柱，专为承载重物打造。
 Tripod\nA tripod-braced main leg with a scissor strut. A stable, fighter-style mount.	三脚式\n三脚架支撑、带剪刀臂的主支柱，稳定的战斗机式安装。
-Beefcake\nA beefy main leg with long suspension travel and a fat tire. All muscle on rough landings.	厚重式\n粗壮主支柱，悬挂行程长、轮胎宽大，在粗糙着陆时尽显力量。
+Beefcake\nA beefy main leg with long suspension travel and a fat tire. All muscle on rough landings.	厚重式\n粗壮的主起落架，悬挂行程充裕、轮胎宽厚，专治各类硬核重着陆。
 Lever\nA lever-action main leg with long suspension travel for soft, springy touchdowns.	杠杆式\n杠杆式主支柱，悬挂行程长，带来柔软有弹性的接地。
 Trailing Link\nA trailing-link main leg whose linkage soaks up bumps for smooth landings.	拖臂连杆式\n摇臂式主支柱，连杆结构吸收颠簸，着陆平顺。
 Wing\nA compact wing-mounted main leg that folds up thin, perfect for tucking under slim wings.	机翼式\n紧凑的翼装主支柱，收起时纤薄，非常适合收纳在纤细机翼下。
-Arresting Hook\nCatches on arresting cables. Maybe if you use this you can finally manage to land on that carrier, despite your piloting skills?	拦阻钩\n可钩住拦阻索；也许用了它，凭您的飞行技术也终于能降上航母？
+Arresting Hook\nCatches on arresting cables. Maybe if you use this you can finally manage to land on that carrier, despite your piloting skills?	拦阻钩\n用于钩住拦阻索；有了它，或许连你的驾驶技术也能勉强降上航母？
 Catapult Connector\nTells an aircraft catapult where to connect to your plane, defines catapult acceleration and target launch speed. Not strictly required for catapult connection.	弹射器连接器\n告诉飞机弹射器应连接飞机的哪个位置，并定义弹射加速度和目标离舰速度，并非连接弹射器所必需。
 Legacy Resizable Wheel\nWheels that can be reshaped and resized to whatever suits your fancy. They can also be powered by linking them to a Car Engine via the Part Properties panel.	旧版可调尺寸机轮\n可按喜好重塑、缩放的机轮，也可通过部件属性面板连接到汽车发动机来驱动。
 Hawk Eye\nYour eyes in the sky when precision matters. This targeting pod not only directs your laser-guided love letters with pinpoint accuracy but also comes equipped with a high-zoom camera, allowing you to watch your handiwork unfold from a safe distance. Essential for those who like to keep an eye on the prize.	鹰眼\n精确打击时的天眼。此瞄准吊舱不仅能以毫厘不差的精度引导您的激光制导“情书”，还配备高倍变焦相机，让您在安全距离外欣赏战果；对喜欢紧盯目标的人来说不可或缺。
@@ -9435,9 +9435,9 @@ Hawk Eye Lite\nJust like the Hawk Eye, but a smaller, lighter variant with a lit
 IR Missile\nA simple yet effective Infrared seeking missile with a wide FoV for short range fights.	红外导弹\n简单有效的红外寻的导弹，视场宽广，适合近距格斗。
 SAR Missile\nA fast mid-range Semi-Active Radar missile, don't let anyone run away from you.	半主动雷达导弹\n快速的中程半主动雷达导弹，别让任何人从您手中逃脱。
 AR Missile\nA very agile mid-range Active Radar missile, perfect to make your enemies panic while all their alarms go off.	主动雷达导弹\n非常敏捷的中程主动雷达导弹，在敌人警报大作时让他们陷入恐慌。
-Laser Missile\nA fat laser guided missile to bring the annoyance of trolling with a laser pointer to a whole new level, remember to bring a targeting pod.	激光导弹\n粗壮的激光制导导弹，把激光笔骚扰的烦恼提升到全新境界，记得带上瞄准吊舱。
+Laser Missile\nA fat laser guided missile to bring the annoyance of trolling with a laser pointer to a whole new level, remember to bring a targeting pod.	激光导弹\n一枚分量十足的激光制导导弹，把用激光笔捉弄人的艺术提升到全新高度；别忘了带瞄准吊舱。
 ARD Missile\nA mid-range Air to Ground Anti-Radiation missile with mounted wings, to smack targets in style.	反辐射导弹\n中程空对地反辐射导弹，带有机翼，潇洒地打击目标。
-Jet Missile\nA massive air breathing missile with extremely long range. Why? You may ask. Why not.	喷气导弹\n超大的吸气式导弹，射程极远。您或许会问为什么？为什么不呢。
+Jet Missile\nA massive air breathing missile with extremely long range. Why? You may ask. Why not.	喷气导弹\n一枚体格庞大的吸气式远程导弹。你可能会问“为什么要造它？”——那为什么不呢。
 Unguided Missile\nA dumb missile that flies as straight as it can, kinda like a rocket.	无制导导弹\n无制导导弹，尽量笔直飞行，有点像火箭。
 Procedural Missile\nThe ultimate in customizable ordnance. This modular missile body is the foundation for your own unique creation. Build anything from a nimble dogfighting missile to a long-range cruise missile.	程序化导弹\n可定制弹药的极致之选。这个模块化弹体是打造独特作品的基础，从敏捷的格斗导弹到远程巡航导弹皆可建造。
 Missile Fins\nFins that can go on missiles for function, for fun, or for both.	导弹尾翼\n可装在导弹上的尾翼，为实用、为好玩，或两者兼顾。
@@ -9448,7 +9448,7 @@ Missile Jet Inlet\nInlets specially designed for missiles with jet engines.	导�
 Torpedo\nSelf-propelled weapon with an explosive warhead. Drop it into the water and it will go boom if it touches anything.	鱼雷\n带爆炸性弹头的自推进武器，投入水中后碰到任何东西都会爆炸。
 Tank Cannon\nA customisable tank cannon with mighty shells.	坦克炮\n可定制的坦克炮，配威力强大的炮弹。
 Auto Cannon\nAn explosive round autocannon to tear apart anything that decides to step in front of you.	自动机炮\n发射爆破弹的自动炮，撕碎任何胆敢挡在您面前的东西。
-Pirate Cannon\nYARR! Behold this mighty boom‑barrel! It can't hit a lazy kraken, but by the Brown Pearl, if it clips ye, ye'll be floppin' like a drunken gull!	海盗炮\n呀哈！瞧瞧这门威力十足的 boom 炮！它打不中懒散的海怪，但以棕珍珠之名，要是被它蹭到，您会像醉海鸥一样扑腾！
+Pirate Cannon\nYARR! Behold this mighty boom‑barrel! It can't hit a lazy kraken, but by the Brown Pearl, if it clips ye, ye'll be floppin' like a drunken gull!	海盗炮\n呀哈！瞧瞧这门轰鸣巨炮！虽然连懒散的海怪都打不中，但以棕珍珠之名起誓——哪怕只擦个边，也足够让你像醉酒的海鸥一样满天乱扑腾！
 Minigun\nThe minigun has a higher rate of fire, but it must shut off briefly every three seconds so the barrels don't overheat.	加特林机炮\n加特林机枪射速更高，但每三秒必须短暂停转，以免枪管过热。
 Wing Gun\nA respectable cannon with a slim design that fits nicely inside of wings.	机翼机炮\n外形纤细、能巧妙装入机翼的可靠机炮。
 Legacy Rocket\nA single 2.75-inch rocket, can be very effective against ground targets, as long as the pilot has the skills.	旧版火箭\n单枚2.75英寸火箭，只要飞行员技术过硬，对地目标非常有效。
@@ -9516,31 +9516,74 @@ Legacy Floating Block\nThese blocks float! Place them strategically around your 
 Mirroring enabled for part {*} and automatically created mirrored part {*}	已为部件 {*} 开启镜像，并自动创建了镜像部件 {*}
 Mirroring enabled for part {*} and automatically linked to mirrored part {*}	已为部件 {*} 开启镜像，并自动链接到镜像部件 {*}
 Part damaged: {*}	部件受损：{*}
-{*} had a bad landing	{*} 着陆不太妙
-{*} hit the eject button too late	{*} 弹射按钮按晚了
-{*} forgot how physics works	{*} 忘了物理是怎么运作的
-{*} became one with the ground	{*} 与大地合而为一
-{*} met an unfortunate end	{*} 遭遇了不幸的结局
-{*} ran out of skill points	{*} 技能点用完了
-{*} had a gravity check	{*} 做了次重力检测
-{*} went out with a bang	{*} 轰然谢幕
-{*} went splat	{*} 摔成了一摊
-{*} bounced a little too hard	{*} 弹得有点太狠
-{*} forgot to brake	{*} 忘了刹车
-{*} crash-tested their vehicle	{*} 给自己的载具做了碰撞测试
-{*} landed, but not in one piece	{*} 着陆了，只是不太完整
-{*} took an unintended shortcut	{*} 走了条没打算走的捷径
-{*} performed an unplanned disassembly	{*} 表演了一次计划外解体
-{*} forgot where the ground was	{*} 忘了地面在哪儿
-{*} tried to defy gravity and lost	{*} 想挑战重力，结果输了
-{*} experienced rapid unplanned deceleration	{*} 经历了快速的非计划减速
-{*} gave the ground a high-five	{*} 和地面来了个击掌
-{*} became a landmark	{*} 成了一处地标
-{*} took a dirt nap	{*} 睡了个土觉
-{*} had an unscheduled meeting with terrain	{*} 和地形开了个临时会议
-{*} face-planted their ride	{*} 让爱机来了个脸着地
-{*} achieved a perfect score in ground impact	{*} 在地面撞击项目上拿了满分
-{*} redecorated the scenery	{*} 给风景重新装修了一番
+{*} had a bad landing	{*} 着陆不太理想
+{*} hit the eject button too late	{*} 弹射按钮按晚了一步
+{*} forgot how physics works	{*} 一时忘了物理定律
+{*} became one with the ground	{*} 与大地融为一体
+{*} met an unfortunate end	{*} 迎来了不幸的结局
+{*} ran out of skill points	{*} 技术点数用完了
+{*} had a gravity check	{*} 做了一次重力核验
+{*} went out with a bang	{*} 在一声巨响中谢幕
+{*} went splat	{*} 重重拍在了地上
+{*} bounced a little too hard	{*} 弹跳幅度稍微超标
+{*} forgot to brake	{*} 忘了踩刹车
+{*} crash-tested their vehicle	{*} 给座驾做了一次碰撞测试
+{*} landed, but not in one piece	{*} 成功着陆，只是不太完整
+{*} took an unintended shortcut	{*} 走了一条计划外的捷径
+{*} performed an unplanned disassembly	{*} 执行了一次非计划解体
+{*} forgot where the ground was	{*} 误判了地面的位置
+{*} tried to defy gravity and lost	{*} 试图违抗重力，结果失败了
+{*} experienced rapid unplanned deceleration	{*} 经历了剧烈的非计划减速
+{*} gave the ground a high-five	{*} 和地面击了个掌
+{*} became a landmark	{*} 变成了一处新地标
+{*} took a dirt nap	{*} 原地入土了
+{*} had an unscheduled meeting with terrain	{*} 和地形开了场临时会议
+{*} face-planted their ride	{*} 让座驾以机头先行着陆
+{*} achieved a perfect score in ground impact	{*} 在触地冲击测试中拿到满分
+{*} redecorated the scenery	{*} 顺手重新装修了周围地形
+{*} was killed by {*}	{*} 被 {*} 击毁
+{*} was wasted by {*}	{*} 被 {*} 彻底报销
+{*} was obliterated by {*}	{*} 被 {*} 轰得粉身碎骨
+{*} was smashed by {*}	{*} 被 {*} 砸得粉碎
+{*} was owned by {*}	{*} 被 {*} 彻底压制
+{*} was embarrassed by {*}	{*} 被 {*} 打得毫无还手之力
+{*} was made dead by {*}	{*} 被 {*} 宣告出局
+{*} was crushed by {*}	{*} 被 {*} 碾压击溃
+{*} was demolished by {*}	{*} 被 {*} 彻底拆毁
+{*} was ended by {*}	{*} 被 {*} 终结了航程
+{*} was stomped by {*}	{*} 被 {*} 强势碾压
+{*} was annihilated by {*}	{*} 被 {*} 彻底歼灭
+{*} was erased by {*}	{*} 被 {*} 从雷达上抹除
+{*} was obliviated by {*}	{*} 被 {*} 打得踪影全无
+{*} was terminated by {*}	{*} 被 {*} 正式终结
+{*} was neutralized by {*}	{*} 被 {*} 解除威胁
+{*} was zapped by {*}	{*} 被 {*} 瞬间击穿
+{*} was dispatched by {*}	{*} 被 {*} 干脆利落地解决
+{*} was wrecked by {*}	{*} 被 {*} 击成残骸
+{*} was vaporized by {*}	{*} 被 {*} 轰得灰飞烟灭
+{*} was pummeled by {*}	{*} 被 {*} 一顿痛击
+{*} was flattened by {*}	{*} 被 {*} 彻底拍平
+{*} was destroyed by {*}	{*} 被 {*} 摧毁
+{*} was mopped up by {*}	{*} 被 {*} 顺手清场
+{*} was atomized by {*}	{*} 被 {*} 分解成了原子
+{*} was smoked by {*}	{*} 被 {*} 打得浓烟滚滚
+{*} was dusted by {*}	{*} 被 {*} 轰成了尘埃
+{*} was wrecking balled by {*}	{*} 被 {*} 像拆迁铁球一样撞碎
+{*} was shattered by {*}	{*} 被 {*} 击得四分五裂
+{*} was thrashed by {*}	{*} 被 {*} 狠狠教训了一顿
+{*} was overpowered by {*}	{*} 被 {*} 用火力彻底压制
+{*} was deleted by {*}	{*} 被 {*} 直接除名
+{*} was dominated by {*}	{*} 被 {*} 全面压制
+{*} was announced as deceased by {*}	{*} 被 {*} 当场宣告阵亡
+{*} was absolutely wrecked by {*}	{*} 被 {*} 打得体无完肤
+{*} was KO'd by {*}	{*} 被 {*} 一击 KO
+{*} was clobbered by {*}	{*} 被 {*} 重击击溃
+{*} was yeeted by {*}	{*} 被 {*} 直接甩飞出去
+{*} was smothered by {*}	{*} 被 {*} 死死压制
+{*} was terminated with extreme prejudice by {*}	{*} 被 {*} 毫不留情地终结
+{*} was fragged by {*}	{*} 被 {*} 击落
+{*} was served a loss by {*}	{*} 被 {*} 送上一场败仗
+Target broke lock on {*}	目标已摆脱 {*} 的锁定
 {*}\nTags: {*}\nFile: {*}\nLast Modified: {*}	{*}\n标签：{*}\n文件：{*}\n最后修改：{*}
 {*}\nTags: {*}\nLast Modified: {*}	{*}\n标签：{*}\n最后修改：{*}
 Loaded '{*}'	已加载「{*}」
@@ -10253,6 +10296,15 @@ Environment Artist	场景美术
 Soundtrack	音乐
 Texture Artist	贴图美术
 Trailers	预告片
+Mouse	鼠标
+Very High	极高
+Very Low	极低
+Realtime	实时
+Foggy	大雾
+Rainy	下雨
+Heavy Storm	强暴风雨
+"{*}" spawned	已生成「{*}」
+Repositioned your craft at {*}	已将载具重新定位至 {*}
 \n<color=#6AAFE6><b><size=115%>New Parts</size></b></color>	\n<color=#6AAFE6><b><size=115%>新部件</size></b></color>
 \n**Turboshafts**	\n**涡轮轴发动机**
 \nA new family of turbine engines built for driving propellers and shafts. Turboshafts come in small, medium, and large sizes and hook into the existing powertrain through a new set of gearbox parts.	\n专为驱动螺旋桨和传动轴设计的全新涡轮发动机系列。涡轮轴发动机提供小、中、大三种尺寸，通过一套全新的齿轮箱部件接入现有动力系统。
@@ -10497,4 +10549,7 @@ Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n
 Total Drag Comparison\n	总阻力对比
 @ctx:texturepicker::Gas	小心毒气
 @ctx:texturepicker::Magnet	小心磁场
+@ctx:settingsdialog::Default	默认
+@ctx:windsettings::Clear	晴朗
+@ctx:environment::Clear	晴朗
 {*} stole an orb from {*}!	{*} 从 {*} 处偷走了一颗光球！
