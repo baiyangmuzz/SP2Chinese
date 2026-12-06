@@ -163,7 +163,6 @@ namespace SP2Chinese.Setup
             finally { SafeDelete(game); }
         }
 
-        // ────────────────────────────────────────────────────────────
 
         private static string NewFakeGame()
         {

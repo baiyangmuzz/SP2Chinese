@@ -51,9 +51,7 @@ namespace SP2Chinese.Setup
             _log = log ?? (s => { });
         }
 
-        // ────────────────────────────────────────────────────────────
         // 安装
-        // ────────────────────────────────────────────────────────────
 
         internal Outcome Install(string gameDir)
         {
@@ -367,9 +365,7 @@ namespace SP2Chinese.Setup
             }
         }
 
-        // ────────────────────────────────────────────────────────────
         // 回滚 / 历史
-        // ────────────────────────────────────────────────────────────
 
         internal sealed class HistoryItem
         {
@@ -533,9 +529,7 @@ namespace SP2Chinese.Setup
                 CopyDirectory(dir, Path.Combine(dst, Path.GetFileName(dir)));
         }
 
-        // ────────────────────────────────────────────────────────────
         // 卸载 / 历史清理
-        // ────────────────────────────────────────────────────────────
 
         internal Outcome Uninstall(string gameDir)
         {

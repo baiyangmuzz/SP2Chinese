@@ -8,43 +8,38 @@ using UnityEngine.UI;
 
 namespace SP2Chinese
 {
-    /// <summary>
-    /// Some text on screen is *data*, not *prose*, and translating it breaks the game.
-    ///
-    /// Two independent guards, because two different things go wrong:
-    ///
-    /// 1. <b>Editable input text</b> (<see cref="IsExempt(TMPro.TMP_Text)"/>) — the contents are
-    ///    part property values (numbers, enum names, attribute names).
-    ///    <c>TMP_InputField.text</c> reads back the internal <c>m_Text</c> rather than the rendered
-    ///    label, so a translated label does not corrupt the stored value — but the player reads the
-    ///    field and retypes what they see elsewhere, so it is still a trap.
-    ///
-    /// 2. <b>Machine identifiers</b> (<see cref="MachineIdentifiers"/>) — Overload's attribute-name
-    ///    column and its autocomplete suggestion list display raw XML attribute names
-    ///    (<c>powerMultiplier</c>, <c>burnerTemp</c>, <c>seeker</c>) that the player must retype by
-    ///    hand into "New Property Name". The game matches them byte for byte, so they must stay
-    ///    verbatim: translating one is how you end up typing 推力倍率 into a field that only accepts
-    ///    powerMultiplier.
-    ///
-    /// Guard 2 is a <b>content</b> test on purpose. Two earlier attempts anchored on the widget
-    /// tree — first on <c>Transform.name</c>, then on <c>Widget.Id</c> walked through
-    /// <c>Widget.Parent</c> — and both failed, because the ids the game looks up
-    /// (<c>attributes-container</c>, <c>name-autocomplete</c>, <c>suggestions-list</c>) live on widget
-    /// nodes that are not ancestors of the text component in the transform hierarchy. Matching the
-    /// string itself cannot be defeated by tree shape.
-    /// </summary>
+    /// <summary>豁免输入框编辑值、XML 机器属性名、玩家/AI 呼号以及玩家聊天发言。</summary>
     internal static class MachineText
     {
+        private enum WidgetRole
+        {
+            Normal,
+            Identity,
+            Chat
+        }
+
+        private static readonly ConditionalWeakTable<Component, object> WidgetRoleCache =
+            new ConditionalWeakTable<Component, object>();
+
+        private static WidgetRole GetWidgetRole(Component c)
+        {
+            if (c == null) return WidgetRole.Normal;
+            object cached;
+            if (WidgetRoleCache.TryGetValue(c, out cached))
+                return (WidgetRole)cached;
+
+            var role = (WidgetRole)UiContext.ResolveWidgetRole(c);
+            WidgetRoleCache.Add(c, role);
+            return role;
+        }
+
         /// <summary>True when this text is the editable value of an input field (not its placeholder).</summary>
         internal static bool IsExempt(TMPro.TMP_Text t)
         {
             if (t == null) return true;
+            if (GetWidgetRole(t) == WidgetRole.Identity) return true;
 
             var field = t.GetComponentInParent<TMPro.TMP_InputField>(true);
-
-            // ReferenceEquals on textComponent, not GetComponentInParent alone: the placeholder is
-            // also a descendant of the field but is never read back as a value, so it stays
-            // translatable.
             return field != null && ReferenceEquals(field.textComponent, t);
         }
 
@@ -52,15 +47,18 @@ namespace SP2Chinese
         internal static bool IsExempt(Text t)
         {
             if (t == null) return true;
+            if (GetWidgetRole(t) == WidgetRole.Identity) return true;
 
             var field = t.GetComponentInParent<InputField>(true);
             return field != null && ReferenceEquals(field.textComponent, t);
         }
 
-        /// <summary>Single decision used by every hook and by the periodic sweep.</summary>
         internal static bool Skip(string s, UnityEngine.Object owner)
         {
             if (MachineIdentifiers.Contains(s)) return true;
+            if (owner is Component comp && GetWidgetRole(comp) == WidgetRole.Chat &&
+                s != null && s.IndexOf("> ", StringComparison.Ordinal) > 0)
+                return true;
             if (owner is TMPro.TMP_Text t) return IsExempt(t);
             if (owner is Text u) return IsExempt(u);
             return false;
@@ -85,6 +83,50 @@ namespace SP2Chinese
             _widgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.Widget");
             if (_widgetType != null) _widgetIdProp = _widgetType.GetProperty("Id");
             _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.WidgetScript");
+        }
+
+        internal static int ResolveWidgetRole(Component c)
+        {
+            if (c == null) return 0;
+            EnsureInit();
+            if (_widgetType == null || _widgetIdProp == null) return 0;
+
+            var sawNameText = false;
+            var sawPlainName = false;
+            var cur = c.transform;
+            for (var depth = 0; depth < 6 && cur != null; depth++)
+            {
+                var go = cur.gameObject;
+                if (go != null)
+                {
+                    var w = go.GetComponent(_widgetType);
+                    if (w != null)
+                    {
+                        var id = _widgetIdProp.GetValue(w) as string;
+                        if (!string.IsNullOrEmpty(id))
+                        {
+                            if (id == "player-name" || id == "logged-in-username" || id == "server-name-text")
+                                return 1; // Identity
+                            if (id == "chat-messages" || id == "chat-preview-text")
+                                return 2; // Chat
+                            if (depth <= 2 && id == "name-text")
+                                sawNameText = true;
+                            if (depth <= 2 && id == "name")
+                                sawPlainName = true;
+                            if (sawNameText && id == "target-root-container")
+                                return 1; // Identity
+                        }
+                    }
+                    if (sawPlainName && _widgetScriptType != null)
+                    {
+                        var ws = go.GetComponent(_widgetScriptType);
+                        if (ws != null && ws.GetType().Name == "PlayerListItemScript")
+                            return 1; // Identity
+                    }
+                }
+                cur = cur.parent;
+            }
+            return 0;
         }
 
         internal static string Resolve(Component c)
@@ -267,20 +309,7 @@ namespace SP2Chinese
         }
     }
 
-    /// <summary>
-    /// Translates a text component the moment it comes into existence.
-    ///
-    /// This is what replaced the old every-second full sweep. Serialized prefab text never
-    /// goes through <c>set_text</c> - when a dialog prefab is instantiated its TMP component
-    /// deserializes <c>m_Text</c> directly and nobody calls a setter - so the sweep existed
-    /// to catch exactly these.
-    ///
-    /// The patch target matters more than it looks: <c>TMP_Text</c> does NOT declare Awake
-    /// (that v1.4.3 mistake made HarmonyX log "Could not find method for type TMPro.TMP_Text
-    /// and name Awake" and abort the patch chain, leaving the mod loaded but every hook
-    /// unapplied). The method lives on the concrete <c>TextMeshProUGUI</c>, and it does not
-    /// even call <c>base.Awake()</c> - so patching UIBehaviour would miss TMP entirely.
-    /// </summary>
+    /// <summary>在 TextMeshProUGUI 创建时翻译序列化在 prefab 里的静态文本。</summary>
     [HarmonyPatch(typeof(TMPro.TextMeshProUGUI), "Awake")]
     internal static class TmpAwakePatch
     {
@@ -358,15 +387,7 @@ namespace SP2Chinese
         }
     }
 
-    /// <summary>
-    /// The overload the property setter and most of the game's own calls funnel through.
-    ///
-    /// Missing this one cost a whole round: the craft Instructions dialog stayed English while
-    /// every other panel translated, and untranslated.txt had NO record of the text at all -
-    /// proof it never reached the translator. TMP declares SetText(string), SetText(string, bool)
-    /// and a family of SetText(string, float...) format helpers; a widget that fills an empty
-    /// prefab by calling SetText(text, syncInputBox) bypasses set_text entirely.
-    /// </summary>
+    /// <summary>拦截 TMP_Text.SetText(string, bool) 路径（许多面板直接调此重载而绕过 set_text）。</summary>
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(string), typeof(bool) })]
     internal static class TmpSetTextBoolPatch
     {

@@ -118,58 +118,29 @@ namespace SP2Chinese.Setup
             return v;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // 安装器自更新
-        //
-        // 米哈游启动器能自动更新，靠的是「下载新程序 → 退出 → 替换 → 重启」。
-        // Windows 不允许覆盖正在运行的 exe，所以替换必须由一个第三方进程
-        // 在本进程退出后完成 —— 标准做法是写一个 cmd 脚本：
-        //   等待旧进程退出 → 覆盖 → 删除自身 → 启动新 exe
-        //
-        // 下载源用 GitHub Releases 的 latest 直链（浏览器会 302 到实际文件）。
-        // 必须校验哈希：下载的是即将执行的程序，比词库更敏感。
-        // ════════════════════════════════════════════════════════════
-
         private const string ReleaseApi =
             "https://api.github.com/repos/baiyangmuzz/SP2Chinese/releases/latest";
 
-        /// <summary>
-        /// 查「最新安装器版本 + 可校验的下载地址」。
-        ///
-        /// 更新检查优先走 Gitee，GitHub 只做兜底：
-        ///   1. manifest 的 setup 段 —— Gitee 镜像优先，失败再走 raw.githubusercontent / jsDelivr；
-        ///      带 sha256，可以安全自动下载。
-        ///   2. api.github.com —— 信息最全，但国内经常不可达。
-        ///   3. github.com/releases/latest 的重定向 —— 只能拿到版本号，无哈希，
-        ///      仅提示用户手动下载（fail-closed：没有哈希绝不自动替换）。
-        /// </summary>
+        /// <summary>查询最新安装器版本与带校验的下载地址（优先 Gitee manifest，其次 GitHub API / 重定向）。</summary>
         internal static async Task<NewInstaller> CheckInstallerUpdateAsync(
             string localVersion, string overrideManifestUrl = null)
         {
-            // 1) manifest 的 setup 段：Gitee 优先，且带 sha256
             var viaManifest = await CheckInstallerViaManifest(localVersion, overrideManifestUrl)
                 .ConfigureAwait(false);
             if (viaManifest.Available || viaManifest.Online) return viaManifest;
 
-            // 2) 官方 API：Gitee manifest 不可达时的兜底
             var viaApi = await CheckInstallerViaApi(localVersion).ConfigureAwait(false);
             if (viaApi.Available || viaApi.Online) return viaApi;
 
-            // 3) github.com 重定向：只能拿到版本号，无哈希 → 只提示手动下载
             var viaHtml = await CheckInstallerViaHtml(localVersion).ConfigureAwait(false);
             if (viaHtml != null) return viaHtml;
 
-            // 全部失败：把信息量最大的说明带回去
             if (!string.IsNullOrEmpty(viaManifest.Message)) return viaManifest;
             if (string.IsNullOrEmpty(viaApi.Message)) viaApi.Message = "所有更新源都不可达";
             return viaApi;
         }
 
-        /// <summary>
-        /// 来源 3：github.com 的 /releases/latest 重定向。
-        /// 这里拿不到附件哈希，所以即使发现新版也标 Available=false，
-        /// 只把版本号告诉用户，让他自己去页面下载 —— 没有哈希绝不自动替换。
-        /// </summary>
+        /// <summary>通过 /releases/latest 重定向获取版本号；无哈希时仅提示手动下载。</summary>
         private static async Task<NewInstaller> CheckInstallerViaHtml(string localVersion)
         {
             try
@@ -343,10 +314,6 @@ namespace SP2Chinese.Setup
             public string Message = "";
         }
 
-        /// <summary>查 Releases 上有没有比本地新的安装器 exe。</summary>
-        // （旧版 CheckInstallerUpdateAsync 已由上面的 API+HTML 双来源版本取代）
-
-
         /// <summary>下载新版安装器到临时目录并校验哈希。失败返回 null。</summary>
         internal static async Task<string> DownloadInstallerAsync(NewInstaller info)
         {
@@ -390,19 +357,7 @@ namespace SP2Chinese.Setup
             return long.TryParse(Str2(node, key) ?? "", out long l) ? l : 0;
         }
 
-        /// <summary>
-        /// 下载完成后的自替换流程（v2，不再用 cmd 脚本）。
-        ///
-        /// 旧方案的三个失败点：
-        ///   1. cmd 由提权进程启动，但 UAC 下子进程不一定继承提权，copy 写
-        ///      Program Files 会静默失败；
-        ///   2. 脚本按 ANSI 编码写，中文路径乱码；
-        ///   3. tasklist|find 按 PID 子串匹配不可靠。
-        ///
-        /// 新方案：启动「新 exe 自己」并传 --replace-self 参数，由新进程完成：
-        ///   等旧进程退出 → 覆盖 → 用新身份重启。全程 C#，权限继承明确
-        ///   （新进程由本进程启动，继承管理员令牌），没有脚本编码问题。
-        /// </summary>
+        /// <summary>启动新下载的安装器（--replace-self）并在本进程退出后完成替换与重启。</summary>
         internal static void ScheduleSelfReplace(string newExePath, string newVersion)
         {
             string current = Process.GetCurrentProcess().MainModule.FileName;
@@ -418,10 +373,11 @@ namespace SP2Chinese.Setup
         }
 
         /// <summary>
-        /// --replace-self 模式：等旧进程退出后，用它自己覆盖旧 exe，再以正常方式启动。
+        /// --replace-self 模式：等旧进程退出后，将新版本复制到目标版本文件名，删掉旧文件，
+        /// 再以正常方式启动新版本（并附带 --cleanup-temp 清理临时下载文件）。
         ///
-        /// 覆盖后还会把文件名里的版本号改成新版本：原地覆盖只换内容不换名字，
-        /// 否则会出现「文件名写着 v1.6.2、实际已经是 v1.6.3」的困惑。
+        /// 相比先 Move 再 Rename 的两步搬运：直接 Copy 到最终版本路径可跨盘符（C:→D:），
+        /// 不会触发 Windows 禁止对运行中 exe 二次移动或跨卷移动的限制。
         /// </summary>
         internal static int RunReplaceSelf(string oldExePath, string oldPidStr,
                                            string newVersion, string logPath)
@@ -437,20 +393,25 @@ namespace SP2Chinese.Setup
                     catch (ArgumentException) { break; }   // 进程已不存在
                 }
 
-                // 覆盖：先删旧（退出后允许），再把新文件移过去
-                if (File.Exists(oldExePath))
-                {
-                    try { File.SetAttributes(oldExePath, FileAttributes.Normal); } catch { }
-                    File.Delete(oldExePath);
-                }
-                File.Move(SelfExePath, oldExePath);
+                string finalPath = ComputeRenamedPath(oldExePath, newVersion);
+                bool samePath = string.Equals(finalPath, oldExePath, StringComparison.OrdinalIgnoreCase);
 
-                string finalPath = RenameWithVersion(oldExePath, newVersion);
+                // 目标路径若已存在，先清只读属性以便覆盖（旧进程刚退出时留一点重试窗口给杀软/Explorer 释放句柄）
+                DeleteWithRetry(finalPath);
+                File.Copy(SelfExePath, finalPath, true);
 
-                // 以正常方式启动新版本（不带 --replace-self）
+                if (!samePath)
+                    DeleteWithRetry(oldExePath);
+
+                // 以正常方式启动新版本，并顺手清理临时下载的 SelfExePath
+                string selfCopy = SelfExePath;
+                string args = string.Equals(selfCopy, finalPath, StringComparison.OrdinalIgnoreCase)
+                    ? ""
+                    : "--cleanup-temp \"" + selfCopy + "\"";
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = finalPath,
+                    Arguments = args,
                     UseShellExecute = true
                 });
                 return 0;
@@ -462,12 +423,30 @@ namespace SP2Chinese.Setup
             }
         }
 
+        private static void DeleteWithRetry(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            for (int i = 0; i < 12; i++)
+            {
+                try
+                {
+                    File.SetAttributes(path, FileAttributes.Normal);
+                    File.Delete(path);
+                    return;
+                }
+                catch
+                {
+                    Thread.Sleep(200);
+                }
+            }
+        }
+
         /// <summary>
-        /// 把文件名里的 vX.Y.Z 换成新版本，例如
-        ///   SP2Chinese-Setup-v1.6.2-OLD-TEST.exe → SP2Chinese-Setup-v1.6.3-OLD-TEST.exe
+        /// 计算新版本号对应的目标路径，例如
+        ///   SP2Chinese-Setup-v1.8.0.exe → SP2Chinese-Setup-v1.8.2.exe
         /// 文件名里没有版本号时原样返回。
         /// </summary>
-        private static string RenameWithVersion(string exePath, string version)
+        private static string ComputeRenamedPath(string exePath, string version)
         {
             try
             {
@@ -476,17 +455,13 @@ namespace SP2Chinese.Setup
                 string name = Path.GetFileNameWithoutExtension(exePath);
                 string ext = Path.GetExtension(exePath);
 
-                var m = System.Text.RegularExpressions.Regex.Match(name, @"v\d+(?:\.\d+)+");
+                var m = System.Text.RegularExpressions.Regex.Match(
+                    name, @"v\d+(?:\.\d+)+", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 if (!m.Success) return exePath;
 
                 string renamed = name.Substring(0, m.Index) + "v" + version
                                + name.Substring(m.Index + m.Length);
-                string target = Path.Combine(dir, renamed + ext);
-                if (string.Equals(target, exePath, StringComparison.OrdinalIgnoreCase)) return exePath;
-
-                if (File.Exists(target)) { try { File.Delete(target); } catch { } }
-                File.Move(exePath, target);
-                return target;
+                return Path.Combine(dir, renamed + ext);
             }
             catch { return exePath; }
         }

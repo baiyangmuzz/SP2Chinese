@@ -269,10 +269,30 @@ internal static class Program
             }
         }
         Console.WriteLine("plural probes: " + pluralCases.Length + ", miss " + pluralMiss);
-        var ok = t.FormatTemplateCount > 0 && miss == 0 && pluralMiss == 0;
+
+        // 回归：数值格式说明符（{0:n0} parts）不得吞普通英文句子。
+        var guardCases = new[]
+        {
+            new[] { "1,234 parts", "1,234 个部件" },
+            new[] { "F-16 custom parts", "F-16 custom parts" },
+            new[] { "NovaTheFloof> and i have NO xml modded parts", "NovaTheFloof> and i have NO xml modded parts" },
+        };
+        var guardMiss = 0;
+        foreach (var c in guardCases)
+        {
+            var res = t.Apply(c[0]);
+            if (res != c[1])
+            {
+                guardMiss++;
+                Console.WriteLine("GUARD MISS [" + c[0] + "] => [" + res + "] (want [" + c[1] + "])");
+            }
+        }
+        Console.WriteLine("guard probes: " + guardCases.Length + ", miss " + guardMiss);
+
+        var ok = t.FormatTemplateCount > 0 && miss == 0 && pluralMiss == 0 && guardMiss == 0;
         Console.WriteLine(ok ? "RESULT: format templates OK"
                              : "RESULT: FAILED - " + miss + " format row(s) never match, " +
-                               pluralMiss + " plural probe(s) failed");
+                               pluralMiss + " plural probe(s) failed, " + guardMiss + " guard probe(s) failed");
         return ok ? 0 : 1;
     }
 

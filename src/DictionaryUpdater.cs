@@ -73,6 +73,7 @@ namespace SP2Chinese
 
         // 允许的最大下载体积（当前词典约 795 KB；给未来增长留足余量，同时挡住超大文件 DoS）。
         private const int MaxDictionaryBytes = 8 * 1024 * 1024;
+        internal static volatile bool LastErrorRetryable;
 
         internal static void Kick(string localDictPath, string localVersion)
         {
@@ -80,14 +81,11 @@ namespace SP2Chinese
             Task.Run(() => Run(localDictPath, localVersion));
         }
 
-        /// <summary>
-        /// 网络类失败后由主线程调用，重置一次性闸门再试一次。成功拿到新词库后不再重试。
-        /// 保持单生产者：只有 _started 被原子地清零，后台 Run 才会再跑一个。
-        /// </summary>
         internal static void Retry(string localDictPath, string localVersion)
         {
-            if (Pending != null) return;                 // 已有下载待消费，不必再检查
+            if (Pending != null) return;
             if (Interlocked.CompareExchange(ref _started, 0, 1) != 1) return;
+            LastErrorRetryable = false;
             LastStatus = null;
             Task.Run(() => Run(localDictPath, localVersion));
         }
@@ -95,11 +93,13 @@ namespace SP2Chinese
         private static void Run(string localDictPath, string localVersion)
         {
             RemoteModVersion = null;
+            LastErrorRetryable = false;
             try
             {
                 var json = FetchManifest();
                 if (string.IsNullOrEmpty(json))
                 {
+                    LastErrorRetryable = true;
                     LastStatus = _manifestError ?? "manifest 获取失败，使用本地词库";
                     return;
                 }
@@ -193,6 +193,7 @@ namespace SP2Chinese
                 }
                 if (body == null)
                 {
+                    LastErrorRetryable = true;
                     LastStatus = "词库下载失败或超过大小上限，继续用本地版本";
                     return;
                 }
@@ -207,13 +208,12 @@ namespace SP2Chinese
                 var build = remoteBuild > 0
                     ? remoteBuild.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     : null;
-                // 单个 volatile 引用整体发布：主线程拿到的永远是「已校验的这一份字节 +
-                // 与之对应的构建号」，不存在两个字段先后写入的竞态。
                 Pending = new Download(body, build, actual, remoteDictId);
                 LastStatus = "已下载新词库 " + remoteDictId + "（" + (body.Length / 1024) + " KB），等待热重载";
             }
             catch (Exception e)
             {
+                LastErrorRetryable = true;
                 LastStatus = "更新检查异常：" + e.GetType().Name + "：" + e.Message;
             }
         }

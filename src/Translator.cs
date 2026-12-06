@@ -330,6 +330,39 @@ namespace SP2Chinese
         // text around the holes still decides which template wins. Surrounding spaces are part of
         // the capture so ",9"-style alignment padding is absorbed rather than leaked.
         private const string RenderedValue = @"[^\r\n]*?";
+        // 带 C# 数值格式说明符（如 {0:n0} / {0:F1} / {0,8:P1} / {0:0.00}）的占位符只匹配数字，
+        // 避免 "{0:n0} parts" 把 "NovaTheFloof> and i have NO xml modded parts" 整句吞成数字。
+        private const string NumericRenderedValue = @"\s*[-+]?[\d,]+(?:\.\d+)?%?";
+
+        private static bool IsNumericFormatSpecifier(string token)
+        {
+            var colon = token.IndexOf(':');
+            if (colon < 0 || colon + 2 >= token.Length) return false;
+            var fmt = token.Substring(colon + 1, token.Length - colon - 2);
+            if (fmt.Length == 0) return false;
+
+            // 标准数字格式：n/f/d/p/e/c + 可选精度数字（排除 G/g，避免误伤 DateTime 的 {3:G}）。
+            var c0 = fmt[0];
+            if (c0 == 'n' || c0 == 'N' || c0 == 'f' || c0 == 'F' ||
+                c0 == 'd' || c0 == 'D' || c0 == 'p' || c0 == 'P' ||
+                c0 == 'e' || c0 == 'E' || c0 == 'c' || c0 == 'C')
+            {
+                for (var i = 1; i < fmt.Length; i++)
+                    if (fmt[i] < '0' || fmt[i] > '9') return false;
+                return true;
+            }
+
+            // 自定义数字格式：只含 0 # . , % ; + -，且至少含一个 0 或 #（如 0.000 / 00.0000）。
+            var hasDigitToken = false;
+            for (var i = 0; i < fmt.Length; i++)
+            {
+                var c = fmt[i];
+                if (c == '0' || c == '#') hasDigitToken = true;
+                else if (c != '.' && c != ',' && c != '%' && c != ';' && c != '+' && c != '-')
+                    return false;
+            }
+            return hasDigitToken;
+        }
 
         /// <summary>Strips the ,alignment / :format part from a placeholder body ("2:F0" -> "2").</summary>
         private static bool IsAsciiLetter(char c)
@@ -398,7 +431,9 @@ namespace SP2Chinese
                 // English plural suffixes have no Chinese equivalent, so TryFormat drops them.
                 if (m.Index > 0 && IsAsciiLetter(key[m.Index - 1]))
                     pluralGroups.Add(slotGroup[slot]);
-                pattern.Append('(').Append(RenderedValue).Append(')');
+                pattern.Append('(')
+                       .Append(IsNumericFormatSpecifier(m.Value) ? NumericRenderedValue : RenderedValue)
+                       .Append(')');
                 pos = m.Index + m.Length;
             }
             pattern.Append(Regex.Escape(key.Substring(pos))).Append('$');

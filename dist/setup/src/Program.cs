@@ -253,6 +253,25 @@ namespace SP2Chinese.Setup
                 return Updater.RunReplaceSelf(args[1], args[2], args[3],
                     Path.Combine(Path.GetTempPath(), "sp2-selfupdate-error.txt"));
 
+            // 自替换完成后清理临时下载的 exe（不阻塞启动）。
+            if (args.Length >= 2 && args[0] == "--cleanup-temp")
+            {
+                string tempExe = args[1];
+                System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    for (int i = 0; i < 15; i++)
+                    {
+                        try
+                        {
+                            if (!File.Exists(tempExe)) return;
+                            File.Delete(tempExe);
+                            return;
+                        }
+                        catch { System.Threading.Thread.Sleep(300); }
+                    }
+                });
+            }
+
             // 渲染宣传图用：隐藏版本徽标，截图不会因版本变化而过时
             foreach (string a in args)
                 if (a == "--no-version") HideVersionBadge = true;

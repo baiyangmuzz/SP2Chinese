@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.1")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.2")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -19,12 +19,10 @@ namespace SP2Chinese
         private string _buildPath;
         private DateTime _mtime;
 
-        // 全部计时改用不受帧率影响的真实时间（原先 _frame % 60 / % 300 / _updateDelay -= 1
-        // 都隐含 60 FPS 假设：144Hz 时延迟只有约 6 秒，30Hz 时长达 30 秒）。
-        private float _nextTick;               // realtimeSinceStartup，每秒一次的门控
-        private float _nextRetry;              // 检查失败后的下一次重试时间（0 = 不重试）
+        private float _nextTick;
+        private float _nextRetry;
         private int _updateAttempts;
-        private const float RetryInterval = 120f;     // 失败后 2 分钟重试
+        private const float RetryInterval = 120f;
         private const int MaxUpdateAttempts = 3;
 
         private DictionaryUpdater.Download _pendingHandled;
@@ -85,10 +83,7 @@ namespace SP2Chinese
                 }
             }
 
-            // A single bad patch target used to abort the whole chain: v1.4.3 shipped a patch
-            // pointing at TMPro.TMP_Text.Awake, which does not exist, and the mod loaded fine
-            // while every hook stayed unapplied - the UI came up fully English. Attaching the
-            // classes one by one means a future mistake costs one feature, not the whole mod.
+            // 逐个应用 Harmony 补丁，避免单个目标失效导致整个插件挂掉。
             var patches = PatchAllSafe();
             NewsNotice.Install();
 
@@ -204,9 +199,7 @@ namespace SP2Chinese
             {
                 _lastUpdateStatus = status;
                 Logger.LogInfo("[更新] " + status);
-                // 明确的终态（成功/已是最新）不再重试；网络类失败则安排一次重试。
-                if (status.StartsWith("manifest 获取失败") || status.StartsWith("词库下载失败") ||
-                    status.StartsWith("更新检查异常"))
+                if (DictionaryUpdater.LastErrorRetryable)
                 {
                     if (_updateAttempts < MaxUpdateAttempts)
                     {

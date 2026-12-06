@@ -35,16 +35,9 @@ namespace SP2Chinese.Setup
             _manifest = manifest;
             InitializeComponent();
 
-            // 两行信息要分清：
-            //   · v1.6.3 是这个 exe 自身的版本，词库更新不会替换安装器/DLL，永远不变
-            //   · build 是「当前 exe 打包时带的词库版本」，装完可能已被换成更新的
-            // 所以更新成功后要刷新这一行，并明确标出「已更新」，否则用户会以为没生效。
             RefreshSubtitle(null);
             DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + _manifest.DictBuild;
-            // 徽标在 XAML 里是占位文本，必须按实际 manifest 版本改写，
-            // 否则 1.7.0 的包也会显示成写死的旧版本号。
             VersionBadge.Text = "v" + _manifest.ModVersion;
-            // 宣传图模式：整块隐藏，截图不会因为版本号过时而作废
             if (hideVersion && VersionBadgeBox != null)
                 VersionBadgeBox.Visibility = Visibility.Collapsed;
 
@@ -57,23 +50,9 @@ namespace SP2Chinese.Setup
             CopyLogButton.Click += (s, e) => CopyConsoleLog();
             MinButton.Click += (s, e) => WindowState = WindowState.Minimized;
             CloseButton.Click += (s, e) => { if (!_busy) Close(); };
-
-            // 无边框窗口：Header 拖动 + 双击最大化由 XAML 的
-            // MouseLeftButtonDown="HeaderGrid_OnMouseLeftButtonDown" 注册。
-            // 这里不能再 +=（会一次点击触发两次 DragMove，第二次鼠标已松开会抛异常）。
-
-            // 无边框窗口：整个 Header 区域都可拖动（日志区滚动不能抢拖动，
-            // 所以不用整窗 MouseLeftButtonDown，只认 Header 内的空白区）。
-            // 简化实现：标题文字与徽标所在的 Grid 命中测试即可。
         }
 
-        /// <summary>
-        /// 刷新顶部副标题。
-        ///
-        /// installedBuild 为 null 时显示「这个 exe 自带」的词库版本；
-        /// 传入实际值说明词库已被更新，需要如实显示并标注，避免用户看到旧 build
-        /// 以为更新没生效（旧版 exe 更新词库后顶部仍显示 202611011750 的 bug）。
-        /// </summary>
+        /// <summary>刷新顶部副标题（installedBuild 为 null 时显示安装包内置词库版本）。</summary>
         private void RefreshSubtitle(long? installedBuild)
         {
             if (!Dispatcher.CheckAccess())
@@ -101,9 +80,7 @@ namespace SP2Chinese.Setup
             await LocateGameDirAsync();
         }
 
-        // ────────────────────────────────────────────────────────────
         // 找游戏目录
-        // ────────────────────────────────────────────────────────────
 
         private async System.Threading.Tasks.Task LocateGameDirAsync()
         {
@@ -208,9 +185,7 @@ namespace SP2Chinese.Setup
             return null;
         }
 
-        // ────────────────────────────────────────────────────────────
         // 安装 / 卸载
-        // ────────────────────────────────────────────────────────────
 
         private async System.Threading.Tasks.Task DoInstallAsync()
         {
@@ -600,9 +575,7 @@ namespace SP2Chinese.Setup
             Application.Current.Shutdown();
         }
 
-        // ────────────────────────────────────────────────────────────
         // 视觉状态
-        // ────────────────────────────────────────────────────────────
 
         private void SetStatus(string text, string tone)
         {
@@ -858,8 +831,13 @@ namespace SP2Chinese.Setup
 
         private void OpenRepo()
         {
-            try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
-            catch (Exception ex) { AppendLog("打开浏览器失败：" + ex.Message); }
+            // 安装器以管理员权限运行；经由普通权限的 explorer.exe 打开链接，避免把 Edge 拉成管理员实例。
+            try { Process.Start(new ProcessStartInfo("explorer.exe", RepoUrl) { UseShellExecute = false }); }
+            catch
+            {
+                try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
+                catch (Exception ex) { AppendLog("打开浏览器失败：" + ex.Message); }
+            }
         }
 
         private bool IsGameRunning()
