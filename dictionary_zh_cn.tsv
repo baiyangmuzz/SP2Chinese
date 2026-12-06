@@ -6393,6 +6393,7 @@ zero-slider	zero-slider
 {0} '{1}' (ID: {2}) loading craft '{3}' {4}	{0} '{1}' (ID: {2}) loading craft '{3}' {4}
 {0} '{1}' is out of range. (0 -> {2})	{0} '{1}' 超出范围。（0 -> {2}）
 {0} ({1:n0} parts)	{0}（{1:n0} 个部件）
+{0} ({1:n0} parts, {2:n0} cost)	{0}（{1:n0} 个部件，消耗 {2:n0}）
 {0} ({1}) when the client ({2}) is not currently the owner ({3}).	{0} ({1})，而客户端 ({2}) 当前不是所有者 ({3})。
 {0} + {1}i	{0} + {1}i
 {0} - Checkpoint {1}	{0} - 检查点 {1}
