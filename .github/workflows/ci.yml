@@ -47,7 +47,7 @@ jobs:
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --diag
       - name: 性能基准（冷/热）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --bench
-      - name: 上下文作用域覆盖回归（@ctx: 多义词分流）
+      - name: '上下文作用域覆盖回归（@ctx: 多义词分流）'
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --context
       - name: manifest 解析回归（dictBuild 为 JSON 数字，必须被正确读出）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
