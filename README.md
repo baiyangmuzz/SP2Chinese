@@ -150,11 +150,11 @@ size / urlGitee / url`。点「检查更新」发现新版后会出现「立即�
 - 官方载具名（Adder、Dragon、Kicking Fish 等）
 - 挑战与赛道名（The Big L、On Rails、Driftwood Air Race 等）
 - 品牌名（Jundroo、SP Logo 等）
-- XML 编辑器中显示的属性名与枚举值（partType、Part、Slice 等）
 - 载具说明中的载具名与作者名
 
-前三类是因为社区用这些名字互相指认；第四类是因为玩家会照着界面抄进 XML，
-翻译后会导致属性不生效。
+前三类是因为社区用这些名字互相指认。
+
+XML（Overload）编辑器的属性名、元素树与枚举下拉菜单以「英文（中文）」中英对照显示。
 
 完整清单见 [`dict/do-not-translate.txt`](dict/do-not-translate.txt)。
 
