@@ -601,12 +601,7 @@ namespace SP2Chinese.Setup
             StatusDot.Fill = brush;
         }
 
-        /// <summary>
-        /// 进度条宽度按比例设置。
-        ///
-        /// 之前这里有个 bug：安装完成后进度条停在 100%，紧接着点卸载时它还是满的，
-        /// 看起来像「卸载没开始」。所以每次新操作开始前必须显式 ResetProgress()。
-        /// </summary>
+        /// <summary>按比例设置进度条宽度；每次新操作开始前须显式调用 ResetProgress()。</summary>
         private void SetProgress(int percent)
         {
             if (!Dispatcher.CheckAccess())

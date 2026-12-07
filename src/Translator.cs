@@ -37,11 +37,7 @@ namespace SP2Chinese
         private static readonly char[] Digits = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
         private static readonly string[] WildcardSep = { Wildcard };
 
-        // "[SaveAircraft]" is a binding reference, not display text: the game swaps it for the
-        // real key combo ("Ctrl + S") before the string reaches the screen. So the rendered
-        // text contains no brackets at all and a dictionary row storing the bracket form can
-        // never match by equality - which used to make all 85 shortcut tooltips silently
-        // untranslatable. Match on the fixed prefix/suffix around the binding instead.
+        // 游戏在渲染前会把 "[SaveAircraft]" 替换为实际按键（如 "Ctrl + S"），因此按固定前后缀匹配。
         private static readonly Regex Shortcut = new Regex(@"\[[A-Za-z][A-Za-z0-9]*\]", RegexOptions.Compiled);
         private readonly Dictionary<char, List<ShortcutEntry>> _shortcutIndex =
             new Dictionary<char, List<ShortcutEntry>>();
@@ -679,9 +675,7 @@ namespace SP2Chinese
             string direct;
             if (TryDirect(text, out direct)) return direct;
 
-            // 恒等行（key == value）是「刻意保留英文」的标记，不是漏译。
-            // 旧实现让它们跑完整套正则流水线并最终 Miss()，把 1708 条英文原文
-            // 刷进 untranslated.txt。这里直接短路，既不记日志也不再尝试模糊匹配。
+            // 恒等行（key == value）表示刻意保留英文，直接短路且不记入未译日志。
             string identity;
             if (_map.TryGetValue(text, out identity) && identity == text) return text;
 

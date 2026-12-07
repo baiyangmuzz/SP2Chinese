@@ -8,6 +8,8 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 jobs:
@@ -23,8 +25,8 @@ jobs:
         run: python tools/verify_dict.py
       - name: 词库静态检查（占位符 / 禁译 / 哨兵 / manifest 一致性 / 行数口径）
         run: python tools/check_dict.py
-      - name: 发布产物与 manifest 一致性（payload 全量哈希 / dict.build）
-        run: python tools/check_dist.py
+      - name: manifest 签名、公钥、版本与根字典一致性
+        run: python tools/check_dist.py --manifest-only
 
   offline-tests:
     name: 离线翻译引擎测试
@@ -94,3 +96,26 @@ jobs:
             throw 'manifest signature invalid'
           }
           Write-Host 'PS signature OK'
+
+  verify-release:
+    name: Release 产物全量哈希校验
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: 下载 Release 产物并核对全量哈希与 payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG" ]; then
+            TAG="v$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8-sig"))["modVersion"])')"
+          fi
+          mkdir -p _release_assets
+          gh release download "$TAG" --dir _release_assets
+          python tools/check_dist.py --release-dir _release_assets

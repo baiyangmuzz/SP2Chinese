@@ -205,6 +205,12 @@ def main():
     if not files:
         raise SystemExit("没找到可上传的文件（先跑 dist/build_setup.py）")
 
+    # 上传前强制通过本地全量产物一致性门控，杜绝半构建或哈希不符的包流出。
+    import subprocess
+    gate = subprocess.run([sys.executable, os.path.join(root, "tools", "check_dist.py")])
+    if gate.returncode != 0:
+        raise SystemExit("check_dist.py 未通过，已中止同步")
+
     print("仓库     :", args.repo)
     print("版本     :", version, " tag:", tag, " clobber:", args.clobber)
     for f in files:

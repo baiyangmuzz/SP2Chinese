@@ -170,8 +170,10 @@ python tools/check_dict.py --no-manifest
 
 `verify_dict.py` 输出 `RESULT: in sync.` 表示批次可重建运行时字典；`check_dict.py`
 检查占位符、禁译、哨兵与多 TAB 等结构问题，输出 `RESULT: OK` 才可提交。
-`--no-manifest` 用于打包前（manifest 尚未按新字典更新）；发布后 CI 会跑不带该参数的
-完整检查，并额外由 `tools/check_dist.py` 核对产物哈希。
+`--no-manifest` 用于打包前（manifest 尚未按新字典更新）；push / PR 时 CI 会跑
+`check_dict.py` 与 `check_dist.py --manifest-only` 核对签名、公钥、版本与根字典，
+Release 发布时 CI 会自动下载线上 `.exe` 与 `.zip` 运行 `check_dist.py --release-dir`
+核对全量产物哈希，本地封包与镜像同步前则强制通过默认全量门控。
 详细规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 实现说明

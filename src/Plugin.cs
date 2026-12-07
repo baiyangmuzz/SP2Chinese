@@ -38,8 +38,7 @@ namespace SP2Chinese
             _logPath = Path.Combine(dir, "untranslated.txt");
             _buildPath = Path.Combine(dir, "loaded-build.txt");
 
-            // The miss log used to be appended across sessions, so it accumulated strings that
-            // had been translated months earlier and buried the real gaps. Start each run clean.
+            // 每次启动清空未译日志，只记录本次会话的新增缺口。
             try { if (File.Exists(_logPath)) File.Delete(_logPath); }
             catch { /* read-only install dir; keep appending instead */ }
 
@@ -235,8 +234,7 @@ namespace SP2Chinese
             if (now == _mtime) return;
             _mtime = now;
             Translator.I.Load(_dictPath);
-            // Without this the new values render as tofu boxes until the next restart:
-            // the atlas is only built in Awake, and hot reload used to skip it.
+            // 热重载后立即补全字形图集，避免新词条渲染为方块字。
             FontLoader.Ensure(Translator.I.UsedCharacters);
             TmpHook.ScanActiveScene();
         }

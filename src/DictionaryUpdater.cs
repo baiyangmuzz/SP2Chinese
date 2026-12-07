@@ -169,9 +169,7 @@ namespace SP2Chinese
                     return;
                 }
 
-                // 期望哈希必须在下载前就确定，且缺失时直接拒绝（fail-closed）。
-                // 旧实现 `if (!string.IsNullOrEmpty(expect) && ...)` 在哈希缺失时会
-                // 跳过校验，损坏或被篡改的下载会被直接接受。
+                // 期望哈希必须在下载前确定，缺失时直接拒绝（fail-closed）。
                 var expect = Str(manifest, "dictSha256");
                 if (string.IsNullOrEmpty(expect))
                 {

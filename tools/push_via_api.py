@@ -151,8 +151,7 @@ def main():
             print("  [%d] %s -> %s" % (idx + 1, message[:24], commit["sha"][:10]))
             last = commit
     else:
-        # 增量：全部文件进一个提交。此前把后续组 continue 掉，
-        # 导致 main 只含第一组文件、其余目录从远程消失，已修复。
+        # 增量：全部文件合入单个提交。
         all_entries = [entry(r) for r in names]
         msg = os.environ.get('MSG') or ("词库与插件更新：%d 个文件" % len(names))
         last = commit_tree(all_entries, msg, parents)

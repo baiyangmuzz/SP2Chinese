@@ -1,25 +1,18 @@
 # -*- coding: utf-8 -*-
-"""发布产物一致性检查：manifest.json 必须精确描述 dist/payload 里实际要发给用户的文件。
+"""发布产物与 manifest 一致性检查。
 
-背景：曾经出现「根字典/根 manifest 更新到新版本，但 dist/payload、_stage、zip 仍是旧版」
-的半构建状态，导致安装器 SHA256 校验必报红字、游戏内自更新被 dictBuild 卡死。此脚本把
-「manifest 是唯一事实来源」变成可机检断言，供 CI 与发布前本地运行。
+三种模式：
+  1. 默认（本地发布门控，fail-closed）：
+     核对静态清单 + dist/payload 全量哈希/大小/未列出文件/dict.build + 本地 zip + setup exe。
+     缺少任意产物直接失败。
+  2. --manifest-only（push / PR CI）：
+     仅核对仓库内静态一致性（签名、三端公钥、版本号、根字典哈希/行数、URL 白名单）。
+  3. --release-dir <dir>（Release 发布后 CI）：
+     核对静态清单 + <dir> 内的 setup exe（SHA256/大小）与发布 zip 内全量 payload。
 
-检查项：
-  1. manifest.json 是合法 JSON，且含必需字段
-  2. dictSha256 / dictVersion / dictRows 与仓库根 dictionary_zh_cn.tsv 实测一致
-  3. manifest.files 里每个条目的 sha256 + size 与 dist/payload 下对应文件一致
-  4. dist/payload 里没有「会被安装器写入但 manifest 未列出」的文件（白名单除外）
-  5. dist/payload/.../dict.build 内容 == manifest.dictBuild
-  6. update.dictionary 使用允许的域名；dictBuild 为纯数字
-  7. 发布 zip（若存在）内 manifest.json 与根 manifest.json 全字段一致
-  8. manifest.json.sig 验签通过；三端内嵌公钥与本仓库公钥一致
-  9. modVersion / setup 段与 Plugin.cs、README、安装器 csproj 一致
-
-Usage:
-    python tools/check_dist.py
 Exit 0 = 一致，1 = 不一致。
 """
+import argparse
 import glob
 import hashlib
 import json
@@ -36,13 +29,13 @@ MANIFEST = os.path.join(ROOT, "manifest.json")
 SIG = MANIFEST + ".sig"
 DICT = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 PAYLOAD = os.path.join(ROOT, "dist", "payload")
-DICT_ENTRY = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
-BUILD_FILE = os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese", "dict.build")
+BUILD_REL = "BepInEx/plugins/SP2Chinese/dict.build"
+DICT_REL = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 PLUGIN_CS = os.path.join(ROOT, "src", "Plugin.cs")
 README = os.path.join(ROOT, "README.md")
 SETUP_CSPROJ = os.path.join(ROOT, "dist", "setup", "SP2Chinese.Setup.csproj")
 
-# 随包分发但不写入游戏目录（或只在特定条件下写入）的文件，不列入 manifest.files。
+# 随包分发但不写入游戏目录（或仅在特定条件下写入）的文件，不列入 manifest.files。
 PAYLOAD_EXTRA_OK = {
     "VERSION.txt", "changelog.txt", "manifest.json",
     "BepInEx/config/BepInEx.cfg",
@@ -50,12 +43,16 @@ PAYLOAD_EXTRA_OK = {
 ALLOWED_HOSTS = ("raw.githubusercontent.com", "github.com", "jsdelivr.net")
 
 
-def sha256(path):
+def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
 
 
 def csharp_strings(block):
@@ -64,7 +61,7 @@ def csharp_strings(block):
 
 
 def check_public_keys(problems):
-    """三端内嵌公钥必须与 tools/manifest_sig.py 完全一致，否则验签会静默失败。"""
+    """三端内嵌公钥必须与 tools/manifest_sig.py 一致。"""
     expected = manifest_sig.public_key_xml()
 
     ps_path = os.path.join(ROOT, "dist", "install.ps1")
@@ -106,12 +103,12 @@ def check_public_keys(problems):
 
 
 def check_versions(problems, mf):
-    """版本号只有一个事实来源：src/Plugin.cs。README / csproj / manifest 必须跟它一致。"""
+    """版本号以 src/Plugin.cs 为唯一事实来源，README / csproj / manifest 必须一致。"""
     m = re.search(r'\[BepInPlugin\("sp2\.zh",\s*"[^"]*",\s*"([\d.]+)"\)\]',
                   open(PLUGIN_CS, encoding="utf-8").read())
     if not m:
         problems.append("cannot read version from src/Plugin.cs")
-        return
+        return None
     version = m.group(1)
 
     if mf.get("modVersion") != version:
@@ -140,24 +137,162 @@ def check_versions(problems, mf):
     setup = mf.get("setup")
     if not setup:
         problems.append("manifest 缺少 setup 段（发布前运行 python dist/build_setup.py）")
-        return
+        return version
     if setup.get("version") != version:
         problems.append("manifest.setup.version=%s != Plugin.cs %s"
                         % (setup.get("version"), version))
     for key in ("url", "urlGitee"):
         if ("/v%s/" % version) not in str(setup.get(key) or ""):
             problems.append("manifest.setup.%s 不指向 v%s: %s" % (key, version, setup.get(key)))
-    exe = os.path.join(ROOT, "SP2Chinese-Setup-v%s.exe" % version)
-    if os.path.isfile(exe):
-        if setup.get("sha256") != sha256(exe):
-            problems.append("manifest.setup.sha256 != %s" % os.path.basename(exe))
-        if setup.get("size") != os.path.getsize(exe):
-            problems.append("manifest.setup.size != %s 实际大小" % os.path.basename(exe))
+    return version
+
+
+def verify_setup_exe(problems, mf, version, search_dir):
+    setup = mf.get("setup") or {}
+    if not version or not setup:
+        return
+    exe = os.path.join(search_dir, "SP2Chinese-Setup-v%s.exe" % version)
+    if not os.path.isfile(exe):
+        problems.append("missing setup exe: %s" % os.path.basename(exe))
+        return
+    if setup.get("sha256") != sha256_file(exe):
+        problems.append("manifest.setup.sha256 != %s" % os.path.basename(exe))
+    if setup.get("size") != os.path.getsize(exe):
+        problems.append("manifest.setup.size != %s 实际大小" % os.path.basename(exe))
+    print("setup exe     : %s (%d bytes)" % (os.path.basename(exe), os.path.getsize(exe)))
+
+
+def verify_payload_map(problems, mf, entries, source_label):
+    """核对 payload 文件集合（rel -> (sha256, size)）与 dict.build，供目录和 zip 共用。"""
+    files = mf.get("files") or {}
+    for rel, meta in files.items():
+        if rel not in entries:
+            problems.append("%s missing manifest file: %s" % (source_label, rel))
+            continue
+        actual_hash, actual_size = entries[rel]
+        if meta.get("sha256") != actual_hash:
+            problems.append("%s hash mismatch: %s (%s != %s)"
+                            % (source_label, rel, str(meta.get("sha256"))[:12], actual_hash[:12]))
+        if meta.get("size") != actual_size:
+            problems.append("%s size mismatch: %s (%s != %d)"
+                            % (source_label, rel, meta.get("size"), actual_size))
+    unlisted = sorted(set(entries) - set(files) - PAYLOAD_EXTRA_OK)
+    if unlisted:
+        problems.append("%s files not covered by manifest: %s"
+                        % (source_label, ", ".join(unlisted[:8])))
+
+
+def read_payload_dir(payload_dir):
+    entries = {}
+    for base, _, names in os.walk(payload_dir):
+        for n in names:
+            p = os.path.join(base, n)
+            rel = os.path.relpath(p, payload_dir).replace("\\", "/")
+            entries[rel] = (sha256_file(p), os.path.getsize(p))
+    return entries
+
+
+def verify_local_payload(problems, mf):
+    if not os.path.isdir(PAYLOAD):
+        problems.append("dist/payload missing (run python dist/build_dist.py)")
+        return 0
+    entries = read_payload_dir(PAYLOAD)
+    verify_payload_map(problems, mf, entries, "payload")
+    build_file = os.path.join(PAYLOAD, BUILD_REL.replace("/", os.sep))
+    if os.path.isfile(build_file):
+        content = open(build_file, encoding="utf-8-sig").read().strip()
+        if content != str(mf.get("dictBuild")):
+            problems.append("dict.build=%s != manifest.dictBuild=%s"
+                            % (content, mf.get("dictBuild")))
     else:
-        print("setup exe     : <absent> (未构建，跳过 setup.sha256/size 实测)")
+        problems.append("dist/payload/%s missing" % BUILD_REL)
+    return len(entries)
+
+
+def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
+    zips = sorted(glob.glob(os.path.join(search_dir, "SP2Chinese-v*.zip"))) \
+        + sorted(glob.glob(os.path.join(search_dir, "SP2汉化_v*.zip")))
+    matched = None
+    stale = []
+    for z in zips:
+        try:
+            with zipfile.ZipFile(z) as zf:
+                names = [n for n in zf.namelist() if n.endswith("/manifest.json")]
+                if not names:
+                    stale.append(os.path.basename(z))
+                    continue
+                zmf = json.loads(zf.read(names[0]))
+            if str(zmf.get("dictBuild")) == str(mf.get("dictBuild")):
+                matched = (z, zmf)
+            else:
+                stale.append(os.path.basename(z))
+        except (OSError, ValueError, zipfile.BadZipFile):
+            stale.append(os.path.basename(z))
+
+    if stale:
+        print("older zips    : %d (ignored: %s)" % (len(stale), ", ".join(stale[:3])))
+
+    if not matched:
+        problems.append("no zip in %s matches manifest.dictBuild=%s"
+                        % (search_dir, mf.get("dictBuild")))
+        return 0
+
+    z, zmf = matched
+    zip_name = os.path.basename(z)
+    print("current zip   : %s" % zip_name)
+    payload_count = 0
+    try:
+        with zipfile.ZipFile(z) as zf:
+            if {k: v for k, v in zmf.items() if k != "generatedAt"} != \
+               {k: v for k, v in mf.items() if k != "generatedAt"}:
+                problems.append("zip manifest differs from root manifest: " + zip_name)
+            dnames = [n for n in zf.namelist() if n.endswith(DICT_REL)]
+            if dnames:
+                zh = sha256_bytes(zf.read(dnames[0]))
+                if zh != mf.get("dictSha256"):
+                    problems.append("zip dictionary hash != manifest.dictSha256")
+            else:
+                problems.append("zip has no %s: %s" % (DICT_REL, zip_name))
+
+            if inspect_payload:
+                entries = {}
+                build_text = None
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    marker = "/payload/"
+                    idx = info.filename.find(marker)
+                    if idx < 0:
+                        continue
+                    rel = info.filename[idx + len(marker):]
+                    data = zf.read(info.filename)
+                    entries[rel] = (sha256_bytes(data), len(data))
+                    if rel == BUILD_REL:
+                        build_text = data.decode("utf-8-sig").strip()
+                payload_count = len(entries)
+                if not entries:
+                    problems.append("zip has no payload/ entries: " + zip_name)
+                else:
+                    verify_payload_map(problems, mf, entries, "zip payload")
+                if build_text is None:
+                    problems.append("zip payload missing " + BUILD_REL)
+                elif build_text != str(mf.get("dictBuild")):
+                    problems.append("zip dict.build=%s != manifest.dictBuild=%s"
+                                    % (build_text, mf.get("dictBuild")))
+    except (OSError, ValueError, zipfile.BadZipFile) as e:
+        problems.append("cannot inspect zip %s: %s" % (zip_name, e))
+    return payload_count
 
 
 def main():
+    ap = argparse.ArgumentParser(description="校验 manifest 与发布产物一致性")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--manifest-only", action="store_true",
+                       help="仅校验仓库内静态项（签名/公钥/版本/根字典/URL），不检查打包产物")
+    group.add_argument("--release-dir", metavar="DIR",
+                       help="校验从 Release 下载到 DIR 的 setup exe 与发布 zip（含 zip 内全量 payload）")
+    args = ap.parse_args()
+
     problems = []
     if not os.path.isfile(MANIFEST):
         print("manifest.json missing")
@@ -180,13 +315,12 @@ def main():
         if field not in mf:
             problems.append("manifest.json missing field: " + field)
 
-    check_versions(problems, mf)
+    version = check_versions(problems, mf)
     check_public_keys(problems)
 
-    # --- 2) 根字典 ---
     if os.path.isfile(DICT):
         data = open(DICT, "rb").read()
-        h = hashlib.sha256(data).hexdigest()
+        h = sha256_bytes(data)
         rows = sum(1 for l in data.decode("utf-8-sig").splitlines() if "\t" in l)
         if mf.get("dictSha256") != h:
             problems.append("dictSha256=%s != actual %s" % (str(mf.get("dictSha256"))[:12], h[:12]))
@@ -197,50 +331,6 @@ def main():
     else:
         problems.append("root dictionary_zh_cn.tsv missing")
 
-    # --- 3/4) payload 全量比对 ---
-    # dist/payload 是打包产物，被 .gitignore 排除（不进仓库，CI 上也不存在）。
-    # 因此缺目录时跳过这几项并明确说明，而不是报一堆「payload 缺失」的假红灯；
-    # 本地发布前必须先跑 build_dist.py，这个检查才有意义。
-    files = mf.get("files") or {}
-    payload_present = os.path.isdir(PAYLOAD)
-    if not payload_present:
-        print("payload       : <absent> (dist/payload 未生成，跳过产物比对；"
-              "发布前请先运行 python dist/build_dist.py)")
-        actual = set()
-    else:
-        actual = set()
-        for base, _, names in os.walk(PAYLOAD):
-            for n in names:
-                rel = os.path.relpath(os.path.join(base, n), PAYLOAD).replace("\\", "/")
-                actual.add(rel)
-        for rel, meta in files.items():
-            p = os.path.join(PAYLOAD, rel.replace("/", os.sep))
-            if not os.path.isfile(p):
-                problems.append("manifest.files lists missing payload file: " + rel)
-                continue
-            h = sha256(p)
-            if meta.get("sha256") != h:
-                problems.append("payload hash mismatch: %s (%s != %s)"
-                                % (rel, str(meta.get("sha256"))[:12], h[:12]))
-            if meta.get("size") != os.path.getsize(p):
-                problems.append("payload size mismatch: %s (%s != %d)"
-                                % (rel, meta.get("size"), os.path.getsize(p)))
-        unlisted = sorted(actual - set(files) - PAYLOAD_EXTRA_OK)
-        if unlisted:
-            problems.append("payload files not covered by manifest: " + ", ".join(unlisted[:8]))
-
-    # --- 5) dict.build ---
-    if not payload_present:
-        pass   # 产物未生成，上面已提示
-    elif os.path.isfile(BUILD_FILE):
-        content = open(BUILD_FILE, encoding="utf-8-sig").read().strip()
-        if content != str(mf.get("dictBuild")):
-            problems.append("dict.build=%s != manifest.dictBuild=%s"
-                            % (content, mf.get("dictBuild")))
-    else:
-        problems.append("dist/payload/.../dict.build missing")
-
-    # --- 6) update URL / build number ---
     url = str((mf.get("update") or {}).get("dictionary") or "")
     if not url.startswith("https://"):
         problems.append("update.dictionary is not https: " + url)
@@ -249,56 +339,21 @@ def main():
     if not str(mf.get("dictBuild", "")).isdigit():
         problems.append("dictBuild is not a plain integer: " + str(mf.get("dictBuild")))
 
-    # --- 7) published zip ---
-    # 只校验「与当前 manifest 描述的是同一次构建」的包。历史上留下的一堆 zip 排序会把
-    # ..._20261028_1914.zip 排到 ..._20261028.zip 之后，用「排序取最后一个」当最新是错的。
-    # 判定条件：包内 manifest 的 dictBuild 与根 manifest 一致。
-    zips = sorted(glob.glob(os.path.join(ROOT, "SP2Chinese-v*.zip"))) \
-        + sorted(glob.glob(os.path.join(ROOT, "SP2汉化_v*.zip")))
-    matched = None
-    stale = []
-    for z in zips:
-        try:
-            with zipfile.ZipFile(z) as zf:
-                names = [n for n in zf.namelist() if n.endswith("/manifest.json")]
-                if not names:
-                    stale.append(os.path.basename(z))
-                    continue
-                zmf = json.loads(zf.read(names[0]))
-            if str(zmf.get("dictBuild")) == str(mf.get("dictBuild")):
-                matched = (z, zmf)
-            else:
-                stale.append(os.path.basename(z))
-        except (OSError, ValueError, zipfile.BadZipFile):
-            stale.append(os.path.basename(z))
-    if matched:
-        z, zmf = matched
-        try:
-            with zipfile.ZipFile(z) as zf:
-                if {k: v for k, v in zmf.items() if k != "generatedAt"} != \
-                   {k: v for k, v in mf.items() if k != "generatedAt"}:
-                    problems.append("zip manifest differs from root manifest: " + os.path.basename(z))
-                dnames = [n for n in zf.namelist() if n.endswith("dictionary_zh_cn.tsv")]
-                if dnames:
-                    zh = hashlib.sha256(zf.read(dnames[0])).hexdigest()
-                    if zh != mf.get("dictSha256"):
-                        problems.append("zip dictionary hash != manifest.dictSha256")
-                else:
-                    problems.append("zip has no dictionary_zh_cn.tsv: " + os.path.basename(z))
-        except (OSError, ValueError, zipfile.BadZipFile) as e:
-            problems.append("cannot inspect zip %s: %s" % (os.path.basename(z), e))
-        print("current zip   : %s" % os.path.basename(z))
-    elif zips:
-        # 只有「存在 zip 但都跟当前 manifest 不匹配」才算问题；完全没有 zip（CI 环境，
-        # *.zip 被 .gitignore 排除）只是「还没打本地包」，不是错误。
-        problems.append("no zip matches manifest.dictBuild=%s (run build_dist.py)"
-                        % mf.get("dictBuild"))
+    files = mf.get("files") or {}
+    if args.manifest_only:
+        print("mode          : manifest-only")
+    elif args.release_dir:
+        print("mode          : release-dir (%s)" % args.release_dir)
+        verify_setup_exe(problems, mf, version, args.release_dir)
+        payload_count = verify_zip_artifacts(problems, mf, args.release_dir, inspect_payload=True)
+        print("payload files : %d (manifest lists %d)" % (payload_count, len(files)))
     else:
-        print("current zip   : <none yet> (未打本地包，已跳过；发布前请运行 build_dist.py)")
-    if stale:
-        print("older zips    : %d (ignored: %s)" % (len(stale), ", ".join(stale[:3])))
+        print("mode          : full-local")
+        verify_setup_exe(problems, mf, version, ROOT)
+        payload_count = verify_local_payload(problems, mf)
+        verify_zip_artifacts(problems, mf, ROOT, inspect_payload=True)
+        print("payload files : %d (manifest lists %d)" % (payload_count, len(files)))
 
-    print("payload files : %d (manifest lists %d)" % (len(actual), len(files)))
     print("dictBuild     : %s" % mf.get("dictBuild"))
     print("dictSha256    : %s" % str(mf.get("dictSha256"))[:12])
     print("signature     : %s" % ("OK" if sig_ok else "FAILED"))
