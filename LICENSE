@@ -4,7 +4,7 @@
 
 ## 插件代码 —— MIT
 
-适用范围：`src/`、`tools/`、`test/`、`dist/`、`SP2Chinese.csproj`
+适用范围：`src/`、`tools/`、`test/`、`dist/`（不含发行包内附带的第三方二进制）、`SP2Chinese.csproj`
 
 ```
 MIT License

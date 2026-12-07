@@ -98,6 +98,12 @@ def load_payload(dict_data):
         f.write(dict_data)
     print("dictionary   : %d bytes (from dict/ batches)" % len(dict_data))
 
+    for notice in ("THIRD-PARTY-NOTICES.md", "LICENSE-LGPL-2.1.txt"):
+        src_notice = os.path.join(DIST_ROOT, notice)
+        if not os.path.isfile(src_notice):
+            raise SystemExit("missing " + src_notice)
+        shutil.copy2(src_notice, plug_dst)
+
     with open(os.path.join(PAYLOAD, "VERSION.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write(read_version() + "\n")
 
@@ -294,6 +300,8 @@ def main():
     # 所以所有 .ps1 无论源文件带不带 BOM，落到 stage 时统一强制加 BOM。
     for f in ("SP2汉化.bat",):
         shutil.copy2(os.path.join(SRC, f), stage)
+    for f in ("THIRD-PARTY-NOTICES.md", "LICENSE-LGPL-2.1.txt"):
+        shutil.copy2(os.path.join(DIST_ROOT, f), stage)
     for f in ("install.ps1", "Gui.ps1"):
         src_ps = os.path.join(SRC, f)
         if not os.path.isfile(src_ps):

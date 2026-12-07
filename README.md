@@ -268,6 +268,7 @@ CI 在 push / PR 时自动跑词库检查、发布产物一致性与离线测试
 
 - 插件代码：MIT
 - 词库：CC BY-NC-SA 4.0
+- 发行包随附的第三方运行时（BepInEx 5 / UnityDoorstop 为 LGPL-2.1，HarmonyX / MonoMod / Mono.Cecil 为 MIT）：见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 与 [LICENSE-LGPL-2.1.txt](LICENSE-LGPL-2.1.txt)
 
 见 [LICENSE](LICENSE)。
 

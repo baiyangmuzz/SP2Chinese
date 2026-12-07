@@ -20,6 +20,8 @@ namespace SP2Chinese.Setup
         internal const string DictRel = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv";
         internal const string BuildRel = "BepInEx/plugins/SP2Chinese/dict.build";
         internal const string DllRel = "BepInEx/plugins/SP2Chinese/SP2Chinese.dll";
+        internal const string NoticesRel = "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md";
+        internal const string LgplRel = "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt";
 
         /// <summary>manifest 里不列、但需要随包复制的文件（不写入游戏目录语义不同，单独处理）。</summary>
         private static readonly string[] ExtraFiles = { "BepInEx/config/BepInEx.cfg" };
@@ -251,16 +253,15 @@ namespace SP2Chinese.Setup
         {
             // dict.build 不在循环里处理：它的值取决于「是否保留本地词库」，
             // 需要在末尾按单一规则写一次，避免先写包内值再覆盖的重复逻辑。
-            string[] pluginFiles = { DllRel, DictRel };
+            string[] pluginFiles = { DllRel, DictRel, NoticesRel, LgplRel };
 
             foreach (string rel in pluginFiles)
             {
                 string dest = SafeCombine(gameDir, rel, "插件文件");
 
-                // 只保留「词库」相关文件。DLL 始终用包内的：
-                // 玩家拿旧 exe 重装时，本来就是为了换上新的安装器/插件本体。
+                // 只保留「词库」文件。DLL 与许可声明始终用包内的。
                 if (keepDict && backupPath != null
-                    && !rel.EndsWith("SP2Chinese.dll", StringComparison.OrdinalIgnoreCase))
+                    && string.Equals(rel, DictRel, StringComparison.OrdinalIgnoreCase))
                 {
                     // 从备份里把较新的本地词库捞回来
                     string fromBackup = Path.Combine(backupPath, Path.GetFileName(rel));
