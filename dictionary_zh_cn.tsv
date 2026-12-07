@@ -550,10 +550,10 @@ Ace Combat	皇牌空战
 Action didn't exist in the list	列表中不存在该动作
 Activate([1-8])	激活（[1-8]）
 Activate{0}	激活{0}
-Active	活动
-Active Subdirectories	活动子目录
-Active Subdirectory	活动子目录
-Active Tags	活动标签
+Active	已启用
+Active Subdirectories	当前子目录
+Active Subdirectory	当前子目录
+Active Tags	当前标签
 Activities	活动
 Activity	活动
 Activity '	活动“
@@ -1068,7 +1068,7 @@ Cannot delete main cockpit	无法删除主驾驶舱
 Cannot find beautify volume component	找不到美化体积组件
 Cannot find character path for '	找不到角色路径：
 Cannot find mech path '	找不到机甲路径“
-Cannot get latest mesh as NativeMesh as it is a manifold	无法获取最新网格作为原生网格，因为它是多合面
+Cannot get latest mesh as NativeMesh as it is a manifold	无法获取最新网格作为原生网格，因为它是流形
 Cannot interpolate a slice when there is less than 2 slices.	切片少于 2 个时无法进行插值。
 Cannot open the invite friends dialog when not in a lobby.	不在大厅中时无法打开邀请好友对话框。
 Cannot process Steam networking message when the network manager is not available.	网络管理器不可用时无法处理 Steam 网络消息。
@@ -1866,11 +1866,11 @@ Face	表盘
 Failed optimising function: 	函数优化失败：
 Failed to Join Team	加入队伍失败
 Failed to add debug expression: no current aircraft being tracked.	添加调试表达式失败：当前没有受跟踪的飞机。
-Failed to apply cutting to thin manifold on part {0} thickness {1}: {2}	无法对部件 {0} 厚度 {1} 的薄合面应用切割：{2}
-Failed to apply manifold change: status {0}	应用合面更改失败，状态：{0}
+Failed to apply cutting to thin manifold on part {0} thickness {1}: {2}	无法对部件 {0} 厚度 {1} 的薄流形应用切割：{2}
+Failed to apply manifold change: status {0}	应用流形更改失败，状态：{0}
 Failed to auto-join networked activity team. Error: 	自动加入联网活动队伍失败。错误：
 Failed to autosave craft: 	自动保存载具失败：
-Failed to build cutting box manifold: {0}	构建切割框合面失败：{0}
+Failed to build cutting box manifold: {0}	构建切割框流形失败：{0}
 Failed to build unary operation: {0} : {1}	构建一元运算失败：{0}：{1}
 Failed to compute SHA-256 hash for the craft XML data.	无法计算载具 XML 数据的 SHA-256 哈希。
 Failed to connect to existing instance of game.	连接游戏现有实例失败。
@@ -1879,8 +1879,8 @@ Failed to copy required game state file: {0}. Error: {1}	复制所需游戏状�
 Failed to create 	创建失败：
 Failed to create a Steam multiplayer lobby. Result: {0}	创建 Steam 多人游戏大厅失败。结果：{0}
 Failed to create fallback start location '	创建备用起始地点失败：
-Failed to create manifold for collider mesh {0}: {1}	为碰撞体网格 {0} 创建合面失败：{1}
-Failed to create manifold for mesh: {0}	为网格创建合面失败：{0}
+Failed to create manifold for collider mesh {0}: {1}	为碰撞体网格 {0} 创建流形失败：{1}
+Failed to create manifold for mesh: {0}	为网格创建流形失败：{0}
 Failed to create symmetric part selections	创建对称部件选择失败
 Failed to create the global reflection probe render texture ({0}x{1}, {2}).	创建全局反射探针渲染纹理失败（{0}x{1}，{2}）。
 Failed to create {0} {1} connections between parts.	在部件间创建 {0} {1} 个连接失败。
@@ -1892,8 +1892,8 @@ Failed to export design. 	导出设计失败。
 Failed to find an attach point symmetric to attach point id '{0}' on part '{1} (Id: {2})' 	在部件“{1}（ID：{2}）”上找不到与挂载点 ID“{0}”对称的挂载点
 Failed to free malloc ptr 0x{0:X}: {1}	释放内存指针 0x{0:X} 失败：{1}
 Failed to fully swap to suit "	完全切换到飞行服失败：
-Failed to generate trapezoid manifold	生成梯形合面失败
-Failed to generate trapezoid manifold: {0}	生成梯形合面失败：{0}
+Failed to generate trapezoid manifold	生成梯形流形失败
+Failed to generate trapezoid manifold: {0}	生成梯形流形失败：{0}
 Failed to get a spawn location from the server. Error: 	无法从服务器获取生成地点。错误：
 Failed to get spawn location for an AI escort from the server. The request timed out.	无法从服务器获取 AI 护航机的生成地点。请求超时。
 Failed to join the Steam multiplayer lobby.	加入 Steam 多人游戏大厅失败。
@@ -2576,8 +2576,8 @@ Malaysia	马来西亚
 Mali-G	Mali-G
 Manage Player Bans	管理玩家封禁
 Manifest	清单
-Manifold build error: {0}	合面构建错误：{0}
-Manifold mesh build failed on part {0}: {1}	部件 {0} 的合面网格构建失败：{1}
+Manifold build error: {0}	流形构建错误：{0}
+Manifold mesh build failed on part {0}: {1}	部件 {0} 的流形网格构建失败：{1}
 Manifold.ConstructHandle	Manifold.ConstructHandle
 Manual	手动
 Map	地图
@@ -2719,8 +2719,8 @@ Modified shape	修改后的形状
 Modified wing shape	修改后的机翼形状
 Modifier '{0}' defined in mod '{1}' could not be loaded because the modifier type '{2}' could not be found.	无法加载模组“{1}”中定义的修改器“{0}”，因为找不到修改器类型“{2}”。
 Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	也可使用修饰键。要单独分配修饰键，请按住 1 秒。
-Modifier part failed to build manifold [{0}]: {1} on part #{2}	修改器部件构建合面失败 [{0}]：{1}，部件 #{2}
-Modifier part returned null manifold [{0}] on part #{1}	修改器部件在部件 #{1} 上返回空合面 [{0}]
+Modifier part failed to build manifold [{0}]: {1} on part #{2}	修改器部件构建流形失败 [{0}]：{1}，部件 #{2}
+Modifier part returned null manifold [{0}] on part #{1}	修改器部件在部件 #{1} 上返回空流形 [{0}]
 ModifierBay-1	ModifierBay-1
 ModifierWindow-1	ModifierWindow-1
 Modifiers	修改器
@@ -4385,7 +4385,7 @@ There was an id mismatch between the target player and the player object executi
 There were no rigidbodies to commify!	没有需要修正的刚体！
 There's always flames, even if you can't see them!	总有火焰，即使您看不见！
 Thickness	厚度
-Thin manifold mesh build failed on part {0} thickness {1}: {2}	部件 {0} 厚度 {1} 的薄合面网格构建失败：{2}
+Thin manifold mesh build failed on part {0} thickness {1}: {2}	部件 {0} 厚度 {1} 的薄流形网格构建失败：{2}
 This activity cannot be started while Peaceful Mode is enabled by the server host.	服务器房主启用和平模式时无法开始此活动。
 This activity is not available in the demo.	试玩版不提供此活动。
 This activity is still in progress. Restarting will end it for all participants. Continue?	此活动仍在进行。重启将为所有参与者结束活动。继续？
@@ -4665,7 +4665,7 @@ Unable to initialize the convoy script	无法初始化车队脚本
 Unable to instantiate the XR input manager!!	无法实例化 XR 输入管理器！！
 Unable to instantiate the input manager!!	无法实例化输入管理器！！
 Unable to invite Steam friends to the game. Steam multiplayer lobby not found.	无法邀请 Steam 好友加入游戏。找不到 Steam 多人游戏大厅。
-Unable to invite players to a lobby: no lobby is currently active	无法邀请玩家加入大厅：当前没有活动大厅
+Unable to invite players to a lobby: no lobby is currently active	无法邀请玩家加入大厅：当前没有活跃大厅
 Unable to join activity '{0}' with player '{1}' because a player with that id could not be found.	玩家“{1}”无法加入活动“{0}”，因为找不到该 ID 的玩家。
 Unable to join team '{0}' of activity '{1}' with player '{2}' because a player with that id could not be found.	玩家“{2}”无法加入活动“{1}”的队伍“{0}”，因为找不到该 ID 的玩家。
 Unable to join team '{0}' of activity '{1}' with player '{2}' because the team with that id could not be found.	玩家“{2}”无法加入活动“{1}”的队伍“{0}”，因为找不到该 ID 的队伍。
@@ -4744,7 +4744,7 @@ Unable to start 	无法开始
 Unable to start TCP server to prevent mulitple instances of the game from running	无法启动 TCP 服务器以防止游戏运行多个实例
 Unable to start activity '	无法开始活动“
 Unable to start networked activity '{0}' for player '{1}' because a player with that id could not be found.	无法为玩家“{1}”开始联网活动“{0}”，因为找不到该 ID 的玩家。
-Unable to start the tutorial because there is no active aircraft.	无法开始教程，因为没有活动飞机。
+Unable to start the tutorial because there is no active aircraft.	无法开始教程，因为当前没有可用载具。
 Unable to stop TCP server	无法停止 TCP 服务器
 Unable to sync the transforms of the current symmetric part selections. 	无法同步当前对称部件选择的变换。
 Unable to sync train. Unexpected number of train cars.	无法同步火车。火车车厢数量异常。
@@ -5093,7 +5093,7 @@ You cannot initiate a vote kick against the server host.	不能对服务器房�
 You cannot initiate a vote kick against yourself.	不能对自己发起投票踢出。
 You cannot initiate another vote kick against this player right now. Please wait a bit before trying again.	当前不能对此玩家再次发起投票踢出。请稍等再试。
 You cannot initiate another vote kick right now. Please wait a bit before trying again.	当前不能再次发起投票踢出。请稍等再试。
-You cannot log in while mods are active. Please disable all mods and restart the game to log in.	模组活动时无法登录。请禁用所有模组并重启游戏以登录。
+You cannot log in while mods are active. Please disable all mods and restart the game to log in.	模组启用时无法登录。请禁用所有模组并重启游戏以登录。
 You cannot reposition your craft because it's destroyed.	载具已损毁，无法重新定位。
 You cannot restart your craft yet	还不能重启载具
 You cannot teleport to a player in the designer.	设计器中无法传送到玩家。
