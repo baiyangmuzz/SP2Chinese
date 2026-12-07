@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.8.3")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.0")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;

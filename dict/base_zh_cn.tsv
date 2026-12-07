@@ -896,7 +896,7 @@ BakedTileBlockManager.ProcessMainThreadActions	BakedTileBlockManager.ProcessMain
 BakedTileBlockManager.QueueNeighborBlocks	BakedTileBlockManager.QueueNeighborBlocks
 Balanced	平衡
 Ban	封禁
-Bank Angle	倾斜坡度
+Bank Angle	倾斜角
 Banned	已封禁
 Barrel	炮管
 Base	基础
@@ -1726,7 +1726,7 @@ Duplicate Inlet Cone IDs found: 	发现重复的进气锥 ID：
 Duplicate Nozzle IDs found: 	发现重复的喷管 ID：
 Duplicate Pedal IDs found: 	发现重复的踏板 ID：
 Duplicate Propeller IDs found: 	发现重复的螺旋桨 ID：
-Duplicate Rim IDs found: 	发现重复的轮辋 ID：
+Duplicate Rim IDs found: 	发现重复的轮毂 ID：
 Duplicate Shroud IDs found: 	发现重复的护罩 ID：
 Duplicate Tire IDs found: 	发现重复的轮胎 ID：
 Duplicate fin IDs found: 	发现重复的安定面 ID：
@@ -3590,7 +3590,7 @@ Right Fill	右侧填充
 Right Hand Default	右手默认
 Right Hand Flight Stick	右手飞行摇杆
 Right Hand Throttle	右手油门
-Rim	轮辋
+Rim	轮毂
 Rise	上升
 Rise Trigger	上升触发
 Rivers and Waves	河流与波浪
@@ -4440,7 +4440,7 @@ Tip: 	提示：
 Tire	轮胎
 TireConfigurationPreset '	轮胎配置预设“
 Tired of waiting? Start Now!	等不及了？立即开始！
-Titan	泰坦
+Titan	Titan
 Title	标题
 Title Text	标题文本
 To Delete	待删除
@@ -4482,8 +4482,8 @@ Touchpad	触摸板
 Toy	玩具
 Track Spline '	轨道样条“
 Trackpad	触控板
-Tractor	拖拉机
-Tractor2	拖拉机2
+Tractor	Tractor
+Tractor2	Tractor2
 Train	火车
 Train spawner '{0}' was notified of the despawning of a train with id '{1}' but the TrainScript could not be found by id.	火车生成器“{0}”收到 ID“{1}”火车取消生成的通知，但按 ID 找不到 TrainScript。
 Train spawner '{0}' was notified of the despawning of a train with id '{1}' but the TrainScript could not be removed.	火车生成器“{0}”收到 ID“{1}”火车取消生成的通知，但无法移除 TrainScript。
@@ -6855,7 +6855,7 @@ Offers a good balance between performance and style.	在性能与外观间取得
 Aggressive treads designed to chew through mud and climb mountains.	粗犷胎纹专为碾过泥泞、攀越山岭而设计。
 Makes the wheel bounce up and down, improves traction and handling. Only works with wheels.	让机轮上下弹跳，提升抓地力与操控，仅适用于机轮。
 Shocks are useful when you want to soften impact with terra firma.	当您想缓冲与地面的撞击时，减震器很有用。
-Multi-wheel assembly. Pick a style for the wheel layout (single, dual, quad, …), then a tire and rim that gets applied to every wheel in the assembly. Attaches directly to the body for a fixed mount, or to a gear leg to retract.	多轮总成，先选择机轮布局样式（单轮、双轮、四轮……），再选适用于总成中每个机轮的轮胎和轮辋；可直接固定在机身上，或装在起落架支柱上以便收放。
+Multi-wheel assembly. Pick a style for the wheel layout (single, dual, quad, …), then a tire and rim that gets applied to every wheel in the assembly. Attaches directly to the body for a fixed mount, or to a gear leg to retract.	多轮总成，先选择机轮布局样式（单轮、双轮、四轮……），再选适用于总成中每个机轮的轮胎和轮毂；可直接固定在机身上，或装在起落架支柱上以便收放。
 Cuts a wheel well into your fuselage and fits doors that open and close with the landing gear. Gives retractable gear a place to tuck away.	在机身上切出轮舱，并装上随机轮开合的舱门，为可收放起落架提供收纳空间。
 A small, springy cantilever strut.	小巧而富有弹性的悬臂式支柱。
 A streamlined light-aircraft leg with a faired wheel pant. Low drag for slow, sporty flyers.	流线型轻型飞机支柱，带整流轮罩，低阻力，适合慢速运动飞机。
@@ -7321,8 +7321,8 @@ Mode0 only has 16 partitions	Mode0 仅有 16 个分区
 Modifying the RenderPipeline in standalone builds is not permitted	不允许在独立版本中修改渲染管线
 Modifying the RenderingMode in standalone builds is not permitted	不允许在独立版本中修改渲染模式
 Mono memory usage	Mono 内存使用量
-Mouse As Joystick Settings	鼠标作为摇杆设置
-Mouse as Joystick	鼠标作为摇杆
+Mouse As Joystick Settings	鼠标摇杆设置
+Mouse as Joystick	鼠标摇杆
 Move an axis to assign it to {0}.	移动一个轴，将其分配给 {0}。
 Move {0} through its entire range then press any button or wait for the timer to finish.	将 {0} 移动经过其整个行程，然后按任意按钮，或等待计时器结束。
 Multiple members named {0} are being added to type {1} and one or more of these members do not support overloads.	正在向类型 {1} 添加多个名为 {0} 的成员，而其中一个或多个成员不支持重载。
@@ -8005,7 +8005,7 @@ Open Folder	打开文件夹
 Operation Mode:	操作模式：
 Paired Devices:	已配对设备：
 Parking brake	停机刹车
-Part damaged:	部件已损坏：
+Part damaged:	部件受损：
 Path Invalid	路径无效
 Path Partial	路径不完整
 Peaceful mode	和平模式
@@ -8226,7 +8226,7 @@ Disable Base	禁用底座
 Door Style	舱门样式
 Door Thickness	舱门厚度
 Driven By	驱动方式
-Duals	双联
+Duals	双胎
 Edit Dihedral	编辑上反角
 Edit Fuselage Shape	编辑机身外形
 Edit Shape	编辑外形
@@ -8361,8 +8361,8 @@ Right Elbow	右肘
 Right Foot	右脚
 Right Hand	右手
 Right Knee	右膝
-Rim Offset	轮辋偏移
-Rim Style	轮辋样式
+Rim Offset	轮毂偏移
+Rim Style	轮毂样式
 Roll Range	滚转范围
 Rotation Axis	旋转轴
 Rotation Max	最大旋转

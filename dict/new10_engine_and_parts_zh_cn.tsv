@@ -108,7 +108,7 @@ fillBack	填充后部
 hollow	中空
 autoSizeOnConnected	连接时自动缩放
 tire	轮胎
-rimOffset	轮辋偏移
+rimOffset	轮毂偏移
 turningAngle	转向角
 turningAngleDampening	转向角阻尼
 turningRate	转向速率
@@ -230,5 +230,5 @@ rightHandTarget	右手目标
 bootA	防尘套 A
 bootB	防尘套 B
 sensitivity	灵敏度
-rim	轮辋
+rim	轮毂
 end	末端

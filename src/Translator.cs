@@ -599,7 +599,9 @@ namespace SP2Chinese
         /// <summary>True when <paramref name="text"/> has at least one context-scoped override.</summary>
         public bool HasContextOverride(string text)
         {
-            return _contextRules.Count > 0 && !string.IsNullOrEmpty(text) && _contextRules.ContainsKey(text);
+            if (_contextRules.Count == 0 || string.IsNullOrEmpty(text)) return false;
+            if (_contextRules.ContainsKey(text)) return true;
+            return text[0] == ' ' && _contextRules.ContainsKey(text.TrimStart(' '));
         }
 
         public string Apply(string text)
@@ -624,25 +626,52 @@ namespace SP2Chinese
             return false;
         }
 
+        private bool TryApplyContext(string text, Func<string> contextProvider, out string translated)
+        {
+            translated = text;
+            if (_contextRules.Count == 0 || contextProvider == null || string.IsNullOrEmpty(text))
+                return false;
+
+            string indent = null;
+            List<ContextRule> rules;
+            if (!_contextRules.TryGetValue(text, out rules))
+            {
+                if (text[0] != ' ') return false;
+                var trimmed = text.TrimStart(' ');
+                if (trimmed.Length == 0 || !_contextRules.TryGetValue(trimmed, out rules))
+                    return false;
+                indent = text.Substring(0, text.Length - trimmed.Length);
+            }
+
+            var ctx = contextProvider();
+            if (string.IsNullOrEmpty(ctx)) return false;
+            for (var r = 0; r < rules.Count; r++)
+            {
+                if (ctx.IndexOf(rules[r].Scope, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    translated = indent != null ? string.Concat(indent, rules[r].Value) : rules[r].Value;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>仅尝试上下文作用域覆写，不落回全局词库（用于 MachineIdentifiers 放行项）。</summary>
+        public string ApplyContextOnly(string text, Func<string> contextProvider)
+        {
+            string translated;
+            return TryApplyContext(text, contextProvider, out translated) ? translated : text;
+        }
+
         public string Apply(string text, Func<string> contextProvider)
         {
             if (string.IsNullOrEmpty(text)) return text;
             // 纯标量数值/符号（如仪表读数 248.3、坐标、角度 -12.5°）直接短路，不进正则也不污染缓存。
             if (!HasTranslatableSignal(text)) return text;
 
-            if (_contextRules.Count > 0 && contextProvider != null &&
-                _contextRules.TryGetValue(text, out var rules))
-            {
-                var ctx = contextProvider();
-                if (!string.IsNullOrEmpty(ctx))
-                {
-                    for (var r = 0; r < rules.Count; r++)
-                    {
-                        if (ctx.IndexOf(rules[r].Scope, StringComparison.OrdinalIgnoreCase) >= 0)
-                            return rules[r].Value;
-                    }
-                }
-            }
+            string ctxTranslated;
+            if (TryApplyContext(text, contextProvider, out ctxTranslated))
+                return ctxTranslated;
 
             // 纯中文直接短路；中英混排（如中文玩家 ID 拼入英文击杀播报）继续走模板匹配，
             // 但不写入 _cache 也不记 Miss，避免玩家名污染缓存或把已译中英混排刷进漏译日志。

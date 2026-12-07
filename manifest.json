@@ -1,10 +1,10 @@
 {
-  "modVersion": "1.8.3",
-  "dictVersion": "533d441aaf18",
-  "dictBuild": 202612061707,
-  "dictRows": 10555,
-  "dictSha256": "533d441aaf1836679bed36a8221afae29f420e46b93e1773968aa95ce8080939",
-  "generatedAt": "2026-12-07T01:07:52+08:00",
+  "modVersion": "1.9.0",
+  "dictVersion": "ef25ba0bc7ae",
+  "dictBuild": 202612070801,
+  "dictRows": 11307,
+  "dictSha256": "ef25ba0bc7ae53de019ccf0dfa5d84b1f952d54cdc1388e1568664f5e4b318ab",
+  "generatedAt": "2026-12-07T16:01:05+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
   "repository": "https://github.com/baiyangmuzz/SP2Chinese",
@@ -94,16 +94,16 @@
       "size": 78973
     },
     "BepInEx/plugins/SP2Chinese/dict.build": {
-      "sha256": "bc45184fc60d415f297781b7a6fd910ec51edc02a2951ed9d500b7de659490d8",
+      "sha256": "b9a987c18bedbb27814d758f4a6bf5a8cec04d689504447387b482c97c27c4d4",
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
-      "sha256": "533d441aaf1836679bed36a8221afae29f420e46b93e1773968aa95ce8080939",
-      "size": 807430
+      "sha256": "ef25ba0bc7ae53de019ccf0dfa5d84b1f952d54cdc1388e1568664f5e4b318ab",
+      "size": 855850
     },
     "BepInEx/plugins/SP2Chinese/SP2Chinese.dll": {
-      "sha256": "746dd916e8404d77db3a8abc6d0b8f586381c1a29390d7c7081f0d699803129e",
-      "size": 137728
+      "sha256": "32d8d8a8a148760b3ba483d858ed0aec8ebf50ac3e2adca5bc7bf75b85c6a2dd",
+      "size": 138752
     }
   },
   "update": {
@@ -111,10 +111,10 @@
     "release": "https://github.com/baiyangmuzz/SP2Chinese/releases/latest"
   },
   "setup": {
-    "version": "1.8.3",
-    "sha256": "f6147b5a465b0d63c36c85c2bd6eb9e0fcd0a44337b84ce071bb955771a9bb06",
-    "size": 1292800,
-    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.8.3/SP2Chinese-Setup-v1.8.3.exe",
-    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.8.3/SP2Chinese-Setup-v1.8.3.exe"
+    "version": "1.9.0",
+    "sha256": "1dfa4c8e0b02710f82eb1f41604be7fb02306c6c9e56052f173a99231f117dd6",
+    "size": 1304576,
+    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.0/SP2Chinese-Setup-v1.9.0.exe",
+    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.0/SP2Chinese-Setup-v1.9.0.exe"
   }
 }

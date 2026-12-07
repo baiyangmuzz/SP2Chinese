@@ -14,6 +14,7 @@ namespace SP2Chinese
         private static readonly object RoleNormal = new object();
         private static readonly object RoleExempt = new object();
         private static readonly object RoleChat = new object();
+        private static readonly object RoleBilingual = new object();
         private static readonly ConditionalWeakTable<Component, object> WidgetRoleCache =
             new ConditionalWeakTable<Component, object>();
 
@@ -47,7 +48,13 @@ namespace SP2Chinese
             var kind = UiContext.ResolveWidgetRole(c);
             if (kind == 1) return RoleExempt;
             if (kind == 2) return RoleChat;
+            if (kind == 3) return RoleBilingual;
             return RoleNormal;
+        }
+
+        internal static bool IsBilingual(Component c)
+        {
+            return c != null && ReferenceEquals(GetWidgetRole(c), RoleBilingual);
         }
 
         internal static bool Skip(string s, UnityEngine.Object owner)
@@ -88,7 +95,7 @@ namespace SP2Chinese
             _inited = true;
             _widgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.Widget");
             if (_widgetType != null) _widgetIdProp = _widgetType.GetProperty("Id");
-            _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.WidgetScript");
+            _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.WidgetScript");
             _partScriptType = AccessTools.TypeByName("Assets.Scripts.Craft.Parts.PartScript")
                 ?? AccessTools.TypeByName("PartScript");
         }
@@ -107,7 +114,7 @@ namespace SP2Chinese
             var sawNameText = false;
             var sawPlainName = false;
             var cur = c.transform;
-            for (var depth = 0; depth < 6 && cur != null; depth++)
+            for (var depth = 0; depth < 10 && cur != null; depth++)
             {
                 var go = cur.gameObject;
                 if (go != null)
@@ -122,6 +129,8 @@ namespace SP2Chinese
                                 return 1; // Exempt
                             if (id == "chat-messages" || id == "chat-preview-text")
                                 return 2; // Chat
+                            if (id == "autocomplete-value")
+                                return 3; // Bilingual (Overload XML enum dropdown)
                             if (depth <= 2 && id == "name-text")
                                 sawNameText = true;
                             if (depth <= 2 && id == "name")
@@ -148,7 +157,7 @@ namespace SP2Chinese
             EnsureInit();
             var sb = new StringBuilder(128);
             var cur = c.transform;
-            for (var depth = 0; depth < 16 && cur != null; depth++)
+            for (var depth = 0; depth < 24 && cur != null; depth++)
             {
                 var go = cur.gameObject;
                 if (go != null)
@@ -205,9 +214,16 @@ namespace SP2Chinese
             if (_replaying || !ToggleKey.Enabled) return text;
             var tr = Translator.I;
             if (tr == null || string.IsNullOrEmpty(text)) return text;
-            var result = tr.HasContextOverride(text)
-                ? tr.Apply(text, () => UiContext.Resolve(c))
-                : tr.Apply(text);
+            var result = MachineIdentifiers.Contains(text)
+                ? tr.ApplyContextOnly(text, () => UiContext.Resolve(c))
+                : (tr.HasContextOverride(text)
+                    ? tr.Apply(text, () => UiContext.Resolve(c))
+                    : tr.Apply(text));
+            if (result != text && c != null && MachineText.IsBilingual(c) &&
+                !result.StartsWith(text, StringComparison.Ordinal))
+            {
+                result = string.Concat(text, "（", result, "）");
+            }
             if (result != text && c != null)
             {
                 var rec = SourceTable.GetOrCreateValue(c);
