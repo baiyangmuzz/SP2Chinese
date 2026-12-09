@@ -6393,6 +6393,7 @@ zero-slider	zero-slider
 {0} '{1}' (ID: {2}) loading craft '{3}' {4}	{0} '{1}' (ID: {2}) loading craft '{3}' {4}
 {0} '{1}' is out of range. (0 -> {2})	{0} '{1}' 超出範圍。（0 -> {2}）
 {0} ({1:n0} parts)	{0}（{1:n0} 個部件）
+{0} ({1:n0} parts, {2:n0} cost)	{0}（{1:n0} 個部件，消耗 {2:n0}）
 {0} ({1}) when the client ({2}) is not currently the owner ({3}).	{0} ({1})，而客戶端 ({2}) 當前不是所有者 ({3})。
 {0} + {1}i	{0} + {1}i
 {0} - Checkpoint {1}	{0} - 檢查點 {1}
@@ -9540,6 +9541,49 @@ Part damaged: {*}	部件受損：{*}
 {*} face-planted their ride	{*} 讓愛機來了個臉着地
 {*} achieved a perfect score in ground impact	{*} 在地面撞擊項目上拿了滿分
 {*} redecorated the scenery	{*} 給風景重新裝修了一番
+{*} was killed by {*}	{*} 被 {*} 擊毀
+{*} was wasted by {*}	{*} 被 {*} 徹底報銷
+{*} was obliterated by {*}	{*} 被 {*} 轟得粉身碎骨
+{*} was smashed by {*}	{*} 被 {*} 砸得粉碎
+{*} was owned by {*}	{*} 被 {*} 徹底壓制
+{*} was embarrassed by {*}	{*} 被 {*} 打得毫無還手之力
+{*} was made dead by {*}	{*} 被 {*} 宣告出局
+{*} was crushed by {*}	{*} 被 {*} 碾壓擊潰
+{*} was demolished by {*}	{*} 被 {*} 徹底拆毀
+{*} was ended by {*}	{*} 被 {*} 終結了航程
+{*} was stomped by {*}	{*} 被 {*} 強勢碾壓
+{*} was annihilated by {*}	{*} 被 {*} 徹底殲滅
+{*} was erased by {*}	{*} 被 {*} 從雷達上抹除
+{*} was obliviated by {*}	{*} 被 {*} 打得蹤影全無
+{*} was terminated by {*}	{*} 被 {*} 正式終結
+{*} was neutralized by {*}	{*} 被 {*} 解除威脅
+{*} was zapped by {*}	{*} 被 {*} 瞬間擊穿
+{*} was dispatched by {*}	{*} 被 {*} 乾脆利落地解決
+{*} was wrecked by {*}	{*} 被 {*} 擊成殘骸
+{*} was vaporized by {*}	{*} 被 {*} 轟得灰飛煙滅
+{*} was pummeled by {*}	{*} 被 {*} 一頓痛擊
+{*} was flattened by {*}	{*} 被 {*} 徹底拍平
+{*} was destroyed by {*}	{*} 被 {*} 摧毀
+{*} was mopped up by {*}	{*} 被 {*} 順手清場
+{*} was atomized by {*}	{*} 被 {*} 分解成了原子
+{*} was smoked by {*}	{*} 被 {*} 打得濃煙滾滾
+{*} was dusted by {*}	{*} 被 {*} 轟成了塵埃
+{*} was wrecking balled by {*}	{*} 被 {*} 像拆遷鐵球一樣撞碎
+{*} was shattered by {*}	{*} 被 {*} 擊得四分五裂
+{*} was thrashed by {*}	{*} 被 {*} 狠狠教訓了一頓
+{*} was overpowered by {*}	{*} 被 {*} 用火力徹底壓制
+{*} was deleted by {*}	{*} 被 {*} 直接除名
+{*} was dominated by {*}	{*} 被 {*} 全面壓制
+{*} was announced as deceased by {*}	{*} 被 {*} 當場宣告陣亡
+{*} was absolutely wrecked by {*}	{*} 被 {*} 打得體無完膚
+{*} was KO'd by {*}	{*} 被 {*} 一擊 KO
+{*} was clobbered by {*}	{*} 被 {*} 重擊擊潰
+{*} was yeeted by {*}	{*} 被 {*} 直接甩飛出去
+{*} was smothered by {*}	{*} 被 {*} 死死壓制
+{*} was terminated with extreme prejudice by {*}	{*} 被 {*} 毫不留情地終結
+{*} was fragged by {*}	{*} 被 {*} 擊落
+{*} was served a loss by {*}	{*} 被 {*} 送上一場敗仗
+Target broke lock on {*}	目標已擺脫 {*} 的鎖定
 {*}\nTags: {*}\nFile: {*}\nLast Modified: {*}	{*}\n標籤：{*}\n文件：{*}\n最後修改：{*}
 {*}\nTags: {*}\nLast Modified: {*}	{*}\n標籤：{*}\n最後修改：{*}
 Loaded '{*}'	已載入「{*}」
@@ -10252,6 +10296,34 @@ Environment Artist	場景美術
 Soundtrack	音樂
 Texture Artist	貼圖美術
 Trailers	預告片
+Mouse	滑鼠
+Very High	極高
+Very Low	極低
+Realtime	實時
+Foggy	大霧
+Rainy	下雨
+Heavy Storm	強暴風雨
+"{*}" spawned	已生成「{*}」
+Repositioned your craft at {*}	已將載具重新定位至 {*}
+Select an engine to power this wheel.	選擇一個發動機來驅動此車輪。
+No Car Engines are available for this wheel.	沒有可用於此車輪的車載發動機。
+Select an animator to link this one under.	選擇一個父級動畫器進行關聯。
+No other animators are available to link to.	沒有其他可關聯的動畫器。
+Select a target for the Left Elbow.	為左肘選擇目標。
+Select a target for the Left Foot.	為左腳選擇目標。
+Select a target for the Left Hand.	為左手選擇目標。
+Select a target for the Left Knee.	為左膝選擇目標。
+Select a target for the Right Elbow.	為右肘選擇目標。
+Select a target for the Right Foot.	為右腳選擇目標。
+Select a target for the Right Hand.	為右手選擇目標。
+No targets available for this seat.	此座椅沒有可用目標。
+Select an engine to drive this exhaust.	選擇一個發動機來驅動此排氣管。
+No engines are available for this exhaust.	沒有可用於此排氣管的發動機。
+Select the targeting pod.	選擇瞄準吊艙。
+Select an an engine, transmission, or gearbox to power this wheel.	選擇一個發動機、變速箱或齒輪箱來驅動此部件。
+No engines are available for this part.	沒有可用於此部件的發動機。
+No engines are available for this wheel.	沒有可用於此車輪的發動機。
+Property Value	屬性值
 \n<color=#6AAFE6><b><size=115%>New Parts</size></b></color>	\n<color=#6AAFE6><b><size=115%>新部件</size></b></color>
 \n**Turboshafts**	\n**渦輪軸發動機**
 \nA new family of turbine engines built for driving propellers and shafts. Turboshafts come in small, medium, and large sizes and hook into the existing powertrain through a new set of gearbox parts.	\n專爲驅動螺旋槳和傳動軸設計的全新渦輪發動機系列。渦輪軸發動機提供小、中、大三種尺寸，通過一套全新的齒輪箱部件接入現有動力系統。
@@ -10496,4 +10568,740 @@ Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n
 Total Drag Comparison\n	總阻力對比
 @ctx:texturepicker::Gas	小心毒氣
 @ctx:texturepicker::Magnet	小心磁場
+@ctx:settingsdialog::Default	預設
+@ctx:windsettings::Clear	晴朗
+@ctx:environment::Clear	晴朗
 {*} stole an orb from {*}!	{*} 從 {*} 處偷走了一顆光球！
+@ctx:overloadpanel::id	id（部件編號）
+@ctx:overloadpanel::partType	partType（部件型別）
+@ctx:overloadpanel::name	name（名稱）
+@ctx:overloadpanel::position	position（位置）
+@ctx:overloadpanel::rotation	rotation（旋轉）
+@ctx:overloadpanel::scale	scale（縮放）
+@ctx:overloadpanel::massScale	massScale（質量倍率）
+@ctx:overloadpanel::dragScale	dragScale（阻力倍率）
+@ctx:overloadpanel::calculateDrag	calculateDrag（計算阻力）
+@ctx:overloadpanel::dragType	dragType（阻力型別）
+@ctx:overloadpanel::centerOfMass	centerOfMass（質心偏移）
+@ctx:overloadpanel::health	health（耐久度）
+@ctx:overloadpanel::disableAircraftCollisions	disableAircraftCollisions（禁用本機碰撞）
+@ctx:overloadpanel::partCollisionResponse	partCollisionResponse（碰撞響應）
+@ctx:overloadpanel::materials	materials（材質）
+@ctx:overloadpanel::visibleInDesigner	visibleInDesigner（設計器可見）
+@ctx:overloadpanel::symmetryDisabled	symmetryDisabled（禁用對稱）
+@ctx:overloadpanel::liftScale	liftScale（升力倍率）
+@ctx:overloadpanel::zeroLiftDragScale	zeroLiftDragScale（零升阻力倍率）
+@ctx:overloadpanel::viscousDragScale	viscousDragScale（粘性阻力倍率）
+@ctx:overloadpanel::disableWingtipVortices	disableWingtipVortices（禁用翼尖渦）
+@ctx:overloadpanel::fuelFraction	fuelFraction（燃油佔比）
+@ctx:overloadpanel::flipped	flipped（翻轉）
+@ctx:overloadpanel::physicsSamples	physicsSamples（物理取樣）
+@ctx:overloadpanel::chordSamples	chordSamples（弦向取樣）
+@ctx:overloadpanel::colliderSamples	colliderSamples（碰撞體取樣）
+@ctx:overloadpanel::baseThickness	baseThickness（翼根厚度）
+@ctx:overloadpanel::tipThickness	tipThickness（翼尖厚度）
+@ctx:overloadpanel::controlSurfaces	controlSurfaces（操縱面）
+@ctx:overloadpanel::maxDeflection	maxDeflection（最大偏轉角）
+@ctx:overloadpanel::flapDeflection	flapDeflection（襟翼偏轉角）
+@ctx:overloadpanel::angleOfAttack	angleOfAttack（迎角）
+@ctx:overloadpanel::buoyancy	buoyancy（浮力）
+@ctx:overloadpanel::fuelPercentage	fuelPercentage（燃油佔比）
+@ctx:overloadpanel::fuelProportion	fuelProportion（燃油佔比）
+@ctx:overloadpanel::deadWeight	deadWeight（配重）
+@ctx:overloadpanel::deadMassKg	deadMassKg（配重 kg）
+@ctx:overloadpanel::collider	collider（碰撞體）
+@ctx:overloadpanel::colliderType	colliderType（碰撞體型別）
+@ctx:overloadpanel::noseconeRoundness	noseconeRoundness（頭錐圓度）
+@ctx:overloadpanel::autoResize	autoResize（自動縮放）
+@ctx:overloadpanel::width	width（寬度）
+@ctx:overloadpanel::height	height（高度）
+@ctx:overloadpanel::length	length（長度）
+@ctx:overloadpanel::depth	depth（深度）
+@ctx:overloadpanel::radius	radius（半徑）
+@ctx:overloadpanel::size	size（尺寸）
+@ctx:overloadpanel::thickness	thickness（厚度）
+@ctx:overloadpanel::cornerRadius	cornerRadius（圓角半徑）
+@ctx:overloadpanel::opacity	opacity（不透明度）
+@ctx:overloadpanel::friction	friction（摩擦）
+@ctx:overloadpanel::bounciness	bounciness（彈性）
+@ctx:overloadpanel::inletSlant	inletSlant（進氣口傾角）
+@ctx:overloadpanel::inletThicknessFront	inletThicknessFront（進氣口厚度）
+@ctx:overloadpanel::inletTrimSize	inletTrimSize（進氣口飾邊）
+@ctx:overloadpanel::topWidth	topWidth（頂寬）
+@ctx:overloadpanel::bottomWidth	bottomWidth（底寬）
+@ctx:overloadpanel::topOffset	topOffset（頂部偏移）
+@ctx:overloadpanel::bottomOffset	bottomOffset（底部偏移）
+@ctx:overloadpanel::powerMultiplier	powerMultiplier（功率倍率）
+@ctx:overloadpanel::power	power（功率）
+@ctx:overloadpanel::maxPower	maxPower（最大功率）
+@ctx:overloadpanel::horsePower	horsePower（馬力）
+@ctx:overloadpanel::burnerTemp	burnerTemp（燃燒室溫度）
+@ctx:overloadpanel::bypassRatio	bypassRatio（涵道比）
+@ctx:overloadpanel::compressionRatio	compressionRatio（壓縮比）
+@ctx:overloadpanel::afterburner	afterburner（加力燃燒室）
+@ctx:overloadpanel::afterburnerThrottleStart	afterburnerThrottleStart（加力油門閾值）
+@ctx:overloadpanel::afterburnerBaseColor	afterburnerBaseColor（加力尾焰基色）
+@ctx:overloadpanel::afterburnerTipColor	afterburnerTipColor（加力尾焰尖色）
+@ctx:overloadpanel::reverseThrust	reverseThrust（反推）
+@ctx:overloadpanel::gimbalSpeed	gimbalSpeed（向量偏轉速率）
+@ctx:overloadpanel::maxGimbalAnglePercentage	maxGimbalAnglePercentage（最大向量偏轉角）
+@ctx:overloadpanel::nozzleLength	nozzleLength（噴管長度）
+@ctx:overloadpanel::nozzleStyle	nozzleStyle（噴管樣式）
+@ctx:overloadpanel::fanStyle	fanStyle（風扇樣式）
+@ctx:overloadpanel::inletConeStyle	inletConeStyle（進氣錐樣式）
+@ctx:overloadpanel::throttleResponse	throttleResponse（油門響應）
+@ctx:overloadpanel::fuel	fuel（燃料）
+@ctx:overloadpanel::capacity	capacity（容量）
+@ctx:overloadpanel::engineId	engineId（發動機編號）
+@ctx:overloadpanel::magicEngineId	magicEngineId（魔法引擎編號）
+@ctx:overloadpanel::bladeCount	bladeCount（槳葉數）
+@ctx:overloadpanel::bladePitch	bladePitch（中位槳距）
+@ctx:overloadpanel::bladePitchScale	bladePitchScale（總距範圍）
+@ctx:overloadpanel::maxPitch	maxPitch（最大槳距）
+@ctx:overloadpanel::reversePitch	reversePitch（反向槳距）
+@ctx:overloadpanel::diameter	diameter（直徑）
+@ctx:overloadpanel::chordScale	chordScale（槳葉厚度）
+@ctx:overloadpanel::hub	hub（槳轂）
+@ctx:overloadpanel::hubScale	hubScale（槳轂比例）
+@ctx:overloadpanel::propeller	propeller（螺旋槳）
+@ctx:overloadpanel::twistAngleRoot	twistAngleRoot（根部扭角）
+@ctx:overloadpanel::axialStages	axialStages（壓氣機級數）
+@ctx:overloadpanel::turbineInletTemperature	turbineInletTemperature（渦輪溫度）
+@ctx:overloadpanel::gearing	gearing（傳動調校）
+@ctx:overloadpanel::engineConfiguration	engineConfiguration（氣缸構型）
+@ctx:overloadpanel::cylinderRows	cylinderRows（氣缸排數）
+@ctx:overloadpanel::engineTuning	engineTuning（發動機調校）
+@ctx:overloadpanel::forcedInduction	forcedInduction（強制進氣）
+@ctx:overloadpanel::maxRpm	maxRpm（最高轉速）
+@ctx:overloadpanel::redLine	redLine（紅線轉速）
+@ctx:overloadpanel::transmissionType	transmissionType（變速箱型別）
+@ctx:overloadpanel::gearProfile	gearProfile（齒比預設）
+@ctx:overloadpanel::gearRatio	gearRatio（傳動比）
+@ctx:overloadpanel::finalGearRatio	finalGearRatio（最終傳動比）
+@ctx:overloadpanel::reverseGearRatio	reverseGearRatio（倒擋傳動比）
+@ctx:overloadpanel::customGearRatios	customGearRatios（自訂齒比）
+@ctx:overloadpanel::numGears	numGears（擋位數）
+@ctx:overloadpanel::shiftUpRpmPercent	shiftUpRpmPercent（升擋轉速比）
+@ctx:overloadpanel::shiftDownRpmPercent	shiftDownRpmPercent（降擋轉速比）
+@ctx:overloadpanel::shiftGuardSpeedThreshold	shiftGuardSpeedThreshold（換擋保護速度）
+@ctx:overloadpanel::tailMode	tailMode（尾槳模式）
+@ctx:overloadpanel::tailSpeed	tailSpeed（尾槳陀螺轉速）
+@ctx:overloadpanel::rotorDamping	rotorDamping（旋翼阻尼）
+@ctx:overloadpanel::groundEffect	groundEffect（地面效應）
+@ctx:overloadpanel::collectiveDrag	collectiveDrag（總距阻力）
+@ctx:overloadpanel::collectiveTorque	collectiveTorque（總距扭矩）
+@ctx:overloadpanel::cyclicStrength	cyclicStrength（週期變距強度）
+@ctx:overloadpanel::cyclicPitchMaxDeflection	cyclicPitchMaxDeflection（週期俯仰偏轉）
+@ctx:overloadpanel::cyclicRollMaxDeflection	cyclicRollMaxDeflection（週期滾轉偏轉）
+@ctx:overloadpanel::pidGainScalar	pidGainScalar（陀螺增益）
+@ctx:overloadpanel::translationalLift	translationalLift（平移升力）
+@ctx:overloadpanel::input	input（輸入軸）
+@ctx:overloadpanel::invert	invert（反轉）
+@ctx:overloadpanel::invertType	invertType（反轉型別）
+@ctx:overloadpanel::min	min（最小值）
+@ctx:overloadpanel::max	max（最大值）
+@ctx:overloadpanel::minValue	minValue（最小值）
+@ctx:overloadpanel::maxValue	maxValue（最大值）
+@ctx:overloadpanel::multiplier	multiplier（輸入倍率）
+@ctx:overloadpanel::activationGroup	activationGroup（啟用組）
+@ctx:overloadpanel::zeroOnDeactivate	zeroOnDeactivate（關閉歸零）
+@ctx:overloadpanel::range	range（行程）
+@ctx:overloadpanel::speed	speed（速度）
+@ctx:overloadpanel::damper	damper（阻尼）
+@ctx:overloadpanel::damperMultiplier	damperMultiplier（阻尼倍率）
+@ctx:overloadpanel::disableBaseMesh	disableBaseMesh（隱藏底座）
+@ctx:overloadpanel::hingeOffset	hingeOffset（鉸鏈偏移）
+@ctx:overloadpanel::shortestAngle	shortestAngle（最短轉角）
+@ctx:overloadpanel::audio	audio（音效）
+@ctx:overloadpanel::direction	direction（方向）
+@ctx:overloadpanel::delay	delay（延遲）
+@ctx:overloadpanel::designerForce	designerForce（分離力）
+@ctx:overloadpanel::stability	stability（陀螺穩定性）
+@ctx:overloadpanel::pitchRange	pitchRange（俯仰範圍）
+@ctx:overloadpanel::rollRange	rollRange（滾轉範圍）
+@ctx:overloadpanel::yawPower	yawPower（偏航功率）
+@ctx:overloadpanel::deployedAngle	deployedAngle（展開角度）
+@ctx:overloadpanel::cableDeceleration	cableDeceleration（攔阻減速）
+@ctx:overloadpanel::catapultAcceleration	catapultAcceleration（彈射加速度）
+@ctx:overloadpanel::targetLaunchSpeed	targetLaunchSpeed（目標彈射速度）
+@ctx:overloadpanel::startRange	startRange（起始長度）
+@ctx:overloadpanel::autoRecenter	autoRecenter（自動回中）
+@ctx:overloadpanel::seeker	seeker（導引頭）
+@ctx:overloadpanel::seekerFovPercentage	seekerFovPercentage（導引頭視場）
+@ctx:overloadpanel::guidanceActivationDelay	guidanceActivationDelay（制導啟動延遲）
+@ctx:overloadpanel::ignitionDelay	ignitionDelay（點火延遲）
+@ctx:overloadpanel::maxRange	maxRange（最大射程）
+@ctx:overloadpanel::minRange	minRange（最小射程）
+@ctx:overloadpanel::maxTargetingAngle	maxTargetingAngle（最大鎖定角）
+@ctx:overloadpanel::maxSpeed	maxSpeed（最大速度）
+@ctx:overloadpanel::maxFuelTime	maxFuelTime（最長燃燒時間）
+@ctx:overloadpanel::burnTimePercentage	burnTimePercentage（燃燒時間比例）
+@ctx:overloadpanel::maxForwardThrustForce	maxForwardThrustForce（最大前向推力）
+@ctx:overloadpanel::maxHeadingAngleAdjustmentRate	maxHeadingAngleAdjustmentRate（航向角修正速率）
+@ctx:overloadpanel::maxVelocityAngleAdjustmentRate	maxVelocityAngleAdjustmentRate（速度角修正速率）
+@ctx:overloadpanel::maxThrustVectoringRate	maxThrustVectoringRate（推力向量速率）
+@ctx:overloadpanel::maxTorque	maxTorque（最大扭矩）
+@ctx:overloadpanel::proximityDetonationRangeMin	proximityDetonationRangeMin（近炸最小距離）
+@ctx:overloadpanel::proximityDetonationRangeMax	proximityDetonationRangeMax（近炸最大距離）
+@ctx:overloadpanel::loft	loft（高拋彈道）
+@ctx:overloadpanel::loftPercentage	loftPercentage（高拋比例）
+@ctx:overloadpanel::killCam	killCam（擊殺鏡頭）
+@ctx:overloadpanel::waterproof	waterproof（防水）
+@ctx:overloadpanel::smokeOpacity	smokeOpacity（煙跡不透明度）
+@ctx:overloadpanel::smokeScale	smokeScale（煙跡縮放）
+@ctx:overloadpanel::engine	engine（發動機）
+@ctx:overloadpanel::nose	nose（彈頭）
+@ctx:overloadpanel::noseLength	noseLength（彈頭長度）
+@ctx:overloadpanel::attachPosition	attachPosition（掛載位置）
+@ctx:overloadpanel::updateMissileModifier	updateMissileModifier（更新飛彈引數）
+@ctx:overloadpanel::laserGuided	laserGuided（鐳射制導）
+@ctx:overloadpanel::missileLocking	missileLocking（飛彈鎖定）
+@ctx:overloadpanel::ammo	ammo（彈藥）
+@ctx:overloadpanel::ammoCount	ammoCount（彈藥數）
+@ctx:overloadpanel::autoDispenseDelay	autoDispenseDelay（自動投放間隔）
+@ctx:overloadpanel::launchForce	launchForce（發射力）
+@ctx:overloadpanel::function	function（用途）
+@ctx:overloadpanel::projectileStyle	projectileStyle（彈丸樣式）
+@ctx:overloadpanel::projectileType	projectileType（彈丸型別）
+@ctx:overloadpanel::projectileVelocity	projectileVelocity（炮口初速）
+@ctx:overloadpanel::firingDelay	firingDelay（射擊間隔）
+@ctx:overloadpanel::burstCount	burstCount（連發數）
+@ctx:overloadpanel::fuseInput	fuseInput（引信輸入）
+@ctx:overloadpanel::passThroughDistance	passThroughDistance（穿深距離）
+@ctx:overloadpanel::barrelLength	barrelLength（炮管長度）
+@ctx:overloadpanel::barrelRecoil	barrelRecoil（炮管後坐）
+@ctx:overloadpanel::recoilForce	recoilForce（後坐力）
+@ctx:overloadpanel::tracerSpacing	tracerSpacing（曳光彈間距）
+@ctx:overloadpanel::damage	damage（傷害）
+@ctx:overloadpanel::explosionScale	explosionScale（爆炸範圍）
+@ctx:overloadpanel::explosionScalar	explosionScalar（爆炸倍率）
+@ctx:overloadpanel::detonationImpactForce	detonationImpactForce（引爆衝擊力）
+@ctx:overloadpanel::targetMode	targetMode（目標模式）
+@ctx:overloadpanel::customPartIds	customPartIds（目標部件編號）
+@ctx:overloadpanel::rim	rim（輪轂）
+@ctx:overloadpanel::tire	tire（輪胎）
+@ctx:overloadpanel::hideRims	hideRims（隱藏輪轂）
+@ctx:overloadpanel::rimOffset	rimOffset（輪轂偏移）
+@ctx:overloadpanel::wheelOffset	wheelOffset（車輪偏移）
+@ctx:overloadpanel::wheelAssemblyStyle	wheelAssemblyStyle（車輪樣式）
+@ctx:overloadpanel::frictionPreset	frictionPreset（摩擦預設）
+@ctx:overloadpanel::pacejka	pacejka（輪胎抓地力模型）
+@ctx:overloadpanel::tractionForward	tractionForward（縱向抓地力）
+@ctx:overloadpanel::tractionSideways	tractionSideways（側向抓地力）
+@ctx:overloadpanel::turningAngle	turningAngle（轉向角）
+@ctx:overloadpanel::turningAngleDampening	turningAngleDampening（轉向阻尼）
+@ctx:overloadpanel::sensitivity	sensitivity（轉向靈敏度）
+@ctx:overloadpanel::brakeTorque	brakeTorque（制動扭矩）
+@ctx:overloadpanel::brakeTorquePercentage	brakeTorquePercentage（制動扭矩比）
+@ctx:overloadpanel::spring	spring（懸掛強度）
+@ctx:overloadpanel::springForceScale	springForceScale（彈簧力比例）
+@ctx:overloadpanel::damperScale	damperScale（阻尼比例）
+@ctx:overloadpanel::stiffness	stiffness（剛度）
+@ctx:overloadpanel::suspensionTravel	suspensionTravel（懸掛行程）
+@ctx:overloadpanel::suspensionLength	suspensionLength（懸掛行程）
+@ctx:overloadpanel::suspensionDistance	suspensionDistance（懸掛距離）
+@ctx:overloadpanel::extension	extension（伸出量）
+@ctx:overloadpanel::rideHeight	rideHeight（離地高度）
+@ctx:overloadpanel::shockPosition	shockPosition（減震位置）
+@ctx:overloadpanel::gearLegStyle	gearLegStyle（起落架樣式）
+@ctx:overloadpanel::minExtensionForWheelPhysics	minExtensionForWheelPhysics（機輪物理最小伸出）
+@ctx:overloadpanel::catapultNoseCompression	catapultNoseCompression（彈射壓縮量）
+@ctx:overloadpanel::torqueLinkLength	torqueLinkLength（防扭臂長度）
+@ctx:overloadpanel::doorThickness	doorThickness（艙門厚度）
+@ctx:overloadpanel::lock	lock（差速鎖）
+@ctx:overloadpanel::style	style（樣式）
+@ctx:overloadpanel::type	type（型別）
+@ctx:overloadpanel::face	face（錶盤）
+@ctx:overloadpanel::rotationType	rotationType（旋轉型別）
+@ctx:overloadpanel::trimType	trimType（飾邊型別）
+@ctx:overloadpanel::speedUnit	speedUnit（速度單位）
+@ctx:overloadpanel::altitudeUnit	altitudeUnit（高度單位）
+@ctx:overloadpanel::zero	zero（零位）
+@ctx:overloadpanel::faceZero	faceZero（錶盤零位）
+@ctx:overloadpanel::faceMultiplier	faceMultiplier（錶盤倍率）
+@ctx:overloadpanel::faceEmissionDay	faceEmissionDay（錶盤日間發光）
+@ctx:overloadpanel::faceEmissionNight	faceEmissionNight（錶盤夜間發光）
+@ctx:overloadpanel::interactionType	interactionType（互動型別）
+@ctx:overloadpanel::tooltip	tooltip（提示文字）
+@ctx:overloadpanel::lightStrength	lightStrength（燈光強度）
+@ctx:overloadpanel::intensity	intensity（強度）
+@ctx:overloadpanel::designText	designText（文字）
+@ctx:overloadpanel::fontSize	fontSize（字號）
+@ctx:overloadpanel::horizontalAlignment	horizontalAlignment（水平對齊）
+@ctx:overloadpanel::verticalAlignment	verticalAlignment（垂直對齊）
+@ctx:overloadpanel::gradient	gradient（漸變）
+@ctx:overloadpanel::curvatureAngle	curvatureAngle（曲率）
+@ctx:overloadpanel::curvatureDirection	curvatureDirection（彎曲方向）
+@ctx:overloadpanel::outlineWidth	outlineWidth（描邊寬度）
+@ctx:overloadpanel::emissionDay	emissionDay（日間發光）
+@ctx:overloadpanel::emissionNight	emissionNight（夜間發光）
+@ctx:overloadpanel::viewMode	viewMode（視角模式）
+@ctx:overloadpanel::upOffset	upOffset（垂直偏移）
+@ctx:overloadpanel::reclination	reclination（座椅後傾角）
+@ctx:overloadpanel::exitPosition	exitPosition（離機位置）
+@ctx:overloadpanel::exitRotation	exitRotation（離機朝向）
+@ctx:overloadpanel::primaryCockpit	primaryCockpit（主座艙）
+@ctx:overloadpanel::targetingPod	targetingPod（瞄準吊艙）
+@ctx:overloadpanel::gripType	gripType（握持型別）
+@ctx:overloadpanel::decalId	decalId（貼花編號）
+@ctx:overloadpanel::drag	drag（六向阻力）
+@ctx:overloadpanel::dragArea	dragArea（迎風面積）
+@ctx:overloadpanel::version	version（格式版本）
+@ctx:overloadpanel::offset	offset（偏移）
+@ctx:overloadpanel::mass	mass（質量分佈）
+@ctx:overloadpanel::cornerRadii	cornerRadii（四角圓角）
+@ctx:overloadpanel::cornerStretch	cornerStretch（圓角拉伸）
+@ctx:overloadpanel::cornerSamples	cornerSamples（圓角細分）
+@ctx:overloadpanel::trapezium	trapezium（梯形偏移）
+@ctx:overloadpanel::edgeCurvature	edgeCurvature（邊緣曲率）
+@ctx:overloadpanel::edgeSamples	edgeSamples（邊緣細分）
+@ctx:overloadpanel::smoothing	smoothing（平滑著色）
+@ctx:overloadpanel::cutting	cutting（切割面）
+@ctx:overloadpanel::hideFront	hideFront（隱藏前面）
+@ctx:overloadpanel::hideBack	hideBack（隱藏背面）
+@ctx:overloadpanel::overrideHide	overrideHide（強制隱藏覆蓋）
+@ctx:overloadpanel::hideInside	hideInside（隱藏內面）
+@ctx:overloadpanel::symmetryId	symmetryId（對稱組編號）
+@ctx:overloadpanel::groupId	groupId（分組編號）
+@ctx:overloadpanel::inputId	inputId（輸入編號）
+@ctx:overloadpanel::renderQueue	renderQueue（渲染佇列）
+@ctx:overloadpanel::renderQueueOffset	renderQueueOffset（渲染佇列偏移）
+@ctx:overloadpanel::initialRotationMirrored	initialRotationMirrored（初始映象旋轉）
+@ctx:overloadpanel::variable	variable（變數名）
+@ctx:overloadpanel::activator	activator（啟用條件）
+@ctx:overloadpanel::priority	priority（優先順序）
+@ctx:overloadpanel::enabled	enabled（啟用）
+@ctx:overloadpanel::reversed	reversed（反向）
+@ctx:overloadpanel::reverse	reverse（反向）
+@ctx:overloadpanel::inverted	inverted（反轉）
+@ctx:overloadpanel::invertOnMirror	invertOnMirror（映象時反轉）
+@ctx:overloadpanel::defaultActivationGroup	defaultActivationGroup（預設啟用組）
+@ctx:overloadpanel::warheadBias	warheadBias（戰鬥部偏置）
+@ctx:overloadpanel::burnTime	burnTime（燃燒時間）
+@ctx:overloadpanel::burnTimer	burnTimer（燃燒計時）
+@ctx:overloadpanel::seekerFOV	seekerFOV（導引頭視場）
+@ctx:overloadpanel::body	body（彈體）
+@ctx:overloadpanel::finMode	finMode（尾翼模式）
+@ctx:overloadpanel::selfDestructTimer	selfDestructTimer（自毀計時）
+@ctx:overloadpanel::targetingStyle	targetingStyle（瞄準方式）
+@ctx:overloadpanel::detonationExplosiveForce	detonationExplosiveForce（起爆衝擊力）
+@ctx:overloadpanel::angle	angle（角度）
+@ctx:overloadpanel::minPosition	minPosition（最小位置）
+@ctx:overloadpanel::maxPosition	maxPosition（最大位置）
+@ctx:overloadpanel::symmetry	symmetry（對稱）
+@ctx:overloadpanel::subPartType	subPartType（子部件型別）
+@ctx:overloadpanel::bulletScale	bulletScale（彈丸縮放）
+@ctx:overloadpanel::muzzleVelocity	muzzleVelocity（炮口初速）
+@ctx:overloadpanel::roundsPerSecond	roundsPerSecond（每秒射速）
+@ctx:overloadpanel::spread	spread（散佈）
+@ctx:overloadpanel::timeBetweenBursts	timeBetweenBursts（連發間隔）
+@ctx:overloadpanel::impactForce	impactForce（衝擊力）
+@ctx:overloadpanel::impactDamageScalar	impactDamageScalar（撞擊傷害倍率）
+@ctx:overloadpanel::lifetime	lifetime（存在時間）
+@ctx:overloadpanel::projectileLifetime	projectileLifetime（彈丸壽命）
+@ctx:overloadpanel::tracerColor	tracerColor（曳光彈顏色）
+@ctx:overloadpanel::tracerIntensity	tracerIntensity（曳光彈亮度）
+@ctx:overloadpanel::tracerLength	tracerLength（曳光彈長度）
+@ctx:overloadpanel::muzzleFlash	muzzleFlash（炮口焰）
+@ctx:overloadpanel::muzzleBrake	muzzleBrake（炮口制退器）
+@ctx:overloadpanel::flashScale	flashScale（炮口焰縮放）
+@ctx:overloadpanel::flashSpace	flashSpace（炮口焰間距）
+@ctx:overloadpanel::launchVolume	launchVolume（發射音量）
+@ctx:overloadpanel::baseLength	baseLength（底座長度）
+@ctx:overloadpanel::breakLockChance	breakLockChance（脫鎖機率）
+@ctx:overloadpanel::evadeLockChance	evadeLockChance（規避鎖定機率）
+@ctx:overloadpanel::autoOrient	autoOrient（自動朝向）
+@ctx:overloadpanel::lookAtCockpit	lookAtCockpit（注視座艙）
+@ctx:overloadpanel::autoZoomOnCockpit	autoZoomOnCockpit（座艙自動變焦）
+@ctx:overloadpanel::autoCenterCamera	autoCenterCamera（鏡頭自動居中）
+@ctx:overloadpanel::lookBackTranslation	lookBackTranslation（後視偏移）
+@ctx:overloadpanel::hidePart	hidePart（隱藏部件）
+@ctx:overloadpanel::gunReticle	gunReticle（機炮準星）
+@ctx:overloadpanel::cockpitCameraPriority	cockpitCameraPriority（座艙視角優先順序）
+@ctx:overloadpanel::hasCamera	hasCamera（含視角攝像機）
+@ctx:overloadpanel::primarySeat	primarySeat（主座椅）
+@ctx:overloadpanel::seatedPosition	seatedPosition（就座位置）
+@ctx:overloadpanel::seatedRotation	seatedRotation（就座朝向）
+@ctx:overloadpanel::fpvTracking	fpvTracking（第一人稱追蹤）
+@ctx:overloadpanel::designerCharacter	designerCharacter（設計器人物）
+@ctx:overloadpanel::selfAssignTargets	selfAssignTargets（自動分配目標）
+@ctx:overloadpanel::maintainHeadRotation	maintainHeadRotation（保持頭部朝向）
+@ctx:overloadpanel::snapRange	snapRange（吸附範圍）
+@ctx:overloadpanel::bodyTarget	bodyTarget（身體目標）
+@ctx:overloadpanel::leftHandTarget	leftHandTarget（左手目標）
+@ctx:overloadpanel::rightHandTarget	rightHandTarget（右手目標）
+@ctx:overloadpanel::leftFootTarget	leftFootTarget（左腳目標）
+@ctx:overloadpanel::rightFootTarget	rightFootTarget（右腳目標）
+@ctx:overloadpanel::leftElbowTarget	leftElbowTarget（左肘目標）
+@ctx:overloadpanel::rightElbowTarget	rightElbowTarget（右肘目標）
+@ctx:overloadpanel::leftKneeTarget	leftKneeTarget（左膝目標）
+@ctx:overloadpanel::rightKneeTarget	rightKneeTarget（右膝目標）
+@ctx:overloadpanel::leftShoulderTarget	leftShoulderTarget（左肩目標）
+@ctx:overloadpanel::rightShoulderTarget	rightShoulderTarget（右肩目標）
+@ctx:overloadpanel::positionWeight	positionWeight（位置權重）
+@ctx:overloadpanel::rotationWeight	rotationWeight（旋轉權重）
+@ctx:overloadpanel::useThighs	useThighs（啟用大腿聯動）
+@ctx:overloadpanel::parentAnimatorId	parentAnimatorId（父級動畫器）
+@ctx:overloadpanel::animationSpeed	animationSpeed（動畫速度）
+@ctx:overloadpanel::animationDuration	animationDuration（動畫時長）
+@ctx:overloadpanel::dragWhenOpen	dragWhenOpen（開啟時阻力）
+@ctx:overloadpanel::showInside	showInside（顯示內表面）
+@ctx:overloadpanel::glass	glass（玻璃材質）
+@ctx:overloadpanel::hollow	hollow（中空）
+@ctx:overloadpanel::hideGlass	hideGlass（隱藏玻璃）
+@ctx:overloadpanel::syncSlices	syncSlices（同步截面）
+@ctx:overloadpanel::numColliders	numColliders（碰撞體數量）
+@ctx:overloadpanel::cornerTypes	cornerTypes（圓角型別）
+@ctx:overloadpanel::frontScale	frontScale（前端縮放）
+@ctx:overloadpanel::rearScale	rearScale（後端縮放）
+@ctx:overloadpanel::fillFront	fillFront（封口前端）
+@ctx:overloadpanel::fillBack	fillBack（封口後端）
+@ctx:overloadpanel::fillCutFace	fillCutFace（填充切割面）
+@ctx:overloadpanel::smoothFront	smoothFront（平滑前端）
+@ctx:overloadpanel::smoothBack	smoothBack（平滑後端）
+@ctx:overloadpanel::smoothJoin	smoothJoin（平滑銜接）
+@ctx:overloadpanel::autoSizeOnConnected	autoSizeOnConnected（連線自動縮放）
+@ctx:overloadpanel::inletThicknessRear	inletThicknessRear（進氣口後厚度）
+@ctx:overloadpanel::legacyThickness	legacyThickness（舊版壁厚）
+@ctx:overloadpanel::bend	bend（彎曲）
+@ctx:overloadpanel::bendRadiusMultiplier	bendRadiusMultiplier（彎曲半徑倍率）
+@ctx:overloadpanel::airfoil	airfoil（翼型）
+@ctx:overloadpanel::allowControlSurfaces	allowControlSurfaces（允許操縱面）
+@ctx:overloadpanel::wingPhysicsEnabled	wingPhysicsEnabled（啟用機翼物理）
+@ctx:overloadpanel::wingTip	wingTip（翼尖）
+@ctx:overloadpanel::density	density（密度）
+@ctx:overloadpanel::hingeDistance	hingeDistance（鉸鏈距離）
+@ctx:overloadpanel::rootLeadingOffset	rootLeadingOffset（翼根前緣偏移）
+@ctx:overloadpanel::rootTrailingOffset	rootTrailingOffset（翼根後緣偏移）
+@ctx:overloadpanel::tipLeadingOffset	tipLeadingOffset（翼尖前緣偏移）
+@ctx:overloadpanel::tipTrailingOffset	tipTrailingOffset（翼尖後緣偏移）
+@ctx:overloadpanel::tipPosition	tipPosition（翼尖位置）
+@ctx:overloadpanel::start	start（起始位置）
+@ctx:overloadpanel::end	end（末端位置）
+@ctx:overloadpanel::trim	trim（配平）
+@ctx:overloadpanel::maxDeflectionDegree	maxDeflectionDegree（最大偏轉角）
+@ctx:overloadpanel::activationGroupLocksInput	activationGroupLocksInput（啟用組鎖定輸入）
+@ctx:overloadpanel::dummyPartFlipped	dummyPartFlipped（假件翻轉）
+@ctx:overloadpanel::dummyWingOffset	dummyWingOffset（假翼偏移）
+@ctx:overloadpanel::dummyWingScale	dummyWingScale（假翼縮放）
+@ctx:overloadpanel::dummyWingSpan	dummyWingSpan（假翼展長）
+@ctx:overloadpanel::isFlipped	isFlipped（已翻轉）
+@ctx:overloadpanel::jetEngineType	jetEngineType（噴射發動機型別）
+@ctx:overloadpanel::maxGimbalAngle	maxGimbalAngle（最大向量偏轉角）
+@ctx:overloadpanel::turbinePressureRatio	turbinePressureRatio（渦輪壓比）
+@ctx:overloadpanel::fanPressureRatio	fanPressureRatio（風扇壓比）
+@ctx:overloadpanel::exhaustScale	exhaustScale（尾焰縮放）
+@ctx:overloadpanel::exhaustStartColorOverridePrimary	exhaustStartColorOverridePrimary（尾焰主色覆蓋）
+@ctx:overloadpanel::exhaustStartColorOverrideSecondary	exhaustStartColorOverrideSecondary（尾焰副色覆蓋）
+@ctx:overloadpanel::alphaTiedToThrottle	alphaTiedToThrottle（透明度隨油門）
+@ctx:overloadpanel::ductedThrust	ductedThrust（涵道推力）
+@ctx:overloadpanel::requiredAirIntake	requiredAirIntake（所需進氣量）
+@ctx:overloadpanel::airIntakeMultiplier	airIntakeMultiplier（進氣倍率）
+@ctx:overloadpanel::rpm	rpm（轉速）
+@ctx:overloadpanel::baseRpm	baseRpm（基礎轉速）
+@ctx:overloadpanel::basePower	basePower（基礎功率）
+@ctx:overloadpanel::baseMass	baseMass（基礎質量）
+@ctx:overloadpanel::baseSize	baseSize（基礎尺寸）
+@ctx:overloadpanel::powerCurve	powerCurve（功率曲線）
+@ctx:overloadpanel::supercharger	supercharger（機械增壓）
+@ctx:overloadpanel::superchargerMultiplier	superchargerMultiplier（增壓倍率）
+@ctx:overloadpanel::fuelConsumptionRate	fuelConsumptionRate（耗油率）
+@ctx:overloadpanel::startupDuration	startupDuration（啟動時長）
+@ctx:overloadpanel::soundPitchLimit	soundPitchLimit（音調上限）
+@ctx:overloadpanel::soundPitchOffset	soundPitchOffset（音調偏移）
+@ctx:overloadpanel::soundPitchRange	soundPitchRange（音調範圍）
+@ctx:overloadpanel::soundOverride	soundOverride（覆蓋音效）
+@ctx:overloadpanel::soundType	soundType（音效型別）
+@ctx:overloadpanel::thrustScalar	thrustScalar（推力倍率）
+@ctx:overloadpanel::contraRotating	contraRotating（對轉螺旋槳）
+@ctx:overloadpanel::autoFeather	autoFeather（自動順槳）
+@ctx:overloadpanel::pushProp	pushProp（推進式）
+@ctx:overloadpanel::isWaterProp	isWaterProp（水上螺旋槳）
+@ctx:overloadpanel::reverseBladeDirection	reverseBladeDirection（槳葉反向）
+@ctx:overloadpanel::reverseRotation	reverseRotation（反轉方向）
+@ctx:overloadpanel::defaultDiameter	defaultDiameter（預設直徑）
+@ctx:overloadpanel::chordRadiusRatio	chordRadiusRatio（弦徑比）
+@ctx:overloadpanel::hubHeadScale	hubHeadScale（槳轂頭縮放）
+@ctx:overloadpanel::propellerCount	propellerCount（螺旋槳數量）
+@ctx:overloadpanel::propellerPitch	propellerPitch（槳距）
+@ctx:overloadpanel::propellerPitchScale	propellerPitchScale（槳距倍率）
+@ctx:overloadpanel::propellerType	propellerType（螺旋槳型別）
+@ctx:overloadpanel::pitchControlType	pitchControlType（槳距控制方式）
+@ctx:overloadpanel::throttleControlType	throttleControlType（油門控制方式）
+@ctx:overloadpanel::throttleGovernorEngagePercent	throttleGovernorEngagePercent（調速器接合比）
+@ctx:overloadpanel::bladeBlurCount	bladeBlurCount（槳葉模糊數）
+@ctx:overloadpanel::bladeBlurSpread	bladeBlurSpread（槳葉模糊擴散）
+@ctx:overloadpanel::legacyCotPos	legacyCotPos（舊版推力中心）
+@ctx:overloadpanel::freeTurbine	freeTurbine（自由渦輪）
+@ctx:overloadpanel::turbineTemp	turbineTemp（渦輪溫度）
+@ctx:overloadpanel::throttleResponseFixed	throttleResponseFixed（定軸油門響應）
+@ctx:overloadpanel::throttleResponseFree	throttleResponseFree（自由渦輪響應）
+@ctx:overloadpanel::efficiencyMultiplier	efficiencyMultiplier（效率倍率）
+@ctx:overloadpanel::rotorInertia	rotorInertia（轉子慣量）
+@ctx:overloadpanel::speedGovernor	speedGovernor（轉速調節器）
+@ctx:overloadpanel::stagePr	stagePr（單級壓比）
+@ctx:overloadpanel::centrifugalPr	centrifugalPr（離心壓比）
+@ctx:overloadpanel::shiftUpRpm	shiftUpRpm（升擋轉速）
+@ctx:overloadpanel::shiftDownRpm	shiftDownRpm（降擋轉速）
+@ctx:overloadpanel::shiftDuration	shiftDuration（換擋時長）
+@ctx:overloadpanel::postShiftBan	postShiftBan（換擋冷卻）
+@ctx:overloadpanel::variableShift	variableShift（無級變速）
+@ctx:overloadpanel::gearTuning	gearTuning（齒比調校）
+@ctx:overloadpanel::coastStiffness	coastStiffness（滑行剛度）
+@ctx:overloadpanel::powerStiffness	powerStiffness（動力剛度）
+@ctx:overloadpanel::bootA	bootA（防塵套 A）
+@ctx:overloadpanel::bootB	bootB（防塵套 B）
+@ctx:overloadpanel::visual	visual（外觀樣式）
+@ctx:overloadpanel::collectiveLift	collectiveLift（總距升力）
+@ctx:overloadpanel::cyclicMotorDragTorque	cyclicMotorDragTorque（週期電機阻力）
+@ctx:overloadpanel::cyclicPitchInputExpo	cyclicPitchInputExpo（週期俯仰指數）
+@ctx:overloadpanel::cyclicRollInputExpo	cyclicRollInputExpo（週期滾轉指數）
+@ctx:overloadpanel::cyclicRpmFalloffExpo	cyclicRpmFalloffExpo（週期轉速衰減）
+@ctx:overloadpanel::gyroscopicLag	gyroscopicLag（陀螺滯後）
+@ctx:overloadpanel::gyroscopicStabilization	gyroscopicStabilization（陀螺穩定性）
+@ctx:overloadpanel::linkageSpeed	linkageSpeed（聯動速度）
+@ctx:overloadpanel::pidGainsHeadingHold	pidGainsHeadingHold（航向保持 PID）
+@ctx:overloadpanel::pidGainsRate	pidGainsRate（角速率 PID）
+@ctx:overloadpanel::relativeWindPassiveLift	relativeWindPassiveLift（相對風升力）
+@ctx:overloadpanel::relativeWindPassiveTorque	relativeWindPassiveTorque（相對風扭矩）
+@ctx:overloadpanel::relativeWindPeakSpeed	relativeWindPeakSpeed（相對風峰值速）
+@ctx:overloadpanel::rotorTensor	rotorTensor（旋翼慣量張量）
+@ctx:overloadpanel::trimScale	trimScale（配平比例）
+@ctx:overloadpanel::centerOfMassOffset	centerOfMassOffset（質心偏移）
+@ctx:overloadpanel::brake	brake（剎車）
+@ctx:overloadpanel::duals	duals（雙胎）
+@ctx:overloadpanel::turningRate	turningRate（轉向速率）
+@ctx:overloadpanel::turningEnabled	turningEnabled（啟用轉向）
+@ctx:overloadpanel::turnable	turnable（可轉向）
+@ctx:overloadpanel::enableAutoTraction	enableAutoTraction（自動牽引）
+@ctx:overloadpanel::enableSuspension	enableSuspension（啟用懸掛）
+@ctx:overloadpanel::catapultConnectorEnabled	catapultConnectorEnabled（彈射掛鉤）
+@ctx:overloadpanel::maxAngularVelocity	maxAngularVelocity（最大角速度）
+@ctx:overloadpanel::suspensionStiffness	suspensionStiffness（懸掛剛度）
+@ctx:overloadpanel::useWorldUpAxis	useWorldUpAxis（使用世界上軸）
+@ctx:overloadpanel::frictionCirclePower	frictionCirclePower（摩擦圓指數）
+@ctx:overloadpanel::frictionCircleStrength	frictionCircleStrength（摩擦圓強度）
+@ctx:overloadpanel::frictionForcePoint	frictionForcePoint（摩擦力作用點）
+@ctx:overloadpanel::slipForwardExtremum	slipForwardExtremum（縱向滑移峰值）
+@ctx:overloadpanel::slipForwardAsymptote	slipForwardAsymptote（縱向滑移漸近）
+@ctx:overloadpanel::slipSidewaysExtremum	slipSidewaysExtremum（側向滑移峰值）
+@ctx:overloadpanel::slipSidewaysAsymptote	slipSidewaysAsymptote（側向滑移漸近）
+@ctx:overloadpanel::doorStyle	doorStyle（艙門樣式）
+@ctx:overloadpanel::mirrored	mirrored（映象）
+@ctx:overloadpanel::autoHinge	autoHinge（自動鉸鏈）
+@ctx:overloadpanel::hingePos	hingePos（鉸鏈位置 1）
+@ctx:overloadpanel::hingePos2	hingePos2（鉸鏈位置 2）
+@ctx:overloadpanel::hingeRot	hingeRot（鉸鏈旋轉 1）
+@ctx:overloadpanel::hingeRot2	hingeRot2（鉸鏈旋轉 2）
+@ctx:overloadpanel::upperSpan	upperSpan（上翼展）
+@ctx:overloadpanel::lowerSpan	lowerSpan（下翼展）
+@ctx:overloadpanel::startOpen	startOpen（初始開啟）
+@ctx:overloadpanel::extend	extend（伸出長度）
+@ctx:overloadpanel::cycle	cycle（迴圈往復）
+@ctx:overloadpanel::preventBreaking	preventBreaking（防斷裂）
+@ctx:overloadpanel::allowFreeSpin	allowFreeSpin（允許自由旋轉）
+@ctx:overloadpanel::detachForce	detachForce（分離力）
+@ctx:overloadpanel::detacherUiMaxForce	detacherUiMaxForce（介面最大分離力）
+@ctx:overloadpanel::group	group（分組）
+@ctx:overloadpanel::breakScale	breakScale（斷裂倍率）
+@ctx:overloadpanel::volume	volume（音量）
+@ctx:overloadpanel::transferRate	transferRate（輸油速率）
+@ctx:overloadpanel::angularDragPower	angularDragPower（角阻力強度）
+@ctx:overloadpanel::angularStabPower	angularStabPower（角穩定強度）
+@ctx:overloadpanel::autoAssignType	autoAssignType（自動分配型別）
+@ctx:overloadpanel::hide	hide（隱藏）
+@ctx:overloadpanel::state	state（狀態）
+@ctx:overloadpanel::order	order（排序）
+@ctx:overloadpanel::attachPoint	attachPoint（連線點）
+@ctx:overloadpanel::attachPointPosition	attachPointPosition（連線點位置）
+@ctx:overloadpanel::disableTooltip	disableTooltip（禁用提示）
+@ctx:overloadpanel::axis	axis（軸向）
+@ctx:overloadpanel::outputValue	outputValue（輸出值）
+@ctx:overloadpanel::angleOn	angleOn（開啟角度）
+@ctx:overloadpanel::angleOff	angleOff（關閉角度）
+@ctx:overloadpanel::depthBase	depthBase（底座深度）
+@ctx:overloadpanel::depthOn	depthOn（開啟深度）
+@ctx:overloadpanel::depthOff	depthOff（關閉深度）
+@ctx:overloadpanel::padding	padding（內邊距）
+@ctx:overloadpanel::positionTransitionDelay	positionTransitionDelay（位移過渡延遲）
+@ctx:overloadpanel::positionTransitionTime	positionTransitionTime（位移過渡時長）
+@ctx:overloadpanel::lightTransitionDelay	lightTransitionDelay（燈光過渡延遲）
+@ctx:overloadpanel::lightTransitionTime	lightTransitionTime（燈光過渡時長）
+@ctx:overloadpanel::asButton	asButton（作為按鈕）
+@ctx:overloadpanel::pose	pose（姿態）
+@ctx:overloadpanel::previewPose	previewPose（預覽姿態）
+@ctx:overloadpanel::gripTarget	gripTarget（握持目標）
+@ctx:overloadpanel::haptics	haptics（觸感反饋）
+@ctx:overloadpanel::mode	mode（模式）
+@ctx:overloadpanel::rotationMaxDistance	rotationMaxDistance（最大旋轉距離）
+@ctx:overloadpanel::positionDamper	positionDamper（位置阻尼）
+@ctx:overloadpanel::positionSpring	positionSpring（位置彈簧）
+@ctx:overloadpanel::positionMaximumForce	positionMaximumForce（位置最大力）
+@ctx:overloadpanel::slerpDamper	slerpDamper（旋轉阻尼）
+@ctx:overloadpanel::slerpSpring	slerpSpring（旋轉彈簧）
+@ctx:overloadpanel::slerpMaximumForce	slerpMaximumForce（旋轉最大力）
+@ctx:overloadpanel::ignoreAircraftCollisions	ignoreAircraftCollisions（忽略本機碰撞）
+@ctx:overloadpanel::screenAxisDeadzone	screenAxisDeadzone（螢幕軸死區）
+@ctx:overloadpanel::screenAxisSize	screenAxisSize（螢幕軸尺寸）
+@ctx:overloadpanel::screenXPositionAxisMap	screenXPositionAxisMap（螢幕 X 位置對映）
+@ctx:overloadpanel::screenXRotationAxisMap	screenXRotationAxisMap（螢幕 X 旋轉對映）
+@ctx:overloadpanel::screenYPositionAxisMap	screenYPositionAxisMap（螢幕 Y 位置對映）
+@ctx:overloadpanel::screenYRotationAxisMap	screenYRotationAxisMap（螢幕 Y 旋轉對映）
+@ctx:overloadpanel::fullAngle	fullAngle（滿偏角度）
+@ctx:overloadpanel::zeroAngle	zeroAngle（零位角度）
+@ctx:overloadpanel::indicator	indicator（指標）
+@ctx:overloadpanel::faceInput	faceInput（錶盤輸入）
+@ctx:overloadpanel::faceEmission	faceEmission（錶盤發光）
+@ctx:overloadpanel::hideBase	hideBase（隱藏底座）
+@ctx:overloadpanel::hideFace	hideFace（隱藏錶盤）
+@ctx:overloadpanel::hideTrim	hideTrim（隱藏飾邊）
+@ctx:overloadpanel::blinkProgram	blinkProgram（閃爍程式）
+@ctx:overloadpanel::designerBlinkProgram	designerBlinkProgram（設計器閃爍）
+@ctx:overloadpanel::showHalo	showHalo（顯示光暈）
+@ctx:overloadpanel::emission	emission（發光）
+@ctx:overloadpanel::curvature	curvature（曲率）
+@ctx:overloadpanel::font	font（字型）
+@ctx:overloadpanel::fontName	fontName（字型名稱）
+@ctx:overloadpanel::text	text（文字）
+@ctx:overloadpanel::alignH	alignH（水平對齊）
+@ctx:overloadpanel::alignV	alignV（垂直對齊）
+@ctx:overloadpanel::usePartScale	usePartScale（跟隨部件縮放）
+@ctx:overloadpanel::useGammaColorspace	useGammaColorspace（Gamma 色彩空間）
+@ctx:overloadpanel::paintIndexShift	paintIndexShift（塗裝索引偏移）
+@ctx:overloadpanel::tiling	tiling（平鋪）
+@ctx:overloadpanel::decalRotation	decalRotation（貼花旋轉）
+@ctx:overloadpanel::partIds	partIds（部件編號列表）
+@ctx:overloadpanel::penetration	penetration（投射穿透）
+@ctx:overloadpanel::angleCutoff	angleCutoff（截斷角度）
+@ctx:overloadpanel::angleFadeStart	angleFadeStart（衰減起始角）
+@ctx:overloadpanel::target	target（目標）
+@ctx:overloadpanel::path	path（路徑）
+@ctx:overloadpanel::aspectRatio	aspectRatio（寬高比）
+@ctx:overloadpanel::category	category（分類）
+@ctx:overloadpanel::displayName	displayName（顯示名稱）
+@ctx:overloadpanel::maxDistance	maxDistance（最大距離）
+@ctx:overloadpanel::alwaysFindConnected	alwaysFindConnected（始終關聯連線件）
+@ctx:overloadpanel::plumeDrag	plumeDrag（煙羽阻力）
+@ctx:overloadpanel::plumeEmissionRate	plumeEmissionRate（煙羽密度）
+@ctx:overloadpanel::plumeFloat	plumeFloat（煙羽浮升）
+@ctx:overloadpanel::plumeGrowth	plumeGrowth（煙羽擴散）
+@ctx:overloadpanel::plumeIntensity	plumeIntensity（煙羽強度）
+@ctx:overloadpanel::plumeLifetime	plumeLifetime（煙羽壽命）
+@ctx:overloadpanel::plumeOffset	plumeOffset（煙羽偏移）
+@ctx:overloadpanel::plumePrimaryColor	plumePrimaryColor（煙羽主色）
+@ctx:overloadpanel::plumeSecondaryColor	plumeSecondaryColor（煙羽副色）
+@ctx:overloadpanel::plumeSize	plumeSize（煙羽大小）
+@ctx:overloadpanel::plumeSpeed	plumeSpeed（煙羽速度）
+@ctx:overloadpanel::plumeSpread	plumeSpread（煙羽散佈）
+@ctx:overloadpanel::drivenByInput	drivenByInput（由輸入驅動）
+@ctx:overloadpanel::fx	fx（特效）
+@ctx:overloadpanel::Part	Part（部件）
+@ctx:overloadpanel::JFuselage	JFuselage（機身）
+@ctx:overloadpanel::Fuselage	Fuselage（機身）
+@ctx:overloadpanel::Slice	Slice（截面）
+@ctx:overloadpanel::Transparency	Transparency（透明度）
+@ctx:overloadpanel::FuelTank	FuelTank（油箱）
+@ctx:overloadpanel::Variables	Variables（變數）
+@ctx:overloadpanel::VariableOutput	VariableOutput（變數輸出）
+@ctx:overloadpanel::InputController	InputController（輸入控制器）
+@ctx:overloadpanel::JWing	JWing（機翼）
+@ctx:overloadpanel::Wing	Wing（機翼）
+@ctx:overloadpanel::Wingtip	Wingtip（翼尖）
+@ctx:overloadpanel::ControlSurface	ControlSurface（操縱面）
+@ctx:overloadpanel::ControlSurfacePart	ControlSurfacePart（操縱面部件）
+@ctx:overloadpanel::AirBrake	AirBrake（減速板）
+@ctx:overloadpanel::JetEngine	JetEngine（噴射發動機）
+@ctx:overloadpanel::JetEngineShroud	JetEngineShroud（噴射發動機整流罩）
+@ctx:overloadpanel::Engine	Engine（發動機）
+@ctx:overloadpanel::JEngine	JEngine（內燃發動機）
+@ctx:overloadpanel::CarEngine	CarEngine（車載發動機）
+@ctx:overloadpanel::Turboshaft	Turboshaft（渦軸發動機）
+@ctx:overloadpanel::BladedEngine	BladedEngine（槳葉發動機）
+@ctx:overloadpanel::PropellerAssembly	PropellerAssembly（螺旋槳總成）
+@ctx:overloadpanel::HeliMainRotor	HeliMainRotor（直升機主旋翼）
+@ctx:overloadpanel::HeliTailRotor	HeliTailRotor（直升機尾槳）
+@ctx:overloadpanel::RotorPerfScalars	RotorPerfScalars（旋翼效能係數）
+@ctx:overloadpanel::Inlet	Inlet（進氣道）
+@ctx:overloadpanel::ExhaustPipe	ExhaustPipe（排氣管）
+@ctx:overloadpanel::EngineNozzleFlaps	EngineNozzleFlaps（噴管收斂片）
+@ctx:overloadpanel::EngineThrustPort	EngineThrustPort（推力噴口）
+@ctx:overloadpanel::CowlFlaps	CowlFlaps（整流罩風門）
+@ctx:overloadpanel::JTransmission	JTransmission（變速箱）
+@ctx:overloadpanel::JGearbox	JGearbox（齒輪箱）
+@ctx:overloadpanel::JDifferential	JDifferential（差速器）
+@ctx:overloadpanel::JDriveHub	JDriveHub（驅動輪轂）
+@ctx:overloadpanel::JDriveShaft	JDriveShaft（傳動軸）
+@ctx:overloadpanel::ProceduralMissile	ProceduralMissile（自訂飛彈）
+@ctx:overloadpanel::ProceduralMissileSubPart	ProceduralMissileSubPart（飛彈子部件）
+@ctx:overloadpanel::Missile	Missile（飛彈）
+@ctx:overloadpanel::Cannon	Cannon（機炮）
+@ctx:overloadpanel::Gun	Gun（機槍）
+@ctx:overloadpanel::RocketPod	RocketPod（火箭巢）
+@ctx:overloadpanel::RocketWeapon	RocketWeapon（火箭彈）
+@ctx:overloadpanel::Torpedo	Torpedo（魚雷）
+@ctx:overloadpanel::CounterMeasureDispenser	CounterMeasureDispenser（干擾彈投放器）
+@ctx:overloadpanel::TargetingPod	TargetingPod（瞄準吊艙）
+@ctx:overloadpanel::PartTargeting	PartTargeting（部件指向）
+@ctx:overloadpanel::LandingGear	LandingGear（起落架）
+@ctx:overloadpanel::GearLeg	GearLeg（起落架支柱）
+@ctx:overloadpanel::GearBay	GearBay（起落架艙）
+@ctx:overloadpanel::BaseWheel	BaseWheel（車輪基類）
+@ctx:overloadpanel::JWheel	JWheel（車輪）
+@ctx:overloadpanel::JWheelAssembly	JWheelAssembly（車輪總成）
+@ctx:overloadpanel::JWheelSuspension	JWheelSuspension（車輪懸掛）
+@ctx:overloadpanel::ResizableWheel	ResizableWheel（可調車輪）
+@ctx:overloadpanel::Suspension	Suspension（懸掛）
+@ctx:overloadpanel::CatapultConnector	CatapultConnector（彈射器掛鉤）
+@ctx:overloadpanel::ArrestingHook	ArrestingHook（攔阻鉤）
+@ctx:overloadpanel::Cockpit	Cockpit（座艙）
+@ctx:overloadpanel::Canopy	Canopy（座艙蓋）
+@ctx:overloadpanel::Seat	Seat（座椅）
+@ctx:overloadpanel::IKSeat	IKSeat（人物座椅）
+@ctx:overloadpanel::IKTarget	IKTarget（骨骼目標）
+@ctx:overloadpanel::CameraVantage	CameraVantage（視角攝像機）
+@ctx:overloadpanel::Mfd	Mfd（多功能顯示器）
+@ctx:overloadpanel::Gauge	Gauge（儀表）
+@ctx:overloadpanel::Indicator	Indicator（指標）
+@ctx:overloadpanel::Indicators	Indicators（指標組）
+@ctx:overloadpanel::AttitudeBall	AttitudeBall（姿態球）
+@ctx:overloadpanel::CockpitButton	CockpitButton（座艙按鈕）
+@ctx:overloadpanel::CockpitSwitch	CockpitSwitch（座艙開關）
+@ctx:overloadpanel::CockpitSound	CockpitSound（座艙音效）
+@ctx:overloadpanel::AdjustableJoystick	AdjustableJoystick（操縱桿）
+@ctx:overloadpanel::Pedal	Pedal（腳舵）
+@ctx:overloadpanel::PosedGrip	PosedGrip（握持手柄）
+@ctx:overloadpanel::BeaconLight	BeaconLight（信標燈）
+@ctx:overloadpanel::Label	Label（文字標籤）
+@ctx:overloadpanel::Decal	Decal（貼花）
+@ctx:overloadpanel::TextureDecal	TextureDecal（紋理貼花）
+@ctx:overloadpanel::TextDecal	TextDecal（文字貼花）
+@ctx:overloadpanel::Rotator	Rotator（旋轉器）
+@ctx:overloadpanel::JointRotator	JointRotator（鉸鏈旋轉器）
+@ctx:overloadpanel::JointMotor	JointMotor（關節馬達）
+@ctx:overloadpanel::Piston	Piston（活塞）
+@ctx:overloadpanel::Detacher	Detacher（分離器）
+@ctx:overloadpanel::Gyroscope	Gyroscope（陀螺儀）
+@ctx:overloadpanel::ReactionControlNozzle	ReactionControlNozzle（反作用控制噴口）
+@ctx:overloadpanel::Parachute	Parachute（降落傘）
+@ctx:overloadpanel::Winch	Winch（絞盤）
+@ctx:overloadpanel::Magnet	Magnet（磁鐵）
+@ctx:overloadpanel::RefuelDrogue	RefuelDrogue（空中加油錐套）
+@ctx:overloadpanel::RefuelProbe	RefuelProbe（受油探管）
+@ctx:overloadpanel::FloatingPart	FloatingPart（浮力部件）
+@ctx:overloadpanel::Animator	Animator（動畫器）
+@ctx:overloadpanel::Keyframe	Keyframe（關鍵幀）
+@ctx:overloadpanel::AdaptiveBlock	AdaptiveBlock（自適應塊）
+@ctx:overloadpanel::AdaptiveNoseCone	AdaptiveNoseCone（自適應機鼻錐）
+@ctx:overloadpanel::ResizableShape	ResizableShape（可調形狀）
+@ctx:overloadpanel::ProceduralWindow	ProceduralWindow（自訂舷窗）
+@ctx:overloadpanel::ProceduralBay	ProceduralBay（自訂艙室）
+@ctx:overloadpanel::TrapezoidMeshModifier	TrapezoidMeshModifier（梯形網格）
+@ctx:overloadpanel::ControlBase	ControlBase（操控基類）
+@ctx:overloadpanel::ControlBinding	ControlBinding（按鍵繫結）
+@ctx:overloadpanel::PositionAxis	PositionAxis（位置軸）
+@ctx:overloadpanel::RotationAxis	RotationAxis（旋轉軸）
+@ctx:overloadpanel::true	true（是）
+@ctx:overloadpanel::false	false（否）
+@ctx:overloadpanel::True	True（是）
+@ctx:overloadpanel::False	False（否）
+@ctx:overloadpanel::Default	Default（預設）
