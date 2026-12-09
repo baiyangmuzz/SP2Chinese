@@ -1,10 +1,10 @@
 {
   "modVersion": "1.9.0",
-  "dictVersion": "6156fc2ef0e4",
-  "dictBuild": 202612071640,
-  "dictRows": 11307,
-  "dictSha256": "6156fc2ef0e424c2db6215c4fdca19045337c02a4bed29abf61725392e24ebc1",
-  "generatedAt": "2026-12-08T00:40:38+08:00",
+  "dictVersion": "e5adad955094",
+  "dictBuild": 202612091903,
+  "dictRows": 11456,
+  "dictSha256": "e5adad955094057c2ff0b19f91b533882f1e67cdf563e4bf8ff2cf4292731bdb",
+  "generatedAt": "2026-12-10T03:03:13+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
   "repository": "https://github.com/baiyangmuzz/SP2Chinese",
@@ -94,12 +94,12 @@
       "size": 78973
     },
     "BepInEx/plugins/SP2Chinese/dict.build": {
-      "sha256": "fef3788ddf0c363f13ab6d7aa8f201bc7ae1467e8adcb57b31deb9851dfabaa5",
+      "sha256": "aeba6137889067644641fea9ab6e6e99d28888707891e8d0fb9f416138893417",
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
-      "sha256": "6156fc2ef0e424c2db6215c4fdca19045337c02a4bed29abf61725392e24ebc1",
-      "size": 855856
+      "sha256": "e5adad955094057c2ff0b19f91b533882f1e67cdf563e4bf8ff2cf4292731bdb",
+      "size": 862336
     },
     "BepInEx/plugins/SP2Chinese/SP2Chinese.dll": {
       "sha256": "32d8d8a8a148760b3ba483d858ed0aec8ebf50ac3e2adca5bc7bf75b85c6a2dd",

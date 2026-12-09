@@ -1,5 +1,16 @@
 @ctx:texturepicker::Gas	小心毒气
 @ctx:texturepicker::Magnet	小心磁场
 @ctx:settingsdialog::Default	默认
+@ctx:settingsdialog::Controls	控制
 @ctx:windsettings::Clear	晴朗
+@ctx:windsettings::Speed	风速
 @ctx:environment::Clear	晴朗
+@ctx:blueprintspanel::Top	俯视
+@ctx:blueprintspanel::Bottom	仰视
+@ctx:blueprintspanel::Left	左视
+@ctx:blueprintspanel::Right	右视
+@ctx:blueprintspanel::Front	前视
+@ctx:blueprintspanel::Back	后视
+@ctx:partproperties::Back	后部
+@ctx:partproperties::None	无
+@ctx:partproperties::Default	默认

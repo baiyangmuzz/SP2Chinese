@@ -1,0 +1,63 @@
+Air-to-Air	空对空
+Air-to-Ground	空对地
+Anti-Radiation	反辐射
+Solid	固体
+Double Lengthways	纵向双开
+Double Sideways	横向双开
+Flat Texture	平面贴图
+Wrapped Texture	环绕贴图
+Rotation X-Axis	X 轴旋转
+Rotation Y-Axis	Y 轴旋转
+Rotation Z-Axis	Z 轴旋转
+Translation X-Axis	X 轴平移
+Translation Y-Axis	Y 轴平移
+Translation Z-Axis	Z 轴平移
+14 Segment	十四段数码管
+Visible	显示
+Hidden	隐藏
+Push	推
+Pull	拉
+AlwaysOn	常开
+AlwaysOff	常关
+Rectangular	矩形
+Flip	拨动
+Rocker	翘板
+Ungripped	未握持
+FlightStick	飞行摇杆
+Chaff	箔条
+Automatic	自动
+Inverted	反向
+Stretch	拉伸
+HeadingHold	航向保持
+UpperLeft	左上
+UpperRight	右上
+LowerLeft	左下
+LowerRight	右下
+FirstPerson	第一人称
+Chase	追尾视角
+Orbit	环绕视角
+RadioControl	遥控视角
+FlyBy	掠飞视角
+CustomVantage	自定义机位
+TargetingPod	瞄准吊舱
+Indicator1	指示器 1
+Indicator2	指示器 2
+Indicator3	指示器 3
+Indicator4	指示器 4
+Indicator5	指示器 5
+Indicator6	指示器 6
+Indicator7	指示器 7
+Trim1	配平 1
+Trim2	配平 2
+KilometersPerHour	千米/小时
+MetersPerSecond	米/秒
+MilesPerHour	英里/小时
+{0}% Favor Torque	{0}% 优先扭矩
+{0}% Favor RPM	{0}% 优先转速
+{0}% Balanced	{0}% 平衡
++{0}% More Fuel	+{0}% 更多燃料
++{0}% More Warhead	+{0}% 更多装药
++{0}% Balanced	+{0}% 平衡
+Dimensions	尺寸
+Guidance	制导
+<color=#ffffff80>No part selected	<color=#ffffff80>未选择部件

@@ -10324,6 +10324,69 @@ Select an an engine, transmission, or gearbox to power this wheel.	选择一个�
 No engines are available for this part.	没有可用于此部件的发动机。
 No engines are available for this wheel.	没有可用于此车轮的发动机。
 Property Value	属性值
+Air-to-Air	空对空
+Air-to-Ground	空对地
+Anti-Radiation	反辐射
+Solid	固体
+Double Lengthways	纵向双开
+Double Sideways	横向双开
+Flat Texture	平面贴图
+Wrapped Texture	环绕贴图
+Rotation X-Axis	X 轴旋转
+Rotation Y-Axis	Y 轴旋转
+Rotation Z-Axis	Z 轴旋转
+Translation X-Axis	X 轴平移
+Translation Y-Axis	Y 轴平移
+Translation Z-Axis	Z 轴平移
+14 Segment	十四段数码管
+Visible	显示
+Hidden	隐藏
+Push	推
+Pull	拉
+AlwaysOn	常开
+AlwaysOff	常关
+Rectangular	矩形
+Flip	拨动
+Rocker	翘板
+Ungripped	未握持
+FlightStick	飞行摇杆
+Chaff	箔条
+Automatic	自动
+Inverted	反向
+Stretch	拉伸
+HeadingHold	航向保持
+UpperLeft	左上
+UpperRight	右上
+LowerLeft	左下
+LowerRight	右下
+FirstPerson	第一人称
+Chase	追尾视角
+Orbit	环绕视角
+RadioControl	遥控视角
+FlyBy	掠飞视角
+CustomVantage	自定义机位
+TargetingPod	瞄准吊舱
+Indicator1	指示器 1
+Indicator2	指示器 2
+Indicator3	指示器 3
+Indicator4	指示器 4
+Indicator5	指示器 5
+Indicator6	指示器 6
+Indicator7	指示器 7
+Trim1	配平 1
+Trim2	配平 2
+KilometersPerHour	千米/小时
+MetersPerSecond	米/秒
+MilesPerHour	英里/小时
+{0}% Favor Torque	{0}% 优先扭矩
+{0}% Favor RPM	{0}% 优先转速
+{0}% Balanced	{0}% 平衡
++{0}% More Fuel	+{0}% 更多燃料
++{0}% More Warhead	+{0}% 更多装药
++{0}% Balanced	+{0}% 平衡
+Dimensions	尺寸
+Guidance	制导
+<color=#ffffff80>No part selected	<color=#ffffff80>未选择部件
 \n<color=#6AAFE6><b><size=115%>New Parts</size></b></color>	\n<color=#6AAFE6><b><size=115%>新部件</size></b></color>
 \n**Turboshafts**	\n**涡轮轴发动机**
 \nA new family of turbine engines built for driving propellers and shafts. Turboshafts come in small, medium, and large sizes and hook into the existing powertrain through a new set of gearbox parts.	\n专为驱动螺旋桨和传动轴设计的全新涡轮发动机系列。涡轮轴发动机提供小、中、大三种尺寸，通过一套全新的齿轮箱部件接入现有动力系统。
@@ -10569,8 +10632,19 @@ Total Drag Comparison\n	总阻力对比
 @ctx:texturepicker::Gas	小心毒气
 @ctx:texturepicker::Magnet	小心磁场
 @ctx:settingsdialog::Default	默认
+@ctx:settingsdialog::Controls	控制
 @ctx:windsettings::Clear	晴朗
+@ctx:windsettings::Speed	风速
 @ctx:environment::Clear	晴朗
+@ctx:blueprintspanel::Top	俯视
+@ctx:blueprintspanel::Bottom	仰视
+@ctx:blueprintspanel::Left	左视
+@ctx:blueprintspanel::Right	右视
+@ctx:blueprintspanel::Front	前视
+@ctx:blueprintspanel::Back	后视
+@ctx:partproperties::Back	后部
+@ctx:partproperties::None	无
+@ctx:partproperties::Default	默认
 {*} stole an orb from {*}!	{*} 从 {*} 处偷走了一颗光球！
 @ctx:overloadpanel::id	id（部件编号）
 @ctx:overloadpanel::partType	partType（部件类型）
@@ -10695,7 +10769,7 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::cyclicRollMaxDeflection	cyclicRollMaxDeflection（周期滚转偏转）
 @ctx:overloadpanel::pidGainScalar	pidGainScalar（陀螺增益）
 @ctx:overloadpanel::translationalLift	translationalLift（平移升力）
-@ctx:overloadpanel::input	input（输入轴）
+@ctx:overloadpanel::input	input（输入）
 @ctx:overloadpanel::invert	invert（反转）
 @ctx:overloadpanel::invertType	invertType（反转类型）
 @ctx:overloadpanel::min	min（最小值）
@@ -11305,3 +11379,78 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::True	True（是）
 @ctx:overloadpanel::False	False（否）
 @ctx:overloadpanel::Default	Default（默认）
+@ctx:overloadpanel::None	None（无）
+@ctx:overloadpanel::AirToAir	AirToAir（空对空）
+@ctx:overloadpanel::AirToSurface	AirToSurface（空对地）
+@ctx:overloadpanel::MultiRole	MultiRole（多用途）
+@ctx:overloadpanel::SemiActiveRadar	SemiActiveRadar（半主动雷达）
+@ctx:overloadpanel::ActiveRadar	ActiveRadar（主动雷达）
+@ctx:overloadpanel::AntiRadiation	AntiRadiation（反辐射）
+@ctx:overloadpanel::Solid	Solid（固体）
+@ctx:overloadpanel::ThrustVector	ThrustVector（推力矢量）
+@ctx:overloadpanel::SingleLeft	SingleLeft（左侧单开）
+@ctx:overloadpanel::SingleRight	SingleRight（右侧单开）
+@ctx:overloadpanel::SingleFront	SingleFront（前侧单开）
+@ctx:overloadpanel::SingleBack	SingleBack（后侧单开）
+@ctx:overloadpanel::DoubleSideways	DoubleSideways（横向双开）
+@ctx:overloadpanel::DoubleLengthways	DoubleLengthways（纵向双开）
+@ctx:overloadpanel::SolidColor	SolidColor（纯色）
+@ctx:overloadpanel::SinglePlaneTextureColorMask	SinglePlaneTextureColorMask（平面贴图）
+@ctx:overloadpanel::TriPlaneTextureColorMask	TriPlaneTextureColorMask（环绕贴图）
+@ctx:overloadpanel::AlbedoTexture	AlbedoTexture（反照率贴图）
+@ctx:overloadpanel::AlbedoTextureSupersampledWithMipmapBias	AlbedoTextureSupersampledWithMipmapBias（超采样反照率贴图）
+@ctx:overloadpanel::FourteenSegment	FourteenSegment（十四段数码管）
+@ctx:overloadpanel::Rectangular	Rectangular（矩形）
+@ctx:overloadpanel::Flip	Flip（拨动）
+@ctx:overloadpanel::Rocker	Rocker（翘板）
+@ctx:overloadpanel::Chaff	Chaff（箔条）
+@ctx:overloadpanel::ConvexMesh	ConvexMesh（凸包网格）
+@ctx:overloadpanel::NonConvexMesh	NonConvexMesh（非凸网格）
+@ctx:overloadpanel::AirSpeed200Indicator	AirSpeed200Indicator（200 空速表）
+@ctx:overloadpanel::AirSpeed400Indicator	AirSpeed400Indicator（400 空速表）
+@ctx:overloadpanel::AirSpeed600Indicator	AirSpeed600Indicator（600 空速表）
+@ctx:overloadpanel::AltimeterIndicator	AltimeterIndicator（高度表）
+@ctx:overloadpanel::AttitudeIndicator	AttitudeIndicator（姿态指示器）
+@ctx:overloadpanel::FuelIndicator	FuelIndicator（油量表）
+@ctx:overloadpanel::HeadingIndicator	HeadingIndicator（航向指示器）
+@ctx:overloadpanel::ThrottleIndicator	ThrottleIndicator（节流阀指示器）
+@ctx:overloadpanel::TrimIndicator	TrimIndicator（配平指示器）
+@ctx:overloadpanel::TurnCoordinatorIndicator	TurnCoordinatorIndicator（转弯协调仪）
+@ctx:overloadpanel::VerticalSpeedIndicator	VerticalSpeedIndicator（爬升率表）
+@ctx:overloadpanel::VTOLIndicator	VTOLIndicator（垂直起降指示器）
+@ctx:overloadpanel::RotorRPM	RotorRPM（旋翼转速）
+@ctx:overloadpanel::Basic1	Basic1（基础样式 1）
+@ctx:overloadpanel::LeftShoulder	LeftShoulder（左肩）
+@ctx:overloadpanel::RightShoulder	RightShoulder（右肩）
+@ctx:overloadpanel::LeftThigh	LeftThigh（左大腿）
+@ctx:overloadpanel::RightThigh	RightThigh（右大腿）
+@ctx:overloadpanel::LeftHand	LeftHand（左手）
+@ctx:overloadpanel::RightHand	RightHand（右手）
+@ctx:overloadpanel::LeftFoot	LeftFoot（左脚）
+@ctx:overloadpanel::RightFoot	RightFoot（右脚）
+@ctx:overloadpanel::LeftElbow	LeftElbow（左肘）
+@ctx:overloadpanel::RightElbow	RightElbow（右肘）
+@ctx:overloadpanel::LeftKnee	LeftKnee（左膝）
+@ctx:overloadpanel::RightKnee	RightKnee（右膝）
+@ctx:overloadpanel::Toggle	Toggle（切换）
+@ctx:overloadpanel::Continuous	Continuous（持续）
+@ctx:overloadpanel::Once	Once（单次）
+@ctx:overloadpanel::Automatic	Automatic（自动）
+@ctx:overloadpanel::UpperLeft	UpperLeft（左上）
+@ctx:overloadpanel::UpperRight	UpperRight（右上）
+@ctx:overloadpanel::LowerLeft	LowerLeft（左下）
+@ctx:overloadpanel::LowerRight	LowerRight（右下）
+@ctx:overloadpanel::DisconnectOnly	DisconnectOnly（仅断开连接）
+@ctx:overloadpanel::OccludeOnly	OccludeOnly（仅遮挡）
+@ctx:overloadpanel::SinglePart	SinglePart（单个部件）
+@ctx:overloadpanel::MultipleParts	MultipleParts（多个部件）
+@ctx:overloadpanel::HeadingHold	HeadingHold（航向保持）
+@ctx:overloadpanel::FirstPerson	FirstPerson（第一人称）
+@ctx:overloadpanel::Chase	Chase（追尾视角）
+@ctx:overloadpanel::Orbit	Orbit（环绕视角）
+@ctx:overloadpanel::RadioControl	RadioControl（遥控视角）
+@ctx:overloadpanel::FlyBy	FlyBy（掠飞视角）
+@ctx:overloadpanel::CustomVantage	CustomVantage（自定义机位）
+@ctx:overloadpanel::FlightStick	FlightStick（飞行摇杆）
+@ctx:overloadpanel::Axis	Axis（反转输入轴）
+@ctx:overloadpanel::Output	Output（反转输出值）
