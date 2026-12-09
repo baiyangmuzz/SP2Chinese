@@ -66,7 +66,7 @@ namespace SP2Chinese
         private readonly Dictionary<char, List<FormatEntry>> _formatIndex =
             new Dictionary<char, List<FormatEntry>>();
 
-        private static readonly TimeSpan FormatRegexTimeout = TimeSpan.FromMilliseconds(100);
+        private static readonly TimeSpan FormatRegexTimeout = TimeSpan.FromMilliseconds(250);
         private const int MaxFormatInputLength = 2048;
         private const int MaxShortTemplateInputLength = 512;
 
@@ -279,10 +279,9 @@ namespace SP2Chinese
             _cache.Clear();
             // 热重载前把攒着的漏译落盘，避免换字典时丢掉上一批。
             FlushLog();
-            // 热重载后允许同一字符串重新记录：旧字典没翻、新字典仍没翻的文本
-            // 应该出现在新的 untranslated.txt 里，否则会被旧集合永久屏蔽。
             _logged.Clear();
             _logCount = 0;
+            SeedLoggedFromDisk();
 
             // Longer fixed text = more specific template. Without this ordering,
             // "Mirroring enabled for part {*}" swallows every multi-part variant that starts
@@ -722,6 +721,13 @@ namespace SP2Chinese
                     return text;   // 保留原样（含标签），不记日志
             }
 
+            if (core.IndexOf('\r') >= 0)
+            {
+                var normCore = core.Replace("\r\n", "\n");
+                if (TryDirect(normCore, out direct))
+                    return string.Concat(prefix, direct, suffix);
+            }
+
             var stripped = Tag.Replace(core, "");
 
             // Craft Instructions are stored with significant leading/trailing whitespace in the
@@ -796,8 +802,82 @@ namespace SP2Chinese
                 if (viaSegment != null) return string.Concat(prefix, viaSegment, suffix);
             }
 
+            var viaParagraphs = TryTranslateParagraphs(core);
+            if (viaParagraphs != null) return string.Concat(prefix, viaParagraphs, suffix);
+
             if (!ContainsCjk(text)) Miss(text);
             return text;
+        }
+
+        private string TryTranslateParagraphs(string core)
+        {
+            if (string.IsNullOrEmpty(core)) return null;
+            var normalized = core.IndexOf('\r') >= 0 ? core.Replace("\r\n", "\n") : core;
+            if (normalized.IndexOf("\n\n", StringComparison.Ordinal) < 0) return null;
+
+            var paragraphs = normalized.Split(new[] { "\n\n" }, StringSplitOptions.None);
+            var changed = false;
+            for (var i = 0; i < paragraphs.Length; i++)
+            {
+                var p = paragraphs[i];
+                if (string.IsNullOrWhiteSpace(p) || !HasAsciiLetter(p)) continue;
+
+                var translated = TranslateSingleParagraph(p);
+                if (translated == null) return null;
+                if (translated != p)
+                {
+                    paragraphs[i] = translated;
+                    changed = true;
+                }
+            }
+            return changed ? string.Join("\n\n", paragraphs) : null;
+        }
+
+        private string TranslateSingleParagraph(string p)
+        {
+            string direct;
+            if (TryDirect(p, out direct)) return direct;
+            string identity;
+            if (_map.TryGetValue(p, out identity) && identity == p) return p;
+
+            var parts = Unwrap(p);
+            var prefix = parts.Item1;
+            var core = parts.Item2;
+            var suffix = parts.Item3;
+            if (core != p && TryDirect(core, out direct))
+                return string.Concat(prefix, direct, suffix);
+
+            var trimmed = core.Trim();
+            if (trimmed.Length > 0 && trimmed.Length != core.Length)
+            {
+                if (TryDirect(trimmed, out direct))
+                    return string.Concat(prefix, direct, suffix);
+                string trimmedHit;
+                if (_trimmedIndex.TryGetValue(trimmed, out trimmedHit))
+                    return string.Concat(prefix, trimmedHit, suffix);
+            }
+
+            var stripped = Tag.Replace(core, "");
+            if (stripped.Length <= MaxFormatInputLength)
+            {
+                var masked = MaskNumbers(stripped);
+                if (masked.Item1 != stripped &&
+                    _map.TryGetValue(masked.Item1, out var template) &&
+                    template != masked.Item1)
+                {
+                    try
+                    {
+                        var formatted = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                                                      template, masked.Item2);
+                        return string.Concat(prefix, formatted, suffix);
+                    }
+                    catch { }
+                }
+                var viaFormat = TryFormat(stripped);
+                if (viaFormat != null) return string.Concat(prefix, viaFormat, suffix);
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -829,9 +909,8 @@ namespace SP2Chinese
         }
 
         /// <summary>
-        /// Matches a concatenated message against a {*} template. Captured values are translated
-        /// as well when they are short enough to be a part or player name, so
-        /// "Part damaged: Fuselage" becomes "部件受损：机身" rather than keeping the English.
+        /// Matches a concatenated message against a {*} template and substitutes the captured
+        /// values verbatim into the translated template.
         /// </summary>
         private string TrySegment(string s)
         {
@@ -915,10 +994,21 @@ namespace SP2Chinese
                 var name = m.Groups[1].Value;
                 if (SelfClose.Contains(name)) break;
                 var close = "</" + name + ">";
-                if (!s.EndsWith(close)) break;
-                prefix += tag;
-                suffix = close + suffix;
-                s = s.Substring(tag.Length, s.Length - tag.Length - close.Length);
+                if (s.EndsWith(close))
+                {
+                    prefix += tag;
+                    suffix = close + suffix;
+                    s = s.Substring(tag.Length, s.Length - tag.Length - close.Length);
+                }
+                else if (s.IndexOf(close, tag.Length, StringComparison.Ordinal) < 0)
+                {
+                    prefix += tag;
+                    s = s.Substring(tag.Length);
+                }
+                else
+                {
+                    break;
+                }
             }
             return (prefix, s, suffix);
         }
@@ -932,6 +1022,24 @@ namespace SP2Chinese
                 return "{" + (digits.Count - 1).ToString() + "}";
             });
             return (masked, digits.ToArray());
+        }
+
+        private void SeedLoggedFromDisk()
+        {
+            if (string.IsNullOrEmpty(_logPath) || !File.Exists(_logPath)) return;
+            try
+            {
+                foreach (var line in File.ReadAllLines(_logPath))
+                {
+                    if (string.IsNullOrEmpty(line)) continue;
+                    if (_logged.Add(line.Replace("\\r", "\r").Replace("\\n", "\n")))
+                        _logCount++;
+                }
+            }
+            catch
+            {
+                // ignore unreadable log file
+            }
         }
 
         private void Miss(string text)

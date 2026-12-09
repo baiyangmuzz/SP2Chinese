@@ -36,13 +36,13 @@ namespace SP2Chinese
             {
                 var field = tmp.GetComponentInParent<TMPro.TMP_InputField>(true);
                 if (field != null && ReferenceEquals(field.textComponent, tmp))
-                    return RoleExempt;
+                    return field;
             }
             else if (c is Text uiText)
             {
                 var field = uiText.GetComponentInParent<InputField>(true);
                 if (field != null && ReferenceEquals(field.textComponent, uiText))
-                    return RoleExempt;
+                    return field;
             }
 
             var kind = UiContext.ResolveWidgetRole(c);
@@ -69,6 +69,10 @@ namespace SP2Chinese
             {
                 var role = GetWidgetRole(comp);
                 if (ReferenceEquals(role, RoleExempt)) return true;
+                if (role is TMPro.TMP_InputField tmpField)
+                    return !tmpField.readOnly && tmpField.interactable;
+                if (role is InputField uiField)
+                    return !uiField.readOnly && uiField.interactable;
                 if (ReferenceEquals(role, RoleChat) &&
                     s != null && s.IndexOf("> ", StringComparison.Ordinal) > 0)
                     return true;
@@ -113,6 +117,7 @@ namespace SP2Chinese
 
             var sawNameText = false;
             var sawPlainName = false;
+            var sawValueText = false;
             var cur = c.transform;
             for (var depth = 0; depth < 10 && cur != null; depth++)
             {
@@ -135,7 +140,11 @@ namespace SP2Chinese
                                 sawNameText = true;
                             if (depth <= 2 && id == "name")
                                 sawPlainName = true;
+                            if (depth <= 2 && id == "value-text")
+                                sawValueText = true;
                             if (sawNameText && id == "target-root-container")
+                                return 1; // Exempt
+                            if (sawValueText && id == "spinner-theme")
                                 return 1; // Exempt
                         }
                     }

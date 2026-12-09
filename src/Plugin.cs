@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.0")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.1")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -28,7 +28,6 @@ namespace SP2Chinese
         private DictionaryUpdater.Download _pendingHandled;
         private string _lastUpdateStatus;
         private ConfigEntry<bool> _autoUpdate;
-        private ConfigEntry<string> _testRemoteVersion;
         private string _lastRemoteMod;
 
         private void Awake()
@@ -38,18 +37,11 @@ namespace SP2Chinese
             _logPath = Path.Combine(dir, "untranslated.txt");
             _buildPath = Path.Combine(dir, "loaded-build.txt");
 
-            // 每次启动清空未译日志，只记录本次会话的新增缺口。
-            try { if (File.Exists(_logPath)) File.Delete(_logPath); }
-            catch { /* read-only install dir; keep appending instead */ }
-
             var translator = new Translator(_dictPath, _logPath);
             var localVersion = Info.Metadata.Version.ToString();
 
             _autoUpdate = Config.Bind("更新", "自动检查词库更新", true,
                 "插件加载后立即检查 GitHub 是否发布了新词库。只下载词典（数据文件），不会下载或替换程序本体。");
-            // 仅用于本地验证新闻面板里的更新提示：填 9.9.9 后游戏原生新闻面板会显示提示。
-            _testRemoteVersion = Config.Bind("更新", "测试用远端版本", "",
-                "本地测试用：填一个高于当前版本的版本号（如 9.9.9），游戏原生新闻面板会显示更新提示。正式使用请留空。");
 
             MachineIdentifiers.Load();
             _mtime = File.GetLastWriteTime(_dictPath);
@@ -127,7 +119,8 @@ namespace SP2Chinese
 
         private string ResolveRemoteMod(string fallback)
         {
-            var testRemote = _testRemoteVersion != null ? _testRemoteVersion.Value.Trim() : "";
+            var testRemote = Environment.GetEnvironmentVariable("SP2_TEST_REMOTE_VERSION");
+            if (testRemote != null) testRemote = testRemote.Trim();
             return !string.IsNullOrEmpty(testRemote) ? testRemote : fallback;
         }
 

@@ -8,11 +8,10 @@ namespace SP2Chinese.Setup
     /// <summary>
     /// 安装/卸载核心。
     ///
-    /// 关键约束（都是上一版 PowerShell 脚本踩过坑总结出来的）：
-    ///   1. 覆盖写盘之前先验证 payload 自身完整 —— 坏包不能直接把旧版搬走
-    ///   2. 校验的期望值只能来自随包 manifest，绝不能用「源文件自身哈希」自证
-    ///   3. 旧版先移到 BepInEx\_mod_backups（不能留在 plugins 下，否则会被 BepInEx 二次加载）
-    ///   4. 写盘失败要能回滚，不能留下「旧版搬走了、新版只拷一半」
+    /// 核心约束：
+    ///   1. 覆盖写盘之前先按随包 manifest 校验整个 payload 完整性
+    ///   2. 旧版移入 BepInEx\_mod_backups，不留在 plugins 下避免二次加载
+    ///   3. 写盘失败自动回滚备份
     /// </summary>
     internal sealed class Installer
     {
@@ -90,7 +89,10 @@ namespace SP2Chinese.Setup
                     if (!hasBepInEx)
                         WriteBepInExCore(gameDir, written);
                     else
+                    {
+                        EnsureDoorstopFiles(gameDir, written, outcome);
                         outcome.Notes.Add("检测到已安装 BepInEx，沿用现有版本（不改动 core）");
+                    }
 
                     WritePlugin(gameDir, written, keepDict, backupPath, pluginDir);
 
@@ -181,6 +183,28 @@ namespace SP2Chinese.Setup
                 written.Add(dest);
             }
             _log("BepInEx 运行环境已就位");
+        }
+
+        /// <summary>仅补齐缺失的根目录 Doorstop 引导文件，不改动用户现有的 BepInEx/core。</summary>
+        private void EnsureDoorstopFiles(string gameDir, List<string> written, Outcome outcome)
+        {
+            string[] loaders = { "winhttp.dll", "doorstop_config.ini", ".doorstop_version" };
+            var repaired = new List<string>();
+            foreach (string rel in loaders)
+            {
+                if (!_manifest.Files.ContainsKey(rel)) continue;
+                string dest = SafeCombine(gameDir, rel, "Doorstop 引导文件");
+                if (File.Exists(dest)) continue;
+                _payload.WriteTo(rel, dest);
+                written.Add(dest);
+                repaired.Add(rel);
+            }
+            if (repaired.Count > 0)
+            {
+                string msg = "补齐缺失的 Doorstop 引导文件：" + string.Join(", ", repaired);
+                _log(msg);
+                outcome.Notes.Add(msg);
+            }
         }
 
         /// <summary>
@@ -285,9 +309,7 @@ namespace SP2Chinese.Setup
                 written.Add(dest);
             }
 
-            // ── dict.build ──
-            // 保留本地词库时沿用备份里那个更大的 build；否则用包内值。
-            // 两种写法都带行尾 LF（manifest 里的哈希是对 "xxx\n" 算的）。
+            // 保留本地词库时沿用备份里那个更大的 build；否则用包内值（统一 LF 行尾）。
             string buildPath = SafeCombine(gameDir, BuildRel, "dict.build");
             Directory.CreateDirectory(Path.GetDirectoryName(buildPath));
 

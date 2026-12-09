@@ -14,3 +14,4 @@
 @ctx:partproperties::Back	后部
 @ctx:partproperties::None	无
 @ctx:partproperties::Default	默认
+@ctx:partproperties::Transparency	透明度

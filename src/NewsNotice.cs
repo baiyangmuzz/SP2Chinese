@@ -217,8 +217,6 @@ namespace SP2Chinese
             }
         }
 
-        // ---- Harmony 钩子 ----
-
         /// <summary>
         /// 拦截 NewsScript.SetNewsText：保存游戏原文为 base，再把汉化提示顶到最前面。
         /// </summary>
@@ -307,8 +305,6 @@ namespace SP2Chinese
                 Log.LogWarning("[SP2Chinese] news clicked postfix failed: " + e.Message);
             }
         }
-
-        // ---- 原生对话框与文本写入 ----
 
         /// <summary>原生消息框：只读提示 + 「知道了」，不打开任何链接。</summary>
         private static bool TryShowDialog()

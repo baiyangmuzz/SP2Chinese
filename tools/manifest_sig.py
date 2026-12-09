@@ -70,8 +70,6 @@ def emsa_pkcs1_v15_sha256(data, k):
     return b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t
 
 
-# ---------------------------------------------------------------- private key
-
 def _read_tlv(buf, i):
     if i + 2 > len(buf):
         raise SignatureError("truncated DER")

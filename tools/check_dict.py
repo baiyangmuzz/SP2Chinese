@@ -99,7 +99,6 @@ def main():
     if not rows:
         problems.append("live dictionary is empty: " + live_path)
 
-    # --- 1) batch merge rebuilds live, with explicit conflict detection ---
     merged = {}
     origin = {}
     conflicts = []
@@ -128,7 +127,6 @@ def main():
         problems.append("%d cross-batch key conflict(s) with different values, e.g. %r (%s -> %s)"
                         % (len(conflicts), conflicts[0][0][:60], conflicts[0][1], conflicts[0][2]))
 
-    # --- 2/3/5) structural + per-row checks ---
     bad_placeholder = []
     bad_wildcard = []
     bad_binding = []
@@ -212,7 +210,6 @@ def main():
             if 0 < len(tr) < len(present):
                 problems.append("paired option group partially translated: %s" % (group,))
 
-    # --- 4) do-not-translate ---
     dnt = os.path.join(dict_dir, "do-not-translate.txt")
     if os.path.isfile(dnt):
         banned = []
@@ -229,7 +226,6 @@ def main():
         print("do-not-translate: %d entries, %d present as exact keys (identity rows enforced)"
               % (len(banned), present))
 
-    # --- 7) manifest consistency ---
     if check_manifest and os.path.isfile(MANIFEST_DEFAULT):
         with open(live_path, "rb") as f:
             data = f.read()

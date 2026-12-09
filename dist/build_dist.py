@@ -73,7 +73,8 @@ def load_payload(dict_data):
             shutil.copy2(src, os.path.join(PAYLOAD, f))
 
     core_dst = os.path.join(PAYLOAD, "BepInEx", "core")
-    shutil.copytree(os.path.join(BEP_SRC, "core"), core_dst)
+    shutil.copytree(os.path.join(BEP_SRC, "core"), core_dst,
+                    ignore=shutil.ignore_patterns("*.xml"))
 
     cfg_src = os.path.join(BEP_SRC, "config", "BepInEx.cfg")
     if os.path.isfile(cfg_src):
@@ -286,9 +287,7 @@ def main():
             if i > 0:
                 chars.update(c for c in line[i + 1:] if ord(c) > 127)
 
-    # 包名只用 ASCII：GitHub Release 附件上传不接受非 ASCII 文件名，中文「汉化」会被
-    # 破坏成 "._"（v1.6.0/1.6.1 的历史附件就是这么坏的）。压缩包内部的文件名与
-    # 界面仍是中文，只有最外层这个分发文件名用英文。
+    # 分发文件名仅使用 ASCII，避免部分托管平台破坏非 ASCII 附件名。
     name = "SP2Chinese-v%s-%s" % (version, datetime.now().strftime("%Y%m%d"))
     stage = os.path.join(DIST_ROOT, "_stage", name)
     if os.path.isdir(os.path.dirname(stage)):
