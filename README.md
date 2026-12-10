@@ -13,7 +13,7 @@
 | 项 | 值 |
 |---|---|
 | 词库条目 | 11,465（TSV 行数；每行 key 唯一，无重复；含 1,720 条刻意保留英文的恒等行） |
-| 插件版本 | 1.9.1 |
+| 插件版本 | 1.9.2 |
 | 作者 | 白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)） |
 | 交流群 | QQ 1128992783 |
 | 下载 | [Releases 最新版](https://github.com/baiyangmuzz/SP2Chinese/releases/latest) |
