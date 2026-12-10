@@ -104,6 +104,15 @@ namespace SP2Chinese
                 ?? AccessTools.TypeByName("PartScript");
         }
 
+        private static bool IsGameAssembly(Assembly asm)
+        {
+            if (asm == null) return true;
+            var name = asm.GetName().Name;
+            return string.Equals(name, "Game", StringComparison.Ordinal) ||
+                   string.Equals(name, "Assembly-CSharp", StringComparison.Ordinal) ||
+                   name.StartsWith("Jundroo.", StringComparison.Ordinal);
+        }
+
         internal static int ResolveWidgetRole(Component c)
         {
             if (c == null) return 0;
@@ -119,7 +128,7 @@ namespace SP2Chinese
             var sawPlainName = false;
             var sawValueText = false;
             var cur = c.transform;
-            for (var depth = 0; depth < 10 && cur != null; depth++)
+            for (var depth = 0; depth < 24 && cur != null; depth++)
             {
                 var go = cur.gameObject;
                 if (go != null)
@@ -148,11 +157,16 @@ namespace SP2Chinese
                                 return 1; // Exempt
                         }
                     }
-                    if (sawPlainName && _widgetScriptType != null)
+                    if (_widgetScriptType != null)
                     {
                         var ws = go.GetComponent(_widgetScriptType);
-                        if (ws != null && ws.GetType().Name == "PlayerListRowScript")
-                            return 1; // Exempt
+                        if (ws != null)
+                        {
+                            if (!IsGameAssembly(ws.GetType().Assembly))
+                                return 1; // Exempt third-party mod UI
+                            if (sawPlainName && ws.GetType().Name == "PlayerListRowScript")
+                                return 1; // Exempt
+                        }
                     }
                 }
                 cur = cur.parent;
@@ -303,6 +317,7 @@ namespace SP2Chinese
             if (t == null || string.IsNullOrEmpty(s)) return;
             var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
             if (font == null || !Translator.ContainsCjk(s)) return;
+            FontLoader.EnsureText(s);
             RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
@@ -313,6 +328,7 @@ namespace SP2Chinese
             if (t == null || sb == null || sb.Length == 0) return;
             var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
             if (font == null || !Translator.ContainsCjk(sb)) return;
+            FontLoader.EnsureText(sb);
             RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;

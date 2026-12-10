@@ -24,7 +24,11 @@ namespace SP2Chinese
         private const int SamplingPointSize = 45;
         private const int AtlasPadding = 4;
         private const int AtlasSize = 4096;
+        private const int OverflowAtlasSize = 1024;
         private const int BatchSize = 128;
+
+        private static TMPro.TMP_FontAsset _overflowAtlas;
+        private static readonly HashSet<int> KnownChars = new HashSet<int>();
 
         private static readonly string[] Files =
         {
@@ -44,6 +48,8 @@ namespace SP2Chinese
             // 把指向旧资产的组件切到新主图集 —— Ensure() 里"重建是最后手段"的副作用。
             var old = new HashSet<TMPro.TMP_FontAsset>(Assets);
             Assets.Clear();
+            _overflowAtlas = null;
+            KnownChars.Clear();
             TotalGlyphs = 0;
 
             var wanted = new SortedSet<int>();
@@ -66,7 +72,7 @@ namespace SP2Chinese
                 // First atlas is large enough for the whole translation; any spillover atlas is
                 // smaller so a surprise overflow cannot balloon VRAM usage.
                 var size = pass == 0 ? AtlasSize : AtlasSize / 2;
-                var asset = Make(path, size);
+                var asset = Make(path, size, false);
                 if (asset == null) break;
 
                 var leftover = Populate(asset, pending);
@@ -88,26 +94,37 @@ namespace SP2Chinese
                 pending = leftover;
             }
 
-            // 若溢出了多张图集，把前面已装满的图集切回 Static，只保留最后一张为 Dynamic
-            // （这样既避免 TMP 在满图集上反复尝试排布，又保留生僻聊天字的动态补字能力）。
-            for (var i = 0; i < Assets.Count - 1; i++)
+            // 预填充图集全部锁定为 Static，避免 TMP 在已占满的大图集上逐字搜索空位并重复上传纹理；
+            // 运行时未收录汉字统一走轻量动态溢出图集。
+            for (var i = 0; i < Assets.Count; i++)
                 if (Assets[i] != null) Assets[i].atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
+
+            foreach (var c in wanted) KnownChars.Add(c);
+
+            _overflowAtlas = Make(path, OverflowAtlasSize, true);
+            if (_overflowAtlas != null)
+            {
+                _overflowAtlas.atlasPopulationMode = TMPro.AtlasPopulationMode.Dynamic;
+                for (var i = 0; i < Assets.Count; i++)
+                {
+                    if (Assets[i] == null) continue;
+                    var fb = Assets[i].fallbackFontAssetTable ?? new List<TMPro.TMP_FontAsset>();
+                    if (!fb.Contains(_overflowAtlas)) fb.Add(_overflowAtlas);
+                    Assets[i].fallbackFontAssetTable = fb;
+                }
+                Assets.Add(_overflowAtlas);
+            }
 
             if (pending.Count > 0 && unresolved.Count == 0) unresolved = pending;
             if (unresolved.Count > 0 && perAtlas > 0)
                 Debug.LogWarning("[SP2Chinese] one atlas holds about " + perAtlas +
                                  " glyphs but " + total + " were requested");
 
-            Register();
+            Register(old);
             if (old.Count > 0 && Assets.Count > 0) Repoint(old, Assets[0]);
             WriteMissingReport(unresolved);
         }
 
-        /// <summary>
-        /// Adds characters that a hot-reloaded dictionary introduced into the atlases that
-        /// already exist. Rebuilding from scratch is the last resort, because every live
-        /// TMP_Text still points at the old assets and a rebuild makes the whole UI swap fonts.
-        /// </summary>
         public static void Ensure(string usedCharacters)
         {
             if (Assets.Count == 0)
@@ -115,48 +132,47 @@ namespace SP2Chinese
                 Setup(usedCharacters);
                 return;
             }
+            EnsureText(usedCharacters);
+        }
 
-            var seen = new HashSet<int>();
-            var pending = new List<int>();
-            foreach (var c in usedCharacters ?? string.Empty)
-                if (c > 127 && seen.Add(c)) pending.Add(c);
-            if (pending.Count == 0) return;
-
-            var missing = new List<int>();
-            foreach (var code in pending)
+        /// <summary>
+        /// 在 TMP 逐字渲染前一次性批量补全未收录汉字到轻量动态溢出图集。
+        /// 全部字符已知时零分配直接返回。
+        /// </summary>
+        public static void EnsureText(string text)
+        {
+            if (string.IsNullOrEmpty(text) || _overflowAtlas == null) return;
+            List<int> missing = null;
+            for (var i = 0; i < text.Length; i++)
             {
-                var have = false;
-                for (var i = 0; i < Assets.Count; i++)
-                {
-                    if (Assets[i] != null && Assets[i].HasCharacter(code))
-                    {
-                        have = true;
-                        break;
-                    }
-                }
-                if (!have) missing.Add(code);
+                var c = (int)text[i];
+                if (c <= 127 || KnownChars.Contains(c)) continue;
+                if (missing == null) missing = new List<int>();
+                KnownChars.Add(c);
+                missing.Add(c);
             }
-            if (missing.Count == 0) return;
+            if (missing != null) AddToOverflow(missing);
+        }
 
-            Debug.Log("[SP2Chinese] dictionary reload: " + missing.Count +
-                      " new glyphs, extending atlas");
-            for (var i = 0; i < Assets.Count && missing.Count > 0; i++)
+        public static void EnsureText(StringBuilder sb)
+        {
+            if (sb == null || sb.Length == 0 || _overflowAtlas == null) return;
+            List<int> missing = null;
+            for (var i = 0; i < sb.Length; i++)
             {
-                if (Assets[i] == null) continue;
-                var prevMode = Assets[i].atlasPopulationMode;
-                var left = Populate(Assets[i], missing);
-                TotalGlyphs += missing.Count - left.Count;
-                if (left.Count > 0 || prevMode == TMPro.AtlasPopulationMode.Static)
-                    Assets[i].atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
-                missing = left;
+                var c = (int)sb[i];
+                if (c <= 127 || KnownChars.Contains(c)) continue;
+                if (missing == null) missing = new List<int>();
+                KnownChars.Add(c);
+                missing.Add(c);
             }
+            if (missing != null) AddToOverflow(missing);
+        }
 
-            if (missing.Count > 0)
-            {
-                Debug.LogWarning("[SP2Chinese] atlas full, rebuilding; " +
-                                 missing.Count + " glyphs still missing");
-                Setup(usedCharacters);
-            }
+        private static void AddToOverflow(List<int> missing)
+        {
+            var left = Populate(_overflowAtlas, missing);
+            TotalGlyphs += missing.Count - left.Count;
         }
 
         private static string PickFont()
@@ -179,13 +195,20 @@ namespace SP2Chinese
             return null;
         }
 
-        private static TMPro.TMP_FontAsset Make(string path, int size)
+        private static TMPro.TMP_FontAsset Make(string path, int size, bool multiAtlas)
         {
             if (path == null) return null;
             try
             {
-                return TMPro.TMP_FontAsset.CreateFontAsset(path, 0, SamplingPointSize, AtlasPadding,
+                var asset = TMPro.TMP_FontAsset.CreateFontAsset(path, 0, SamplingPointSize, AtlasPadding,
                     UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, size, size);
+                if (asset != null)
+                {
+                    // CJK 字形无需 OpenType 连字/字距调整，禁用可避免运行时动态补字反复扫描 GSUB/GPOS 表导致卡顿。
+                    asset.getFontFeatures = false;
+                    asset.isMultiAtlasTexturesEnabled = multiAtlas;
+                }
+                return asset;
             }
             catch (Exception e)
             {
@@ -254,10 +277,12 @@ namespace SP2Chinese
             }
         }
 
-        private static void Register()
+        private static void Register(HashSet<TMPro.TMP_FontAsset> old)
         {
             var list = TMPro.TMP_Settings.fallbackFontAssets;
             if (list == null) list = new List<TMPro.TMP_FontAsset>();
+            if (old != null && old.Count > 0)
+                list.RemoveAll(a => old.Contains(a));
 
             for (var i = 0; i < Assets.Count; i++)
             {
