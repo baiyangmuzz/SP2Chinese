@@ -1,4 +1,4 @@
-# SimplePlanes 2 简体中文汉化
+# SimplePlanes 2（简单飞机2）简体中文汉化
 
 本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
