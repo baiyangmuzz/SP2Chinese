@@ -1,259 +1,123 @@
-# 贡献指南
+# 开发者与贡献指南
 
-## 词条 key 必须与游戏渲染文本完全一致
+本文档面向 **词库译者、Fork 分支维护者、以及需要自行编译打包的开发者**。
 
-字典按精确字符串匹配。多一个空格、少一个换行、标点不同，都会导致匹配失败，
-而且不会报错，只是不生效。
+> [!IMPORTANT]
+> 安装器工程 `dist/setup/SP2Chinese.Setup.csproj` 依赖 `python dist/build_setup.py` 生成并内嵌 `dist/setup/resources/` 下的打包资源，请勿单独直接编译该 `.csproj`。完整步骤见下方「本地构建与打包流水线」。
 
-不确定游戏实际渲染出什么字符串时，看 `BepInEx/plugins/SP2Chinese/untranslated.txt` ，
-里面是被记录下来的未命中文本原文。
+---
 
-## 提交流程（三步）
+## 目录结构
 
-**推荐用 Pull Request，不要直接改 `main`。** 流程很短：
+```text
+src/                     插件源码（C# / BepInEx 5 / Harmony）
+dict/                    词库分批文件与禁译清单（base_zh_cn.tsv 为基线批次）
+tools/                   词库合并、静态校验、签名、产物一致性检查与镜像同步脚本
+dist/setup/              单文件 WPF 安装器源码（.NET Framework 4.8，由 build_setup.py 调用编译）
+dist/build_dist.py       生成 root 字典、payload、zip 与 manifest.json
+dist/build_setup.py      打包内嵌资源、编译安装器、执行 --selftest、回写 manifest 并签名
+test/                    离线测试器（trtest，验证往返、格式模板、上下文与性能）
+.github/workflows/ci.yml CI 检查（词库一致性、编译、格式回归、线上 Release 产物校验）
+manifest.json            文件哈希、词库构建号与安装器更新元数据
+```
+
+---
+
+## 本地构建与打包流水线
+
+### 环境要求
+
+- .NET SDK（编译插件与安装器）
+- Python 3（运行词库与打包脚本）
+- 本地安装一份 *SimplePlanes 2*（插件工程通过 `SP2Chinese.csproj` 中的 `GameDir` 引用游戏目录里的 BepInEx / Unity / TMPro DLL；路径非默认时可用 `dotnet build -p:GameDir=<路径>` 或环境变量 `SP2_GAME_DIR` 指定）
+
+### 完整构建顺序
 
 ```bash
-# 1. Fork 仓库并克隆你自己的 fork
-git clone https://github.com/<你的用户名>/SP2Chinese
-cd SP2Chinese
-
-# 2. 新建批次文件放译文（见下节格式）
-#    dict/new40_你的主题_zh_cn.tsv
-
-# 3. 合并进运行时字典（关键一步，别漏）
-python tools/rebuild_dict.py
-
-# 4. 校验
-python tools/verify_dict.py     # 必须 RESULT: in sync.
-python tools/check_dict.py      # 必须 RESULT: OK
-
-# 5. 提交并发起 PR
-git add dict/ dictionary_zh_cn.tsv manifest.json
-git commit -m "词库：补充 XXX 相关译文"
-git push origin master
+dotnet build SP2Chinese.csproj -c Release
+python tools/verify_dict.py
+python tools/check_dict.py
+python dist/build_dist.py          # 合并 dict/ 批次、生成 payload、zip 与 manifest.json
+python dist/build_setup.py         # 打包内嵌资源、编译 exe、跑 --selftest、回写 setup 段并签名
+python tools/check_dist.py         # 发布前总核验：产物、版本、公钥与 manifest 完全一致
 ```
 
-然后在 GitHub 上开 Pull Request 到 `main` 分支。CI 会自动跑全部检查，
-**任何一项不过都无法合并**。
+### 签名与测试包环境变量
 
-### 为什么需要 `rebuild_dict.py`
+- `build_setup.py` 默认使用本机 `_keys/manifest_private.pem` 签名（可用 `SP2_SIGN_KEY` 指定路径）；私钥不进仓库。
+- Fork 分支或本地调试若没有私钥，可设置 `SP2_SKIP_SIGN=1` 跳过签名，或自行生成 RSA-2048 密钥对并替换程序内嵌公钥。
+- `SP2_OUT_SUFFIX`：用于生成本地测试安装包后缀，不会覆盖正式 `manifest.json` 或签名。
+- `SP2_FONT`：插件运行时字体路径覆盖（仅在游戏进程内生效，打包脚本不读取）。
 
-插件运行时读的是仓库根目录的 `dictionary_zh_cn.tsv`，不是 `dict/` 下的批次。
-只改批次而不重建，`verify_dict.py` 会报 `extra in dict`（新词条没进运行时字典）。
-`rebuild_dict.py` 做的就是「按文件名排序合并批次 + 更新 manifest 的字典哈希」，
-合并规则与发布打包完全一致。
+### 离线测试器（`trtest`）
 
-它会顺带校验跨批次冲突：同一个 key 在两个批次里译文不同时会直接报错，
-并指出是哪两个文件、各自写了什么，而不是靠文件名顺序静默覆盖。
-
-### 常见问题
-
-**Q：只改一个已有词条的译文怎么办？**
-直接改它所在的那个批次文件，然后同样跑 `rebuild_dict.py`。不要新建批次。
-
-**Q：`check_dist.py` 报错？**
-它是发布前检查，依赖 `dist/payload` 和本地 zip。贡献翻译不需要跑它，
-CI 上也会自动跳过。
-
-**Q：不想装 .NET SDK？**
-只改词库的话不需要，`rebuild_dict.py` / `verify_dict.py` / `check_dict.py`
-都只要 Python 3。
-
-## 译稿怎么变成玩家的更新
-
-新译稿**不会**一合并就推送给玩家。流程是「审核 + 攒批发布」：
-
-```
-你的 PR  ──▶  CI 自动检查 ──▶  维护者审核译稿
-                                      │
-                                      ▼
-                            攒够一批后维护者打包
-                            （dist/build_dist.py 生成新 dictBuild）
-                                      │
-                                      ▼
-                            打 Release ──▶ 玩家一次性收到整批
-```
-
-所以 `rebuild_dict.py` **只更新字典哈希，不动 `dictBuild`**。`dictBuild` 是
-「一次发布」的标识，由维护者打包时统一推进——这样不会因为某一条译稿合并，
-就让所有在线玩家的词库热重载一次。
-
-维护者侧的操作：
-
-```bash
-# 平时只管 review 和合并 PR，玩家侧不会有任何变化
-# 攒够一批译稿后：
-python dist/build_dist.py     # 生成新的 dictBuild，七处产物同源
-python tools/check_dist.py    # 确认产物一致
-git commit -m "词库：XX 批译稿汇总"
-# 打 Release 上传 SP2Chinese-v<版本>-<日期>.zip
-```
-
-审核时主要看这几类问题（CI 能查格式，查不了译法）：
-
-- **术语统一**：`Aircraft` 统一译「载具」而非「飞机」，`Part` 统一「部件」
-- **长度**：按钮/标签文字过长会被 UI 截断，需要更短的译法
-- **语气**：游戏是飞行模拟，提示语保持简洁、避免口语化
-- **禁译项**：官方载具名、挑战名、品牌、XML 属性名不得翻译（`do-not-translate.txt`）
-
-## 新增词条
-
-在 `dict/` 下新建批次文件，不要修改已有批次：
-
-```
-dict/new<编号>_<主题>_zh_cn.tsv
-```
-
-UTF-8 无 BOM，LF 换行，每行 ` 英文<TAB>中文 ` ：
-
-```
-Delete Selected Part	删除选中部件
-```
-
-## 特殊文本的写法
-
-**含可变数字**：用 C# 格式占位符 `{0}`
-
-```
-Fuel: {0}%	燃油：{0}%
-```
-
-**运行时拼接的消息**：用 `{*}` 标记变量位置，译文中同样保留 `{*}`
-
-```
-Part damaged: {*}	部件受损：{*}
-Mirroring enabled for part {*} and {*} other parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。
-```
-
-**快捷键提示**：原文中的方括号绑定名必须保留
-
-```
-Shortcut: [SaveAircraft]
-```
-
-游戏渲染时会把 `[SaveAircraft]` 替换成实际按键（如 `Ctrl + S` ），插件通过
-前后缀匹配处理。若字典里写成 `Ctrl + S` ，则永远匹配不上。
-
-## 刻意保留英文的写法
-
-不想翻译的条目写成 **恒等行**（`key<TAB>key`），不要写 `保留` 之类的中文哨兵值：
-
-```
-NetworkVehicle_Local_{0}	NetworkVehicle_Local_{0}
-```
-
-恒等行会被视为「刻意不翻译」：既不进入译文匹配，也不会被记进
-`untranslated.txt`。写中文哨兵会真的把界面文本翻成那两个字，并丢掉 `{0}`。
-
-## 提交前校验
-
-```bash
-python tools/rebuild_dict.py   # 合并批次进运行时字典并同步 manifest（改词库后必跑）
-python tools/verify_dict.py    # 批次能否逐条重建运行时字典（含多 TAB / 跨批次冲突）
-python tools/check_dict.py     # 占位符 / 禁译 / 恒等行 / 结构 / 行数口径
-```
-
-`verify_dict.py` 必须输出 `RESULT: in sync.`；`check_dict.py` 必须输出
-`RESULT: OK`。
-
-发布前额外跑（依赖打包产物，贡献翻译不需要）：
-
-```bash
-python dist/build_dist.py      # 重新打包，同步 payload / zip / manifest
-python dist/build_setup.py     # 编译 exe、自动自测、写 setup 段并签名 manifest
-python tools/check_dist.py     # payload / zip / manifest / 签名 / 版本全量一致
-```
-
-`build_setup.py` 会顺带把安装器自身的 `version / sha256 / size / url` 写进
-`manifest.json` 的 `setup` 段 —— 旧版安装器的「检查更新」靠它发现新版本并自动替换。
-签名需要本机 `_keys/manifest_private.pem`（`SP2_SIGN_KEY` 可覆盖）；没有私钥时
-构建会中止，`SP2_SKIP_SIGN=1` 只用于本地调试。**发布时必须先把 exe 传到同名
-Release，再提交 `manifest.json` 与 `manifest.json.sig`**，否则哈希或签名对不上。
-
-安装器工程在 `dist/setup/`（WPF / .NET Framework 4.8，原生 C#，不内嵌脚本）：
-
-```bash
-dotnet build dist/setup/SP2Chinese.Setup.csproj -c Release
-
-# 发布前自测：全新安装 / 已装 BepInEx / 卸载 / 坏包拒绝，四场景共 20 项断言
-SP2Chinese-Setup-v<版本>.exe --selftest C:\selftest.log
-```
-
-要求 `RESULT: ALL PASSED`、退出码 0。安装器本身不参与词库翻译流程，
-改界面或安装逻辑时跑这一条即可。
-
-`check_dict.py` 现在还会检查：每行恰好一个 TAB、`{*}` 与 `[Binding]` 在译文中
-原样保留、跨批次同 key 不同值必须显式裁决（不能靠文件名顺序静默覆盖）、
-`do-not-translate.txt` 中若作为独立 key 出现必须是恒等行，以及 manifest 的
-`dictSha256 / dictVersion / dictRows / files 哈希 / dict.build` 与仓库根字典一致。
-
-`check_dist.py` 另外验证 `manifest.json.sig` 与 manifest 逐字节匹配、三端
-（插件 / exe 安装器 / PS 安装器）内嵌公钥与 `tools/manifest_sig.py` 一致，以及
-`Plugin.cs`、README、setup csproj、manifest 的版本号完全相同。
-
-`.github/workflows/ci.yml` 在 push / PR 时自动跑这些检查，以及离线测试器的
-往返审计、格式模板回归、索引诊断、性能基准、manifest 签名回归和 JSON 数字字段
-回归断言（防止 `dictBuild` 这类字段再次被解析成 0、导致游戏内词库自更新失效）。
-不一致时 PR 不会通过 CI。
-
-`verify_dict.py` 默认比对仓库根目录的 `dictionary_zh_cn.tsv`，不需要本机安装游戏。
-要比对已安装的副本：
-
-```bash
-python tools/verify_dict.py --live "<游戏目录>\BepInEx\plugins\SP2Chinese\dictionary_zh_cn.tsv"
-# 或设置环境变量 SP2_LIVE_GAME_DICT / SP2_DICT
-```
-
-## 不允许翻译的内容
-
-`dict/do-not-translate.txt` 中的条目不得翻译，包括官方载具名、挑战与赛道名、
-品牌、XML 编辑器的属性名与枚举值。清单里的名字大多不是独立词条（只出现在长
-载具说明的开头），`tools/check_dict.py` 会保证：一旦其中某个名字作为独立 key
-出现，就必须是恒等行；被译成中文会直接让 CI 失败。
-
-## 含可变数字 / 格式模板的行
-
-简单数字用 `{0}`（数字掩码会把运行时数字按出现顺序编号）。但游戏里还有大量
-C# 格式模板，运行时占位符已被替换成实际文本，写法要保留原样：
-
-```
- pitch angle between {2:F0} and {3:F0} degrees.
-Area {0,9}:  {1:00.0000}  -->  {2:00.0000}
-Exported {1} game objects to a single mesh: {2}
-Lap {Lap}/{NumLaps}
-```
-
-非零索引、格式/对齐说明符、固定文本里的字面数字、命名槽位都走「格式模板」
-正则路径（见 README「文本匹配」），无需改成 `{0}` 形式；但 key 与 value 的
-槽位集合必须一致，且 `[Binding]` 必须原样保留。`--format` 回归会逐条验证。
-
-## 代码改动
-
-- `dotnet build -c Release` 须零警告
-- 涉及匹配逻辑时，用离线测试器验证（CI 用同样命令）：
+涉及匹配逻辑或格式模板修改时，需编译并运行与 CI 一致的测试命令：
 
 ```bash
 dotnet build test/trtest.csproj -c Release
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv                    # 往返 + 占位符审计
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --format           # 格式模板回归
+dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --context          # 上下文覆写校验
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --diag             # 内部索引状态
-dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --bench            # 性能
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
-dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv <probe文件>        # 逐行命中
 ```
 
-- 插件工程引用游戏安装目录下的 DLL；若路径不是默认值，用
-  `dotnet build -p:GameDir=<路径>` 或环境变量 `SP2_GAME_DIR` 指定。
-- 打包脚本的仓库目录 / 游戏目录可用 `SP2_REPO` / `SP2_GAME_DIR` 覆盖。
-- 运行时字体可用 `SP2_FONT` 指定（在插件进程里生效，便于非 Windows 调试；
-  打包脚本不读这个变量）。
-- 发布前必须 `python dist/build_dist.py` 重跑打包，再 `python tools/check_dist.py`。
-- 不要提交 `bin/` 、 `obj/` 、 `_stage/` 、 `_cache/`
+---
+
+## 词库贡献流程
+
+> [!TIP]
+> **只想纠错或补充少数词条（推荐普通玩家）：**
+> 无需 Fork 仓库或运行本地脚本，直接到 [GitHub Issues](https://github.com/baiyangmuzz/SP2Chinese/issues) 或 QQ 群 `1128992783` 提交「英文原文 + 建议译文（最好附带界面截图）」即可，由维护者统一合并。
+
+插件运行时只读取仓库根目录的 `dictionary_zh_cn.tsv`，而非直接读取 `dict/` 下的分批文件。词条按精确字符串匹配，多一个空格或换行都会导致未命中（可参考游戏目录 `BepInEx\plugins\SP2Chinese\untranslated.txt` 抓取到的原文）。
+
+### 提交流程（三步）
+
+```bash
+# 1. 新建或修改批次文件（UTF-8 无 BOM，LF 换行，英文<TAB>中文）
+#    例如新增：dict/new44_你的主题_zh_cn.tsv
+
+# 2. 合并进运行时字典并同步 manifest 哈希（关键一步，勿漏）
+python tools/rebuild_dict.py
+
+# 3. 校验（只改词库无需安装 .NET SDK）
+python tools/verify_dict.py     # 必须输出 RESULT: in sync.
+python tools/check_dict.py      # 必须输出 RESULT: OK
+```
+
+完成后提交 `dict/`、`dictionary_zh_cn.tsv`、`manifest.json` 并发起 Pull Request 到 `main`。
+
+### 译稿发布机制
+
+`rebuild_dict.py` 只更新词库内容哈希，不推进 `dictBuild`；维护者会在合并多批译稿后统一运行 `dist/build_dist.py` 推进 `dictBuild` 并发布 Release，避免单条译稿合并就触发全量在线玩家热重载。
+
+### 词条格式规范
+
+- **术语统一**：`Aircraft` 统一译「载具」，`Part` 统一译「部件」，保持简洁避免 UI 截断。
+- **禁译清单**：`dict/do-not-translate.txt` 中的官方载具名、挑战名、品牌、XML 属性名不得翻译；若作为独立 key 出现，必须写成恒等行（`key<TAB>key`），CI 会强制检查。
+- **可变数字与格式模板**：简单数字用 `{0}`；游戏内的非零索引、对齐说明符或命名槽位（如 `Lap {Lap}/{NumLaps}`）原样保留槽位，走格式模板正则路径。
+- **动态拼接文本**：运行时拼接变量用 `{*}` 标记并在译文中原样保留。
+- **快捷键提示**：原文方括号绑定名（如 `[SaveAircraft]`）必须原样保留。
+- **刻意保留英文**：写成恒等行（`key<TAB>key`），不要写中文占位说明；既不参与翻译也不会再记入 `untranslated.txt`。
+- **上下文消歧**：同一英文在不同界面需要不同译法时，在 `dict/zz_context_overrides.tsv` 使用 `@ctx:<面板token>::<原文>` 格式限定作用域。
+
+---
+
+## 实现原理简述
+
+- **文本匹配与入口**：通过 Harmony 钩子拦截 `TMPro.TMP_Text`（`set_text` / `SetText`）、`TextMeshProUGUI.Awake`、`UIBehaviour.Awake` 与 `TextWidget` 的读写；场景切换时执行一次 `ScanActiveScene()` 兜底预制体静态文本。
+- **逻辑与显示分离**：`TextWidget` 的 getter 返回原始英文 `_text`，保证游戏内部按按钮文字做字符串比对（如「绑定输入」对话框、涂装分类等）不会因汉化失效，同时显示层正常渲染中文。
+- **字体图集与防卡顿**：启动时将词库汉字预烘焙进 `4096×4096` 静态主图集（`Static`），并挂接 `1024×1024` 轻量动态溢出图集处理生僻字，同时关闭 CJK 字形的 `getFontFeatures` 扫描并在渲染前批量补字，避免运行时触发 OpenType `GSUB/GPOS` 扫描导致界面卡顿。
+- **第三方 Mod 隔离与字体共享**：仅对游戏本体程序集（`Game`、`Assembly-CSharp`、`Jundroo.*`）的 `WidgetScript` 界面执行文本替换；第三方 Mod 自定义界面自动跳过文本翻译，但保留全局中文字体回落，方便其他 Mod 直接显示中文。
+- **安全更新**：`manifest.json` 搭配 `manifest.json.sig`（RSA-2048 / SHA-256），插件与安装器均采用「先验签、后比对哈希、限制分发域名、失败自动回滚」的闭环校验。
+
+---
 
 ## 问题反馈
 
-在 QQ 群 1128992783 反馈，或开 Issue，附：
+在 QQ 群 `1128992783` 反馈或提交 GitHub Issue，请附带：
 
-1. `BepInEx\plugins\SP2Chinese\loaded-build.txt` 的内容
-2. 界面截图
-3. 若为「未翻译」，附 `untranslated.txt` 中对应的行
+1. `BepInEx\plugins\SP2Chinese\loaded-build.txt` 内容
+2. 问题界面截图
+3. 若为漏译，附 `BepInEx\plugins\SP2Chinese\untranslated.txt` 中对应的行
