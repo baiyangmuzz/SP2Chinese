@@ -116,7 +116,7 @@ def check_versions(problems, mf):
 
     try:
         readme = open(README, encoding="utf-8").read()
-        m = re.search(r"\|\s*插件版本\s*\|\s*([\d.]+)\s*\|", readme)
+        m = re.search(r"(?:\|\s*插件版本\s*\|\s*|-\s*\*\*插件版本\*\*[：:]\s*)([\d.]+)", readme)
         if not m:
             problems.append("README 缺少「插件版本」行")
         elif m.group(1) != version:

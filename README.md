@@ -6,14 +6,14 @@
 
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
-|---|---|
-| 插件版本 | 1.9.2 |
-| 词库条目 | 11,465（9,745 条译文 + 1,720 条刻意保留英文） |
-| 作者 | 白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)） |
-| 交流群 | QQ 1128992783 |
-| 项目主页 | https://sp2chinese-10j3b3qz.maozi.io/ |
-| 下载地址 | [GitHub Releases](https://github.com/baiyangmuzz/SP2Chinese/releases/latest) · [Gitee 国内镜像](https://gitee.com/baiyangmuzz/sp2-chinese/releases) |
-| 社区帖子 | [simpleplanes.com 论坛](https://www.simpleplanes.com/Forums/View/2313197) |
+- **插件版本**：1.9.2
+- **兼容游戏**：SimplePlanes 2 Early Access（已适配 0.7.10）
+- **词库条目**：11,465（9,745 条译文 + 1,720 条保留英文）
+- **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
+- **交流群**：QQ 1128992783
+- **项目主页**：https://sp2chinese-10j3b3qz.maozi.io/
+- **下载地址**：[GitHub Releases](https://github.com/baiyangmuzz/SP2Chinese/releases/latest) · [Gitee 国内镜像](https://gitee.com/baiyangmuzz/sp2-chinese/releases)
+- **社区帖子**：[simpleplanes.com 论坛](https://www.simpleplanes.com/Forums/View/2313197)
 
 ## 功能亮点
 
