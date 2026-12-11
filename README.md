@@ -1,6 +1,6 @@
 # SimplePlanes 2 简体中文汉化
 
-本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/) 提供完整的简体中文界面。
+本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
 > **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 11,465 dictionary rows (9,745 translated + 1,720 deliberately kept in English), dynamic CJK font atlas (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
 
