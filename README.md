@@ -7,7 +7,7 @@
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
 - **插件版本**：1.9.2
-- **兼容游戏**：SimplePlanes 2 Early Access（已适配 0.7.10）
+- **兼容游戏版本**：SimplePlanes 2（0.7.10）
 - **词库条目**：11,465（9,745 条译文 + 1,720 条保留英文）
 - **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
 - **交流群**：QQ 1128992783
