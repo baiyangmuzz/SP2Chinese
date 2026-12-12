@@ -253,23 +253,26 @@ namespace SP2Chinese.Setup
                 return Updater.RunReplaceSelf(args[1], args[2], args[3],
                     Path.Combine(Path.GetTempPath(), "sp2-selfupdate-error.txt"));
 
-            // 自替换完成后清理临时下载的 exe（不阻塞启动）。
+            // 自替换完成后清理临时下载的 exe（仅允许删除 %TEMP% 下本安装器临时文件）。
             if (args.Length >= 2 && args[0] == "--cleanup-temp")
             {
                 string tempExe = args[1];
-                System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+                if (IsSafeTempInstallerPath(tempExe))
                 {
-                    for (int i = 0; i < 15; i++)
+                    System.Threading.ThreadPool.QueueUserWorkItem(_ =>
                     {
-                        try
+                        for (int i = 0; i < 15; i++)
                         {
-                            if (!File.Exists(tempExe)) return;
-                            File.Delete(tempExe);
-                            return;
+                            try
+                            {
+                                if (!File.Exists(tempExe)) return;
+                                File.Delete(tempExe);
+                                return;
+                            }
+                            catch { System.Threading.Thread.Sleep(300); }
                         }
-                        catch { System.Threading.Thread.Sleep(300); }
-                    }
-                });
+                    });
+                }
             }
 
             // 渲染宣传图用：隐藏版本徽标，截图不会因版本变化而过时
@@ -415,6 +418,21 @@ namespace SP2Chinese.Setup
             };
             app.Run(win);
             return 0;
+        }
+
+        private static bool IsSafeTempInstallerPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            try
+            {
+                string full = Path.GetFullPath(path);
+                string tempDir = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\', '/') + "\\";
+                if (!full.StartsWith(tempDir, StringComparison.OrdinalIgnoreCase)) return false;
+                string fileName = Path.GetFileName(full);
+                return fileName.StartsWith("SP2Chinese-Setup-", StringComparison.OrdinalIgnoreCase)
+                    && fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
         }
 
         private static Manifest LoadManifest()

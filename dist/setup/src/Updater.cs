@@ -209,6 +209,11 @@ namespace SP2Chinese.Setup
                     r.Message = "manifest 无 setup 段（发布端未写入安装器信息）";
                     return r;
                 }
+                if (!IsValidVersion(remote.SetupVersion))
+                {
+                    r.Message = "manifest 版本号格式异常，无法自动更新";
+                    return r;
+                }
                 r.Version = remote.SetupVersion;
 
                 if (CompareVersions(remote.SetupVersion, localVersion) <= 0)
@@ -217,21 +222,18 @@ namespace SP2Chinese.Setup
                     return r;
                 }
 
-                // 没有哈希或地址就不允许自动更新（fail-closed）
+                // 明确存在 setup 段但缺哈希或地址不合法时，保持 Online=true，阻止降级到无签名路径。
                 if (string.IsNullOrEmpty(remote.SetupSha256) ||
                     (string.IsNullOrEmpty(remote.SetupUrl) && string.IsNullOrEmpty(remote.SetupUrlGitee)))
                 {
-                    r.Online = false;
-                    r.Message = "新版 " + remote.SetupVersion + " 可用，但缺哈希/地址，无法自动更新";
+                    r.Message = "新版 " + remote.SetupVersion + " 可用，但缺哈希/地址，请到 Releases 手动下载";
                     return r;
                 }
-                // 下载优先 Gitee，缺失或不在白名单时回落 GitHub 地址。
                 string url = remote.SetupUrlGitee;
                 if (string.IsNullOrEmpty(url) || !IsAllowed(url)) url = remote.SetupUrl;
                 if (!IsAllowed(url))
                 {
-                    r.Online = false;
-                    r.Message = "新版 " + remote.SetupVersion + " 的下载地址不在允许列表";
+                    r.Message = "新版 " + remote.SetupVersion + " 的下载地址不在允许列表，请到 Releases 手动下载";
                     return r;
                 }
 
@@ -266,7 +268,9 @@ namespace SP2Chinese.Setup
                 object tagObj;
                 if (!release.TryGet("tag_name", out tagObj)) { r.Message = "Releases 无 tag"; return r; }
                 string tag = Convert.ToString(tagObj);
-                r.Version = tag.TrimStart('v', 'V');
+                string version = tag.TrimStart('v', 'V');
+                if (!IsValidVersion(version)) { r.Message = "Releases 版本号格式异常"; return r; }
+                r.Version = version;
 
                 if (CompareVersions(r.Version, localVersion) <= 0)
                 {
@@ -276,6 +280,7 @@ namespace SP2Chinese.Setup
 
                 MiniJson assets = SubArray(release, "assets");
                 if (assets == null) { r.Message = "Releases 无附件"; return r; }
+                bool foundAsset = false;
                 foreach (var kv in assets.Items)
                 {
                     MiniJson a = kv.Value as MiniJson;
@@ -283,15 +288,25 @@ namespace SP2Chinese.Setup
                     string name = (Str2(a, "name") ?? "").ToLowerInvariant();
                     if (!name.StartsWith("sp2chinese-setup-") || !name.EndsWith(".exe")) continue;
 
-                    r.Available = true;
-                    r.DownloadUrl = Str2(a, "browser_download_url");
-                    r.Size = Long2(a, "size");
+                    foundAsset = true;
+                    string url = Str2(a, "browser_download_url") ?? "";
                     string digest = Str2(a, "digest") ?? "";
-                    if (digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                        r.Sha256 = digest.Substring(7);
+                    string sha256 = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)
+                        ? digest.Substring(7)
+                        : "";
+                    if (!IsAllowed(url) || string.IsNullOrEmpty(sha256))
+                    {
+                        r.Message = "新版 " + r.Version + " 可用（缺少校验哈希或下载地址无效，请到 Releases 手动下载）";
+                        return r;
+                    }
+
+                    r.Available = true;
+                    r.DownloadUrl = url;
+                    r.Size = Long2(a, "size");
+                    r.Sha256 = sha256;
                     break;
                 }
-                if (!r.Available) { r.Message = "新版本 " + r.Version + " 存在但没有安装器附件"; return r; }
+                if (!foundAsset) { r.Message = "新版本 " + r.Version + " 存在但没有安装器附件"; return r; }
 
                 r.Message = "安装器新版 " + r.Version + " 可用";
                 return r;
@@ -314,16 +329,19 @@ namespace SP2Chinese.Setup
             public string Message = "";
         }
 
-        /// <summary>下载新版安装器到临时目录并校验哈希。失败返回 null。</summary>
+        /// <summary>下载新版安装器到临时目录并强制校验哈希、白名单与版本号格式。失败返回 null。</summary>
         internal static async Task<string> DownloadInstallerAsync(NewInstaller info)
         {
+            if (info == null || string.IsNullOrEmpty(info.Sha256)
+                || !IsAllowed(info.DownloadUrl) || !IsValidVersion(info.Version))
+                return null;
+
             try
             {
                 byte[] body = await FetchBytesAsync(info.DownloadUrl).ConfigureAwait(false);
                 if (body == null || body.Length == 0) return null;
                 if (info.Size > 0 && body.Length != info.Size) return null;
-                if (!string.IsNullOrEmpty(info.Sha256)
-                    && !string.Equals(Payload.Sha256OfBytes(body), info.Sha256, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(Payload.Sha256OfBytes(body), info.Sha256, StringComparison.OrdinalIgnoreCase))
                     return null;
 
                 string path = Path.Combine(Path.GetTempPath(),
@@ -332,6 +350,12 @@ namespace SP2Chinese.Setup
                 return path;
             }
             catch { return null; }
+        }
+
+        private static bool IsValidVersion(string version)
+        {
+            return !string.IsNullOrEmpty(version)
+                && System.Text.RegularExpressions.Regex.IsMatch(version, @"^\d+(\.\d+)*$");
         }
 
         private static MiniJson SubArray(MiniJson node, string key)
@@ -360,6 +384,9 @@ namespace SP2Chinese.Setup
         /// <summary>启动新下载的安装器（--replace-self）并在本进程退出后完成替换与重启。</summary>
         internal static void ScheduleSelfReplace(string newExePath, string newVersion)
         {
+            if (string.IsNullOrEmpty(newExePath) || !IsValidVersion(newVersion))
+                throw new ArgumentException("无效的自更新参数");
+
             string current = Process.GetCurrentProcess().MainModule.FileName;
 
             var psi = new ProcessStartInfo
@@ -385,6 +412,10 @@ namespace SP2Chinese.Setup
             try
             {
                 if (!int.TryParse(oldPidStr, out int oldPid)) return 1;
+                if (string.IsNullOrEmpty(oldExePath) || !Path.IsPathRooted(oldExePath)
+                    || !oldExePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    return 1;
+                if (!IsValidVersion(newVersion)) return 1;
 
                 // 等旧进程完全退出（最多 15 秒）
                 for (int i = 0; i < 60; i++)
@@ -600,9 +631,12 @@ namespace SP2Chinese.Setup
                     using (HttpClient http = NewClient())
                     {
                         string text = await http.GetStringAsync(url).ConfigureAwait(false);
-                        if (!string.IsNullOrEmpty(text) && text.TrimEnd().EndsWith("}")
-                            && text.Contains("\"dictSha256\""))
-                            return text;
+                        if (!string.IsNullOrEmpty(text))
+                        {
+                            string trimmed = text.Trim();
+                            if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
+                                return text;
+                        }
                     }
                 }
                 catch { /* 换下一个源 */ }
