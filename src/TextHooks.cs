@@ -256,6 +256,14 @@ namespace SP2Chinese
             return result;
         }
 
+        internal static void SetTextNoRetranslate(TMPro.TMP_Text t, string text)
+        {
+            var prev = _replaying;
+            _replaying = true;
+            try { t.SetText(text); }
+            finally { _replaying = prev; }
+        }
+
         internal static void RefreshAllForToggle(bool enabled)
         {
             if (enabled)
@@ -451,15 +459,15 @@ namespace SP2Chinese
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(StringBuilder) })]
     internal static class TmpSetSbPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
+        private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
         {
-            if (Translator.I == null || sourceText == null || sourceText.Length == 0) return;
+            if (Translator.I == null || sourceText == null || sourceText.Length == 0) return true;
             var before = sourceText.ToString();
-            if (MachineText.Skip(before, __instance)) return;
+            if (MachineText.Skip(before, __instance)) return true;
             var after = TmpHook.TranslateFor(__instance, before);
-            if (after == before) return;
-            sourceText.Clear();
-            sourceText.Append(after);
+            if (after == before) return true;
+            TmpHook.SetTextNoRetranslate(__instance, after);
+            return false;
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText)

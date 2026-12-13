@@ -35,10 +35,9 @@ PLUGIN_CS = os.path.join(ROOT, "src", "Plugin.cs")
 README = os.path.join(ROOT, "README.md")
 SETUP_CSPROJ = os.path.join(ROOT, "dist", "setup", "SP2Chinese.Setup.csproj")
 
-# 随包分发但不写入游戏目录（或仅在特定条件下写入）的文件，不列入 manifest.files。
+# 随包分发但不写入游戏目录的辅助文件，不列入 manifest.files。
 PAYLOAD_EXTRA_OK = {
-    "VERSION.txt", "changelog.txt", "manifest.json",
-    "BepInEx/config/BepInEx.cfg",
+    "VERSION.txt", "manifest.json",
 }
 ALLOWED_HOSTS = ("raw.githubusercontent.com", "github.com", "jsdelivr.net")
 

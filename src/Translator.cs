@@ -172,107 +172,111 @@ namespace SP2Chinese
             _contextRules.Clear();
             if (File.Exists(path))
             {
-                foreach (var line in File.ReadAllLines(path))
+                using (var sr = new StreamReader(path, Encoding.UTF8))
                 {
-                    var i = line.IndexOf('\t');
-                    if (i <= 0) continue;
-                    var key = Unescape(line.Substring(0, i));
-                    var val = Unescape(line.Substring(i + 1));
-                    if (val.Length == 0) continue;
-                    // "保留" 是历史批次里表示「不翻译、保留英文原文」的标记值，不是译文。
-                    // 把它归一成恒等行，避免运行时把文本翻成「保留」二字并丢掉 {0} 占位符。
-                    if (val == "\u4fdd\u7559") val = key;
-
-                    if (key.StartsWith(ContextPrefix, StringComparison.Ordinal))
+                    string line;
+                    while ((line = sr.ReadLine()) != null)
                     {
-                        var body = key.Substring(ContextPrefix.Length);
-                        var sep = body.IndexOf("::", StringComparison.Ordinal);
-                        if (sep > 0 && sep + 2 < body.Length)
+                        var i = line.IndexOf('\t');
+                        if (i <= 0) continue;
+                        var key = Unescape(line.Substring(0, i));
+                        var val = Unescape(line.Substring(i + 1));
+                        if (val.Length == 0) continue;
+                        // "保留" 是历史批次里表示「不翻译、保留英文原文」的标记值，不是译文。
+                        // 把它归一成恒等行，避免运行时把文本翻成「保留」二字并丢掉 {0} 占位符。
+                        if (val == "\u4fdd\u7559") val = key;
+
+                        if (key.StartsWith(ContextPrefix, StringComparison.Ordinal))
                         {
-                            var scope = body.Substring(0, sep).Trim();
-                            var srcKey = body.Substring(sep + 2);
-                            if (scope.Length > 0 && srcKey.Length > 0)
+                            var body = key.Substring(ContextPrefix.Length);
+                            var sep = body.IndexOf("::", StringComparison.Ordinal);
+                            if (sep > 0 && sep + 2 < body.Length)
                             {
-                                List<ContextRule> rules;
-                                if (!_contextRules.TryGetValue(srcKey, out rules))
+                                var scope = body.Substring(0, sep).Trim();
+                                var srcKey = body.Substring(sep + 2);
+                                if (scope.Length > 0 && srcKey.Length > 0)
                                 {
-                                    rules = new List<ContextRule>();
-                                    _contextRules[srcKey] = rules;
+                                    List<ContextRule> rules;
+                                    if (!_contextRules.TryGetValue(srcKey, out rules))
+                                    {
+                                        rules = new List<ContextRule>();
+                                        _contextRules[srcKey] = rules;
+                                    }
+                                    rules.Add(new ContextRule { Scope = scope, Value = val });
+                                    foreach (var c in val)
+                                        if (c > 127) used.Add(c);
                                 }
-                                rules.Add(new ContextRule { Scope = scope, Value = val });
-                                foreach (var c in val)
-                                    if (c > 127) used.Add(c);
                             }
+                            continue;
                         }
-                        continue;
-                    }
 
-                    map[key] = val;
+                        map[key] = val;
 
-                    // Craft Instructions carry significant leading/trailing blank lines in the
-                    // XML; the game may hand us a different amount. Keep a trimmed alias.
-                    var tk = key.Trim();
-                    if (tk.Length > 0 && tk.Length != key.Length && !_trimmedIndex.ContainsKey(tk))
-                        _trimmedIndex[tk] = val;
+                        // Craft Instructions carry significant leading/trailing blank lines in the
+                        // XML; the game may hand us a different amount. Keep a trimmed alias.
+                        var tk = key.Trim();
+                        if (tk.Length > 0 && tk.Length != key.Length && !_trimmedIndex.ContainsKey(tk))
+                            _trimmedIndex[tk] = val;
 
-                    // Index rows whose key carries exactly one [Binding], keyed by the first
-                    // character of the fixed prefix so a lookup only scans a handful of rows.
-                    //
-                    // The "Shortcut:" guard is load-bearing: the dictionary is full of log rows
-                    // shaped like "[Error] A critical error occurred...", where the bracket is a
-                    // severity prefix, not a key binding. Indexing those as "empty prefix + long
-                    // suffix" made TryShortcut swallow arbitrary UI strings on its empty-prefix
-                    // pass, which silently blocked the {*} templates that ran after it.
-                    var sm = key.IndexOf("Shortcut", StringComparison.OrdinalIgnoreCase) >= 0
-                        ? Shortcut.Match(key)
-                        : Match.Empty;
-                    if (sm.Success)
-                    {
-                        var tail = key.Substring(sm.Index + sm.Length);
-                        if (!Shortcut.IsMatch(tail))
+                        // Index rows whose key carries exactly one [Binding], keyed by the first
+                        // character of the fixed prefix so a lookup only scans a handful of rows.
+                        //
+                        // The "Shortcut:" guard is load-bearing: the dictionary is full of log rows
+                        // shaped like "[Error] A critical error occurred...", where the bracket is a
+                        // severity prefix, not a key binding. Indexing those as "empty prefix + long
+                        // suffix" made TryShortcut swallow arbitrary UI strings on its empty-prefix
+                        // pass, which silently blocked the {*} templates that ran after it.
+                        var sm = key.IndexOf("Shortcut", StringComparison.OrdinalIgnoreCase) >= 0
+                            ? Shortcut.Match(key)
+                            : Match.Empty;
+                        if (sm.Success)
                         {
-                            var entry = new ShortcutEntry
+                            var tail = key.Substring(sm.Index + sm.Length);
+                            if (!Shortcut.IsMatch(tail))
                             {
-                                Prefix = key.Substring(0, sm.Index),
-                                Suffix = tail,
-                                Value = val,
-                                Slot = sm.Value
-                            };
-                            var bucket = BucketOf(entry.Prefix);
-                            List<ShortcutEntry> list;
-                            if (!_shortcutIndex.TryGetValue(bucket, out list))
-                            {
-                                list = new List<ShortcutEntry>();
-                                _shortcutIndex[bucket] = list;
+                                var entry = new ShortcutEntry
+                                {
+                                    Prefix = key.Substring(0, sm.Index),
+                                    Suffix = tail,
+                                    Value = val,
+                                    Slot = sm.Value
+                                };
+                                var bucket = BucketOf(entry.Prefix);
+                                List<ShortcutEntry> list;
+                                if (!_shortcutIndex.TryGetValue(bucket, out list))
+                                {
+                                    list = new List<ShortcutEntry>();
+                                    _shortcutIndex[bucket] = list;
+                                }
+                                list.Add(entry);
                             }
-                            list.Add(entry);
                         }
-                    }
 
-                    // Format-template rows: keys that MaskNumbers can never reproduce (format
-                    // specifiers, non-zero indices, literal digits in fixed text, named tokens).
-                    IndexFormatRow(key, val);
+                        // Format-template rows: keys that MaskNumbers can never reproduce (format
+                        // specifiers, non-zero indices, literal digits in fixed text, named tokens).
+                        IndexFormatRow(key, val);
 
-                    // Segment templates: fixed text separated by {*} holes.
-                    if (key.IndexOf(Wildcard, StringComparison.Ordinal) >= 0)
-                    {
-                        var segs = key.Split(WildcardSep, StringSplitOptions.None);
-                        if (segs.Length >= 2)
+                        // Segment templates: fixed text separated by {*} holes.
+                        if (key.IndexOf(Wildcard, StringComparison.Ordinal) >= 0)
                         {
-                            var seg = new SegmentEntry { Parts = segs, Value = val };
-                            var segBucket = BucketOf(segs[0]);
-                            List<SegmentEntry> segList;
-                            if (!_segmentIndex.TryGetValue(segBucket, out segList))
+                            var segs = key.Split(WildcardSep, StringSplitOptions.None);
+                            if (segs.Length >= 2)
                             {
-                                segList = new List<SegmentEntry>();
-                                _segmentIndex[segBucket] = segList;
+                                var seg = new SegmentEntry { Parts = segs, Value = val };
+                                var segBucket = BucketOf(segs[0]);
+                                List<SegmentEntry> segList;
+                                if (!_segmentIndex.TryGetValue(segBucket, out segList))
+                                {
+                                    segList = new List<SegmentEntry>();
+                                    _segmentIndex[segBucket] = segList;
+                                }
+                                segList.Add(seg);
                             }
-                            segList.Add(seg);
                         }
-                    }
 
-                    foreach (var c in val)
-                        if (c > 127) used.Add(c);
+                        foreach (var c in val)
+                            if (c > 127) used.Add(c);
+                    }
                 }
             }
             _map = map;
@@ -1029,11 +1033,15 @@ namespace SP2Chinese
             if (string.IsNullOrEmpty(_logPath) || !File.Exists(_logPath)) return;
             try
             {
-                foreach (var line in File.ReadAllLines(_logPath))
+                using (var sr = new StreamReader(_logPath, Encoding.UTF8))
                 {
-                    if (string.IsNullOrEmpty(line)) continue;
-                    if (_logged.Add(line.Replace("\\r", "\r").Replace("\\n", "\n")))
-                        _logCount++;
+                    string line;
+                    while ((line = sr.ReadLine()) != null)
+                    {
+                        if (string.IsNullOrEmpty(line)) continue;
+                        if (_logged.Add(Unescape(line)))
+                            _logCount++;
+                    }
                 }
             }
             catch
@@ -1044,14 +1052,11 @@ namespace SP2Chinese
 
         private void Miss(string text)
         {
-            // A clean log is written every launch (Plugin.Awake deletes it), so the cap only
-            // needs to stop one pathological scene from writing forever. 20000 keeps a full
-            // session of browsing (settings panels alone can miss thousands) without
-            // unbounded growth.
+            // untranslated.txt 跨局保留累计，用上限防止极端场景无限制膨胀。
             if (_logCount >= 20000) return;
             if (!_logged.Add(text)) return;
             _logCount++;
-            _pendingLog.Add(text.Replace("\r", "\\r").Replace("\n", "\\n"));
+            _pendingLog.Add(text.Replace("\\", "\\\\").Replace("\r", "\\r").Replace("\n", "\\n"));
             if (_pendingLog.Count >= LogFlushThreshold) FlushLog();
         }
 

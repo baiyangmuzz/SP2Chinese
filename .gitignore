@@ -57,3 +57,6 @@ _internal_docs/
 /_v16*.png
 # manifest 签名私钥：只保存在本机，绝不进仓库
 _keys/
+# 本地宣传视频/落地页工程（不进主代码仓库）
+promo-video/
+promo-web/

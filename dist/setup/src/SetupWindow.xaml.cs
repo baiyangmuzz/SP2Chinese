@@ -11,15 +11,7 @@ using System.Windows.Threading;
 
 namespace SP2Chinese.Setup
 {
-    /// <summary>
-    /// 主窗口（WPF）。
-    ///
-    /// 相比 WinForms 版的关键差异：
-    ///   · 无边框窗口 + 整窗圆角 + 柔和阴影（现代桌面的通行做法）
-    ///   · 矢量渲染，任意缩放下文字都清晰
-    ///   · 进度条与状态条带动画，不是瞬间跳变
-    ///   · 单色系三层背景（窗口 / 卡片 / 日志），有明确层级感
-    /// </summary>
+    /// <summary>主窗口（WPF）。</summary>
     public partial class SetupWindow : Window
     {
         private readonly Payload _payload;
@@ -542,10 +534,7 @@ namespace SP2Chinese.Setup
             return va.CompareTo(vb);
         }
 
-        /// <summary>
-        /// 「立即更新」：下载新版安装器 → 校验 → 写替换脚本 → 退出。
-        /// 脚本会在本进程退出后完成覆盖并重启新版。
-        /// </summary>
+        /// <summary>「立即更新」：下载新版安装器 → 校验 → 触发 --replace-self 自替换并退出。</summary>
         private async System.Threading.Tasks.Task DoSelfUpdateAsync()
         {
             if (_busy || _installerUpdate == null || !_installerUpdate.Available) return;

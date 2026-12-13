@@ -397,10 +397,20 @@ function Quote-CurlArg([string]$a) {
     return $a
 }
 
+function Test-AllowedDictUrl([string]$url) {
+    try {
+        $u = [Uri]$url
+        if (-not $u.IsAbsoluteUri -or $u.Scheme -ne 'https') { return $false }
+        $h = $u.Host.ToLowerInvariant()
+        return ($h -eq 'raw.githubusercontent.com' -or $h -eq 'github.com' -or $h.EndsWith('.jsdelivr.net'))
+    }
+    catch { return $false }
+}
+
 function Invoke-Curl([string]$url, [string]$outFile, [int]$connectTimeout = 3, [int]$maxTime = 20, [string]$proxy = $null) {
     $base = @('-s', '--connect-timeout', [string]$connectTimeout, '-m', [string]$maxTime)
     if ($proxy) { $base += @('-x', $proxy) }
-    $argv = $base + @('-o', $outFile, $url)
+    $argv = $base + @('-o', $outFile, '--', $url)
     if ($script:PumpUi) {
         # GUI 模式下不能直接 & curl 阻塞 UI 线程（下载最长 120 秒，窗口会变未响应）。
         $argLine = ($argv | ForEach-Object { Quote-CurlArg ([string]$_) }) -join ' '
@@ -632,7 +642,9 @@ function Invoke-UpdateCheck {
         }
 
         $dictUrls = @()
-        if ($mf.update -and $mf.update.dictionary) { $dictUrls += [string]$mf.update.dictionary }
+        if ($mf.update -and $mf.update.dictionary -and (Test-AllowedDictUrl ([string]$mf.update.dictionary))) {
+            $dictUrls += [string]$mf.update.dictionary
+        }
         $dictUrls += Get-DictionaryUrls
 
         Write-Host '  发现新词库，正在下载……' -ForegroundColor Gray
@@ -963,8 +975,7 @@ function Test-Install([string]$pluginDir) {    $dll  = Join-Path $pluginDir 'SP2
 # ================================================================ 哈希校验
 
 # 可信锚点：manifest.files 里的哈希（随包分发、不经网络），在线更新过的文件用
-# $overrides 覆盖。只有 build_dist.py 明确排除、且只在目标缺 config 时才复制的
-# BepInEx.cfg 允许「按源文件自身哈希」自证；其它任何文件缺少锚点都必须 fail-closed，
+# $overrides 覆盖。任何文件缺少锚点都必须 fail-closed，
 # 绝不能退化成「拿被复制的源文件自己算哈希给自己验」的自证式校验。
 $script:ManifestData = $null
 function Get-ManifestData {
@@ -984,7 +995,6 @@ function Get-ExpectedHash([string]$rel, $overrides) {
         $prop = $data.files.PSObject.Properties[$rel]
         if ($prop -and $prop.Value.sha256) { return [string]$prop.Value.sha256 }
     }
-    if ($rel -like 'BepInEx/config/*') { return $null }   # 明确豁免：按源文件自身校验
     return '__MISSING__'                                   # fail-closed 标记
 }
 

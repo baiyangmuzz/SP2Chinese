@@ -67,7 +67,7 @@ def load_payload(dict_data):
     os.makedirs(PAYLOAD)
 
     # --- BepInEx runtime (only if the target machine lacks it) ---
-    for f in ("winhttp.dll", "doorstop_config.ini", ".doorstop_version", "changelog.txt"):
+    for f in ("winhttp.dll", "doorstop_config.ini", ".doorstop_version"):
         src = os.path.join(GAME, f)
         if os.path.isfile(src):
             shutil.copy2(src, os.path.join(PAYLOAD, f))
@@ -75,12 +75,6 @@ def load_payload(dict_data):
     core_dst = os.path.join(PAYLOAD, "BepInEx", "core")
     shutil.copytree(os.path.join(BEP_SRC, "core"), core_dst,
                     ignore=shutil.ignore_patterns("*.xml"))
-
-    cfg_src = os.path.join(BEP_SRC, "config", "BepInEx.cfg")
-    if os.path.isfile(cfg_src):
-        cfg_dst = os.path.join(PAYLOAD, "BepInEx", "config")
-        os.makedirs(cfg_dst, exist_ok=True)
-        shutil.copy2(cfg_src, cfg_dst)
 
     # --- the mod itself ---
     plug_dst = os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese")
@@ -224,10 +218,8 @@ def build_manifest(version, rows):
         for fn in names:
             full = os.path.join(root, fn)
             rel = os.path.relpath(full, PAYLOAD).replace("\\", "/")
-            # Only files the installer actually writes to the game folder may be listed;
-            # VERSION.txt / changelog.txt stay in the package, and BepInEx.cfg is only copied
-            # when the target has none (so an existing user config must not fail the check).
-            if rel in ("manifest.json", "VERSION.txt", "changelog.txt", "BepInEx/config/BepInEx.cfg"):
+            # VERSION.txt 供 PowerShell 备选脚本读取版本，不写入游戏目录。
+            if rel in ("manifest.json", "VERSION.txt"):
                 continue
             files[rel] = {"sha256": sha256_of(full), "size": os.path.getsize(full)}
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -183,11 +182,11 @@ namespace SP2Chinese
                     return;
                 }
 
-                var body = FetchBytesLimited(url);
+                var body = FetchBytes(url);
                 if (body == null)
                 {
                     var mirror = MirrorUrl(url);
-                    if (mirror != null && IsAllowedDictionaryUrl(mirror)) body = FetchBytesLimited(mirror);
+                    if (mirror != null && IsAllowedDictionaryUrl(mirror)) body = FetchBytes(mirror);
                 }
                 if (body == null)
                 {
@@ -386,11 +385,6 @@ namespace SP2Chinese
             {
                 return null;
             }
-        }
-
-        private static byte[] FetchBytesLimited(string url)
-        {
-            return FetchBytes(url);
         }
 
         /// <summary>只接受 https 且属于项目自身分发域名的字典地址。</summary>

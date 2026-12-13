@@ -23,9 +23,15 @@ jobs:
           python-version: '3.11'
       - name: 批次能否重建运行时字典（含多 TAB / 跨批次冲突检查）
         run: python tools/verify_dict.py
-      - name: 词库静态检查（占位符 / 禁译 / 哨兵 / manifest 一致性 / 行数口径）
-        run: python tools/check_dict.py
+      - name: 词库静态检查（PR 跳过未签名 manifest 校验，防止无私钥贡献者必败）
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python tools/check_dict.py --no-manifest
+          else
+            python tools/check_dict.py
+          fi
       - name: manifest 签名、公钥、版本与根字典一致性
+        if: github.event_name != 'pull_request'
         run: python tools/check_dist.py --manifest-only
 
   offline-tests:
@@ -62,8 +68,13 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - name: 编译 WPF 安装器（resources 缺失时仅做编译检查）
-        run: dotnet build dist/setup/SP2Chinese.Setup.csproj -c Release --nologo
+      - name: 编译 WPF 安装器与测试工程
+        run: |
+          dotnet build dist/setup/SP2Chinese.Setup.csproj -c Release --nologo
+          foreach ($p in Get-ChildItem dist/setup/test/*.csproj) {
+            dotnet build $p.FullName -c Release --nologo
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: PowerShell 语法解析（Windows PowerShell 5.1）
         shell: powershell
         run: |

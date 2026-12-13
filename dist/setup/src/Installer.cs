@@ -22,9 +22,6 @@ namespace SP2Chinese.Setup
         internal const string NoticesRel = "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md";
         internal const string LgplRel = "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt";
 
-        /// <summary>manifest 里不列、但需要随包复制的文件（不写入游戏目录语义不同，单独处理）。</summary>
-        private static readonly string[] ExtraFiles = { "BepInEx/config/BepInEx.cfg" };
-
         internal sealed class Outcome
         {
             public bool Success;
@@ -164,7 +161,7 @@ namespace SP2Chinese.Setup
             string[] roots =
             {
                 "winhttp.dll", "doorstop_config.ini", ".doorstop_version",
-                "BepInEx/core/", "BepInEx/config/"
+                "BepInEx/core/"
             };
 
             foreach (var kv in _manifest.Files)

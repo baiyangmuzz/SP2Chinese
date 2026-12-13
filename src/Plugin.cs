@@ -259,7 +259,6 @@ namespace SP2Chinese
                     return;
                 }
 
-                if (File.Exists(_dictPath)) File.Copy(_dictPath, bak, true);
                 if (File.Exists(buildPath)) File.Copy(buildPath, bakBuild, true);
 
                 File.WriteAllBytes(tmp, dl.Bytes);
