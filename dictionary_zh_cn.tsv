@@ -10395,6 +10395,41 @@ Up/Down	上/下
 In/Out	进/出
 Ban Craft	封禁载具
 Ban Name	封禁名称
+Front Only	仅前端
+Back Only	仅后端
+Peaceful mode enabled	已开启和平模式
+Peaceful mode disabled	已关闭和平模式
+Mouse as Joystick Disabled	已关闭鼠标模拟摇杆
+{*} has joined the server	{*} 加入了服务器
+{*} has left the server	{*} 离开了服务器
+Deleted {*} and mirrored part {*}.	已删除 {*} 及镜像部件 {*}
+Deleted {*} and {*} other parts ({*} selected/{*} mirrored).	已删除 {*} 及另外 {*} 个部件（选中 {*} / 镜像 {*}）
+{*} changed their name to {*}	{*} 将名称更改为 {*}
+{*} is now known as {*}	{*} 现已改名为 {*}
+{*} stole {*} orbs from {*}!	{*} 从 {*} 偷走了 {*} 颗光球！
+{*} has been destroyed!	{*} 已损毁！
+{*} has been destroyed due to impact damage.	{*} 已因撞击损伤而损毁。
+{*} is already in use by:\n{*}	{*} 已被以下内容占用：\n{*}
+{0} second ago	{0} 秒前
+{0} seconds ago	{0} 秒前
+{0} minute ago	{0} 分钟前
+{0} minutes ago	{0} 分钟前
+{0} hour ago	{0} 小时前
+{0} hours ago	{0} 小时前
+{0} day ago	{0} 天前
+{0} days ago	{0} 天前
+{0} month ago	{0} 个月前
+{0} months ago	{0} 个月前
+{0} year ago	{0} 年前
+{0} years ago	{0} 年前
+Kick this player from the server.	将此玩家踢出服务器。
+Kick the selected player from the server.	将选中的玩家踢出服务器。
+Initiate a vote kick against this player.	发起投票踢出此玩家。
+Initiate a vote kick against the selected player.	发起投票踢出选中的玩家。
+'{*}' was banned from the server.	已将“{*}”封禁并移出服务器。
+'{*}' was kicked from the server.	已将“{*}”踢出服务器。
+Are you sure you want to initiate a vote kick against player '{*}'?	确定要发起投票踢出玩家“{*}”吗？
+Are you sure you want to initiate a vote kick against AI player '{*}'?	确定要发起投票踢出 AI 玩家“{*}”吗？
 \n<color=#6AAFE6><b><size=115%>New Parts</size></b></color>	\n<color=#6AAFE6><b><size=115%>新部件</size></b></color>
 \n**Turboshafts**	\n**涡轮轴发动机**
 \nA new family of turbine engines built for driving propellers and shafts. Turboshafts come in small, medium, and large sizes and hook into the existing powertrain through a new set of gearbox parts.	\n专为驱动螺旋桨和传动轴设计的全新涡轮发动机系列。涡轮轴发动机提供小、中、大三种尺寸，通过一套全新的齿轮箱部件接入现有动力系统。
