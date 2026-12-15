@@ -2,13 +2,13 @@
 
 本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
-> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 11,465 dictionary rows (9,745 translated + 1,720 deliberately kept in English), dynamic CJK font atlas (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
+> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 11,500 dictionary rows (9,780 translated + 1,720 deliberately kept in English), dynamic CJK font atlas (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
 
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
-- **插件版本**：1.9.2
+- **插件版本**：1.9.3
 - **兼容游戏版本**：SimplePlanes 2（0.7.10）
-- **词库条目**：11,465（9,745 条译文 + 1,720 条保留英文）
+- **词库条目**：11,500（9,780 条译文 + 1,720 条保留英文）
 - **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
 - **交流群**：QQ 1128992783
 - **项目主页**：https://sp2chinese-10j3b3qz.maozi.io/

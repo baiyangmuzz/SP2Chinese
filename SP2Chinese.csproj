@@ -33,7 +33,6 @@
     <Compile Include="src\TextHooks.cs" />
     <Compile Include="src\ToggleKey.cs" />
     <Compile Include="src\Translator.cs" />
-    <Compile Include="src\CommonChars.cs" />
     <Compile Include="src\Identifiers.cs" />
     <Compile Include="src\ManifestSignature.cs" />
     <Compile Include="src\NewsNotice.cs" />

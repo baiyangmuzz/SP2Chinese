@@ -15,7 +15,6 @@ namespace SP2Chinese
         private readonly HashSet<string> _logged = new HashSet<string>();
         private int _logCount;
         private readonly string _logPath;
-        private readonly StringBuilder _usedChars = new StringBuilder();
 
         // 漏译日志攒批写盘：设置面板一次能漏上千条，逐条 AppendAllText 会把主线程
         // 拖在开关文件上。攒够一批或离上次写盘超过 5 秒再一次性追加。
@@ -143,12 +142,6 @@ namespace SP2Chinese
             get { return _cacheMisses; }
         }
 
-        /// <summary>Every character that appears in a translated value, used to populate the font atlas.</summary>
-        public string UsedCharacters
-        {
-            get { return _usedChars.ToString(); }
-        }
-
         /// <summary>Number of distinct format-template rows indexed for the regex fallback path.</summary>
         public int FormatTemplateCount
         {
@@ -164,7 +157,6 @@ namespace SP2Chinese
         public void Load(string path)
         {
             var map = new Dictionary<string, string>();
-            var used = new HashSet<char>();
             _shortcutIndex.Clear();
             _segmentIndex.Clear();
             _formatIndex.Clear();
@@ -203,8 +195,6 @@ namespace SP2Chinese
                                         _contextRules[srcKey] = rules;
                                     }
                                     rules.Add(new ContextRule { Scope = scope, Value = val });
-                                    foreach (var c in val)
-                                        if (c > 127) used.Add(c);
                                 }
                             }
                             continue;
@@ -273,9 +263,6 @@ namespace SP2Chinese
                                 segList.Add(seg);
                             }
                         }
-
-                        foreach (var c in val)
-                            if (c > 127) used.Add(c);
                     }
                 }
             }
@@ -310,9 +297,6 @@ namespace SP2Chinese
                     if (byAnchor != 0) return byAnchor;
                     return b.FixedLength.CompareTo(a.FixedLength);
                 });
-
-            _usedChars.Length = 0;
-            foreach (var c in used) _usedChars.Append(c);
         }
 
         private static int FixedLength(SegmentEntry e)

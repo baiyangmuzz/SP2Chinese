@@ -1,10 +1,10 @@
 {
-  "modVersion": "1.9.2",
+  "modVersion": "1.9.3",
   "dictVersion": "067ba409e233",
-  "dictBuild": 202612131539,
+  "dictBuild": 202612151134,
   "dictRows": 11500,
   "dictSha256": "067ba409e23346487b241014a16da81b4985b96d301d65af7384a71ad9f9b4e9",
-  "generatedAt": "2026-12-13T23:39:02+08:00",
+  "generatedAt": "2026-12-15T19:34:41+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
   "repository": "https://github.com/baiyangmuzz/SP2Chinese",
@@ -70,7 +70,7 @@
       "size": 187904
     },
     "BepInEx/plugins/SP2Chinese/dict.build": {
-      "sha256": "0656f0213caea499dcc58eb3888b37703129248ae437c20b6de66cf2f423d537",
+      "sha256": "e92d496c0d7669c85be57397db3a36b648826e789dfea738c4a88b8c5c3673a6",
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
@@ -82,8 +82,8 @@
       "size": 25338
     },
     "BepInEx/plugins/SP2Chinese/SP2Chinese.dll": {
-      "sha256": "c8f6b5d9c8d411eeb9f56007151e4936051265047a9f0c4101fd1fc4f15156b6",
-      "size": 140288
+      "sha256": "9420eff35d575e8f893f72b6c475fdfd77036d269b4cfe027a2a84954d8eb011",
+      "size": 122880
     },
     "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md": {
       "sha256": "ba7d8f901e07b7faa4c8b971ac3082cef93002956496934b1a259da678c2654e",
@@ -95,10 +95,10 @@
     "release": "https://github.com/baiyangmuzz/SP2Chinese/releases/latest"
   },
   "setup": {
-    "version": "1.9.2",
-    "sha256": "9be30581332c62d986850ab03cf1e899b43cdd6c97a4f486cc7d4917053c11f6",
-    "size": 1263104,
-    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.2/SP2Chinese-Setup-v1.9.2.exe",
-    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.2/SP2Chinese-Setup-v1.9.2.exe"
+    "version": "1.9.3",
+    "sha256": "68a483c009438d6cc20f2393569d9a672bec2b4534381da75c5a2c1c1854b8bd",
+    "size": 1244672,
+    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.3/SP2Chinese-Setup-v1.9.3.exe",
+    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.3/SP2Chinese-Setup-v1.9.3.exe"
   }
 }

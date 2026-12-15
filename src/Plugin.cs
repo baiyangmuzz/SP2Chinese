@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.2")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.3")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -89,12 +89,11 @@ namespace SP2Chinese
             }
             catch { /* never let diagnostics break startup */ }
 
-            FontLoader.MissingPath = Path.Combine(dir, "font_missing.txt");
             // Setup() 会访问 TMP_Settings；游戏资源尚未就绪或系统字体缺失时不能让它
             // 把异常抛到 Awake 外面，否则 sceneLoaded 不会被订阅、启动横幅也不会打印。
             try
             {
-                FontLoader.Setup(translator.UsedCharacters);
+                FontLoader.Setup();
             }
             catch (Exception e)
             {
@@ -227,8 +226,7 @@ namespace SP2Chinese
             if (now == _mtime) return;
             _mtime = now;
             Translator.I.Load(_dictPath);
-            // 热重载后立即补全字形图集，避免新词条渲染为方块字。
-            FontLoader.Ensure(Translator.I.UsedCharacters);
+            FontLoader.Ensure();
             TmpHook.ScanActiveScene();
         }
 
@@ -275,7 +273,7 @@ namespace SP2Chinese
                     File.WriteAllText(buildPath, dl.Build, new UTF8Encoding(false));
 
                 Translator.I.Load(_dictPath);
-                FontLoader.Ensure(Translator.I.UsedCharacters);
+                FontLoader.Ensure();
                 _mtime = File.GetLastWriteTime(_dictPath);
                 TmpHook.ScanActiveScene();
 
@@ -292,7 +290,7 @@ namespace SP2Chinese
                         File.Copy(bak, _dictPath, true);
                         if (File.Exists(bakBuild)) File.Copy(bakBuild, buildPath, true);
                         Translator.I.Load(_dictPath);
-                        FontLoader.Ensure(Translator.I.UsedCharacters);
+                        FontLoader.Ensure();
                         _mtime = File.GetLastWriteTime(_dictPath);
                         TmpHook.ScanActiveScene();
                     }
