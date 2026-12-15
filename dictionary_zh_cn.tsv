@@ -11380,6 +11380,7 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::Slice	Slice（截面）
 @ctx:overloadpanel::Transparency	Transparency（透明度）
 @ctx:overloadpanel::FuelTank	FuelTank（油箱）
+@ctx:overloadpanel::ResizableFuelTank	ResizableFuelTank（可调油箱）
 @ctx:overloadpanel::Variables	Variables（变量）
 @ctx:overloadpanel::VariableOutput	VariableOutput（变量输出）
 @ctx:overloadpanel::InputController	InputController（输入控制器）
@@ -11397,6 +11398,7 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::Turboshaft	Turboshaft（涡轴发动机）
 @ctx:overloadpanel::BladedEngine	BladedEngine（桨叶发动机）
 @ctx:overloadpanel::PropellerAssembly	PropellerAssembly（螺旋桨总成）
+@ctx:overloadpanel::PropEngineAdvanced	PropEngineAdvanced（高级螺旋桨发动机）
 @ctx:overloadpanel::HeliMainRotor	HeliMainRotor（直升机主旋翼）
 @ctx:overloadpanel::HeliTailRotor	HeliTailRotor（直升机尾桨）
 @ctx:overloadpanel::RotorPerfScalars	RotorPerfScalars（旋翼性能系数）
@@ -11413,6 +11415,9 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::ProceduralMissile	ProceduralMissile（自定义导弹）
 @ctx:overloadpanel::ProceduralMissileSubPart	ProceduralMissileSubPart（导弹子部件）
 @ctx:overloadpanel::Missile	Missile（导弹）
+@ctx:overloadpanel::MissileEngine	MissileEngine（导弹发动机）
+@ctx:overloadpanel::Seeker	Seeker（导引头）
+@ctx:overloadpanel::Bomb	Bomb（炸弹）
 @ctx:overloadpanel::Cannon	Cannon（机炮）
 @ctx:overloadpanel::Gun	Gun（机枪）
 @ctx:overloadpanel::RocketPod	RocketPod（火箭巢）
@@ -11422,11 +11427,15 @@ Total Drag Comparison\n	总阻力对比
 @ctx:overloadpanel::TargetingPod	TargetingPod（瞄准吊舱）
 @ctx:overloadpanel::PartTargeting	PartTargeting（部件指向）
 @ctx:overloadpanel::LandingGear	LandingGear（起落架）
+@ctx:overloadpanel::RetractableLandingGear	RetractableLandingGear（可收放起落架）
+@ctx:overloadpanel::WingLandingGear	WingLandingGear（机翼起落架）
 @ctx:overloadpanel::GearLeg	GearLeg（起落架支柱）
 @ctx:overloadpanel::GearBay	GearBay（起落架舱）
 @ctx:overloadpanel::BaseWheel	BaseWheel（车轮基类）
+@ctx:overloadpanel::Wheel	Wheel（机轮）
 @ctx:overloadpanel::JWheel	JWheel（车轮）
 @ctx:overloadpanel::JWheelAssembly	JWheelAssembly（车轮总成）
+@ctx:overloadpanel::WheelAssemblyStyle	WheelAssemblyStyle（机轮总成样式）
 @ctx:overloadpanel::JWheelSuspension	JWheelSuspension（车轮悬挂）
 @ctx:overloadpanel::ResizableWheel	ResizableWheel（可调车轮）
 @ctx:overloadpanel::Suspension	Suspension（悬挂）
