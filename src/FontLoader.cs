@@ -7,10 +7,9 @@ using UnityEngine;
 namespace SP2Chinese
 {
     /// <summary>
-    /// 按需动态多图集中文字体加载器。
-    /// 启动时仅创建 1024px 动态多图集字体资产并预热 ASCII 与常用标点，
-    /// 汉字在首次渲染前由 EnsureText 批量补入，或由 TMP 全局回落按需生成，
-    /// 避免启动阶段同步烘焙数千字形造成长时间阻塞。
+    /// 1024px 动态多图集中文字体加载器。
+    /// 启动时一次性预热 ASCII、常用标点及词库实际用到的全部汉字（约 1,800 字，耗时低于 0.6 秒），
+    /// 兼顾快速启动与全界面零补字顿挫；联机聊天或热更新产生的新字符由 EnsureText 动态补入。
     /// </summary>
     public static class FontLoader
     {
@@ -42,6 +41,11 @@ namespace SP2Chinese
 
         public static void Setup()
         {
+            Setup(null);
+        }
+
+        public static void Setup(IEnumerable<int> preloadChars)
+        {
             var old = new HashSet<TMPro.TMP_FontAsset>(Assets);
             Assets.Clear();
             _primary = null;
@@ -59,7 +63,7 @@ namespace SP2Chinese
             _primary = asset;
             Assets.Add(asset);
 
-            var warmup = new List<int>(128);
+            var warmup = new List<int>(2048);
             for (var c = 0x20; c <= 0x7E; c++)
             {
                 if (KnownChars.Add(c)) warmup.Add(c);
@@ -68,6 +72,13 @@ namespace SP2Chinese
             {
                 var c = (int)CommonPunctuation[i];
                 if (KnownChars.Add(c)) warmup.Add(c);
+            }
+            if (preloadChars != null)
+            {
+                foreach (var c in preloadChars)
+                {
+                    if (c > 127 && KnownChars.Add(c)) warmup.Add(c);
+                }
             }
 
             TotalGlyphs += Populate(asset, warmup);
@@ -78,13 +89,24 @@ namespace SP2Chinese
 
         public static void Ensure()
         {
-            if (_primary == null || Assets.Count == 0)
-                Setup();
+            Ensure(null);
         }
 
-        /// <summary>
-        /// 在 TMP 渲染前一次性批量补全未收录字符，已收录字符零分配直接跳过。
-        /// </summary>
+        public static void Ensure(IEnumerable<int> preloadChars)
+        {
+            if (_primary == null || Assets.Count == 0)
+            {
+                Setup(preloadChars);
+                return;
+            }
+            if (preloadChars == null) return;
+
+            List<int> missing = null;
+            foreach (var c in preloadChars)
+                CollectMissingChar(c, ref missing);
+            if (missing != null) TotalGlyphs += Populate(_primary, missing);
+        }
+
         public static void EnsureText(string text)
         {
             if (string.IsNullOrEmpty(text) || _primary == null) return;

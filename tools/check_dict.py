@@ -4,13 +4,12 @@
 检查项（都不依赖游戏安装）：
    1. dictionary_zh_cn.tsv 与 dict/ 批次可互相重建（解析/合并走 tools/dictlib.py）
    2. 每行恰好一个 TAB、value 非空、无「保留」哨兵
-   3. {n} / {*} / [Binding] 占位符在 key 与 value 中一致
-   4. do-not-translate.txt 里的条目：若作为独立 key 出现，必须是恒等行
-   5. 批次间同 key 不同值必须显式裁决（不能直接靠文件名顺序静默覆盖）
-   6. manifest.json 的 dictSha256/dictRows/files 哈希与仓库根字典一致
-   7. 统计口径：行数 / 唯一 key / 恒等行 / 译文行 / CJK 译文行
-
-格式模板能否命中由 CI 的 `trtest --format` 回归覆盖，这里不再重复实现一份判定。
+   3. 零重复 key（同文件内与跨批次均不允许重复覆盖）
+   4. 零被 MachineIdentifiers 屏蔽的裸死词条（须使用 @ctx:<scope>::<key>）
+   5. 零未展开的游戏动态输入标签（[click:] / [clicking:] / [keybind:] / [keyboard:] / [mobile:] / [steamdeck:]）
+   6. {n} / {*} / [Binding] 占位符一致、换行数一致、中文括号配对、无单标点全局映射与 @变量残留
+   7. do-not-translate.txt 里的条目若作为独立 key 出现，必须是恒等行
+   8. manifest.json 的 dictSha256/dictRows/files 哈希与仓库根字典一致
 
 Usage:
     python tools/check_dict.py [--live <path>] [--dict-dir <path>] [--no-manifest]
@@ -30,18 +29,17 @@ import dictlib
 LIVE_DEFAULT = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 DICT_DIR_DEFAULT = os.path.join(ROOT, "dict")
 MANIFEST_DEFAULT = os.path.join(ROOT, "manifest.json")
+IDENTIFIERS_CS = os.path.join(ROOT, "src", "Identifiers.cs")
 
 ARG = re.compile(r"\{\d+(?:[^}]*)\}")
 WILDCARD = "{*}"
 BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\]")
-INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile):")
-INPUT_TAG_NAME = re.compile(r"\[([A-Za-z][A-Za-z0-9_]*):")
+UNEXPANDED_INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile|steamdeck):")
+AT_TEMPLATE_VAR = re.compile(r"(?<![A-Za-z0-9._%+-])@[A-Za-z][A-Za-z0-9_]*")
 SINGLE_ASCII_WORD = re.compile(r"^[A-Za-z]{2,15}$")
 NARROW_WARNING_PREFIX = re.compile(r"^(小心|注意|当心)")
 CTX_PREFIX = "@ctx:"
 
-# 经人工核对、确认不与设计器部件/属性/菜单撞车的纯贴纸警示单词白名单。
-# 新增单词若译为「小心*/注意*/当心*」且不在此表，必须核实语境或改用 @ctx:<scope>::<key>。
 DECAL_WARNING_ALLOWLIST = {
     "Crush",
     "Electricity",
@@ -54,12 +52,25 @@ DECAL_WARNING_ALLOWLIST = {
     "Stickman",
 }
 
-# 成对/同组枚举的一致性守卫：同一组里的选项要么全翻译、要么全保留，避免一半中文一半英文。
 PAIRED_OPTION_GROUPS = [
     ("V. Striped", "H. Striped", "Checkered"),
     ("Steady", "Slow Blink", "Quick Blink"),
     ("Indicator", "Face"),
 ]
+
+
+def load_machine_identifiers():
+    if not os.path.isfile(IDENTIFIERS_CS):
+        return set()
+    src = open(IDENTIFIERS_CS, encoding="utf-8-sig").read()
+    ids = set()
+    for chunk in re.findall(r'"([^"]+)"', src):
+        if "," in chunk:
+            for tok in chunk.split(","):
+                t = tok.strip()
+                if t:
+                    ids.add(t)
+    return ids
 
 
 def unescape(s):
@@ -99,9 +110,13 @@ def main():
     if not rows:
         problems.append("live dictionary is empty: " + live_path)
 
+    machine_ids = load_machine_identifiers()
+
     merged = {}
     origin = {}
     conflicts = []
+    same_file_dups = []
+    cross_file_dups = []
     for name in sorted(os.listdir(dict_dir)):
         if not name.endswith(".tsv"):
             continue
@@ -109,11 +124,19 @@ def main():
         for n, c in batch_tabs:
             if c != 1:
                 problems.append("%s:%d has %d TABs (need exactly 1)" % (name, n, c))
+        seen_in_file = set()
         for k, v in batch_rows:
-            if k in merged and merged[k] != v:
-                conflicts.append((k, origin[k], name))
+            if k in seen_in_file:
+                same_file_dups.append((name, k))
+            seen_in_file.add(k)
+            if k in merged:
+                if merged[k] != v:
+                    conflicts.append((k, origin[k], name))
+                elif origin[k] != name:
+                    cross_file_dups.append((k, origin[k], name))
             merged[k] = v
             origin.setdefault(k, name)
+
     live_map = dict(rows)
     if set(merged) != set(live_map):
         problems.append("batch/dict key sets differ: missing=%d extra=%d" % (
@@ -126,18 +149,31 @@ def main():
     if conflicts:
         problems.append("%d cross-batch key conflict(s) with different values, e.g. %r (%s -> %s)"
                         % (len(conflicts), conflicts[0][0][:60], conflicts[0][1], conflicts[0][2]))
+    if same_file_dups:
+        problems.append("%d duplicate key(s) within the same batch file, e.g. %s: %r"
+                        % (len(same_file_dups), same_file_dups[0][0], same_file_dups[0][1][:60]))
+    if cross_file_dups:
+        problems.append("%d redundant duplicate key(s) across batch files, e.g. %r (%s & %s)"
+                        % (len(cross_file_dups), cross_file_dups[0][0][:60],
+                           cross_file_dups[0][1], cross_file_dups[0][2]))
 
     bad_placeholder = []
     bad_wildcard = []
     bad_binding = []
-    bad_input_tag = []
+    unexpanded_tag = []
     bad_ctx = []
     narrow_warning = []
     sentinel = []
+    shadowed_id = []
+    at_var_residue = []
+    single_punct = []
+    unbalanced_cjk = []
+    newline_mismatch = []
     empty_value = 0
     identity = 0
     cjk_value = 0
     ctx_count = 0
+
     for n, c in tab_counts:
         if c != 1:
             problems.append("live line %d has %d TABs (need exactly 1)" % (n, c))
@@ -159,24 +195,34 @@ def main():
                 scope, src_key = body.split("::", 1)
                 if not scope.strip() or not src_key:
                     bad_ctx.append((k, v))
+            if v.count("（") != v.count("）") or v.count("「") != v.count("」") or v.count("【") != v.count("】"):
+                unbalanced_cjk.append((k, v))
             continue
+
+        if k in machine_ids:
+            shadowed_id.append((k, v))
         if (SINGLE_ASCII_WORD.match(k) and NARROW_WARNING_PREFIX.match(v)
                 and k not in DECAL_WARNING_ALLOWLIST):
             narrow_warning.append((k, v))
+        if len(k) == 1 and not k.isalnum() and k != v:
+            single_punct.append((k, v))
+        if k != v and AT_TEMPLATE_VAR.search(k):
+            at_var_residue.append((k, v))
+        if v.count("（") != v.count("）") or v.count("「") != v.count("」") or v.count("【") != v.count("】"):
+            unbalanced_cjk.append((k, v))
+        if k != v and k.count("\\n") != v.count("\\n"):
+            newline_mismatch.append((k, v))
+
         uk, uv = unescape(k), unescape(v)
         if sorted(ARG.findall(uk)) != sorted(ARG.findall(uv)):
             bad_placeholder.append((k, v))
         if uk.count(WILDCARD) != uv.count(WILDCARD):
             bad_wildcard.append((k, v))
-        kt = sorted(BINDING.findall(uk))
-        vt = sorted(BINDING.findall(uv))
-        if kt != vt:
+        if sorted(BINDING.findall(uk)) != sorted(BINDING.findall(uv)):
             bad_binding.append((k, v))
-        if INPUT_TAG.search(uk):
-            kn = sorted(INPUT_TAG_NAME.findall(uk))
-            vn = sorted(INPUT_TAG_NAME.findall(uv))
-            if kn != vn or uk.count("[") != uv.count("[") or uk.count("]") != uv.count("]"):
-                bad_input_tag.append((k, v))
+        if UNEXPANDED_INPUT_TAG.search(uk) or UNEXPANDED_INPUT_TAG.search(uv):
+            unexpanded_tag.append((k, v))
+
     if empty_value:
         problems.append("%d row(s) have an empty value" % empty_value)
     if bad_placeholder:
@@ -188,15 +234,30 @@ def main():
     if bad_binding:
         problems.append("%d row(s) lost/added a [Binding] token, e.g. %r -> %r" % (
             len(bad_binding), bad_binding[0][0][:60], bad_binding[0][1][:60]))
-    if bad_input_tag:
-        problems.append("%d row(s) broke input-tag markup ([click:] / [keyboard:] / [mobile:] ...), e.g. %r -> %r" % (
-            len(bad_input_tag), bad_input_tag[0][0][:60], bad_input_tag[0][1][:60]))
+    if unexpanded_tag:
+        problems.append("%d row(s) contain unexpanded game input tags ([click:]/[keybind:]/[keyboard:]...), e.g. %r" % (
+            len(unexpanded_tag), unexpanded_tag[0][0][:60]))
     if sentinel:
         problems.append("%d row(s) still use the '保留' sentinel (should be identity rows), e.g. %r" % (
             len(sentinel), sentinel[0][:60]))
     if bad_ctx:
         problems.append("%d context-override row(s) have invalid @ctx:<scope>::<key> syntax, e.g. %r" % (
             len(bad_ctx), bad_ctx[0][0][:60]))
+    if shadowed_id:
+        problems.append("%d bare key(s) are shadowed by MachineIdentifiers (use @ctx:<scope>::<key> instead), e.g. %r" % (
+            len(shadowed_id), shadowed_id[0][0]))
+    if single_punct:
+        problems.append("%d risky single-punctuation global mapping(s), e.g. %r -> %r" % (
+            len(single_punct), single_punct[0][0], single_punct[0][1]))
+    if at_var_residue:
+        problems.append("%d row(s) contain raw @template variable residue, e.g. %r -> %r" % (
+            len(at_var_residue), at_var_residue[0][0][:60], at_var_residue[0][1][:60]))
+    if unbalanced_cjk:
+        problems.append("%d row(s) have unbalanced CJK brackets （）/「」/【】, e.g. %r -> %r" % (
+            len(unbalanced_cjk), unbalanced_cjk[0][0][:50], unbalanced_cjk[0][1][:50]))
+    if newline_mismatch:
+        problems.append("%d row(s) have mismatched \\n count between key and value, e.g. %r -> %r" % (
+            len(newline_mismatch), newline_mismatch[0][0][:50], newline_mismatch[0][1][:50]))
     if narrow_warning:
         problems.append(
             "%d single-word key(s) translated as narrow warning sign (小心/注意/当心) outside allowlist, "

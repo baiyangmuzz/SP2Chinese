@@ -411,6 +411,13 @@ namespace SP2Chinese.Setup
         /// </summary>
         internal static List<HistoryItem> ListHistory(string gameDir)
         {
+            string ignored;
+            return ListHistory(gameDir, out ignored);
+        }
+
+        internal static List<HistoryItem> ListHistory(string gameDir, out string error)
+        {
+            error = null;
             var result = new List<HistoryItem>();
             try
             {
@@ -455,25 +462,14 @@ namespace SP2Chinese.Setup
             }
             catch (Exception ex)
             {
-                // 不再静默吞掉：ListHistory 返回空时界面会显示「没有历史备份」，
-                // 用户无从判断是「真的没有」还是「读取异常」。把原因暴露给诊断层。
-                try
-                {
-                    File.WriteAllText(
-                        Path.Combine(Path.GetTempPath(), "sp2-listhistory-error.txt"),
-                        "ListHistory failed: " + ex);
-                }
-                catch { }
+                error = ex.Message;
             }
             return result;
         }
 
         /// <summary>
-        /// 回滚到指定备份。
-        ///
-        /// 关键：回滚本身不能变成不可逆操作 —— 先把当前插件目录挪到
-        /// "-pre-rollback-" 备份，再把选中的历史备份复制回来。
-        /// 用复制而不是移动，这样选中的那份历史备份仍然留着，可以再次回滚。
+        /// 回滚到指定备份：先把当前插件目录挪到 -pre-rollback-，再复制选中备份；
+        /// 复制或校验失败时自动把 -pre-rollback- 移回原位，确保现有汉化不丢失。
         /// </summary>
         internal Outcome RollbackTo(string gameDir, string backupName)
         {
@@ -481,10 +477,10 @@ namespace SP2Chinese.Setup
             string pluginDir = Path.Combine(gameDir, "BepInEx", "plugins", PluginDirName);
             string backupRoot = Path.Combine(gameDir, "BepInEx", "_mod_backups");
             string source = Path.Combine(backupRoot, backupName);
+            string preBackup = null;
 
             try
             {
-                // 防目录穿越：backupName 必须是 _mod_backups 下的直接子目录名
                 if (string.IsNullOrEmpty(backupName) || backupName.Contains("\\") || backupName.Contains("/")
                     || !Directory.Exists(source))
                 {
@@ -503,21 +499,21 @@ namespace SP2Chinese.Setup
                 Directory.CreateDirectory(backupRoot);
                 if (Directory.Exists(pluginDir))
                 {
-                    string pre = UniqueDir(backupRoot,
+                    preBackup = UniqueDir(backupRoot,
                         "SP2Chinese-pre-rollback-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-                    Directory.Move(pluginDir, pre);
-                    _log("当前版本已备份到 " + Path.GetFileName(pre));
+                    Directory.Move(pluginDir, preBackup);
+                    _log("当前版本已备份到 " + Path.GetFileName(preBackup));
                 }
 
                 _progress(60, "恢复选中的版本…");
                 CopyDirectory(source, pluginDir);
-                _progress(90, "整理备份…");
-                PruneHistory(gameDir);
 
-                // 校验恢复结果
                 if (!File.Exists(Path.Combine(pluginDir, "SP2Chinese.dll"))
                     || !File.Exists(Path.Combine(pluginDir, "dictionary_zh_cn.tsv")))
                     throw new IOException("回滚后文件不完整");
+
+                _progress(90, "整理备份…");
+                PruneHistory(gameDir);
 
                 outcome.Success = true;
                 outcome.Message = "已回滚到 " + backupName;
@@ -527,6 +523,19 @@ namespace SP2Chinese.Setup
             }
             catch (Exception ex)
             {
+                if (preBackup != null && Directory.Exists(preBackup))
+                {
+                    try
+                    {
+                        if (Directory.Exists(pluginDir)) Directory.Delete(pluginDir, true);
+                        Directory.Move(preBackup, pluginDir);
+                        _log("回滚失败，已自动恢复原插件目录");
+                    }
+                    catch (Exception restoreEx)
+                    {
+                        _log("恢复原目录失败：" + restoreEx.Message + "，请从 " + Path.GetFileName(preBackup) + " 手动恢复");
+                    }
+                }
                 outcome.Success = false;
                 outcome.Message = ex.Message;
                 return outcome;
@@ -663,6 +672,121 @@ namespace SP2Chinese.Setup
                 return long.TryParse(File.ReadAllText(p).Trim(), out v) ? v : 0;
             }
             catch { return 0; }
+        }
+
+        /// <summary>
+        /// 事务式应用在线下载的新词库与 dict.build：
+        /// 失败时尝试恢复原文件，仅在原文件未动或恢复校验通过后才删除 .bak-install 备份。
+        /// </summary>
+        internal static bool ApplyDownloadedDictionary(
+            string pluginDir, byte[] dictBytes, long build, Action<string> log)
+        {
+            Action<string> emit = log ?? (_ => { });
+            string dictPath = Path.Combine(pluginDir, "dictionary_zh_cn.tsv");
+            string buildPath = Path.Combine(pluginDir, "dict.build");
+            string tmpDict = dictPath + ".incoming";
+            string tmpBuild = buildPath + ".incoming";
+            string bakDict = dictPath + ".bak-install";
+            string bakBuild = buildPath + ".bak-install";
+
+            bool hadDict = File.Exists(dictPath);
+            bool hadBuild = File.Exists(buildPath);
+            bool replacedDict = false;
+            bool backedUpBuild = false;
+
+            try
+            {
+                File.WriteAllBytes(tmpDict, dictBytes);
+                if (hadBuild)
+                {
+                    File.Copy(buildPath, bakBuild, true);
+                    backedUpBuild = true;
+                }
+
+                if (hadDict)
+                {
+                    try { File.SetAttributes(dictPath, FileAttributes.Normal); } catch { }
+                    File.Replace(tmpDict, dictPath, bakDict);
+                }
+                else
+                {
+                    File.Move(tmpDict, dictPath);
+                }
+                replacedDict = true;
+
+                if (build > 0)
+                {
+                    File.WriteAllText(tmpBuild, build + "\n", new System.Text.UTF8Encoding(false));
+                    if (File.Exists(buildPath))
+                    {
+                        try { File.SetAttributes(buildPath, FileAttributes.Normal); } catch { }
+                        File.Replace(tmpBuild, buildPath, null);
+                    }
+                    else
+                    {
+                        File.Move(tmpBuild, buildPath);
+                    }
+                }
+
+                TryDeleteFile(bakDict);
+                TryDeleteFile(bakBuild);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                TryDeleteFile(tmpDict);
+                TryDeleteFile(tmpBuild);
+
+                if (!replacedDict)
+                {
+                    TryDeleteFile(bakDict);
+                    TryDeleteFile(bakBuild);
+                    emit("词库更新跳过：" + ex.Message);
+                    return false;
+                }
+
+                bool dictRestored = RestoreFromBackup(dictPath, bakDict, hadDict, emit);
+                bool buildRestored = RestoreFromBackup(buildPath, bakBuild, hadBuild && backedUpBuild, emit);
+
+                if (dictRestored && buildRestored)
+                {
+                    TryDeleteFile(bakDict);
+                    TryDeleteFile(bakBuild);
+                    emit("在线词库替换失败，已自动恢复原词库：" + ex.Message);
+                }
+                else
+                {
+                    emit("在线词库替换失败且恢复未完成，已保留备份文件供手动恢复：" + bakDict);
+                }
+                return false;
+            }
+        }
+
+        private static bool RestoreFromBackup(string targetPath, string backupPath, bool hadOriginal, Action<string> emit)
+        {
+            try
+            {
+                if (hadOriginal)
+                {
+                    if (!File.Exists(backupPath)) return false;
+                    long expectSize = new FileInfo(backupPath).Length;
+                    try { if (File.Exists(targetPath)) File.SetAttributes(targetPath, FileAttributes.Normal); } catch { }
+                    File.Copy(backupPath, targetPath, true);
+                    return File.Exists(targetPath) && new FileInfo(targetPath).Length == expectSize;
+                }
+                if (File.Exists(targetPath)) File.Delete(targetPath);
+                return !File.Exists(targetPath);
+            }
+            catch (Exception ex)
+            {
+                emit("恢复备份失败（" + Path.GetFileName(targetPath) + "）：" + ex.Message);
+                return false;
+            }
+        }
+
+        private static void TryDeleteFile(string path)
+        {
+            try { if (File.Exists(path)) File.Delete(path); } catch { }
         }
 
         private static string MakeRelative(string baseDir, string full)

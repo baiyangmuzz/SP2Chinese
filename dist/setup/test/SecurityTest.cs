@@ -71,6 +71,8 @@ internal static class SecurityTest
             {
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/SP2Chinese.dll", "MZ-fake");
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv", "k\tv\n");
+                WriteEntry(z, "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md", "notice\n");
+                WriteEntry(z, "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt", "lgpl\n");
             }
             var p2 = Payload.OpenFromFile(okZip);
             var m2 = Manifest.Parse(MakeManifestJson());
@@ -113,7 +115,9 @@ internal static class SecurityTest
   ""dictSha256"": ""aaaa"",
   ""files"": {
     ""BepInEx/plugins/SP2Chinese/SP2Chinese.dll"": { ""sha256"": ""b4dfa38ae2092c22ca85b26cf3dd4d54b50682562e2ce3e617b4bac2c8cd9dd4"", ""size"": 7 },
-    ""BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"": { ""sha256"": ""44164c6583de4f96a1f8d0906f7444e315fb15d5ef23b472285e5754e726f744"", ""size"": 4 }
+    ""BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"": { ""sha256"": ""44164c6583de4f96a1f8d0906f7444e315fb15d5ef23b472285e5754e726f744"", ""size"": 4 },
+    ""BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md"": { ""sha256"": ""5de37b4c620461f2b695f1cf6b8ee36e7d025da8334a3693c4ed9aa48a5c7d6a"", ""size"": 7 },
+    ""BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt"": { ""sha256"": ""d2cc37fe4deacf4a02f18ba32983cf3ced33ee682bed88c63b90036a57687cd4"", ""size"": 5 }
   }
 }";
     }

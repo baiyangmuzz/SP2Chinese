@@ -815,3 +815,10 @@
 @ctx:overloadpanel::FlightStick	FlightStick（飞行摇杆）
 @ctx:overloadpanel::Axis	Axis（反转输入轴）
 @ctx:overloadpanel::Output	Output（反转输出值）
+@ctx:overloadpanel::color	color（颜色）
+@ctx:overloadpanel::dragScalar	dragScalar（阻力系数）
+@ctx:overloadpanel::afterburnerTemp	afterburnerTemp（加力温度）
+@ctx:overloadpanel::deflectionDegrees	deflectionDegrees（偏转角度）
+@ctx:overloadpanel::startPos	startPos（起始位置）
+@ctx:overloadpanel::forcePoint	forcePoint（受力点）
+@ctx:overloadpanel::colliders	colliders（碰撞体）

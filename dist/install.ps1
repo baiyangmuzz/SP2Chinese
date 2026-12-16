@@ -376,10 +376,12 @@ function Get-ManifestUrls {
 }
 
 function Get-DictionaryUrls {
-    # Gitee 镜像仓只同步 manifest 与安装包附件，不同步词典，所以词库不列 Gitee。
+    # 优先走与 manifest 同源的 Gitee 镜像词库，失败时再回落 GitHub Raw 与 jsDelivr。
+    $gitee = "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/dictionary_zh_cn.tsv"
     $raw = "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/dictionary_zh_cn.tsv"
     $jd  = "gh/baiyangmuzz/SP2Chinese@main/dictionary_zh_cn.tsv"
     return @(
+        $gitee,
         $raw,
         ("https://fastly.jsdelivr.net/" + $jd),
         ("https://cdn.jsdelivr.net/" + $jd),
@@ -389,9 +391,6 @@ function Get-DictionaryUrls {
 }
 
 # 统一 curl 调用：始终校验 TLS 证书（-s，绝不使用 -sk）。
-# 历史实现会在「检测到加速器痕迹」时降级为不校验证书重试；但 manifest 未签名，
-# 一旦放弃证书校验，hosts 劫持 / 恶意代理就能下发任意 dictSha256 与下载地址。
-# 下载失败只降级到随包版本，绝不降级 TLS 信任。
 function Quote-CurlArg([string]$a) {
     if ($a -match '[\s"]') { return '"' + ($a -replace '"', '\"') + '"' }
     return $a
@@ -399,10 +398,32 @@ function Quote-CurlArg([string]$a) {
 
 function Test-AllowedDictUrl([string]$url) {
     try {
+        if ([string]::IsNullOrWhiteSpace($url)) { return $false }
+        if ($url.Contains('..') -or $url.Contains('\') -or
+            $url.IndexOf('%2e', [StringComparison]::OrdinalIgnoreCase) -ge 0 -or
+            $url.IndexOf('%5c', [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            return $false
+        }
         $u = [Uri]$url
         if (-not $u.IsAbsoluteUri -or $u.Scheme -ne 'https') { return $false }
+        if (-not [string]::IsNullOrEmpty($u.UserInfo) -or
+            -not [string]::IsNullOrEmpty($u.Query) -or
+            -not [string]::IsNullOrEmpty($u.Fragment)) {
+            return $false
+        }
         $h = $u.Host.ToLowerInvariant()
-        return ($h -eq 'raw.githubusercontent.com' -or $h -eq 'github.com' -or $h.EndsWith('.jsdelivr.net'))
+        $p = $u.AbsolutePath
+        if ($h -eq 'raw.githubusercontent.com' -or $h -eq 'github.com') {
+            return $p.StartsWith('/baiyangmuzz/SP2Chinese/', [StringComparison]::OrdinalIgnoreCase)
+        }
+        if ($h -eq 'gitee.com') {
+            return $p.StartsWith('/baiyangmuzz/sp2-chinese/', [StringComparison]::OrdinalIgnoreCase)
+        }
+        if ($h -eq 'cdn.jsdelivr.net' -or $h -eq 'fastly.jsdelivr.net') {
+            return ($p.StartsWith('/gh/baiyangmuzz/SP2Chinese/', [StringComparison]::OrdinalIgnoreCase) -or
+                    $p.StartsWith('/gh/baiyangmuzz/SP2Chinese@', [StringComparison]::OrdinalIgnoreCase))
+        }
+        return $false
     }
     catch { return $false }
 }
@@ -642,10 +663,17 @@ function Invoke-UpdateCheck {
         }
 
         $dictUrls = @()
-        if ($mf.update -and $mf.update.dictionary -and (Test-AllowedDictUrl ([string]$mf.update.dictionary))) {
-            $dictUrls += [string]$mf.update.dictionary
+        $seenUrls = @{}
+        $candidates = @()
+        if ($mf.update -and $mf.update.dictionaryGitee) { $candidates += [string]$mf.update.dictionaryGitee }
+        if ($mf.update -and $mf.update.dictionary) { $candidates += [string]$mf.update.dictionary }
+        $candidates += Get-DictionaryUrls
+        foreach ($cand in $candidates) {
+            if ($cand -and (Test-AllowedDictUrl $cand) -and -not $seenUrls.ContainsKey($cand.ToLowerInvariant())) {
+                $seenUrls[$cand.ToLowerInvariant()] = $true
+                $dictUrls += $cand
+            }
         }
-        $dictUrls += Get-DictionaryUrls
 
         Write-Host '  发现新词库，正在下载……' -ForegroundColor Gray
         $bak = $dictFile + '.bak-inpkg'

@@ -285,6 +285,35 @@ internal static class Program
             new[] { "白杨_木 had a bad landing", "白杨_木 着陆不太理想" },
             new[] { "Fox Three（主动弹发射）", "Fox Three（主动弹发射）" },
             new[] { "Target broke lock on 77 - ARH", "目标已摆脱 77 - ARH 的锁定" },
+            // TrySegment 防 {*} 注入：前一个捕获值含字面量 {*} 时不得干扰后续替换。
+            new[] { "{*} was wrecked by Sunset", "{*} 被 Sunset 击成残骸" },
+            // Unwrap 非对称首尾标签保护与正常配对标签保留。
+            new[] { "<b>Fuel Tank</b>", "<b>油箱</b>" },
+            new[] { "<b>Fuel Tank</b> and <b>Wing</b>", "<b>Fuel Tank</b> and <b>Wing</b>" },
+            // 结构性漏译回归：投票踢出、机翼统计卡片、多人房间详情、部件 #ID 标题、展开后教程模板。
+            new[] { "Null> The vote kick for player 'ZmHLOoveU' failed", "<color=#ffffff>系统></color> 踢出玩家「ZmHLOoveU」的投票未通过" },
+            new[] { "The vote kick for player 'ZmHLOoveU' passed", "踢出玩家「ZmHLOoveU」的投票已通过" },
+            new[]
+            {
+                "<line-height=0%><align=\"left\">Wingspan\r\n<line-height=100%><align=\"right\">3.5m\r\n<line-height=0%><align=\"left\">Wing Area\r\n<line-height=100%><align=\"right\">12.4m²\r\n<line-height=0%><align=\"left\">Section Count\r\n<line-height=100%><align=\"right\">3\r",
+                "<line-height=0%><align=\"left\">翼展\n<line-height=100%><align=\"right\">3.5m\n<line-height=0%><align=\"left\">机翼面积\n<line-height=100%><align=\"right\">12.4m²\n<line-height=0%><align=\"left\">段数\n<line-height=100%><align=\"right\">3"
+            },
+            new[]
+            {
+                "Game Version: 0.7.10.102\nPeacefulMode: True\n\nWelcome to my server!",
+                "游戏版本：0.7.10.102\n和平模式：开启\n\nWelcome to my server!"
+            },
+            new[] { "Fuel Tank  <color=#ffffff50><size=90%>#66", "油箱  <color=#ffffff50><size=90%>#66" },
+            new[]
+            {
+                "We want this part mirrored. Click the symmetry button to turn it on. Shortcut: 'Ctrl + M'",
+                "我们希望这个部件镜像。点击对称按钮将其开启。快捷键：「Ctrl + M」"
+            },
+            new[]
+            {
+                "You can also zoom in and out with the mouse wheel. Go ahead and try it out.",
+                "您也可以用鼠标滚轮缩放。试试看。"
+            },
         };
         var guardMiss = 0;
         foreach (var c in guardCases)
@@ -296,7 +325,26 @@ internal static class Program
                 Console.WriteLine("GUARD MISS [" + c[0] + "] => [" + res + "] (want [" + c[1] + "])");
             }
         }
-        Console.WriteLine("guard probes: " + guardCases.Length + ", miss " + guardMiss);
+        // 回归：IndexFormatRow 重复槽位（{0} ... {0} ... {1}）的捕获组索引不得错位。
+        var dupSlotDict = Path.Combine(Path.GetTempPath(), "sp2zh_dupslot_test.tsv");
+        try
+        {
+            File.WriteAllText(dupSlotDict,
+                "Range {0:F0} to {0:F0} meters for {1}\t距离 {0} 至 {0} 米，目标 {1}\n",
+                new UTF8Encoding(false));
+            var dt = new Translator(dupSlotDict, null);
+            var got = dt.Apply("Range 10 to 10 meters for Alpha");
+            if (got != "距离 10 至 10 米，目标 Alpha")
+            {
+                guardMiss++;
+                Console.WriteLine("DUP SLOT MISS => [" + got + "]");
+            }
+        }
+        finally
+        {
+            try { if (File.Exists(dupSlotDict)) File.Delete(dupSlotDict); } catch { }
+        }
+        Console.WriteLine("guard probes: " + (guardCases.Length + 1) + ", miss " + guardMiss);
 
         var ok = t.FormatTemplateCount > 0 && miss == 0 && pluralMiss == 0 && guardMiss == 0;
         Console.WriteLine(ok ? "RESULT: format templates OK"

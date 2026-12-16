@@ -7,7 +7,6 @@ Engine	发动机
 HeliMainRotor	直升机主旋翼
 JEngine	发动机
 JointRotator	关节转盘
-Missile	导弹
 PropellerAssembly	螺旋桨总成
 ResizableWheel	可调轮组
 Suspension	悬挂
@@ -30,8 +29,6 @@ Longitude	经度
 Look Pitch	视角俯仰
 Look Roll	视角滚转
 Look Yaw	视角偏航
-N1	N1 转速
-N2	N2 转速
 Offroad	越野
 OutputTorque	输出扭矩
 Pitch Angle	俯仰角
@@ -50,7 +47,6 @@ Yaw Rate	偏航角速度
 Variable Name	变量名
 JWing	机翼
 JetEngine	喷气发动机
-JEngine	发动机
 Airbrake	减速板
 Floating Part	漂浮部件
 FloatingPart	漂浮部件

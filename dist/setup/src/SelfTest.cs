@@ -36,7 +36,9 @@ namespace SP2Chinese.Setup
                 TestFreshInstall(payload, manifest);
                 TestExistingBepInEx(payload, manifest);
                 TestUninstall(payload, manifest);
+                TestRollback(payload, manifest);
                 TestTampered(payload, manifest);
+                TestUpdaterGuards();
 
                 Line("");
                 Line(_failed == 0 ? "RESULT: ALL PASSED" : "RESULT: " + _failed + " FAILED");
@@ -137,10 +139,43 @@ namespace SP2Chinese.Setup
             finally { SafeDelete(game); }
         }
 
+        private static void TestRollback(Payload payload, Manifest manifest)
+        {
+            Line("");
+            Line("-- 场景 4：回滚与失败保护 --");
+            string game = NewFakeGame();
+            try
+            {
+                var inst = new Installer(payload, manifest, (p, s) => { }, s => { });
+                inst.Install(game);
+                inst.Install(game);
+
+                var history = Installer.ListHistory(game);
+                Check("存在历史备份", history.Count >= 1);
+                if (history.Count == 0) return;
+
+                // 缺失字典的损坏备份必须在回滚失败后自动恢复当前插件目录。
+                string brokenDir = Path.Combine(game, "BepInEx", "_mod_backups", "SP2Chinese-broken-test");
+                Directory.CreateDirectory(brokenDir);
+                File.WriteAllText(Path.Combine(brokenDir, "SP2Chinese.dll"), "stub");
+
+                Installer.Outcome bad = inst.RollbackTo(game, "SP2Chinese-broken-test");
+                Check("损坏备份回滚被拒绝", !bad.Success);
+                Check("回滚失败后原插件完好", File.Exists(Path.Combine(game, "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv")));
+
+                Installer.Outcome ok = inst.RollbackTo(game, history[0].Name);
+                Check("正常历史备份回滚成功", ok.Success, ok.Message);
+                Check("回滚后 DLL 与词库均完整",
+                    File.Exists(Path.Combine(game, "BepInEx/plugins/SP2Chinese/SP2Chinese.dll")) &&
+                    File.Exists(Path.Combine(game, "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv")));
+            }
+            finally { SafeDelete(game); }
+        }
+
         private static void TestTampered(Payload payload, Manifest manifest)
         {
             Line("");
-            Line("-- 场景 4：坏包必须被拒绝 --");
+            Line("-- 场景 5：坏包必须被拒绝 --");
             string game = NewFakeGame();
             try
             {
@@ -163,6 +198,134 @@ namespace SP2Chinese.Setup
             finally { SafeDelete(game); }
         }
 
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        private static extern bool CreateHardLinkW(string lpFileName, string lpExistingFileName, IntPtr lpSecurityAttributes);
+
+        private static void TestUpdaterGuards()
+        {
+            Line("");
+            Line("-- 场景 6：更新器安全边界、事务恢复与自替换校验 --");
+            Check("允许项目 jsDelivr @main",
+                Updater.IsAllowed("https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/dictionary_zh_cn.tsv"));
+            Check("拒绝同前缀仿冒仓库 jsDelivr",
+                !Updater.IsAllowed("https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2ChineseEvil@main/x"));
+            Check("拒绝 foruda 临时附件域进入白名单",
+                !Updater.IsAllowed("https://foruda.gitee.com/attach_file/123/SP2Chinese-Setup-v1.9.4.exe"));
+            Check("拒绝带 Query 参数的 URL",
+                !Updater.IsAllowed("https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/x?redirect=https://evil.com"));
+            Check("拒绝带 UserInfo 的 URL",
+                !Updater.IsAllowed("https://user:pass@raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/x"));
+            Check("拒绝编码路径穿越",
+                !Updater.IsAllowed("https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/%2e%2e/x"));
+            Check("正式版高于同号预发布版",
+                Updater.TryCompareVersions("1.9.4", "1.9.4-beta", out int c1) && c1 > 0);
+            Check("预发布版按 SemVer 排序",
+                Updater.TryCompareVersions("1.9.4-alpha", "1.9.4-beta", out int c2) && c2 < 0);
+            Check("支持四段以上版本比较",
+                Updater.TryCompareVersions("1.9.4.1", "1.9.4", out int c3) && c3 > 0);
+            Check("非法版本号返回 false",
+                !Updater.TryCompareVersions("garbage", "1.9.4", out _));
+            string escaped = Updater.JoinArguments(new[] { "--path", @"D:\Steam Library\SP2\" });
+            Check("转义含空格与末尾反斜杠参数",
+                escaped == "--path \"D:\\Steam Library\\SP2\\\\\"", escaped);
+
+            // 真实演练 RunReplaceSelf 越权拦截、超时中止与合法同路径替换。
+            string simDir = Path.Combine(Path.GetTempPath(), "sp2rself-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            Directory.CreateDirectory(simDir);
+            try
+            {
+                string errLog = Path.Combine(simDir, "err.log");
+
+                string otherExe = Path.Combine(simDir, "notepad-fake.exe");
+                File.WriteAllText(otherExe, "THIRD-PARTY-EXE");
+                int rcOther = Updater.RunReplaceSelf(otherExe, "2147483646", "1.9.4", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("拒绝覆盖非本项目命名 EXE", rcOther == 1 && File.ReadAllText(otherExe) == "THIRD-PARTY-EXE");
+
+                string fakeNamed = Path.Combine(simDir, "SP2Chinese-Setup-fake.exe");
+                File.WriteAllText(fakeNamed, "NOT-A-PE-BINARY");
+                int rcFake = Updater.RunReplaceSelf(fakeNamed, "2147483646", "1.9.4", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("拒绝覆盖非本项目 PE 的同名文件", rcFake == 1 && File.ReadAllText(fakeNamed) == "NOT-A-PE-BINARY");
+
+                string sysTarget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SP2Chinese-Setup.exe");
+                int rcSys = Updater.RunReplaceSelf(sysTarget, "2147483646", "1.9.4", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("拒绝写入系统目录路径", rcSys == 1);
+
+                // 硬链接防绕过：即使硬链接指向合法安装器 PE，也必须因 NumberOfLinks > 1 被拒绝。
+                string hardOrigin = Path.Combine(simDir, "origin-installer.exe");
+                string hardLink = Path.Combine(simDir, "SP2Chinese-Setup-hard.exe");
+                File.Copy(Updater.SelfExePath, hardOrigin, true);
+                if (CreateHardLinkW(hardLink, hardOrigin, IntPtr.Zero))
+                {
+                    int rcHard = Updater.RunReplaceSelf(hardLink, "2147483646", "1.9.4", errLog,
+                        waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                    Check("拒绝覆盖带 NTFS 硬链接的目标 EXE", rcHard == 1);
+                }
+
+                string targetExe = Path.Combine(simDir, "SP2Chinese-Setup.exe");
+                File.Copy(Updater.SelfExePath, targetExe, true);
+                long origLen = new FileInfo(targetExe).Length;
+
+                string currentPid = System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
+                int rcRunning = Updater.RunReplaceSelf(targetExe, currentPid, "1.9.4", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("旧进程未退出时 RunReplaceSelf 安全中止", rcRunning == 1);
+                Check("中止后原安装器完好无损", new FileInfo(targetExe).Length == origLen);
+
+                int rcOk = Updater.RunReplaceSelf(targetExe, "2147483646", "1.9.4", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("旧进程退出后同路径替换成功", rcOk == 0);
+                Check("替换后不再残留 .bak-selfupdate", !File.Exists(targetExe + ".bak-selfupdate"));
+                Check("替换后目标大小与当前 exe 一致",
+                    new FileInfo(targetExe).Length == new FileInfo(Updater.SelfExePath).Length);
+
+                // 词库事务替换：正常替换与恢复失败时绝不删除唯一备份。
+                string dictDir = Path.Combine(simDir, "dict-tx");
+                Directory.CreateDirectory(dictDir);
+                string dictFile = Path.Combine(dictDir, "dictionary_zh_cn.tsv");
+                string buildFile = Path.Combine(dictDir, "dict.build");
+                File.WriteAllText(dictFile, "OLD-DICT");
+                File.WriteAllText(buildFile, "100\n");
+
+                bool okTx = Installer.ApplyDownloadedDictionary(dictDir, System.Text.Encoding.UTF8.GetBytes("NEW-DICT"), 200, null);
+                Check("词库事务替换成功且清理备份",
+                    okTx && File.ReadAllText(dictFile) == "NEW-DICT"
+                    && File.ReadAllText(buildFile).Trim() == "200"
+                    && !File.Exists(dictFile + ".bak-install") && !File.Exists(buildFile + ".bak-install"));
+
+                // 场景 A：词库已替换但 dict.build 写入受阻，自动恢复原词库并清理备份。
+                Directory.CreateDirectory(buildFile + ".incoming");
+                try
+                {
+                    bool failedTx = Installer.ApplyDownloadedDictionary(dictDir, System.Text.Encoding.UTF8.GetBytes("BROKEN-DICT"), 300, null);
+                    Check("dict.build 写入受阻时自动恢复原词库并清理备份",
+                        !failedTx && File.ReadAllText(dictFile) == "NEW-DICT"
+                        && File.ReadAllText(buildFile).Trim() == "200"
+                        && !File.Exists(dictFile + ".bak-install") && !File.Exists(buildFile + ".bak-install"));
+                }
+                finally { SafeDelete(buildFile + ".incoming"); }
+
+                // 场景 B：dict.build 只允许读、禁止写（FileShare.Read），使备份成功、词库替换成功，
+                // 但写入 dict.build 与回滚 dict.build 双双失败；验证唯一备份绝不被误删。
+                string lockDir = Path.Combine(simDir, "dict-restore-fail");
+                Directory.CreateDirectory(lockDir);
+                string lockDict = Path.Combine(lockDir, "dictionary_zh_cn.tsv");
+                string lockBuild = Path.Combine(lockDir, "dict.build");
+                File.WriteAllText(lockDict, "ORIG-DICT");
+                File.WriteAllText(lockBuild, "100\n");
+                using (new FileStream(lockBuild, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+                {
+                    bool failBoth = Installer.ApplyDownloadedDictionary(lockDir, System.Text.Encoding.UTF8.GetBytes("NEXT-DICT"), 300, null);
+                    Check("恢复失败时严禁删除唯一备份",
+                        !failBoth && File.Exists(lockDict + ".bak-install") && File.Exists(lockBuild + ".bak-install")
+                        && File.ReadAllText(lockDict + ".bak-install") == "ORIG-DICT");
+                }
+            }
+            finally { SafeDelete(simDir); }
+        }
 
         private static string NewFakeGame()
         {

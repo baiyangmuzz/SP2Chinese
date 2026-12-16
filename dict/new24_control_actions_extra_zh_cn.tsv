@@ -9,16 +9,10 @@ Slew Targeting Pod Left / Right	瞄准吊舱左转/右转
 Slew Targeting Pod Up / Down	瞄准吊舱上转/下转
 Zoom In / Out	放大 / 缩小
 Move Forward / Backward	前进 / 后退
-Look Left/Right	左右看
-Look Up/Down	上下看
 Toggle New Part Initial Symmetry	切换新部件初始对称
 Toggle Part Symmetry (Single Part)	切换部件对称（单个部件）
 Toggle Part Symmetry (Mutiple Parts)	切换部件对称（多个部件）
-Rotate Left/Right	左右旋转
-Rotate Up/Down	上下旋转
 Translate Left/Right	左右移位
-Translate Up/Down	上下移位
-Translate In/Out	内外移位
 Developer Console	开发者控制台
 Load Aircraft From ClipBoard URL	从剪贴板 URL 载入载具
 Control Settings	控制设置

@@ -12,7 +12,6 @@ Could not initialize Steam Lobby Manager.\n\nEnsure you are logged into Steam an
 Could not initialize Steam Multiplayer.\nEnsure you are logged into Steam and try restarting the game.	无法初始化 Steam 多人功能。\n请确认已登录 Steam，然后尝试重启游戏。
  from XML. \nIf unexpected input issues occur, the loaded XML data may be outdated or invalid. Delete the ControlInputData.xml file in your game's app data folder.	来自 XML。\n如果出现异常的输入问题，已加载的 XML 数据可能已过期或无效。请删除游戏应用数据文件夹中的 ControlInputData.xml 文件。
  user data from XML. \nIf unexpected input issues occur, the loaded XML data may be outdated or invalid. Delete the ControlInputData.xml file in your game's app data folder.	的用户数据来自 XML。\n如果出现异常的输入问题，已加载的 XML 数据可能已过期或无效。请删除游戏应用数据文件夹中的 ControlInputData.xml 文件。
-) data from XML. \nIf unexpected input issues occur, the loaded XML data may be outdated or invalid. Delete the ControlInputData.xml file in your game's app data folder.	）的数据来自 XML。\n如果出现异常的输入问题，已加载的 XML 数据可能已过期或无效。请删除游戏应用数据文件夹中的 ControlInputData.xml 文件。
  InputBehavior data from XML. \nIf unexpected input issues occur, the loaded XML data may be outdated or invalid. Delete the ControlInputData.xml file in your game's app data folder.	InputBehavior 数据来自 XML。\n如果出现异常的输入问题，已加载的 XML 数据可能已过期或无效。请删除游戏应用数据文件夹中的 ControlInputData.xml 文件。
 Game Version: {0}\n	游戏版本：{0}\n
 Version: {0} \n	版本：{0}\n
@@ -21,6 +20,6 @@ Last Updated: {0} \n	最后更新：{0}\n
 {0}\nTags: {1}{2}\nLast Modified: {3:G}	{0}\n标签：{1}{2}\n最后修改：{3:G}
 \nFile: 	\n文件：
 Variables Error:\n	变量错误：\n
-Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n	道路总长：{0:n1}km。平均长度：{1:n2}km。中位长度：{2:n2}km
+Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n	道路总长：{0:n1}km。平均长度：{1:n2}km。中位长度：{2:n2}km\n
 '{0}' Road Length: {1:n1}km\n	“{0}”的道路长度：{1:n1}km\n
-Total Drag Comparison\n	总阻力对比
+Total Drag Comparison\n	总阻力对比\n

@@ -10,7 +10,6 @@
    Unity Lit	   Unity 简单光照
    {0,8:P1}{1}    Diff: {2,6:0.000}	   {0,8:P1}{1}    差值：{2,6:0.000}
   (bytes left before the OS terminates the process)	  （操作系统终止进程前的剩余字节数）
-  (during '	  （在执行“
   *If you have a dedicated graphics card, Windows may be running this game on integrated graphics by mistake. You can force 'High Performance' in Windows Display Graphics Settings.	  *如果您有独立显卡，Windows 可能误将游戏运行在核芯显卡上。可在 Windows 显示图形设置中强制选择“高性能”。
   ... and {0} more	  ……以及另外 {0} 项
   ... and {0} more types	  ……以及另外 {0} 种类型
@@ -40,11 +39,9 @@
   {0,12}  {1}  [{2} objects]	  {0,12}  {1}  [{2} 个对象]
   {0,12}  {1}  [{2}, {3}x {4}]	  {0,12}  {1}  [{2}，{3}x {4}]
   {0} (No Blend)	 {0}（无混合）
-  {2}	{2}
  (Highlight)	 （高亮）
  (Id: {0}, Name: {1})	 （ID：{0}，名称：{1}）
  (Max)	 （最大）
- (Player: 	 （玩家：
  (click to show)	 （点击显示）
  +{0} other part(s) 	 另有 {0} 个部件
  <color=#ccc>by 	 <color=#ccc>作者：
@@ -93,8 +90,6 @@
  has been destroyed!	 已损毁！
  has joined the server	 已加入服务器
  has left the server	 已离开服务器
- has no associated MeshFilter '	 没有关联的 MeshFilter 组件：
- has no associated mesh on its MeshFilter component on part '	 的 MeshFilter 组件上没有关联的网格，部件：
  has the state 	 的状态为
  hours ago	 小时前
  is already in use by:	 已被以下对象占用：
@@ -103,15 +98,12 @@
  is not a valid display name for type: 	 不是类型的有效显示名称：
  is now known as 	 现在名称为
  is unable to enter the craft because it is currently occupied by another player.	 无法进入载具，因为它当前被另一名玩家占用。
- is unable to enter the craft because it is currently occupied by player '	 无法进入载具，因为它当前被玩家占用：
  is unable to exit the craft because it is not currently occupied by that player.	 无法离开载具，因为该玩家当前并未占用它。
  minutes ago	 分钟前
  months ago	 个月前
  must implement ITexturePropertyHandler	 必须实现 ITexturePropertyHandler
  not supported	 不支持
- of '	：
  of the fuselage to continue.	 的机身部分才能继续。
- on game object '	，位于游戏对象
  on map 	 ，位于地图
  pitch angle between {2:F0} and {3:F0} degrees.	 俯仰角在 {2:F0} 到 {3:F0} 度之间。
  player from the server.	 玩家移出服务器。
@@ -128,22 +120,12 @@
  to path: 	 到路径：
  user data from XML. 	 来自 XML 的用户数据。
  version of the game. 	 版本的游戏。
- view by [clicking:] the indicated button.	：[clicking:]指定的按钮即可查看。
- view for this step. First, [click:] the indicated button to open the view panel.	 视图。首先，[click:]指定的按钮打开视图面板。
  was in the list of unregistered discoverable locations but the location itself was actually registered.	 在未注册的可发现地点列表中，但该地点实际上已注册。
  was initially added as binary, but is being accessed as text.	 最初以二进制形式添加，但正以文本形式访问。
  was initially added as text, but is being accessed as binary.	 最初以文本形式添加，但正以二进制形式访问。
  wheels must be off the ground.	 机轮必须离地。
  wheels must be touching the ground.	 机轮必须接触地面。
  years ago	 年前
- {0}	{0}
-" because it has no prefab path. Keeping the current suit.	”，因为它没有预制体路径。将保留当前飞行服。
-" does not exist for 	 ”不存在于
-" does not exist.	”不存在。
-" for character "	”，角色：“
-" is not a discoverable craft and therefore cannot be unlocked as such.	”不是可发现载具，因此无法以此方式解锁。
-" present without path!	”存在但缺少路径！
-".  Was it properly initialized in InitializeSettings()?	”。它是否已在 InitializeSettings() 中正确初始化？
 "{0}" : key not found.	“{0}”：未找到键。
 "{0}" : value not found.	“{0}”：未找到值。
 "{0}" spawned	“{0}”已生成
@@ -159,176 +141,6 @@
 &deviceType=	&deviceType=
 &revision={0}	&revision={0}
 &tags=	&tags=
-' (ID: 	 “（ID：
-' (full object list in '	“（完整对象列表见“
-' Team	“队伍
-' Top Cells By Tree Count:	“按树数量排名的顶部单元：
-' activity.	“活动。
-' added: 	 “已添加：
-' after it had already been initialized.	“在它已初始化之后。
-' against player '	“针对玩家
-' already exists	“已存在
-' already exists. Deleting it to make way for the new backup.	“已存在。正在将其删除以便为新备份腾出空间。
-' attempted to execute its Start() method while currently active. Ensure Stop() is called on the previous activation before attempting to restart the tool.	“尝试在当前处于活动状态时执行其 Start() 方法。请确保在重新启动该工具前对上次激活调用 Stop()。
-' because a location with that id already exists.	“，因为具有该 ID 的地点已存在。
-' because a prefab with that name could not be found.	“，因为找不到具有该名称的预制体。
-' because an activity with that id could not be found.	“，因为找不到具有该 ID 的活动。
-' because an activity with that id has already been loaded.	“，因为具有该 ID 的活动已加载。
-' because it could not be found.	“，因为未能找到它。
-' because it has already been started.	“，因为它已经开始。
-' because it has already ended.	“，因为它已经结束。
-' because it has not yet been started.	“，因为它尚未开始。
-' because its first waypoint could not be found.	“，因为找不到它的第一个航点。
-' because no matching craft file could be found.	“，因为找不到匹配的载具文件。
-' because that 	“，因为该
-' because the file could not be found.	“，因为找不到该文件。
-' because the flight scene network is currently unavailable.	“，因为飞行场景网络当前不可用。
-' because the keyword can not be found for shader '	“，因为找不到着色器的关键字：
-' because the location could not be found.	“，因为找不到该地点。
-' because the location is currently occupied.	“，因为该地点当前被占用。
-' because the location is unavailable right now.	“，因为该地点当前不可用。
-' because the map could not be found.	“，因为找不到该地图。
-' because the parent object is null.	“，因为父对象为空。
-' because the player is already participating in another activity.	“，因为该玩家已在参与另一个活动。
-' but a location with that ID was already registered.	“，但具有该 ID 的地点已注册。
-' but the location does not appear to be registered.	“，但该地点似乎并未注册。
-' but was unable to find it in the collection of tracked craft files.	“，但无法在受跟踪的载具文件集合中找到它。
-' cannot be initialized because it has already been initialized	“无法初始化，因为它已经初始化
-' cannot be uninitialized because it is not currently initialized	“无法取消初始化，因为它当前未初始化
-' category in the part list flyout on the left to expand its parts list.	“分类，展开其部件列表。
-' category in the part list flyout on the left.	“分类。
-' category.	“分类。
-' changed their name to '	“将名称更改为
-' changed: 	 “已更改：
-' could not be created.	“无法创建。
-' could not be found in the asset collection '	“无法在资源集合中找到：
-' could not be found in the craft XML.	“无法在载具 XML 中找到。
-' could not be found.	“未能找到。
-' could not be loaded. The train spawner will be disabled.	“无法加载。火车生成器将被禁用。
-' could not find its networked area.	“找不到其联网区域。
-' directory is read only.	“目录为只读。
-' does not exist.	“不存在。
-' does not have a shared material	“没有共享材质
-' does not have a surface configuration for NWH surface preset '	“没有 NWH 表面预设的表面配置：
-' does not have an objective transform assigned. Please ensure all mech paths have an objective transform assigned.	“未分配目标变换。请确保所有机甲路径都分配了目标变换。
-' due to a server caching issue.	“，由于服务器缓存问题。
-' exists but it is not a mesh asset or mesh reference asset.	“存在，但它不是网格资源或网格引用资源。
-' expired without enough votes	“因票数不足而过期
-' failed	“失败
-' failed to load.	“加载失败。
-' failed.	“失败。
-' for flight object '	“，用于飞行对象
-' for mech '	“，用于机甲
-' for player '	“，用于玩家
-' found. Please ensure all mech paths have unique names.	“找到。请确保所有机甲路径名称唯一。
-' from Reader. Unsupported underlying type '	“来自 Reader。不支持的基础类型
-' from XML '	“来自 XML
-' from map '	“来自地图
-' from mod '	“来自 mod
-' from the XML serialized data because a setting with that id already exists.	“来自 XML 序列化数据，因为具有该 ID 的设置已存在。
-' from the cache for hash '	“来自缓存，哈希：
-' from the game?  This will also kick any NPCs or aircraft spawned by their local client.	“移出游戏？这同时会踢出其本地客户端生成的所有 NPC 或飞机。
-' from the networked serialized data because a setting with that id already exists.	“来自网络序列化数据，因为具有该 ID 的设置已存在。
-' has already been registered	“已注册
-' has already been registered with player '	“已向玩家注册
-' has already been registered with team '	“已向队伍注册
-' has already been registered. The category XML name must be unique.	“已注册。分类 XML 名称必须唯一。
-' has already been registered. The category name must be unique.	“已注册。分类名称必须唯一。
-' has left the game but appears to have never been loaded in the flight scene.	“已离开游戏，但似乎从未在飞行场景中加载。
-' has multiple components of the exact same type '	“具有多个完全相同类型的组件
-' has no 'TreeColliderData' script.	“没有 TreeColliderData 脚本。
-' has no item named '	“没有名为……的项
-' has no particle system, so nothing will be emitted for it.	“没有粒子系统，因此不会为其发射任何粒子。
-' in body '	“，位于主体
-' in category '	“，位于分类
-' in craft '	“，位于载具
-' in mod '	“，位于 mod
-' in order to start tutorial '	“，以开始教程
-' in targeting system.	“，位于瞄准系统中。
-' in type '	“，位于类型
-' is adding an AI player to team '	“正在将一名 AI 玩家加入队伍
-' is already a built in variable	“已经是内置变量
-' is being initialized an instance of it could not be found in the dictionary.	“正在初始化，但在字典中找不到它的实例。
-' is missing a PartScript component reference.	“缺少 PartScript 组件引用。
-' is not a supported old-fuselage type.	“不是受支持的旧机身类型。
-' is not currently supported	“当前不受支持
-' is only meant to be used in the Unity editor.	“仅设计用于 Unity 编辑器。
-' is targeting 	 “正在瞄准
-' is unable to find its spline.	“无法找到它的样条线。
-' is unable to join activity '	“无法加入活动
-' is unable to leave their current activity because they are not currently participating in an activity.	“无法离开当前活动，因为他们当前未参与任何活动。
-' needs at least one keyframe. Remove its other keyframes first, or unlink it from the network.	“至少需要一个关键帧。请先移除它的其他关键帧，或断开它与网络的连接。
-' normalState field has a null parent, which indicates it might be a prefab which is not supported. The normalState field should be referencing a game object in the scene.	“的 normalState 字段父级为空，这表明它可能是不受支持的预制体。normalState 字段应引用场景中的游戏对象。
-' not found	“未找到
-' not found in tutorial craft xml.	“在教程载具 XML 中未找到。
-' not found in type '	“在类型中未找到
-' not found on type '	“在类型上未找到
-' not found.	“未找到。
-' not supported	“不支持
-' not supported by '	“不受支持：
-' not supported for input slider	“输入滑块不支持
-' object is active	“对象处于活动状态
-' on map '	“，位于地图
-' on material '	“，位于材质
-' on modifier '	“，位于修改器
-' on object '	“，位于对象
-' on path '	“，位于路径
-' on player '	“，位于玩家
-' on terrain '	“，位于地形
-' or any of its base classes.	“或其任何基类。
-' part cannot be rotated at this time.	“部件此时无法旋转。
-' part cannot be translated at this time.	“部件此时无法平移。
-' part from the part list and add it to your craft at the indicated position.	“部件从部件列表中取出，并在指定位置添加到您的载具上。
-' part out from the list.	“部件从列表中取出。
-' passed	“已通过
-' prefab.	“预制体。
-' property to '	“属性设置为
-' received a 'AircraftLoadCompleted' event for a player that is not currently part of the activity	“收到了针对当前不属于该活动的玩家的 AircraftLoadCompleted 事件
-' received a 'PlayerEnteredAircraft' event for a player that is not currently part of the activity	“收到了针对当前不属于该活动的玩家的 PlayerEnteredAircraft 事件
-' received a 'PlayerExitedAircraft' event for a player that is not currently part of the activity	“收到了针对当前不属于该活动的玩家的 PlayerExitedAircraft 事件
-' renders meshes, which will spin on the drag, buoyancy and growth rates trails write into their axis of rotation.	“会渲染网格，这些网格将围绕阻力、浮力和增长率轨迹写入的旋转轴旋转。
-' section to show the property we are looking for.	“部分以显示我们要找的属性。
-' setting '	“设置
-' targeting mode.	“瞄准模式。
-' that appears to have been removed but was unable to remove it from the collection of tracked craft files.	“似乎已被移除，但无法从受跟踪的载具文件集合中移除它。
-' that was retrieved from the website has leading or trailing whitespace.	“从网站获取的内容带有前导或尾随空白。
-' to '	“到
-' to Writer. Unsupported underlying type '	“到 Writer。不支持的基础类型
-' to find the part we are looking for	“以找到我们要找的部件
-' to map '	“到地图
-' to spawn mech '	“以生成机甲
-' tutorial requirement does not support serialization.	“教程要求不支持序列化。
-' uses a non-uniform sample mode.	“使用非统一采样模式。
-' was already unlocked.	“已解锁。
-' was banned from the server.	“已被服务器封禁。
-' was built with an old version of the mod tools and may not work correctly.	“是用旧版本 mod 工具构建的，可能无法正常工作。
-' was found but it was not the expected type of '	“已找到，但不是预期的类型：
-' was instantiated but a component of type 	 “已实例化，但类型组件：
-' was kicked from the server.	“已被服务器踢出。
-' was not yet loaded.	“尚未加载。
-' weapon system.	“武器系统。
-' when building path for '	“，在为……构建路径时
-' when processing a pending player join.	“，在处理待加入玩家时。
-' when reading network serialized values.	“，在读取网络序列化值时。
-' when the original start location '	“，当原始起始地点
-' which is not owned by the client sending the response. 	“不属于发送响应的客户端所有。
-' which is not owned by the local client. 	“不属于本地客户端所有。
-' with 	“，伴随
-', Id: 	“，ID：
-'. Attempting to load from backup file.	“。正尝试从备份文件加载。
-'. Deterministic ordering based solely on type name is not possible in this case. Consider using distinct derived types or an explicit sort order field.	“。在这种情况下无法仅根据类型名进行确定性排序。请考虑使用不同的派生类型或显式排序字段。
-'. Error: 	 “。错误：
-'. Found type: '	 “。找到类型：
-'. Ignoring it.	“。正在忽略它。
-'. Is it actually a child?	“。它真的是子对象吗？
-'. The current location was requested from the server but the request timed out.	“。已向服务器请求当前地点，但请求超时。
-'. The file is corrupt or unreadable and will be reset to defaults.	“。文件已损坏或无法读取，将重置为默认值。
-'. The mod must not be enabled or pending disable.	“。该 mod 不能处于已启用或待禁用状态。
-'. This location is dynamic and is not currently loaded or active.	“。该地点是动态的，当前未加载或未激活。
-'. Unable to remove mod from the mod list.	“。无法从 mod 列表中移除该 mod。
-'. Unable to remove mod from the scan results.	“。无法从扫描结果中移除该 mod。
-': no Fuselage.State element found.	“：未找到 Fuselage.State 元素。
-': type '	“：类型
 's shields have been disabled	“的护盾已被禁用
 '{0} (Id: {1})'	“{0}（ID：{1}）”
 '{0}' Road Length: {1:n1}km	“{0}”道路长度：{1:n1}公里
@@ -336,7 +148,6 @@
 (Simple)	（简单）
 (a further {0} in {1} editor-only objects was excluded)	（另外排除了 {1} 个仅编辑器对象中的 {0} 个）
 (entry removed).	（条目已移除）。
-(frame: 	（帧：
 (null)	（空）
 (unnamed)	（未命名）
 (with modifier)	（带修改器）
@@ -344,35 +155,10 @@
 ({0:F1}, {1:F1}, {2:F1}, {3:F1})	（{0:F1}，{1:F1}，{2:F1}，{3:F1}）
 ({0:G17}, {1:G17}, {2:G17})	（{0:G17}，{1:G17}，{2:G17}）
 ({0} frames{1})	（{0} 帧{1}）
-) but the AiControlledAircraftScript could not be found.	）但找不到 AiControlledAircraftScript。
-) but the craft was not found in the list of the activity's AI craft owned by the local player.	）但在该活动中本地玩家拥有的 AI 载具列表里找不到该载具。
-) but the craft was not found in the list of the activity's AI craft.	）但在该活动的 AI 载具列表里找不到该载具。
-) could not be found	）未能找到
-) data from XML. 	 ）来自 XML 的数据。
-) data to XML.	）数据写入 XML。
-) has been installed since last run (	）自上次运行以来已安装（
-) object was loaded but the airfoil component could not be found	）对象已加载，但找不到翼型组件
-) was not found.	）未找到。
 *.sp2-mod	*.sp2-mod
 *.sp2-mod-android	*.sp2-mod-android
-*faggot*	*faggot*
-*kike*	*kike*
-*kys*	*kys*
-*nigga*	*nigga*
-*nigger*	*nigger*
 +connect_lobby	+connect_lobby
 +{0:F0}%	+{0:F0}%
-, API 	 ，API
-, Colors: 	 ，颜色：
-, Direction: 	 ，方向：
-, Original Culture: 	 ，原始区域：
-, URL: 	 ，URL：
-, Vector: 	 ，向量：
-, and 	 ，以及
-, error: 	 ，错误：
-, has ended the '	，已结束
-, stripped name: 	 ，剥离后名称：
-, {0:F2}ms	 ，{0:F2}毫秒
 - Graphics: {0} ({1}MB VRAM detected). A Dedicated GPU with 3GB VRAM is required.	- 显卡：{0}（检测到 {1}MB 显存）。需要配备 3GB 显存的独立显卡。
 - Memory: {0}MB RAM detected. 8GB RAM is required.	- 内存：检测到 {0}MB RAM。需要 8GB RAM。
 - OnDestroy: - 	- 销毁时：-
@@ -387,7 +173,6 @@
 -X	-X
 -Y	-Y
 -Z	-Z
-.	。
 . Error: 	 。错误：
 . Go ahead and give it a try.	。去试试看吧。
 . Go ahead and try it out.	。去试试看。
@@ -424,12 +209,12 @@
 /Client/ListJetStream?page={0}&clientToken={1}&deviceId={2}	/Client/ListJetStream?page={0}&clientToken={1}&deviceId={2}
 /Client/ListUploads?page={0}&clientToken={1}&deviceId={2}	/Client/ListUploads?page={0}&clientToken={1}&deviceId={2}
 0.0s	0.0秒
-1) You need to update to the newest version of SimplePlanes (check your app store)	1）您需要更新到最新版本的 SimplePlanes（请查看您的应用商店）
+1) You need to update to the newest version of SimplePlanes (check your app store)	1) 您需要更新到最新版本的 SimplePlanes（请查看您的应用商店）
 14-Segment	14 段
 19th Century	19 世纪
 1m1682	1m1682
 2 more blocks. 	还有 2 个区块。
-2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	2）该飞机使用了“mod”，您需要联系飞机设计者以了解更多信息。
+2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	2) 该飞机使用了“mod”，您需要联系飞机设计者以了解更多信息。
 2D Graphics	2D 图形
 3 more blocks. 	还有 3 个区块。
 4 more blocks. 	还有 4 个区块。
@@ -478,7 +263,6 @@
 @playerName	@playerName
 @role	@role
 @side	@side
-@side Edge Curvature	@side 边缘曲率
 @text	@text
 @tooltip	@tooltip
 @unit	@unit
@@ -490,7 +274,6 @@ A NetworkAircraftScript raised the aircraft load started event more than once in
 A NetworkAircraftScript raised the aircraft loaded event more than once in its lifetime.	一个 NetworkAircraftScript 在其生命周期内多次触发了飞机已加载事件。
 A NetworkAircraftScript raised the aircraft unloaded event more than once in its lifetime.	一个 NetworkAircraftScript 在其生命周期内多次触发了飞机已卸载事件。
 A Steam lobby data update failed. 	Steam 大厅数据更新失败。
-A backup craft with id '	一个 ID 为……的备份载具“
 A component on a network flight object tried to read more state data bytes than were available to be read ({0} read, {1} expected).{2}	网络飞行对象上的组件尝试读取的状态数据字节数超过可读范围（已读 {0}，预期 {1}）。{2}
 A component on a network flight object tried to write more state data than its limit of {0} bytes.{1}	网络飞行对象上的组件尝试写入超过其 {0} 字节限制的状态数据。{1}
 A connection attempted to authenticate as SteamID {0} but the underlying connection was to SteamID {1}. Liar liar?	一个连接尝试以 SteamID {0} 进行身份验证，但底层连接对应的是 SteamID {1}。冒名顶替？
@@ -509,15 +292,11 @@ A crash was detected from the last game session.	检测到上次游戏会话发�
 A dead aircraft was found in the list of player aircraft audio sources.	在玩家飞机音频源列表中发现了一架已失效的飞机。
 A dead network flight object spawner was found when attempting to register a spawner with id '{0}'.	尝试注册 ID 为“{0}”的生成器时，发现一个已失效的网络飞行对象生成器。
 A location with that name already exists. Do you wish to overwrite it?	已存在同名地点。是否覆盖？
-A mod settings category with XML name '	XML 名称为……的 mod 设置分类“
-A mod settings category with name '	名称为……的 mod 设置分类“
 A network flight object is being registered with the manager when an 	一个网络飞行对象正被注册到管理器，此时“
 A new local player has joined and become the primary local player but the list of local players != 1	一名新的本地玩家加入并成为主要本地玩家，但本地玩家列表数量不为 1
-A new version (	新版本（
 A new version of SimplePlanes 2 is now available. Please update to get the latest features and bug fixes.	SimplePlanes 2 新版本已发布。请更新以获取最新功能和漏洞修复。
 A non-symmetric control surface has been attached to a symmetric wing.	一个非对称操纵面被安装到了对称机翼上。
 A player with your Steam Id is already connected to the server.	使用您 Steam ID 的玩家已连接到该服务器。
-A score with id '	ID 为……的成绩“
 A symmetric control surface has been attached to a non-symmetric wing.	一个对称操纵面被安装到了非对称机翼上。
 A symmetric target part could not be found.	找不到对称目标部件。
 A timeout occurred while waiting for a dynamic start location to become ready. LocationID: 	等待动态起始地点就绪时发生超时。地点 ID：
@@ -556,7 +335,6 @@ Active Subdirectory	当前子目录
 Active Tags	当前标签
 Activities	活动
 Activity	活动
-Activity '	活动“
 Activity Name	活动名称
 Activity Scores: 	活动成绩：
 Activity Team IDs:	活动队伍 ID：
@@ -599,12 +377,6 @@ Add the wing landing gear here.	在此处添加机翼起落架。
 Add this item to your favorites	将此项添加到收藏
 Added	已添加
 Adding parts is not available in the demo version of the game.	游戏试玩版不支持添加部件。
-Adjust the back height to match the indicated shape by [clicking:] and dragging the green arrow at the back of the fuselage.	[clicking:]并拖动机身后方的绿色箭头，将后部高度调整为指定形状。
-Adjust the back width to match the indicated shape by [clicking:] and dragging the red arrow at the back of the fuselage.	[clicking:]并拖动机身后方的红色箭头，将后部宽度调整为指定形状。
-Adjust the front height to match the indicated shape by [clicking:] and dragging the green arrow at the front of the fuselage.	[clicking:]并拖动机身前部的绿色箭头，将前部高度调整为指定形状。
-Adjust the front width to match the indicated shape by [clicking:] and dragging the red arrow at the front of the fuselage.	[clicking:]并拖动机身前部的红色箭头，将前部宽度调整为指定形状。
-Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the back of the fuselage.	[clicking:]并拖动机身后方的蓝色箭头，将机身长度调整为指定形状。
-Adjust the length of the fuselage to match the indicated shape by [clicking:] and dragging the blue arrow at the front of the fuselage.	[clicking:]并拖动机身前部的蓝色箭头，将机身长度调整为指定形状。
 Adjust the offset of the mirror plane from the root part of the craft.	调整镜像平面相对于载具根部件的偏移。
 Adjust the rise of the fuselage to match the indicated shape by using the spinner control on the left, setting the value to '{0}'.	使用左侧的数值调节控件，将值设为“{0}”，使机身上抬量与指定形状一致。
 Adjust the run of the fuselage to match the indicated shape by using the spinner control on the left, setting the value to '{0}'.	使用左侧的数值调节控件，将值设为“{0}”，使机身纵延量与指定形状一致。
@@ -678,7 +450,6 @@ Allow Copy Craft Xml	允许复制载具 XML
 Allow Craft Copying	允许复制载具
 Ally	盟友
 Alpha	阿尔法
-Already discovered craft "	已发现载具“
 Altitude * 0.00001	Altitude * 0.00001
 Altitude * 0.0001	Altitude * 0.0001
 Altitude * 0.001	Altitude * 0.001
@@ -688,21 +459,15 @@ Ambient Occlusion Intensity	环境光遮蔽强度
 Amphibious	水陆两栖
 Amplitude	振幅
 An angled block behind the cockpit would make the plane look nicer. 	驾驶舱后方加一个斜切块会让飞机更好看。
-An attempt to position at location '	尝试定位到地点“
 An attempt was made to create symmetric part selections with the 'single part' flag set while the source part selection contains '{0}' parts.	尝试在设置“单个部件”标志的情况下创建对称部件选择，但源部件选择包含“{0}”个部件。
 An error occurred attempting load mod '{0} - {1}' located at '{2}'. {3}	加载位于“{2}”的 mod“{0} - {1}”时出错。{3}
 An error occurred attempting to change the local player's state: 	尝试更改本地玩家状态时出错：
 An error occurred attempting to read mod file '{0}'.	尝试读取 mod 文件“{0}”时出错。
 An error occurred attempting to read mod file '{0}'. {1}	尝试读取 mod 文件“{0}”时出错。{1}
-An error occurred attempting to reposition to location '	尝试重新定位到地点“
-An error occurred changing state for player '	更改玩家状态时出错：
-An error occurred deleting mod '	删除 mod 时出错：
 An error occurred determining the symmetric slice to which part '{0}' and part '{1}' belong	确定部件“{0}”和部件“{1}”所属对称切片时出错
 An error occurred determining the symmetric slice to which part '{0}' belongs (relative to part '{1}')	确定部件“{0}”所属对称切片（相对于部件“{1}”）时出错
 An error occurred dragging wing part '{0}' with symmetric parts. The WingScript modifier could not be found on symmetric part '{1}'	拖动带对称部件的机翼部件“{0}”时出错。在对称部件“{1}”上找不到 WingScript 修改器
-An error occurred getting types for assembly '	获取程序集类型时出错：
 An error occurred in the tutorial. Please select the correct end of the fuselage to continue. Restart or skip this step if you continue to experience issues.	教程出现错误。请选择机身正确的一端以继续。如果问题仍然存在，请重启或跳过此步骤。
-An error occurred initializing mod type '	初始化 mod 类型时出错：
 An error occurred initializing the craft update manager	初始化载具更新管理器时出错
 An error occurred initializing the network game manager	初始化网络游戏管理器时出错
 An error occurred initializing the networked activity manager	初始化联网活动管理器时出错
@@ -712,15 +477,10 @@ An error occurred loading an activity from XML:{0}{1}	从 XML 加载活动时出
 An error occurred loading craft for player '{0}' (ID: {1}).	为玩家“{0}”（ID：{1}）加载载具时出错。
 An error occurred loading texture '{0}'. Unexpected texture size: ({1}, {2})	加载纹理“{0}”时出错。纹理尺寸异常：（{1}，{2}）
 An error occurred loading the flight scene.	加载飞行场景时出错。
-An error occurred loading the mod manifest for mod '	加载 mod 的清单文件时出错：
-An error occurred loading the requested aircraft: '	加载请求的飞机时出错：
 An error occurred processing paint textures. See the log for more details.	处理涂装纹理时出错。详情请查看日志。
 An error occurred reading header for texture '{0}'. Bytes read: {1}, Expected: {2}	读取纹理“{0}”文件头时出错。已读字节：{1}，预期：{2}
-An error occurred reading streaming assets file '	读取 StreamingAssets 文件时出错：
 An error occurred reading texture '{0}'. Bytes read: {1}, Expected: {2}	读取纹理“{0}”时出错。已读字节：{1}，预期：{2}
 An error occurred reading the unit systems from XML: 	从 XML 读取单位制时出错：
-An error occurred registering mod settings in mod '	在 mod 中注册 mod 设置时出错：
-An error occurred scanning assembly types '	扫描程序集类型时出错：
 An error occurred trying to find symmetric part pairs for parts '{0}' and '{1}'. 	尝试为部件“{0}”和“{1}”寻找对称部件对时出错。
 An error occurred trying to find symmetric part pairs for parts '{0}' and '{1}'. Not all pairs could be found. Expected '{2}' pairs.	尝试为部件“{0}”和“{1}”寻找对称部件对时出错。未能找到全部配对。预期为“{2}”对。
 An error occurred trying to load a tutorial requirement from XML: {0}{1}	尝试从 XML 加载教程要求时出错：{0}{1}
@@ -732,16 +492,11 @@ An error occurred trying to load the level '{0}': {1}	尝试加载关卡“{0}�
 An error occurred trying to load the level.	尝试加载关卡时出错。
 An error occurred trying to load the mod settings file: 	尝试加载 mod 设置文件时出错：
 An error occurred trying to load the quality settings file: 	尝试加载质量设置文件时出错：
-An error occurred trying to process paint texture '	尝试处理涂装纹理时出错：
-An error occurred trying to save mod settings category '	尝试保存 mod 设置分类时出错：
 An error occurred trying to save mod settings.	尝试保存 mod 设置时出错。
 An error occurred updating the highlight material for material '{0}'	更新材质“{0}”的高亮材质时出错
 An error occurred while loading the craft details. The craft will be downloaded without details. Error: 	加载载具详情时出错。载具将不带详情下载。错误：
 An error occurred while processing a vote kick initiation request from player '{0}' against player '{1}': {2}	处理玩家“{0}”对玩家“{1}”发起的投票踢出请求时出错：{2}
-An error occurred while processing a vote kick vote request on player '	处理针对玩家的投票请求时出错：
 An error occurred while processing the craft download failure result ({0}): {1}	处理载具下载失败结果（{0}）时出错：{1}
-An error occurred while trying to initiate a vote kick against player '	尝试对玩家发起投票踢出时出错：
-An error occurred while trying to request a vote kick vote from player '	尝试向玩家请求投票时出错：
 An error occurred with the tutorial. Select the 	教程出现错误。选择“
 An error occurred with the tutorial. Select the main section of the fuselage to continue.	教程出现错误。选择机身的主体段以继续。
 An existing flight scene client RPC subscription was overwritten by a new subscription. RPC: {0}	一个已有的飞行场景客户端 RPC 订阅被新订阅覆盖。RPC：{0}
@@ -791,7 +546,6 @@ Are you sure you want to despawn all AI aircraft?	确定要取消生成所有 AI
 Are you sure you want to exit and return to the main menu?	确定要退出并返回主菜单吗？
 Are you sure you want to exit? This will shut down the server, and all connected players will be disconnected.	确定要退出吗？这将关闭服务器，所有已连接的玩家都会断开连接。
 Are you sure you want to initiate a vote kick against 	确定要对以下玩家发起投票踢出吗：
-Are you sure you want to kick '	确定要踢出以下玩家吗：
 Are you sure you want to leave the server and return to the main menu?	确定要离开服务器并返回主菜单吗？
 Are you sure you want to leave this activity?	确定要离开此活动吗？
 Are you sure you want to quit the tutorial?	确定要退出教程吗？
@@ -826,20 +580,16 @@ Attempted to call ComponentUtility.MoveComponentUp but unable to do so because t
 Attempted to complete the async registration of a networked area item with 	尝试完成联网区域项的异步注册，该项为“
 Attempted to create an interpolated slice out of current range	尝试在当前范围外创建插值切片
 Attempted to delete directory outside of persistent data path: 	尝试删除持久化数据路径之外的目录：
-Attempted to initialize mod '	尝试初始化 mod“
 Attempted to load map '{0}' from mod '{1}' but the map could not be found at path '{2}' in the mod's assets.	尝试从 mod“{1}”加载地图“{0}”，但在该 mod 资源的路径“{2}”中找不到该地图。
 Attempted to register a decal target with a part script but it was already registered.	尝试向部件脚本注册贴花目标，但它已注册。
-Attempted to register a dynamic start location with id '	尝试注册 ID 为……的动态起始地点“
 Attempted to remove a renderer from a decal target but the renderer was not found on the target	尝试从贴花目标移除渲染器，但在目标上找不到该渲染器
 Attempted to restore the craft state after creating a subassembly, but the current undo step was null	创建子组件后尝试恢复载具状态，但当前撤销步骤为空
 Attempted to rotate a single part selection with '{0}' parts selected in at least one of the current selections.	尝试旋转单个部件选择，但当前至少有一个选择中选中了“{0}”个部件。
 Attempted to run the pre-start initialization plan synchronously, but the task has not completed.	尝试同步运行启动前初始化方案，但该任务尚未完成。
 Attempted to set mass to an invalid value: {0}. Mass unchanged at {1}.	尝试将质量设为无效值：{0}。质量保持为 {1}。
 Attempted to sync activity settings while not being the host of the activity.	尝试同步活动设置，但并非该活动的房主。
-Attempted to synchronously ready a dynamic start location but the requested location '	尝试同步准备动态起始地点，但请求的地点“
 Attempted to unassign a decal from a decal target but the decal was not found on the target	尝试从贴花目标取消分配贴花，但在目标上找不到该贴花
 Attempted to unregister a decal target with a part script but it was not registered.	尝试向部件脚本取消注册贴花目标，但它未注册。
-Attempted to unregister a dynamic start location with id '	尝试取消注册 ID 为……的动态起始地点“
 Attempting to add duplicate attachment from {0}#{1} AP#{2} to {3}#{4} AP#{5}	尝试添加重复挂载：从 {0}#{1} 挂载点#{2} 到 {3}#{4} 挂载点#{5}
 Attempting to connect to another instance of the game on port {0}	尝试通过端口 {0} 连接到游戏的另一个实例
 Attempting to instantiate an aircraft with a null XElement	尝试用空 XElement 实例化飞机
@@ -875,8 +625,6 @@ Autosave	自动保存
 Autosave Count	自动保存数量
 Autosave Interval (Minutes)	自动保存间隔（分钟）
 Avialable:	可用：
-Axis '	轴“
-BIN(	BIN(
 BLUEPRINTS	蓝图
 BUILD	建造
 Back	返回
@@ -905,8 +653,6 @@ Basic	基础
 Basic Seat	基础座椅
 Basilisk	巴西利斯克
 Bastille	巴士底
-Batched Buildings (	批量建筑（
-Batched Buildings Mesh (	批量建筑网格（
 Batches Count	批次数
 Batches: 	批次：
 Batman	蝙蝠侠
@@ -983,7 +729,6 @@ Build a Simple Car	造一辆简单的汽车
 Building	建筑
 Building Extension	建筑扩展
 Building drag recalculation report...	建筑阻力重算报告……
-BuildingScript Generated Mesh (	BuildingScript Generated Mesh (
 BuildingScript.GenerateBuilding	BuildingScript.GenerateBuilding
 Bullet Added	已添加子弹
 Bullet Count	子弹数量
@@ -1003,12 +748,10 @@ BundledMods/	BundledMods/
 Button	按钮
 Button 1	按钮 1
 Button 2	按钮 2
-Button input '	按钮输入“
 Button.State	Button.State
 C	C
 CARS	汽车
 CATEGORY TOTALS (worst first)	分类总计（最差在前）
-CATEGORY TOTALS (worst first, delta vs '	分类总计（最差在前，对比差值）“
 COLOR PICKER	颜色选择器
 CONNECTIONS	连接
 CONTRIBUTORS	贡献者
@@ -1043,11 +786,9 @@ Camera Mode: {0}	相机模式：{0}
 Camera Smoothing FPV	第一人称相机平滑
 Camera Speed FPV	第一人称相机速度
 Camera {0}	相机 {0}
-Can't delete this keyframe — '	无法删除此关键帧 ——“
 Can't do ternary result: {0}, {1}	无法得出三元结果：{0}，{1}
 Can't find joint	找不到关节
 Can't find menu character to replace it.	找不到用于替换的菜单角色。
-Can't spawn with incomplete info (	信息不完整，无法生成（
 Canada	加拿大
 Cancel	取消
 Canceled request 	已取消请求
@@ -1066,8 +807,6 @@ Cannot convert type {0} to {1}	无法将类型 {0} 转换为 {1}
 Cannot create physics data with {0} slices.	无法用 {0} 个切片创建物理数据。
 Cannot delete main cockpit	无法删除主驾驶舱
 Cannot find beautify volume component	找不到美化体积组件
-Cannot find character path for '	找不到角色路径：
-Cannot find mech path '	找不到机甲路径“
 Cannot get latest mesh as NativeMesh as it is a manifold	无法获取最新网格作为原生网格，因为它是流形
 Cannot interpolate a slice when there is less than 2 slices.	切片少于 2 个时无法进行插值。
 Cannot open the invite friends dialog when not in a lobby.	不在大厅中时无法打开邀请好友对话框。
@@ -1077,7 +816,6 @@ Cannot send a client targeted RPC from another client with the 'runLocally' opti
 Cannot set lobby data for lobby id 0.	无法为 ID 为 0 的大厅设置数据。
 Cannot set the component index because the component count is less than 2	组件数量少于 2，无法设置组件索引
 Cannot set the component index because the requested index '{0}' is out of range ('1' to '{1}')	请求的索引“{0}”超出范围（“1”到“{1}”），无法设置组件索引
-Cannot spawn mech '	无法生成机甲“
 Cannot triangulate with a point count of: {0}	点数为 {0} 时无法进行三角剖分
 Canopy	座舱盖
 Canvas	画布
@@ -1106,7 +844,6 @@ Chad (WW1)	查德（WW1）
 Challenge	挑战
 Challenges	挑战
 Change Resolution: {0} x {1} --> {2}	更改分辨率：{0} x {1} --> {2}
-Change the value of the '	更改……的值“
 Change the {0} cutting parameter to {1:F0}% by sliding the indicated slider all the way to the left.	将指定滑块一直滑到最左端，把 {0} 切割参数改为 {1:F0}%。
 Change the {0} cutting parameter to {1:F0}% using the indicated slider.	使用指定滑块将 {0} 切割参数改为 {1:F0}%。
 Change view\nShortcut: [NextView]	切换视图\n快捷键：[NextView]
@@ -1125,7 +862,6 @@ Changes the volume of the user interface.	更改用户界面音量。
 Changing <b>'	正在更改 <b>“
 Channel {0}	频道 {0}
 Character	角色
-Character "	角色“
 Character FPV Tilt Sensitivity	角色第一人称视角倾斜灵敏度
 Character body or actor is null	角色身体或执行者为空
 Character camera vantage couldn't find transform to follow at path 	角色相机视角找不到要跟随的变换，路径：
@@ -1134,8 +870,6 @@ Character does not have fpv camera defined.	角色未定义第一人称相机。
 Character does not have orbit camera defined.	角色未定义环绕相机。
 Character element present without a name!	Character 元素缺少名称！
 Character settings saved.	角色设置已保存。
-Character suit '	角色飞行服“
-Character's renderer '	角色的渲染器“
 Characters	角色
 Chase View	追逐视角
 Chased by Pedro	被佩德罗追逐
@@ -1170,8 +904,6 @@ Clear this pose for this keyframe	清除此关键帧的姿势
 Click	点击
 Click 'Start' and let's build an airplane together!	点击“开始”，让我们一起造一架飞机！
 Click When Ready	准备好后点击
-Click and drag the '	点击并拖动“
-Click on '	点击“
 Click on the back arrow at the top so we can look for the next part in a different category.	点击顶部的返回箭头，以便我们在其他分类中寻找下一个部件。
 Click on the gear button to open the Part Properties for this propeller engine.	点击齿轮按钮，打开该螺旋桨发动机的部件属性。
 Click on the propeller engine to select it.	点击螺旋桨发动机将其选中。
@@ -1225,7 +957,6 @@ Come to a complete stop	完全停稳
 Comma-separated list of custom gear ratios (reverse, neutral, 1st, 2nd, …). Overrides the profile ratios.	以逗号分隔的自定义齿轮比列表（倒挡、空挡、1挡、2挡……）。覆盖配置文件中的齿轮比。
 Comma-separated list of material slot indices assigned to this part.	以逗号分隔的、分配给此部件的材质槽索引列表。
 Common	通用
-Comparison operator '	比较运算符“
 Comparison operator '{0}' not supported by {1}	{1} 不支持比较运算符“{0}”
 Complete	完成
 Component count of {0} not currently supported by this method.	此方法当前不支持 {0} 个组件。
@@ -1235,13 +966,7 @@ Concat	拼接
 Conceal Mode	隐蔽模式
 Cone	锥体
 Config	配置
-Configuration "	配置“
 Confirm Upload	确认上传
-Confirm that you wish to delete '	确认要删除“
-Confirm that you wish to delete the subassembly '	确认要删除子组件“
-Confirm that you wish to remove the controller '	确认要移除控制器“
-Confirm that you wish to remove the temporary ban for '	确认要解除对……的临时封禁“
-Confirm that you wish to unban '	确认要解封“
 Congrats! You built a functional car. Click the Play button in the bottom right to take it for a spin!	恭喜！您造出了一辆能跑的汽车。点击右下角的播放按钮去兜兜风吧！
 Congrats! You built an airplane! You can take it for a test flight by clicking the Play button in the bottom right.	恭喜！您造出了一架飞机！点击右下角的播放按钮即可进行试飞。
 Connect aircraft to catapult	将飞机连接到弹射器
@@ -1259,8 +984,8 @@ Connection Added	已添加连接
 Connection Failed	连接失败
 Connection Objects	连接对象
 Connection Removed	已移除连接
-Connection added	连接已添加
-Connection failed. A symmetric attach point on part '{0} (ID: {1})' could not be found.	连接失败。找不到部件“{0}（ID：{1}”上的对称挂载点。
+Connection added	已添加连接
+Connection failed. A symmetric attach point on part '{0} (ID: {1})' could not be found.	连接失败。找不到部件“{0}（ID：{1}）”上的对称挂载点。
 Connection failed. A symmetric attach point on part '{0} (ID: {1})' was found but it is not currently available.	连接失败。部件“{0}（ID：{1}）”上的对称挂载点已找到，但它当前不可用。
 Connection failed. A symmetric target part could not be found.	连接失败。找不到对称目标部件。
 Connection received from another instance of the game	收到来自游戏另一个实例的连接
@@ -1277,7 +1002,6 @@ Contrast	对比度
 Control Scheme Changed: 	控制方案已更改：
 Control Surface	操纵面
 Control Surfaces	操纵面
-Control axis error for '	控制轴错误：
 Control not activating, target body is already a control	控制未激活，目标主体已是控制对象
 Control not found to unbind on destroy	销毁时未找到要解绑的控制
 Control surface [{0}] {1} is out of range of the wing physics slices and will not affect physics	操纵面 [{0}] {1} 超出机翼物理切片范围，不会影响物理效果
@@ -1302,7 +1026,6 @@ Corner 2	角 2
 Corner 3	角 3
 Corner 4	角 4
 Corners	角
-Could not apply the suit configuration to "	无法将飞行服配置应用于“
 Could not convert type {0} to {1}	无法将类型 {0} 转换为 {1}
 Could not create OBB for game object 	无法为游戏对象创建定向包围盒：
 Could not create starting location from XML: 	无法从 XML 创建起始地点：
@@ -1311,7 +1034,6 @@ Could not deserialize array stored in attribute '{0}' because no attribute seria
 Could not deserialize array stored in attribute '{0}' because the single attribute flag was not set.	无法反序列化存储在属性“{0}”中的数组，因为未设置单一属性标志。
 Could not deserialize field '{0}' on type '{1}'	无法反序列化类型“{1}”上的字段“{0}”
 Could not deserialize type '{0}'	无法反序列化类型“{0}”
-Could not determine blast radius of explosion prefab '	无法确定爆炸预制体的爆炸半径：
 Could not enable input overrides for AI controlled aircraft: AircraftScript is null	无法为 AI 控制的飞机启用输入覆盖：AircraftScript 为空
 Could not find 'Orbs' game object in OrbSnatcher activity prefab.	在 OrbSnatcher 活动预制体中找不到 Orbs 游戏对象。
 Could not find Character Definitions.	找不到角色定义。
@@ -1319,14 +1041,11 @@ Could not find Controller Layout	找不到控制器布局
 Could not find _SpawnTarget start location	找不到 _SpawnTarget 起始地点
 Could not find a raycast hit for waypoint {0} on road {1}	在道路 {1} 上找不到航点 {0} 的射线命中点
 Could not find body with id {0}	找不到 ID 为 {0} 的主体
-Could not find cloud quality '	找不到云质量：
 Could not find connected road with ID {0}	找不到 ID 为 {0} 的连接道路
 Could not find control surface part for removal of control surface	找不到要移除操纵面的操纵面部件
 Could not find craft file for aircraft: 	找不到飞机的载具文件：
-Could not find craft for discovery '	找不到用于发现的载具：
 Could not find data prefab for connection 	找不到连接的数据预制体：
 Could not find designer panel 	找不到设计器面板：
-Could not find display name for action: '	找不到动作的显示名称：
 Could not find drive shaft AP	找不到传动轴挂载点
 Could not find entry road with ID: {0}	找不到 ID 为 {0} 的驶入道路
 Could not find exit road with ID: {0}	找不到 ID 为 {0} 的驶出道路
@@ -1334,7 +1053,6 @@ Could not find file in resources at 	在资源中找不到文件：
 Could not find flight panel 	找不到飞行面板：
 Could not find mod '{0}' associated with level '{1}	找不到与关卡“{1}”关联的 mod“{0}”
 Could not find mod manifest for mod '{0}'.	找不到 mod“{0}”的清单。
-Could not find page with id '	找不到 ID 为……的页面“
 Could not find part '{0}' with drag {1}	找不到阻力为 {1} 的部件“{0}”
 Could not find part ID: 	找不到部件 ID：
 Could not find part type: 	找不到部件类型：
@@ -1345,23 +1063,18 @@ Could not find pedal-#{0} pivot: {1}	找不到踏板 #{0} 的枢轴：{1}
 Could not find player for network character with owner {0}	找不到所有者为 {0} 的网络角色对应的玩家
 Could not find player with id {0} to kick after a successful vote kick session.	投票踢出成功后，找不到 ID 为 {0} 的玩家来执行踢出。
 Could not find prefab for level: 	找不到关卡的预制体：
-Could not find root '	找不到根对象“
 Could not find rotator target: 	找不到旋转器目标：
 Could not find sound constant for UI sound '{0}'	找不到 UI 音效“{0}”的音效常量
 Could not find sound constant: 	找不到音效常量：
 Could not find suitable WorldSpace canvas for VRDialogScript	找不到适合 VRDialogScript 的世界空间画布
-Could not find target '	找不到目标“
 Could not find target AP	找不到目标挂载点
 Could not find target destination attach points.	找不到目标目的地挂载点。
 Could not find texture in resources at 	在资源中找不到纹理：
 Could not find the AI craft for AI player '{0}' (ID: {1}) to kick.	找不到要踢出的 AI 玩家“{0}”（ID：{1}）对应的 AI 载具。
 Could not find the EnviroManager '_instance' field.	找不到 EnviroManager 的 _instance 字段。
-Could not find the RaceCourseScript on the top level game object in the '	在……的顶层游戏对象上找不到 RaceCourseScript：“
-Could not find the mech path named '	找不到名为……的机甲路径“
 Could not find the part in the craft XML.	在载具 XML 中找不到该部件。
 Could not find the prefab '{0}' for proximity loaded object while attempting to preload it.	尝试预载邻近加载对象时，找不到其预制体“{0}”。
 Could not find the prefab '{0}' for proximity loaded object.	找不到邻近加载对象的预制体“{0}”。
-Could not find the setting '	找不到设置“
 Could not find the sky dome prefab: 	找不到天穹预制体：
 Could not find the symmetric attach point for symmetric part id '{0}'	找不到对称部件 ID“{0}”的对称挂载点
 Could not find the time of day sky script.	找不到时间天空脚本。
@@ -1371,7 +1084,6 @@ Could not find weather 	找不到天气：
 Could not find {0} modifier on symmetric control surface part '{1}'	在对称操纵面部件“{1}”上找不到 {0} 修改器
 Could not find {0} modifier on symmetric wing part '{1}'	在对称机翼部件“{1}”上找不到 {0} 修改器
 Could not generate part XML. Do you have duplicate part properties?	无法生成部件 XML。您是否有重复的部件属性？
-Could not get initial value for setting: "	无法获取设置的初始值：“
 Could not get the What's New text. Please try again later.	无法获取“最新动态”文本。请稍后再试。
 Could not initialize Steam Lobby Manager.	无法初始化 Steam 大厅管理器。
 Could not initialize Steam Multiplayer.	无法初始化 Steam 多人游戏。
@@ -1403,14 +1115,12 @@ Could not read texture from file path 	无法从文件路径读取纹理：
 Could not restore default AI info for aircraft: {0}	无法恢复飞机的默认 AI 信息：{0}
 Could not serialize field '{0}' as a single attribute because the attribute serializer for type '{1}' does not support collections	无法将字段“{0}”序列化为单一属性，因为类型“{1}”的属性序列化器不支持集合
 Could not serialize field '{0}' as a single attribute because there is no attribute serializer for type '{1}'	无法将字段“{0}”序列化为单一属性，因为没有类型“{1}”的属性序列化器
-Could not swap to suit "	无法切换到飞行服“
 Couldn't find parent of hole	找不到开孔的父对象
 Couldn't load propeller: 	无法加载螺旋桨：
 Countermeasures	干扰弹
 Countermeasures\nShortcut: [LaunchCountermeasures]	干扰弹\n快捷键：[LaunchCountermeasures]
 Craft	载具
 Craft Culling	载具剔除
-Craft Decal '	载具贴花“
 Craft Filters	载具筛选
 Craft Instructions	载具说明
 Craft Load Failed	载具加载失败
@@ -1468,7 +1178,6 @@ Created unlinked mirrored part 	已创建未连接的镜像部件
 Created {0} unlinked mirrored parts from source part {1}	已从源部件 {1} 创建 {0} 个未连接的镜像部件
 Created {0} unlinked mirrored parts from source part {1} and {2} other parts	已从源部件 {1} 创建 {0} 个未连接的镜像部件，以及另外 {2} 个部件
 Creating default applications settings: 	正在创建默认应用设置：
-Creating initial start location for player '	正在为玩家创建初始起始地点：
 Creating new crafts is not available in the demo version of the game.	游戏试玩版不支持新建载具。
 Creating server	正在创建服务器
 Credits	制作人员
@@ -1551,7 +1260,6 @@ Decimated: {0} → {1} points	抽稀：{0} → {1} 个点
 Default HDR Format: {0}	默认 HDR 格式：{0}
 Default LDR Format: {0}	默认 LDR 格式：{0}
 Default Map	默认地图
-Default suit "	默认飞行服“
 Delete	删除
 Delete Excess Autosave Files	删除多余自动保存文件
 Delete Excess Files	删除多余文件
@@ -1562,7 +1270,6 @@ Delete Property	删除属性
 Delete Section	删除段
 Delete Wing Section	删除机翼段
 Deleted	已删除
-Deleted '	已删除“
 Deleted Path: 	已删除路径：
 Deleted symmetric part 	已删除对称部件
 Deleted {0} symmetric parts.	已删除 {0} 个对称部件。
@@ -1577,7 +1284,6 @@ Derailment	脱轨
 Descend to an altitude of less than {0}.	下降到低于 {0} 的高度。
 Description	描述
 Deselect part	取消选择部件
-Design exported to desktop under folder: '	设计已导出到桌面的文件夹：
 Designer	设计器
 Designer Basics	设计器基础
 Designer Craft	设计器载具
@@ -1586,15 +1292,12 @@ Designer Shadows	设计器阴影
 Designer Tutorial	设计器教程
 Designer Tutorials	设计器教程
 Designer craft already exists. Skipping restoration of the designer craft.	设计器载具已存在。正在跳过设计器载具的恢复。
-Designer part '	设计器部件“
 Designer property attribute of type '{0}' is not supported.	不支持类型为“{0}”的设计器属性。
-Designer tool '	设计器工具“
 Designer/	Designer/
 DesignerPart is missing Assembly element.	DesignerPart 缺少 Assembly 元素。
 DesignerPartIntersectionManager.LateUpdate	DesignerPartIntersectionManager.LateUpdate
 DesignerPartIntersectionManager.LateUpdate.WaitForJobCompletion	DesignerPartIntersectionManager.LateUpdate.WaitForJobCompletion
 DesignerPartIntersectionManager.Update	DesignerPartIntersectionManager.Update
-DesignerPropertyAttribute not found on property or field '	在属性或字段上找不到 DesignerPropertyAttribute：
 Designs Saved: Application Focus	设计已保存：应用程序获得焦点
 Designs Saved: Application Pause	设计已保存：应用程序暂停
 Despawn All	全部取消生成
@@ -1637,7 +1340,6 @@ Disable Chat	禁用聊天
 Disable Feature	禁用功能
 Disable Shader	禁用着色器
 Disable all chat with other players.	禁用与其他玩家的所有聊天。
-Disable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[clicking:]指定的按钮禁用开孔切割轮廓。[keyboard:您也可以使用“[keybind:ToggleCuttingVisibility]”按键。]
 Disabled	已禁用
 Disabled Body {0}	已禁用主体 {0}
 Disabled During Tutorial	教程期间禁用
@@ -1651,7 +1353,6 @@ Discard XML changes.	放弃 XML 更改。
 Disconnect All	全部断开
 Disconnected	已断开
 Discoverable activity with id '{0}' could not be found in the activity database.	在活动数据库中找不到 ID 为“{0}”的可发现活动。
-Discoverable location '	可发现地点“
 Discoverable starting location '{0}' was not found.	找不到可发现起始地点“{0}”。
 Discovered	已发现
 Dismiss invite	忽略邀请
@@ -1659,7 +1360,6 @@ Display	显示
 Display name shown in the designer for this part.	此部件在设计器中显示的名称。
 Disposing leaked wrapper: {0}	正在释放泄漏的包装器：{0}
 Dist to player: {0}	与玩家距离：{0}
-Distance (m) a round travels before it starts colliding with aircraft, so it clears the craft it was fired from. It can still hit terrain in this window. -1 uses the default (	子弹在开始与飞机碰撞前飞行的距离（米），以避开发射它的载具。在此距离内仍可命中地形。-1 使用默认值（
 Distance from '{0}': {1}	距“{0}”的距离：{1}
 Do Not Kick	不要踢出
 Do not access AiManager from OnDestroy while LevelBase.CurrentLevel.ApplicationQuitting.	当 LevelBase.CurrentLevel.ApplicationQuitting 时，不要在 OnDestroy 中访问 AiManager。
@@ -1715,8 +1415,6 @@ Drive Shaft Left	左传动轴
 Drive Shaft Right	右传动轴
 Drone	无人机
 Drop Here	拖放到此处
-Due to the previously detected crash, an attempt was made, but failed, to move '	由于之前检测到崩溃，曾尝试移动……但失败：“
-Due to the previously detected crash, the current craft file has been moved from '	由于之前检测到崩溃，当前载具文件已从……移走：“
 Dummy control surface failed validation, resetting to defaults	替代操纵面未通过验证，正在重置为默认值
 DummyInput-	DummyInput-
 Duplicate 	重复
@@ -1730,11 +1428,9 @@ Duplicate Rim IDs found: 	发现重复的轮毂 ID：
 Duplicate Shroud IDs found: 	发现重复的护罩 ID：
 Duplicate Tire IDs found: 	发现重复的轮胎 ID：
 Duplicate fin IDs found: 	发现重复的安定面 ID：
-Duplicate mech path name '	重复的机甲路径名：
 Duration	持续时间
 Dusk	黄昏
 Dynamic Waves:	动态波浪：
-Dynamic start location '	动态起始地点“
 E	E
 ENVIRONMENT	环境
 EXIT	退出
@@ -1759,14 +1455,12 @@ Empty Weight	空重
 Enable	启用
 Enable chat with other players.	启用与其他玩家的聊天。
 Enable real-time reflections in the surface of the water.	启用水面实时反射。
-Enable the hole cutting outlines by [clicking:] the indicated button.[keyboard: You can also use the '[keybind:ToggleCuttingVisibility]' key.]	[clicking:]指定的按钮启用开孔切割轮廓。[keyboard:您也可以使用“[keybind:ToggleCuttingVisibility]”按键。]
 Enable turning on the rear wheel to make it a little easier to get around on the runway.	启用后轮转向，以便在跑道上移动更轻松。
 Enabled	已启用
 Enabled Ghost View	已启用幽灵视图
 Enabled Powertrain View	已启用动力系统视图
 Enabled:	已启用：
 Enables or disables support for toggling the mouse as joystick control scheme during flight. (Bound to right mouse click by default)	启用或禁用飞行期间切换鼠标摇杆控制方案的支持。（默认绑定到鼠标右键）
-Encountered duplicate craft decal with id '	遇到重复的载具贴花，ID：
 Encountered duplicate paint texture with id '{0}' for paint style '{1}'.	遇到重复的涂装纹理，涂装样式“{1}”的 ID 为“{0}”
 End	结束
 End Mission. Reason 	结束任务。原因
@@ -1784,7 +1478,6 @@ Engine power multiplier did not pass validation.	发动机功率倍率未通过�
 Engine-Prop-5	Engine-Prop-5
 Engines	发动机
 Ensure max players is between 2 and {0}	请确保最大玩家数在 2 到 {0} 之间
-Ensure that '	请确保“
 Ensure you are logged into Steam and try restarting the game.	请确保已登录 Steam，然后尝试重启游戏。
 Enter	进入
 Enter / Exit Aircraft\nShortcut: [EnterExitCraft]	进入/离开飞机\n快捷键：[EnterExitCraft]
@@ -1808,7 +1501,6 @@ Error loading wingtip xml: {0}	加载翼尖 XML 时出错：{0}
 Error obtaining or loading plane file from Steam:{0}	从 Steam 获取或加载飞机文件时出错：{0}
 Error processing craft 	处理载具时出错：
 Error registering client connection for network flight object spawner. Client connection has already been registered.	为网络飞行对象生成器注册客户端连接时出错。客户端连接已注册。
-Error restoring setting '	恢复设置时出错：
 Error saving blueprints:	保存蓝图时出错：
 Error unregistering client connection for network flight object spawner. Client connection does not appear to be registered.	为网络飞行对象生成器取消注册客户端连接时出错。客户端连接似乎未注册。
 Error when generating dummy mesh for control surface (part ID {0}): {1}	为操纵面生成替代网格时出错（部件 ID {0}）：{1}
@@ -1832,8 +1524,6 @@ Exit this activity	退出此活动
 Exits back to the main menu	退出并返回主菜单
 Exits the flight scene back to the main menu.	退出飞行场景并返回主菜单。
 Exp	指数
-Expand the '	展开“
-Expected argument for function "	函数缺少参数：“
 Expected bytes read: {0}. 	预期读取字节数：{0}。
 Expected: 	预期：
 Expecting : after ?	问号后期望冒号
@@ -1846,9 +1536,6 @@ Explosion1_White	Explosion1_White
 Export	导出
 Export Aircraft Model	导出飞机模型
 Export the aircract as an .OBJ file where you can 3D print it yourself or open it up in a 3D modeling program like Blender.	将飞机导出为 .OBJ 文件，您可以自行 3D 打印，或在 Blender 等 3D 建模程序中打开。
-Exported mesh '	已导出网格“
-Exported mesh to '	已导出网格到“
-Exported to: '	已导出到：
 Exported {1} game objects to a single mesh: {2}	已将 {1} 个游戏对象导出为单个网格：{2}
 Exporting crafts is not available in the demo version of the game.	游戏试玩版不支持导出载具。
 Exporting to folder: 	正在导出到文件夹：
@@ -1878,7 +1565,6 @@ Failed to connect to game server	连接游戏服务器失败
 Failed to copy required game state file: {0}. Error: {1}	复制所需游戏状态文件失败：{0}。错误：{1}
 Failed to create 	创建失败：
 Failed to create a Steam multiplayer lobby. Result: {0}	创建 Steam 多人游戏大厅失败。结果：{0}
-Failed to create fallback start location '	创建备用起始地点失败：
 Failed to create manifold for collider mesh {0}: {1}	为碰撞体网格 {0} 创建流形失败：{1}
 Failed to create manifold for mesh: {0}	为网格创建流形失败：{0}
 Failed to create symmetric part selections	创建对称部件选择失败
@@ -1891,7 +1577,6 @@ Failed to dump expression members: no current aircraft being tracked.	导出表�
 Failed to export design. 	导出设计失败。
 Failed to find an attach point symmetric to attach point id '{0}' on part '{1} (Id: {2})' 	在部件“{1}（ID：{2}）”上找不到与挂载点 ID“{0}”对称的挂载点
 Failed to free malloc ptr 0x{0:X}: {1}	释放内存指针 0x{0:X} 失败：{1}
-Failed to fully swap to suit "	完全切换到飞行服失败：
 Failed to generate trapezoid manifold	生成梯形流形失败
 Failed to generate trapezoid manifold: {0}	生成梯形流形失败：{0}
 Failed to get a spawn location from the server. Error: 	无法从服务器获取生成地点。错误：
@@ -1901,7 +1586,6 @@ Failed to load aircraft (probably using mods).	加载飞机失败（可能使用
 Failed to load aircraft: 	加载飞机失败：
 Failed to load blink program for light: 	加载灯光闪烁程序失败：
 Failed to load craft decal texture: {0}	加载载具贴花纹理失败：{0}
-Failed to load craft for player '	为玩家加载载具失败：
 Failed to load designer part: 	加载设计器部件失败：
 Failed to load new aircraft: 	加载新飞机失败：
 Failed to load settings	加载设置失败
@@ -2012,7 +1696,6 @@ Flying wing	飞翼
 Foam	泡沫
 Foam:	泡沫：
 Fog Volumetrics:	体积雾：
-Font '	字体“
 For best results, use textures of size {0}x{1}. 	为获得最佳效果，请使用尺寸为 {0}x{1} 的纹理。
 For players who do wish to use these devices however, this dialog can be used to configure those controls.	 对于确实希望使用这些设备的玩家，可通过此对话框配置相应控制。
 Force mode 	力模式
@@ -2024,7 +1707,6 @@ Found Controller Layout	已找到控制器布局
 Found Default: 	已找到默认项：
 Found collider 	已找到碰撞体
 Found player for network character with owner {0}	已找到所有者 {0} 的网络角色对应玩家
-Found setting, but it is not of type '	已找到设置，但它不是以下类型：
 Fox One	Fox One（半主动弹发射）
 Fox Three	Fox Three（主动弹发射）
 Fox Two	Fox Two（红外弹发射）
@@ -2080,7 +1762,6 @@ Game Over	游戏结束
 Game Settings	游戏设置
 Game Version: 	游戏版本：
 Game Version: {0}	游戏版本：{0}
-Game mod object of type '	类型为……的游戏模组对象“
 Game web callback received: 	已收到游戏网页回调：
 GamePlayerLoop.ScheduleBatchedJobs	GamePlayerLoop.ScheduleBatchedJobs
 Gamepads and joysticks will use DirectInput rather than Raw Input. We recommend leaving this off unless your gamepad/joystick is having trouble working with the game. Changing this setting requires a restart of the game to take effect.	手柄和摇杆将使用 DirectInput 而非原始输入。建议保持关闭，除非您的手柄/摇杆在游戏中工作异常。更改此设置需重启游戏才能生效。
@@ -2104,7 +1785,6 @@ General explosive force component configuration not found	未找到通用爆炸�
 General explosive force component object not found	未找到通用爆炸冲击力组件对象
 Generated in {0:0.00}ms	生成耗时 {0:0.00}毫秒
 Germany	德国
-GetComponentsInChildrenOrdered: Ambiguous Order Detected! GameObject '	GetComponentsInChildrenOrdered：检测到不确定顺序！游戏对象“
 GetComponentsInChildrenOrdered: Results list is null.	GetComponentsInChildrenOrdered：结果列表为空。
 GetComponentsInChildrenOrdered: Root GameObject is null.	GetComponentsInChildrenOrdered：根游戏对象为空。
 GetIntersectionWithSphere: intersectingRay must be inside sphere: it is {0}m from sphere of radius: {1}	GetIntersectionWithSphere：相交射线必须在球内，它距半径 {1} 的球有 {0}米
@@ -2233,7 +1913,6 @@ ID {0} is already registered.	ID {0} 已注册。
 ID {0} is not registered.	ID {0} 未注册。
 IKSeat	IKSeat
 IKTarget	IKTarget
-IN	进
 INPUT_NOT_FOUND: 	未找到输入：
 IOC - No instance of {0} associated with the given context: {1}	IOC——给定上下文没有关联的 {0} 实例：{1}
 IOC - No instance registered for type: 	IOC——未注册该类型的实例：
@@ -2247,7 +1926,6 @@ Ignore Raycast	忽略射线
 Ignoring non-finite center of mass {0}. This usually indicates a zero part scale or an invalid mass in the craft data.	忽略非有限质心 {0}。这通常表示载具数据中部件缩放为零或质量无效。
 Image	图像
 Images	图像
-Immediately ending active tutorial '	立即结束正在进行的教程：
 Immediately open the mods dialog	立即打开模组对话框
 Impact Cam View	撞击视角
 Imperial	英制
@@ -2320,7 +1998,6 @@ Invalid Syntax	语法无效
 Invalid Vector2d index!	无效的 Vector2d 索引！
 Invalid Vector3d index!	无效的 Vector3d 索引！
 Invalid Vector4d index!	无效的 Vector4d 索引！
-Invalid craft path: '	无效的载具路径：
 Invalid crop region ({0})-({1}) for source texture of size {2}x{3}	尺寸为 {2}x{3} 的源纹理，其裁剪区域 ({0})-({1}) 无效
 Invalid direction: 	无效方向：
 Invalid drag direction: 	无效的阻力方向：
@@ -2368,7 +2045,6 @@ It looks like the game crashed during your last session.	看起来游戏在上�
 It looks like we may have a problem. You can restart this step by clicking 'Restart Step' to the left, or you can skip this step by clicking the 'Skip Step' to the right.	看起来我们可能遇到了问题。您可以点击左侧的“重启步骤”重新开始此步骤，也可以点击右侧的“跳过步骤”跳过。
 It looks like you have not verified the code yet on your mobile device or computer.	看起来您尚未在移动设备或电脑上验证代码。
 It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.	看起来您拿错了部件。可以把它拖到右上角的垃圾桶删除。
-It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.[keyboard: You can also select the part and hit the '[keybind:DeletePart]' key.]	看起来您拿错了部件。可以把它拖到右上角的垃圾桶删除。[keyboard:您也可以选中部件后按“[keybind:DeletePart]”键。]
 It's in the right place, now it just needs to be rotated.	位置正确了，现在只需将它旋转。
 Italy	意大利
 Item	项
@@ -2408,7 +2084,6 @@ Join the activity this player is currently playing	加入该玩家当前正在�
 Join this team/activity	加入此队伍/活动
 JoinCrossSectionArrays: wrong array length	JoinCrossSectionArrays：数组长度错误
 Joined	已加入
-Joined '	已加入“
 JointRotator Range ({0}) was beyond the max allowable in Unity5, capping at {1}	JointRotator 范围（{0}）超过 Unity5 允许的最大值，已限制为 {1}
 Joystick	摇杆
 Just doing my duty!	只是尽我的职责！
@@ -2475,7 +2150,6 @@ Let's make this engine a little more powerful.	我们把这台发动机调得更
 Let's not forget the rear landing gear. 	别忘了后部起落架。
 Let's put a nose cone on the front to help reduce the plane's drag. 	我们在机头加一个整流锥，帮助减小飞机阻力。
 Let's reset the view now. Click the button with the eye icon.	我们现在重置视角。点击眼睛图标的按钮。
-Let's reset the view now. [Click:] the flashing button in the top right.	我们现在重置视角。[Click:]右上角闪烁的按钮。
 Let's start with the body of the aircraft, also known as its fuselage.	我们从飞机的机身开始。
 Level	关卡
 Level Mods	关卡模组
@@ -2511,7 +2185,6 @@ Load Craft	加载载具
 Load Craft Failed	加载载具失败
 Load craft	加载载具
 Load the craft selected above	加载上方选中的载具
-Loaded '	已加载“
 Loaded Weight	装载重量
 Loaded {0}. IR Signature: {1:n2}. Radar Signature: {2:n2}	已加载 {0}。红外特征：{1:n2}。雷达特征：{2:n2}
 Loading URL: 	正在加载 URL：
@@ -2613,7 +2286,6 @@ MaxRPM must be greater than 0. Setting to default.	MaxRPM 必须大于 0。正�
 MaxTextureSize: 	最大纹理尺寸：
 Maywar Island	梅瓦尔岛
 Mech	机甲
-Mech path '	机甲路径“
 Mech path '{0}' has a null waypoint at index {1}. Please ensure all mech paths have valid waypoints assigned.	机甲路径“{0}”在索引 {1} 处有空航点。请确保所有机甲路径都分配了有效航点。
 Mech path '{0}' has {1} waypoint(s). Please ensure all mech paths have at least 2 waypoints.	机甲路径“{0}”有 {1} 个航点。请确保所有机甲路径至少有 2 个航点。
 Mechanical	机械式
@@ -2694,7 +2366,6 @@ Mobile	移动端
 Mobile Friendly	移动端友好
 Mobile Resolution Scale: {7}	移动分辨率缩放：{7}
 Mod	模组
-Mod '	模组“
 Mod '{0}' attempted to load assembly '{1}' but a different version of assembly '{2}' was already loaded by another mod	模组“{0}”尝试加载程序集“{1}”，但另一模组已加载了不同版本的程序集“{2}”
 Mod '{0}' does not support this platform ({1}) and may not work correctly.	模组“{0}”不支持此平台（{1}），可能无法正常工作。
 Mod '{0}' will not be loaded due to an API version mismatch.	由于 API 版本不匹配，模组“{0}”将不会加载。
@@ -2905,7 +2576,6 @@ No primary collider could be found for part {0} ({1}).	找不到部件 {0}（{1}
 No proxy factory registered for type {0} or its base types.	未注册类型 {0} 或其基类型的代理工厂。
 No rigidbody found for sinkable ship '{0}'	未找到可沉舰船“{0}”的刚体
 No servers available. Try again later or start your own server.	没有可用服务器。请稍后再试或自建服务器。
-No suit data provided for character suit '	未提供角色飞行服数据：
 No suitable aircraft found to spawn for Sandbox AI traffic.	未找到适合沙盒 AI 交通生成的飞机。
 No support for functions with more than 5 arguments. Go add it, WNP.	不支持参数超过 5 个的函数。去加上吧，WNP。
 No valid renderers with meshes were found.	未找到带网格的有效渲染器。
@@ -2926,7 +2596,6 @@ Norway	挪威
 Nose Cone	鼻锥
 Not Available	不可用
 Not Available In Demo	试玩版不可用
-Not Yet Supported: Automatic syncing of symmetric property '	尚不支持：对称属性的自动同步：
 Not all players have ended activity on client '{0}'	客户端“{0}”上并非所有玩家都结束了活动
 Not all players have started activity on client '{0}'	客户端“{0}”上并非所有玩家都开始了活动
 Not assigned	未分配
@@ -2945,7 +2614,6 @@ Notification	通知
 Notification Failed: 	通知失败：
 Notifications	通知
 Nova	新星
-Now [click:] the Side View button.	现在[click:]侧视图按钮。
 Now a drive shaft to carry all that torque from the engine.	现在加一根传动轴，把发动机的扭矩传递出去。
 Now add a wheel. Nothing fancy, a Street Wheel will do just fine here.	现在加一个机轮。不用花哨，这里用街道机轮就很好。
 Now click the View Side button.	现在点击侧视图按钮。
@@ -2976,7 +2644,6 @@ OKAY	好的
 OLD	旧
 OUT	出
 Object to track is null	要跟踪的对象为空
-Occludable feature '	可遮挡特性“
 OccludableFeature.GetInflatedBounds	OccludableFeature.GetInflatedBounds
 OccludableFeature.SetVisible	OccludableFeature.SetVisible
 OccludableFeatureCollection.GenerateOccludableFeatures	OccludableFeatureCollection.GenerateOccludableFeatures
@@ -3038,12 +2705,10 @@ Open pop-up menu for more options	打开弹出菜单查看更多选项
 Open the Part List by clicking on the button with the plus symbol.	点击带加号的按钮打开部件列表。
 Open the activity settings	打开活动设置
 Open the animation editor to add keyframes and edit poses	打开动画编辑器以添加关键帧和编辑姿势
-Open the fuselage shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机身形状工具。可通过双击[clicking:]部件完成，也可通过部件属性访问。
 Open the game settings.	打开游戏设置。
 Open the radial menu	打开径向菜单
 Open the settings menu	打开设置菜单
 Open the settings menu.	打开设置菜单。
-Open the wing shape tool. This can be done by double [clicking:] the part or it can be accessed via its part properties.	打开机翼形状工具。可通过双击[clicking:]部件完成，也可通过部件属性访问。
 OpenXR instance create: v	OpenXR 实例创建：v
 Opens the environment settings.	打开环境设置。
 Operands not final!	操作数尚未确定！
@@ -3079,14 +2744,12 @@ Orbit View	环绕视角
 Orbit View (Auto Switch)	环绕视角（自动切换）
 Orbs	光球
 Other	其他
-Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, [click:] the indicated button to open the view panel.	开孔切割部件可能会妨碍这一步。我们暂时禁用它们的轮廓。首先，[click:]指定的按钮打开视图面板。
 Out of bounds on A: {0} at {1}	A 侧超出范围：{0}，位于 {1}
 Out of bounds on B: {0} at {1}	B 侧超出范围：{0}，位于 {1}
 Outbound	离场
 Output	输出
 Overall Quality	整体质量
 Overcast	阴天
-Overflow start location '	Overflow 起始地点“
 Overlapping regions in surface {0} ({1})	表面 {0}（{1}）中有重叠区域
 Overlay	覆盖层
 Overrides the collider generation strategy. Omit to use the default for this fuselage style.	覆盖碰撞体生成策略。留空则使用此机身样式的默认策略。
@@ -3110,7 +2773,6 @@ Pa	帕
 Page {0}	第 {0} 页
 Pages	页面
 Paint Target	涂装目标
-Paint Texture '	涂装纹理“
 Paint Tool\nCustomize the colors and textures of your craft.\nShortcut: [TogglePaintPanel]	涂装工具\n自定义载具的颜色和纹理。\n快捷键：[TogglePaintPanel]
 Paint craft	为载具上漆
 Paint style '{0}' does not have a specific reserved texture.	涂装样式“{0}”没有特定的保留纹理。
@@ -3126,10 +2788,8 @@ Paired Devices: 	已配对设备：
 Pairing Device: {0} {1}	正在配对设备：{0} {1}
 Panned	已平移
 Parachute	降落伞
-Parked car '	停放的汽车“
-Parking Brake\nShortcut: [ToggleParkingBrake]	手刹\n快捷键：[ToggleParkingBrake]
-Parking brake 	手刹
-Part '	部件“
+Parking Brake\nShortcut: [ToggleParkingBrake]	驻车刹车\n快捷键：[ToggleParkingBrake]
+Parking brake 	驻车刹车
 Part '{0}' (ID {1}) was not assigned to a body, so its drag physics cannot be created.	部件“{0}”（ID {1}）未分配到主体，因此无法创建其阻力物理。
 Part '{0}' and part '{1} both appear to belong to symmetric slice 0	部件“{0}”和部件“{1}”似乎都属于对称切片 0
 Part '{0}' belongs to symmetric slice '{1}' but part '{2}' belongs to symmetric slice '{3}'	部件“{0}”属于对称切片“{1}”，但部件“{2}”属于对称切片“{3}”
@@ -3166,7 +2826,6 @@ Part with id '{0}' has a symmetry id of '{1}' but the part has symmetry disabled
 Part with id '{0}' has a symmetry id of '{1}' that does not match 	ID 为“{0}”的部件对称 ID 为“{1}”，与……不符
 Part with id '{0}' has a symmetry id of '{1}' while the part has symmetry disabled.	ID 为“{0}”的部件对称 ID 为“{1}”，而该部件已禁用对称。
 Part with id '{0}' was in symmetric group '{1}' by itself. This symmetry group will be removed.	ID 为“{0}”的部件独自处于对称组“{1}”中。此对称组将被移除。
-Part with name '	名称为……的部件“
 Part {0:0000}:   ({1})	部件 {0:0000}：（{1}）
 Part-{0} IKTargetData-{1} target not found at path {2}.	部件 {0} IKTargetData-{1} 在路径 {2} 找不到目标。
 Part-{0}-Collider-{1}	Part-{0}-Collider-{1}
@@ -3195,7 +2854,6 @@ PartScript.OnLateUpdate	PartScript.OnLateUpdate
 PartScript.OnPreStartDecalAndPaintInitialization	PartScript.OnPreStartDecalAndPaintInitialization
 PartScript.OnPreStartLayerUpdates	PartScript.OnPreStartLayerUpdates
 Particle System	粒子系统
-Particle prefab '	粒子预制体“
 Particle system not found	未找到粒子系统
 Parts	部件
 Parts list cannot be null.	部件列表不能为空。
@@ -3244,7 +2902,6 @@ Play the animation from start to end	从头到尾播放动画
 Play the animation in reverse	反向播放动画
 Player	玩家
 Player 	玩家
-Player '	玩家“
 Player '{0}' (ID: {1}) is an NPC and cannot initiate a vote kick.	玩家“{0}”（ID：{1}）是 NPC，无法发起投票踢出。
 Player '{0}' (ID: {1}) is not an AI player and cannot be kicked with this method.	玩家“{0}”（ID：{1}）不是 AI 玩家，无法用此方法踢出。
 Player '{0}' (ID: {1}) is not owned by the server and cannot be kicked with this method.	玩家“{0}”（ID：{1}）的所有权不属于服务器，无法用此方法踢出。
@@ -3312,7 +2969,6 @@ Prefab	预制体
 Prefabs	预制体
 Prepackaged bundle not found for mod: 	未找到模组的预打包包：
 Preset	预设
-Preset '	预设“
 Preset '{0}' is not available for settings category '{1}'. Defaulting to  '{2}'.	预设“{0}”不适用于设置类别“{1}”。正在使用“{2}”。
 Presets	预设
 Presets: 	预设：
@@ -3334,7 +2990,6 @@ Primary Wing Aileron Left	主机翼左副翼
 Primary Wing Aileron Right	主机翼右副翼
 Primary Wing Right	右主机翼
 Primary2DAxis	Primary2DAxis
-Pro tip 2: Hold '[keybind:DesignerSinglePartModifier]' while moving or cloning to affect only the selected part. It also toggles Selected/Connected mode for the Rotate and Translate tools.	专业提示 2：移动或克隆时按住“[keybind:DesignerSinglePartModifier]”只影响所选部件。它还会为旋转和平移工具切换“所选/已连接”模式。
 Pro tip: You can right-click and drag a part to clone it. It's a big time saver!	专业提示：可以右键拖动部件来克隆它。非常省时！
 ProceduralBay.State	ProceduralBay.State
 ProceduralWindow.State	ProceduralWindow.State
@@ -3371,9 +3026,7 @@ PropellerAssemblyScript is not assigned. This component will not function.	未�
 PropellerAssemblyScript.DrawPropsInFlightScene	PropellerAssemblyScript.DrawPropsInFlightScene
 Properties	属性
 Properties:	属性：
-Property '	属性“
 Property not found: 	找不到属性：
-Property or field '	属性或字段“
 Provide instructions for this craft that can be displayed in the flight scene.	提供此载具的说明，可在飞行场景中显示。
 ProximityLoader.ChangeItemState	ProximityLoader.ChangeItemState
 ProximityLoader.GetPlayerPositions	ProximityLoader.GetPlayerPositions
@@ -3453,9 +3106,6 @@ Recalculating drag took longer than '{0}' seconds. Report timed out.	重新计�
 Received Steam Networking test message from {0}: {1}	收到来自 {0} 的 Steam 网络测试消息：{1}
 Received a Steam lobby data update for a lobby the user is not currently in. CurrentLobbyId={0}, UpdateLobbyId={1}	收到用户当前不在的大厅的 Steam 大厅数据更新。当前大厅 ID={0}，更新大厅 ID={1}
 Received a client component RPC but was unable to process it because the component with index '{0}' could not be found.{1}	收到客户端组件 RPC 但无法处理，因为找不到索引为“{0}”的组件。{1}
-Received a request to cancel a vote kick vote on player '	收到对玩家……取消投票踢出的请求“
-Received a request to vote in a vote kick on player '	收到在投票踢出中对玩家……投票的请求“
-Received a response to a vote kick vote request on player '	收到对玩家……投票踢出请求的响应“
 Received a server component RPC but was unable to process it because the component with index '{0}' could not be found.{1}	收到服务器组件 RPC 但无法处理，因为找不到索引为“{0}”的组件。{1}
 Received an AI craft loaded event but the craft was null	收到 AI 载具已加载事件，但载具为空
 Received an async network callback but no active request could be found. RequestId: {0} {1}{2}	收到异步网络回调，但找不到活动请求。请求 ID：{0} {1}{2}
@@ -3465,7 +3115,6 @@ Received more player activity start results than the number of requested players
 Received more player wait results than the number of clients.	收到的玩家等待结果多于客户端数。
 Received new launch parameters: plane={0},  mod={1}	收到新启动参数：飞机={0}, 模组={1}
 Received unknown Steam networking message type '{0}' from {1}	收到来自 {1} 的未知 Steam 网络消息类型“{0}”
-Receiver with name '	名称为……的接收器“
 Recenter View	视角回中
 Recenter view\nShortcut: [CameraRecenter]	视角回中\n快捷键：[CameraRecenter]
 Recents	最近
@@ -3510,20 +3159,16 @@ Removing connection due to invalid connection partA attribute on element: 	因�
 Removing connection due to invalid connection partB attribute on element: 	因元素上的 connection partB 属性无效，正在移除连接：
 Removing dirt road: 	正在移除泥土道路：
 Rename	重命名
-Render requests are not supported for camera '	相机不支持渲染请求：
 RenderQueueChanged: {0}	渲染队列已更改：{0}
 Rendered Part: 	已渲染部件：
 Renderer is incorrectly configured. SubmeshIndex {0} >= SubmeshToLevelMap.Length {1}	渲染器配置错误。子网格索引 {0} >= SubmeshToLevelMap.Length {1}
 Repeat	重复
 Replace	替换
-Replacing paint texture preset with refId '	正在用 refId 替换涂装纹理预设：
 Replica	复刻
 Report	举报
 Report Server	举报服务器
 Report this server as offensive	举报此服务器具有冒犯性
 ReportCount: {0}, 	举报数：{0}，
-Reposition failed with an unknown error. Start location '	重新定位因未知错误失败。起始地点“
-Reposition failed. Start location '	重新定位失败。起始地点“
 Repositioned and uprighted your craft	已重新定位并扶正载具
 Repositioning on flight scene load failed with result: {0}	飞行场景加载时重新定位失败，结果：{0}
 Repositions and uprights your craft at your current position.\nShortcut: [RepositionAndUprightCraft]	在当前位置重新定位并扶正载具。\n快捷键：[RepositionAndUprightCraft]
@@ -3531,7 +3176,6 @@ Request failed for craft details: 	请求载具详情失败：
 Request failed. Please, try again later.	请求失败。请稍后再试。
 Request timed out	请求超时
 Request was canceled	请求已取消
-Requested airfoil (	请求的翼型（
 Required Craft	所需载具
 Reset Password	重置密码
 Reset Resolution: {0} --> {1}	重置分辨率：{0} --> {1}
@@ -3563,8 +3207,6 @@ Reversed	已反转
 Reverting resolution change in [t] seconds, just in case something went wrong.	将在 [t] 秒后撤销分辨率更改，以防出现问题。
 Review Before Submitting	提交前检查
 Rewired Control Mapper: All inspector values must be assigned!	Rewired Control Mapper：必须分配所有检视面板值！
-Rewired: UserDataStore_XML could not back up the corrupt data file at '	Rewired：UserDataStore_XML 无法在……备份损坏的数据文件：
-Rewired: UserDataStore_XML could not load '	Rewired：UserDataStore_XML 无法加载：
 Rewired: UserDataStore_XML encountered an error loading controller assignments from XML.	Rewired：UserDataStore_XML 从 XML 加载控制器分配时出错。
 Rewired: UserDataStore_XML encountered an error loading joystick assignments from XML.	Rewired：UserDataStore_XML 从 XML 加载摇杆分配时出错。
 Rewired: UserDataStore_XML encountered an error loading keyboard and/or mouse assignments from XML.	Rewired：UserDataStore_XML 从 XML 加载键盘和/或鼠标分配时出错。
@@ -3644,7 +3286,6 @@ SELECT PLAYER AIRCRAFT	选择玩家飞机
 SELECT PLAYER CRAFT	选择玩家载具
 SELECT SCENARIO	选择场景
 SETTINGS	设置
-SME(	SME(
 SPAWN AI AIRCRAFT	生成 AI 飞机
 STATISTICS	统计
 STEAM NOT INITIALIZED	STEAM 未初始化
@@ -3686,7 +3327,6 @@ Screen Size: 	屏幕尺寸：
 Screen Size: {0}x{1}, Requested: {2}x{3}	屏幕尺寸：{0}x{1}，请求：{2}x{3}
 Screen:           {0}x{1}	屏幕：{0}x{1}
 Script	脚本
-Script '	脚本“
 Script Count	脚本数
 ScriptableRenderContext:Internal_Cull_Injected	ScriptableRenderContext:Internal_Cull_Injected
 Scripted	脚本化
@@ -3710,7 +3350,6 @@ Select a new location	选择新地点
 Select a part to weld.	选择要焊接的部件。
 Select an aircraft before clicking the Spawn button.	点击生成按钮前先选择一架飞机。
 Select an animated part to edit its animation.	选择一个动画部件以编辑其动画。
-Select the '	选择“
 Select the 'Corners' tab to modify the corner properties of the fuselage.	选择“角”选项卡以修改机身的角属性。
 Select the 'Cutting' tab to modify the cutting properties of the fuselage.	选择“切割”选项卡以修改机身的切割属性。
 Select the 'Edges' tab to modify the edge properties of the fuselage.	选择“边缘”选项卡以修改机身的边缘属性。
@@ -3721,15 +3360,11 @@ Select the Translate Tool.	选择平移工具。
 Select the View Tool.	选择视图工具。
 Select the attach point to connect from.	选择要从其连接的挂载点。
 Select the attach point to connect to.	选择要连接到的挂载点。
-Select the back of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the back of the part directly.	[clicking:]“向后”按钮选择机身后部。或者直接[click:]部件后部。
-Select the front of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the front of the part directly.	[clicking:]“向前”按钮选择机身前部。或者直接[click:]部件前部。
 Select the indicated control surface part.	选择指定的操纵面部件。
 Select the indicated fuselage part.	选择指定的机身部件。
 Select the indicated part to continue.	选择指定部件以继续。
 Select the indicated part.	选择指定部件。
 Select the indicated wing part.	选择指定的机翼部件。
-Select the main section of the fuselage by [clicking:] the 'Backwards' button. Alternatively, you can [click:] on the middle of the part directly.	[clicking:]“向后”按钮选择机身主段。或者直接[click:]部件中部。
-Select the main section of the fuselage by [clicking:] the 'Forwards' button. Alternatively, you can [click:] on the middle of the part directly.	[clicking:]“向前”按钮选择机身主段。或者直接[click:]部件中部。
 Select the part to be modified.	选择要修改的部件。
 Select the part to connect to.	选择要连接到的部件。
 Select this part	选择此部件
@@ -3802,7 +3437,6 @@ Setting	设置
 Setting requires a 'displayName' attribute: {0}	设置需要 displayName 属性：{0}
 Setting requires an 'id' attribute: {0}	设置需要 id 属性：{0}
 Setting type of '{0}' is not currently supported	当前不支持设置类型“{0}”
-Setting with id '	ID 为……的设置“
 Settings	设置
 Settings only support value types. Type '{0}' is not supported.	设置仅支持值类型。不支持类型“{0}”。
 Several parts have properties that can be set by clicking the button with the wrench icon.	一些部件的属性可通过点击扳手图标按钮来设置。
@@ -3957,7 +3591,6 @@ Starred	已加星标
 Start	开始
 Start Tutorial	开始教程
 Start an activity by yourself or with friends	独自或与好友开始一项活动
-Start location with ID '	ID 为……的起始地点“
 Start moving	开始移动
 StartLocation {0}	起始地点 {0}
 Started...	已开始……
@@ -4016,7 +3649,6 @@ Subtract	减法
 Success Result: {0}	成功结果：{0}
 Successfully connected to the other game instance. Now shutting down.	已成功连接到另一游戏实例。正在关闭。
 Suit	飞行服
-Suit "	飞行服“
 Suit Configuration present without a name!	Suit Configuration 存在但没有名称！
 Suit data does not have the correct number of items. Has {0}, should have {1}	Suit 数据的项数不正确。有 {0} 个，应有 {1} 个
 Suit data item {0} does not have the correct number of colors. Has {1}, should have {2}	Suit 数据项 {0} 的颜色数不正确。有 {1} 个，应有 {2} 个
@@ -4051,7 +3683,6 @@ SwapMaterialsAtAltitudeScript: Renderer is not assigned.	SwapMaterialsAtAltitude
 Sweden	瑞典
 Sweep	后掠
 Switch	开关
-Switch input '	开关输入“
 Switzerland	瑞士
 Symmetric	对称
 Symmetric part for part id '{0}' and symmetry id '{1}' not found in tutorial craft xml.	在教程载具 XML 中找不到部件 ID“{0}”、对称 ID“{1}”的对称部件。
@@ -4176,7 +3807,6 @@ Tempest	风暴
 TemporaryLayerChanger.ChangeLayers	TemporaryLayerChanger.ChangeLayers
 TemporaryLayerChanger.RestoreLayers	TemporaryLayerChanger.RestoreLayers
 Terrain	地形
-Terrain '	地形“
 Terrain Settings	地形设置
 Terrain:	地形：
 TerrainPrefabPath not found!	未找到 TerrainPrefabPath！
@@ -4197,7 +3827,6 @@ That's it, you got it! Keep panning.	对，就是这样！继续平移。
 That's it, you got it! Keep rotating.	对，就是这样！继续旋转。
 That's it, you got it! Keep zooming in and out.	对，就是这样！继续缩放。
 The 	该
-The '	该“
 The 'PostProcessingSettingsScript' was unable to find the 'Beautify' post processing volume component.	PostProcessingSettingsScript 找不到 Beautify 后期处理体积组件。
 The 'PostProcessingSettingsScript' was unable to find the 'HBAO' post processing volume component.	PostProcessingSettingsScript 找不到 HBAO 后期处理体积组件。
 The 'PostProcessingSettingsScript' was unable to find the post processing volume.	PostProcessingSettingsScript 找不到后期处理体积。
@@ -4217,19 +3846,16 @@ The action '{0}' is defined, but an associated input property could not be found
 The activity has already ended.	活动已经结束。
 The airplane uses one or more 'mods'.	该飞机使用了一个或多个模组。
 The animation curve has less than two keys. Unable to create an animation curve sampler.	动画曲线少于两个键。无法创建动画曲线采样器。
-The asset at path '	路径下的资产“
 The asset at path '{0}' could not be found.	找不到路径“{0}”的资产。
 The asset header information is incorrect.	资产头信息不正确。
 The asset header information is missing or invalid.	资产头信息缺失或无效。
 The asset length is incorrect.	资产长度不正确。
-The asset with id '	ID 为……的资产“
 The asynchronously loaded asset could not be instantiated.	无法实例化异步加载的资产。
 The asynchronously loaded asset was null.	异步加载的资产为空。
 The attach point is unavailable.	挂载点不可用。
 The attempt to change the player's state timed out.	更改玩家状态的尝试超时。
 The attempt to join the activity timed out	加入活动的尝试超时
 The attempt to join the team timed out	加入队伍的尝试超时
-The audio clip asset at path '	路径下的音频剪辑资产“
 The blueprints utility is unavailable in the demo version of the game. This utility is used for loading and viewing images as references to build with.	游戏试玩版不支持蓝图工具。此工具用于加载和查看图像作为建造参考。
 The child object could not be obtained.	无法获取子对象。
 The cockpit cannot be welded.	驾驶舱无法焊接。
@@ -4252,7 +3878,6 @@ The craft file could not be loaded. See the log for more details.	无法加载�
 The craft file name contains one or more invalid characters.	载具文件名包含一个或多个无效字符。
 The craft has no rigid bodies and cannot be flown. Its XML is most likely missing the <Bodies> element, or none of its parts could be matched to a body.	载具没有刚体，无法飞行。其 XML 很可能缺少 <Bodies> 元素，或没有部件能匹配到主体。
 The craft to load could not be found.	找不到要加载的载具。
-The craft with id '	ID 为……的载具“
 The current 'Run' value of the fuselage.	机身当前的纵延值。
 The current offset from the mirror plane for the mirrored part.	镜像部件当前距镜像平面的偏移。
 The current offset from the mirror plane.	当前距镜像平面的偏移。
@@ -4279,12 +3904,10 @@ The interval (in minutes) at which the designer will autosave crafts.	设计器�
 The last wing section is the vertical stabilizer. It provides additional stability and helps to keep the plane flying straight. 	最后一段机翼是垂直安定面。它提供额外稳定性，帮助飞机保持直线飞行。
 The list index '{0}' is out of bounds '{1}'	列表索引“{0}”超出范围“{1}”
 The loading of a craft for player '{0}' (ID: {1}) was aborted, likely due to being despawned during its asynchronous load process.	为玩家“{0}”（ID：{1}）加载载具已中止，可能是在异步加载过程中被取消生成。
-The local player '	本地玩家“
 The local player was unable to create activity '{0}'. The request timed out after {1} seconds.	本地玩家无法创建活动“{0}”。请求在 {1} 秒后超时。
 The local player was unable to leave their current activity. The request timed out after {0} seconds.	本地玩家无法离开当前活动。请求在 {0} 秒后超时。
 The locations feature is only available in Sandbox mode. If we let people use it during challenges, they may be tempted to use it for evil.	地点功能仅在沙盒模式可用。如果让人们在挑战中使用，可能会被用于作恶。
 The mass of this part.	此部件的质量。
-The material asset at path '	路径下的材质资产“
 The mechs have destroyed Driftwood!	机甲摧毁了浮木镇！
 The mechs reached Driftwood!	机甲抵达了浮木镇！
 The mirror plane for all symmetric parts has been updated.	所有对称部件的镜像平面已更新。
@@ -4301,10 +3924,8 @@ The number of autosave files that the game will utilize when auto-saving designe
 The number of quicksave files that the game will utilize when quick-saving designer crafts.	快速保存设计器载具时游戏使用的快速保存文件数。
 The number of specified values for the dropdown does not match the number of values in the enumeration.	为下拉框指定的值数与枚举中的值数不符。
 The number of specified values for the toggle button does not match the number of values specified in the enumeration	为切换按钮指定的值数与枚举中指定的值数不符
-The orb could not be found in the orb chain for player '	在玩家……的光球链中找不到光球“
 The original and renamed file have the same file path and name.	原文件与重命名后文件的路径和名称相同。
 The part connections utility is unavailable in the demo version of the game. This utility is used for viewing and modifying how parts of your craft are connected to each other.	游戏试玩版不支持部件连接工具。此工具用于查看和修改载具部件之间的连接方式。
-The part is in the correct position, but it has symmetry disabled. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但已禁用对称。[Click:]右侧的对称按钮[keyboard:或按“[keybind:SymmetryMultiPartToggle]”键]启用对称，并自动创建和/或链接对称部件。
 The part is in the correct position, but its symmetry mode is not correct. Disconnect the part, change its symmetry mode, then reconnect the part.	部件位置正确，但对称模式不正确。断开部件，更改对称模式，然后重新连接。
 The part to be modified cannot be found. Please restart this tutorial step.	找不到要修改的部件。请重启此教程步骤。
 The part to be moved cannot be found. Please restart this tutorial step.	找不到要移动的部件。请重启此教程步骤。
@@ -4315,9 +3936,7 @@ The player '{0}' was not found in the activity's list of players when removing t
 The player trying to initiate the vote kick could not be found.	找不到尝试发起投票踢出的玩家。
 The player you are trying to vote kick could not be found. They may have already left the game.	找不到要投票踢出的玩家。他们可能已经离开游戏。
 The precision and quality of the visual bomb trajectory predictor	可视化炸弹弹道预测器的精度和质量
-The prefab at path '	路径下的预制体“
 The primary Local Player changed, but the NpcPlayerIdManager has already been initialized, and doesn't currently support changing primary local players since NPCs are tied to the local player's id.	主本地玩家已更改，但 NpcPlayerIdManager 已初始化，且当前不支持更改主本地玩家，因为 NPC 与本地玩家 ID 绑定。
-The remote player '	远程玩家“
 The request failed. Please ensure you have internet access and try again.	请求失败。请确保可访问互联网后重试。
 The request timed out	请求超时
 The request to check if the craft is cached on the server timed out.	检查载具是否在服务器缓存的请求超时。
@@ -4325,20 +3944,16 @@ The requested ioc context has either not been registered, or has been unregister
 The resolution at which the game is rendered.	游戏渲染的分辨率。
 The root part of the craft has been moved.	载具的根部件已被移动。
 The rotate part tool is unavailable in the demo version of the game. This tool is used for rotating parts of your craft.	游戏试玩版不支持旋转部件工具。此工具用于旋转载具部件。
-The scriptable object at path '	路径下的可脚本化对象“
 The selected part and its part ID	所选部件及其部件 ID
 The selected player is not currently participating in any activity	所选玩家当前未参与任何活动
 The server description is sketch. Please try a different one.	服务器描述可疑。请换一个。
 The server description/message to show to players joining the server.	向加入服务器的玩家显示的服务器描述/消息。
-The server failed to load the compressed craft XML for client '	服务器无法为客户端……加载压缩载具 XML“
-The server is unable to create activity '	服务器无法创建活动“
 The server is unable to create an activity because the flight scene network is currently unavailable.	服务器无法创建活动，因为飞行场景网络当前不可用。
 The server is unable to create an activity because the requested activity data could not be read from the network.	服务器无法创建活动，因为无法从网络读取请求的活动数据。
 The server name is sketch. Please try a different one.	服务器名称可疑。请换一个。
 The server password you entered is incorrect.	您输入的服务器密码不正确。
 The server received an AI craft loaded event but the craft was null	服务器收到 AI 载具已加载事件，但载具为空
 The source queue is empty. Unable to obtain the last element.	源队列为空。无法获取最后一个元素。
-The stock craft '	官方载具“
 The symmetric part selection count ({0}) does not match the symmetric transform count ({1}).	对称部件选择数（{0}）与对称变换数（{1}）不符。
 The synced intersection no longer has a transform to track, so it has lost its purpose and removed itself.	同步交叉口不再有可跟踪的变换，因此失去用途并自行移除。
 The target file name contains one or more invalid characters.	目标文件名包含一个或多个无效字符。
@@ -4353,8 +3968,6 @@ The target part does not lie on the mirror plane. Unable to mirror the selected 
 The target player id in the vote kick vote result does not match the expected target player id. Expected: {0}, Actual: {1}	投票踢出结果中的目标玩家 ID 与预期不符。预期：{0}，实际：{1}
 The target transform must be a descendant of the ancestor transform	目标变换必须是祖先变换的后代
 The team manager's activity team ids were not empty after unloading the flight scene.	卸载飞行场景后，队伍管理器的活动队伍 ID 不为空。
-The text asset at path '	路径下的文本资产“
-The texture asset at path '	路径下的纹理资产“
 The transform part utility is unavailable in the demo version of the game. This utility is used for fine tuning the exact position and rotation of parts of your craft.	游戏试玩版不支持变换部件工具。此工具用于精确调整载具部件的位置和旋转。
 The translate part tool is unavailable in the demo version of the game. This tool is used for quickly tweaking the exact positioning of parts of your craft.	游戏试玩版不支持平移部件工具。此工具用于快速调整载具部件的确切位置。
 The trim level of the part to paint. Normally this should just be left to Auto.	待涂装部件的饰边层级。通常应设为自动。
@@ -4365,7 +3978,6 @@ The upload failed. Please verify your internet connection and try again.	上传�
 The variable outputs dialog is not available in the demo version of the game.	游戏试玩版不支持变量输出对话框。
 The variable setters dialog is not available in the demo version of the game.	游戏试玩版不支持变量设置对话框。
 The virtual joystick is centered when the mouse cursor is in the center of your screen. Moving the mouse up or down will provide pitch input and moving the mouse left or right will provide roll input.	鼠标光标位于屏幕中央时虚拟摇杆居中。上下移动鼠标提供俯仰输入，左右移动鼠标提供滚转输入。
-The vote kick for player '	对玩家……的投票踢出“
 The vote kick initiation request timed out. Please try again.	投票踢出发起请求超时。请重试。
 The water query API has changed. Existing water queries will be abandoned.	水体查询 API 已更改。现有水体查询将被放弃。
 The waypoint is not part of the specified path.	该航点不属于指定路径。
@@ -4438,7 +4050,6 @@ Timeline	时间线
 Tip >	提示 >
 Tip: 	提示：
 Tire	轮胎
-TireConfigurationPreset '	轮胎配置预设“
 Tired of waiting? Start Now!	等不及了？立即开始！
 Titan	Titan
 Title	标题
@@ -4480,7 +4091,6 @@ Total time: {0:0.00}ms. Inner time: {1:0.00}ms	总时间：{0:0.00}毫秒，内�
 Total wait time for other crafts to finish loading before positioning at start location '{0}': {1:F1} seconds.	在起始地点“{0}”定位前，等待其他载具加载完成的总时间：{1:F1} 秒。
 Touchpad	触摸板
 Toy	玩具
-Track Spline '	轨道样条“
 Trackpad	触控板
 Tractor	Tractor
 Tractor2	Tractor2
@@ -4488,7 +4098,6 @@ Train	火车
 Train spawner '{0}' was notified of the despawning of a train with id '{1}' but the TrainScript could not be found by id.	火车生成器“{0}”收到 ID“{1}”火车取消生成的通知，但按 ID 找不到 TrainScript。
 Train spawner '{0}' was notified of the despawning of a train with id '{1}' but the TrainScript could not be removed.	火车生成器“{0}”收到 ID“{1}”火车取消生成的通知，但无法移除 TrainScript。
 Train spawner '{0}' was notified of the spawning of a train with id '{1}' but no TrainScript was found on the flight object.	火车生成器“{0}”收到 ID“{1}”火车生成的通知，但在飞行对象上找不到 TrainScript。
-Train track '	火车轨道“
 TrainScript.PhysicsContactModificationCallback	TrainScript.PhysicsContactModificationCallback
 TrainTrackScript.OnFloatingOriginRepositioned	TrainTrackScript.OnFloatingOriginRepositioned
 Trainer	教练机
@@ -4504,7 +4113,6 @@ Transmission-{0}	变速箱-{0}
 Transparency.State	Transparency.State
 Trapezium	梯形
 TrapezoidToolHandle-{0}	TrapezoidToolHandle-{0}
-Tree '	树木“
 Tree Density	树木密度
 Tree Shadows	树木阴影
 Tree View Distance	树木可视距离
@@ -4550,7 +4158,6 @@ Tutorial Failed	教程失败
 Tutorial Load Error	教程加载错误
 Tutorial Passed	教程通过
 Tutorial-	Tutorial-
-TutorialPartScript on GameObject '	游戏对象……上的 TutorialPartScript“
 TutorialUIScript: Tool panel widget not found: 	TutorialUIScript：找不到工具面板 widget：
 Tutorials	教程
 Twin Prop	双螺旋桨
@@ -4577,28 +4184,20 @@ Unable to add part '{0} (ID: {1})' to body '{2}' 	无法将部件“{0}（ID：{
 Unable to add player '{0}' to activity '{1}' because a player with that id could not be found.	无法将玩家“{0}”添加到活动“{1}”，因为找不到该 ID 的玩家。
 Unable to add player '{0}' to team '{1}' of activity '{2}' because a player with that id could not be found.	无法将玩家“{0}”添加到活动“{2}”的队伍“{1}”，因为找不到该 ID 的玩家。
 Unable to add player '{0}' to team '{1}' of activity '{2}' because a team with that id could not be found.	无法将玩家“{0}”添加到活动“{2}”的队伍“{1}”，因为找不到该 ID 的队伍。
-Unable to add start location '	无法添加起始地点“
 Unable to auto-rotate symmetric part '{0}'. 	无法自动旋转对称部件“{0}”。
 Unable to calculate craft drag stat outside of the designer.	无法在设计器之外计算载具阻力数据。
-Unable to change the name of player '	无法更改玩家……的名称“
 Unable to change the state of player '{0}' to state '{1}' in activity '{2}' because a player with that id could not be found.	无法在活动“{2}”中将玩家“{0}”状态更改为“{1}”，因为找不到该 ID 的玩家。
 Unable to complete 	无法完成
 Unable to connect symmetric parts when connecting part id '{0}' to part id '{1}'. 	将部件 ID“{0}”连接到部件 ID“{1}”时无法连接对称部件。
 Unable to connect to the game server. The server is running 	无法连接游戏服务器。服务器正在运行
-Unable to convert the dynamic start location '	无法转换动态起始地点“
 Unable to convert the location because it is not a dynamic location.	无法转换地点，因为它不是动态地点。
-Unable to create a start location for location '	无法为地点……创建起始地点“
-Unable to create activity '	无法创建活动“
 Unable to create the texture array for paint style '{0}'	无法为涂装样式“{0}”创建纹理数组
-Unable to delete mod '	无法删除模组“
 Unable to detach orb '{0}' from the local player's orb chain. 	无法将光球“{0}”从本地玩家的光球链上分离。
 Unable to determine controller type for binds, defaulting	无法确定绑定的控制器类型，正在使用默认值
 Unable to determine the craft bounds because the craft is not loaded.	无法确定载具包围盒，因为载具未加载。
 Unable to determine the craft bounds because the craft load has not completed yet.	无法确定载具包围盒，因为载具加载尚未完成。
-Unable to determine the current location for '	无法确定……的当前地点“
 Unable to determine the symmetric slice index of parts '{0}' and '{1}' relative to parts '{2}' and '{3}'. 	无法确定部件“{0}”和“{1}”相对于部件“{2}”和“{3}”的对称切片索引。
 Unable to download craft details, but the craft design is cached and can be loaded.	无法下载载具详情，但载具设计已缓存且可加载。
-Unable to end activity '	无法结束活动“
 Unable to end networked activity '{0}' for player '{1}' because a player with that id could not be found.	无法为玩家“{1}”结束联网活动“{0}”，因为找不到该 ID 的玩家。
 Unable to enter the in-flight designer scene because it is already active	无法进入飞行内设计器场景，因为它已处于活动状态
 Unable to enumerate the range. The index is out of range {0}: {1}	无法枚举范围。索引超出范围 {0}：{1}
@@ -4606,21 +4205,16 @@ Unable to exit the in-flight designer scene because it is not active	无法退�
 Unable to exit the in-flight designer scene. The scene is marked as active but is not marked as loaded. Something is wrong.	无法退出飞行内设计器场景。场景标记为活动但未标记为已加载。存在异常。
 Unable to find Beautify	找不到 Beautify
 Unable to find Enviro	找不到 Enviro
-Unable to find Rigidbody for NetworkFlightObjectRigidBodyScript on game object '	找不到游戏对象……上 NetworkFlightObjectRigidBodyScript 的 Rigidbody“
 Unable to find a canvas for a dialog script.	找不到对话框脚本的画布。
 Unable to find assembly asset '{0}' in mod '{1}'	找不到模组“{1}”中的程序集资产“{0}”
 Unable to find control '{0}' on device '{1}' while looking up input action for control '{2}' ({3}Hand / {4}).	在设备“{1}”上找不到控件“{0}”，正在查找控件“{2}”（{3}手/{4}）的输入动作。
-Unable to find craft decal with id '	找不到 ID 为……的载具贴花“
-Unable to find mesh filter for decal target renderer '	找不到贴花目标渲染器……的网格过滤器“
 Unable to find paired XR Controller for {0} hand while looking up input action for control '{1}' ({2}Hand / {3}).	找不到 {0} 手配对的 XR 控制器，正在查找控件“{1}”（{2}手/{3}）的输入动作。
 Unable to find part material texture preset with ID '{0}' for texture '{1}' and style '{2}'	找不到纹理“{1}”、样式“{2}”、ID 为“{0}”的部件材质纹理预设
 Unable to find part material texture with ID '{0}' and style '{1}'	找不到 ID“{0}”、样式“{1}”的部件材质纹理
 Unable to find player '{0}' when attempting to update score '{1}'	尝试更新分数“{1}”时找不到玩家“{0}”
-Unable to find score '	找不到分数“
 Unable to find score '{0}' for player '{1}' when attempting to update score	尝试更新分数时找不到玩家“{1}”的分数“{0}”
 Unable to find score '{0}' for team '{1}' when attempting to update score	尝试更新分数时找不到队伍“{1}”的分数“{0}”
 Unable to find score '{0}' on team '{1}' when creating the team.	创建队伍时在队伍“{1}”上找不到分数“{0}”。
-Unable to find setting '	找不到设置“
 Unable to find shared paint texture preset with refId '{0}'. Preset not loaded: {1}{2}	找不到 refId 为“{0}”的共享涂装纹理预设。预设未加载：{1}{2}
 Unable to find specified undo step in undo history.	在撤销历史中找不到指定的撤销步骤。
 Unable to find symmetric attach points for connection between parts '{0}' and '{1}'.	找不到部件“{0}”和“{1}”之间连接的对称挂载点。
@@ -4630,21 +4224,17 @@ Unable to find the aircraft. Please check that you have the correct URL and try 
 Unable to find the button color script component for the radial menu button script. GameObject: 	找不到径向菜单按钮脚本的按钮颜色脚本组件。游戏对象：
 Unable to find the button component for the button color script. GameObject: 	找不到按钮颜色脚本的按钮组件。游戏对象：
 Unable to find the default paint texture for paint style '{0}'. Paint texture array could not be created.	找不到涂装样式“{0}”的默认涂装纹理。无法创建涂装纹理数组。
-Unable to find the designer UI flyouts script when attempting to get generic part properties script for type '	尝试获取类型……的通用部件属性脚本时，找不到设计器 UI 弹出面板脚本“
 Unable to find the flight scene network flight objects manager.	找不到飞行场景网络飞行对象管理器。
 Unable to find the fuselage script for part '{0}', which is symmetric to fuselage part '{1}'	找不到与机身部件“{1}”对称的部件“{0}”的机身脚本
 Unable to find the image component for the image color script. GameObject: 	找不到图像颜色脚本的图像组件。游戏对象：
 Unable to find the original preset from which to restore color data.	找不到从中恢复颜色数据的原始预设。
 Unable to find the part modifier associated with the configurable property.	找不到与可配置属性关联的部件修改器。
-Unable to find the part properties panel script when attempting to get generic part properties script for type '	尝试获取类型……的通用部件属性脚本时，找不到部件属性面板脚本“
-Unable to find the player rows root widget for team '	找不到队伍……的玩家行根 widget“
 Unable to find the player with id '{0}' when setting the aggression level for team '{1}'	为队伍“{1}”设置敌对等级时找不到 ID“{0}”的玩家
 Unable to find the requested multiplayer lobby: 	找不到请求的多人游戏大厅：
 Unable to find the specified part modifier ('{0}') in the modifier list for its own part ({1}).	在部件 ({1}) 的修改器列表中找不到指定的修改器 ('{0}')。
 Unable to find the symmetric part modifier on part {0} for source part {1} and modifier 	找不到部件 {0} 上对应源部件 {1} 和修改器……的对称部件修改器
 Unable to find the symmetric part modifier target on part {0} for source part {1} and modifier 	找不到部件 {0} 上对应源部件 {1} 和修改器……的对称部件修改器目标
 Unable to find the team '{0}'	找不到队伍“{0}”
-Unable to find the team list header text widget for team '	找不到队伍……的队伍列表标题文本 widget“
 Unable to find the team list panel widget for team '{0}'	找不到队伍“{0}”的队伍列表面板 widget
 Unable to find the tooltip script for the radial menu button script. GameObject: 	找不到径向菜单按钮脚本的工具提示脚本。游戏对象：
 Unable to find tutorial requirement type with id '{0}'.{1}{2}	找不到 ID 为“{0}”的教程需求类型。{1}{2}
@@ -4674,8 +4264,6 @@ Unable to leave activity '{0}' with player '{1}' because the player is not curre
 Unable to link symmetric parts because one or more of the parts already have an existing symmetry id.	无法链接对称部件，因为一个或多个部件已有对称 ID。
 Unable to link symmetric parts because one or more of the parts have symmetry disabled.	无法链接对称部件，因为一个或多个部件已禁用对称。
 Unable to link symmetric parts because symmetric parts already exist for symmetry id '{0}'	无法链接对称部件，因为对称 ID“{0}”的对称部件已存在
-Unable to load activity with id '	无法加载 ID 为……的活动“
-Unable to load assembly '	无法加载程序集“
 Unable to load craft	无法加载载具
 Unable to load craft decal data from XML: {0}	无法从 XML 加载载具贴花数据：{0}
 Unable to load craft list from 	无法从……加载载具列表
@@ -4685,8 +4273,6 @@ Unable to load paint texture data from XML: {0}	无法从 XML 加载涂装纹理
 Unable to load paint texture preset from XML: {0}{1}	无法从 XML 加载涂装纹理预设：{0}{1}
 Unable to load paint texture: {0}	无法加载涂装纹理：{0}
 Unable to load part '{0}' because its prefab could not be found	无法加载部件“{0}”，因为找不到其预制体
-Unable to load persistent object '	无法加载持久对象“
-Unable to load resources at path '	无法加载路径下的资源“
 Unable to load shared paint texture preset because the refId is null or empty: {0}{1}	无法加载共享涂装纹理预设，因为 refId 为 null 或空：{0}{1}
 Unable to load texture	无法加载纹理
 Unable to load texture from disk without a 'textureData' parameter specified	未指定 textureData 参数，无法从磁盘加载纹理
@@ -4702,9 +4288,7 @@ Unable to parse the team id from the network flight object's spawn data: 	无法
 Unable to position the current symmetric part selections. 	无法定位当前对称部件选择。
 Unable to preview segment. The SplineMesh component is null	无法预览分段。SplineMesh 组件为空
 Unable to preview segment. The spline component on the SplineMesh component is null	无法预览分段。SplineMesh 组件上的样条组件为空
-Unable to read enum '	无法读取枚举“
 Unable to read score '{0}' from the network reader because it is an unsupported value type '{1}'	无法从网络读取器读取分数“{0}”，因为它是不支持的值类型“{1}”
-Unable to read setting '	无法读取设置“
 Unable to read the platform asset bundle offset value from the file stream while reading a mod header.	读取模组头时无法从文件流读取平台资产包偏移值。
 Unable to read the root element of craft file: 	无法读取载具文件的根元素：
 Unable to read the root element of craft xml.	无法读取载具 XML 的根元素。
@@ -4714,11 +4298,9 @@ Unable to register proximity loaded object '{0} ({1})' because the proximity loa
 Unable to register the AI aircraft as a player target because the aircraft script doesn't exist or has been destroyed.	无法将 AI 飞机注册为玩家目标，因为飞机脚本不存在或已被销毁。
 Unable to release default part material instance because it could not be found.	无法释放默认部件材质实例，因为找不到它。
 Unable to release transparent part material instance because it could not be found.	无法释放透明部件材质实例，因为找不到它。
-Unable to remove custom start location '	无法移除自定义起始地点“
 Unable to reposition flight scene player because the local client does not own the player.	无法重新定位飞行场景玩家，因为本地客户端不拥有该玩家。
 Unable to reposition flight scene player because they are currently being repositioned already.	无法重新定位飞行场景玩家，因为当前已在重新定位。
 Unable to reposition the local player because the player is already being repositioned.	无法重新定位本地玩家，因为当前已在重新定位。
-Unable to reposition to location '	无法重新定位到地点“
 Unable to request a spawn location for player '{0}' in networked activity '{1}' because a player with that id could not be found.	无法在联网活动“{1}”中为玩家“{0}”请求生成地点，因为找不到该 ID 的玩家。
 Unable to request craft bounds for player '{0}' in networked activity '{1}' because a player with that id could not be found.	无法在联网活动“{1}”中为玩家“{0}”请求载具包围盒，因为找不到该 ID 的玩家。
 Unable to rotate the current symmetric part selections. 	无法旋转当前对称部件选择。
@@ -4731,33 +4313,27 @@ Unable to send the async network request because the send request delegate has n
 Unable to send the result of the async network request because the send result delegate has not been configured (its null).	无法发送异步网络请求的结果，因为发送结果委托未配置（为空）。
 Unable to set ConfigurableProperty field. The field target is null.	无法设置 ConfigurableProperty 字段。字段目标为空。
 Unable to set ConfigurableProperty field. The index of the list is out of range. Size: {0}, Index: {1}	无法设置 ConfigurableProperty 字段。列表索引超出范围。大小：{0}，索引：{1}
-Unable to set keyword '	无法设置关键字“
 Unable to set setting '{0}' to '{1}' because it is not one of the available options '{2}'.	无法将设置“{0}”设为“{1}”，因为它不在可用选项“{2}”中。
 Unable to set setting '{0}' to '{1}' because it is outside of the expected range '{2}'.	无法将设置“{0}”设为“{1}”，因为它超出预期范围“{2}”。
 Unable to set setting '{0}' to '{1}' because it is read-only.	无法将设置“{0}”设为“{1}”，因为它是只读的。
 Unable to set target. The SynchronizedTargetScript only supports targets with the Player property set to non-null values.	无法设置目标。SynchronizedTargetScript 仅支持 Player 属性设为非空值的目标。
-Unable to set the camera target on the tutorial step because the position of part '	无法在教程步骤设置相机目标，因为部件……的位置“
 Unable to set the player for the {0} with id '{1}' because the player has already been set.	无法为 ID“{1}”的 {0} 设置玩家，因为玩家已设置。
 Unable to setup a flight scene networked callback because the flight scene network script is unavailable.	无法设置飞行场景联网回调，因为飞行场景网络脚本不可用。
 Unable to spawn an AI craft while the local player is not in an Aircraft.	本地玩家不在飞机中时无法生成 AI 载具。
 Unable to start 	无法开始
 Unable to start TCP server to prevent mulitple instances of the game from running	无法启动 TCP 服务器以防止游戏运行多个实例
-Unable to start activity '	无法开始活动“
 Unable to start networked activity '{0}' for player '{1}' because a player with that id could not be found.	无法为玩家“{1}”开始联网活动“{0}”，因为找不到该 ID 的玩家。
 Unable to start the tutorial because there is no active aircraft.	无法开始教程，因为当前没有可用载具。
 Unable to stop TCP server	无法停止 TCP 服务器
 Unable to sync the transforms of the current symmetric part selections. 	无法同步当前对称部件选择的变换。
 Unable to sync train. Unexpected number of train cars.	无法同步火车。火车车厢数量异常。
-Unable to traverse to '	无法前往“
 Unable to unassign decal at index {0}	无法取消分配索引 {0} 处的贴花
 Unable to unlink symmetric parts because no symmetric parts exist for symmetry id '{0}'	无法取消链接对称部件，因为对称 ID“{0}”不存在对称部件
-Unable to unlock discoverable location '	无法解锁可发现地点“
 Unable to unregister network flight object spawner because a spawner with id '{0}' could not be found.	无法注销网络飞行对象生成器，因为找不到 ID“{0}”的生成器。
 Unable to unsubscribe to EnteredInFlightDesigner	无法取消订阅 EnteredInFlightDesigner
 Unable to update the player loop with 	无法用……更新玩家循环
 Unable to update the player loop with {0} and {1}.	无法用 {0} 和 {1} 更新玩家循环。
 Unable to wait for player '{0}' of networked activity '{1}' 	无法等待联网活动“{1}”的玩家“{0}”
-Unable to write enum '	无法写入枚举“
 Unable to write port file: 	无法写入端口文件：
 Unable to write score '{0}' to the network writer because it is an unsupported value type '{1}'	无法将分数“{0}”写入网络写入器，因为它是不支持的值类型“{1}”
 Unable to write the memory inventory report to disk.	无法将内存清单报告写入磁盘。
@@ -4785,7 +4361,6 @@ Unexpected number of connected attach points on control surface connection. Expe
 Unguided	无制导
 Unique integer identifier for this part within the craft. Changing this breaks craft loading if the new ID is invalid or matches another part.	此部件在载具内的唯一整数标识符。新 ID 无效或与其他部件冲突时更改它会破坏载具加载。
 Unit System	单位制
-Unit system '	单位制“
 United Kingdom	英国
 United States	美国
 Unity Mock Runtime	Unity 模拟运行时
@@ -4880,11 +4455,9 @@ Variable error: {0}	变量错误：{0}
 Variable name 	变量名称
 Variable name cannot be empty	变量名称不能为空
 Variable not found: 	找不到变量：
-Variable: '	变量：“
 Variables	变量
 Variables Error:	变量错误：
 Variables\nVariables can be set to match expressions in this menu, and then used in other expressions as inputs to parts. It's for advanced players, but variables offer great functionality for crafts.	变量\n可在此菜单中将变量设为匹配表达式，然后在其他表达式中作为部件输入使用。面向高级玩家，但变量为载具提供强大功能。
-Vector type '	向量类型“
 Vehicle	载具
 Verified	已验证
 Version	版本
@@ -4945,20 +4518,9 @@ WaterQueryManager.QueryHeightDisplacement	WaterQueryManager.QueryHeightDisplacem
 WaterQueryManager.Update	WaterQueryManager.Update
 Watercraft	水上载具
 We detected that the game crashed. Sometimes crafts with a lot of parts can take up too much RAM and cause the game to crash. We have loaded a smaller craft to prevent that from happening again.	我们检测到游戏崩溃。部件过多的载具有时会占用过多内存导致崩溃。我们已加载较小的载具以防止再次发生。
-We don't want this part mirrored. [Click:] the symmetry button to turn it off.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们不希望此部件被镜像。[Click:]对称按钮将其关闭。[keyboard:快捷键：“[keybind:SymmetryInitialStateToggle]”]
 We have a beautiful car body, but right now it's just a very expensive sled. We have some work to do.	我们有了漂亮的车身，但现在它只是个昂贵的雪橇。还有工作要做。
 We need somewhere to stash the pilot. Carve out a hole for the cockpit.	我们需要地方安置飞行员。为驾驶舱挖出一个洞。
 We need to 	我们需要
-We need to activate the rotate tool. [Click:] the indicated button to open the tool list.	我们需要激活旋转工具。[Click:]指定按钮打开工具列表。
-We need to activate the translate tool. [Click:] the indicated button to open the tool list.	我们需要激活平移工具。[Click:]指定按钮打开工具列表。
-We want this part mirrored. [Click:] the symmetry button to turn it on.[keyboard: Shortcut: '[keybind:SymmetryInitialStateToggle]']	我们希望此部件被镜像。[Click:]对称按钮将其开启。[keyboard:快捷键：“[keybind:SymmetryInitialStateToggle]”]
-We want to be able to see the outlines of our hole cutting parts for this step. Let's enable their outlines for now. First, [click:] the indicated button to open the view panel.	这一步希望能看到挖孔部件的轮廓。先暂时启用它们的轮廓。首先，[click:]指定按钮打开视图面板。
-We want to move all connected parts. [Click:] the indicated button to enable connected mode.	我们要移动所有已连接部件。[Click:]指定按钮启用连接模式。
-We want to move only this part. [Click:] the indicated button to disable connected mode.	我们只移动此部件。[Click:]指定按钮禁用连接模式。
-We want to move the part along its local axes. [Click:] the indicated button to switch to local space.	我们要沿部件本地轴移动。[Click:]指定按钮切换到本地空间。
-We want to move the part along the global axes. [Click:] the indicated button to switch to world space.	我们要沿全局轴移动部件。[Click:]指定按钮切换到世界空间。
-We want to rotate all connected parts. [Click:] the indicated button to enable connected mode.	我们要旋转所有已连接部件。[Click:]指定按钮启用连接模式。
-We want to rotate only this part. [Click:] the indicated button to disable connected mode.	我们只旋转此部件。[Click:]指定按钮禁用连接模式。
 We're a small team of indie developers who have poured our hearts into SimplePlanes 2 over the past three years.	我们是小型独立开发者团队，过去三年全心投入 SimplePlanes 2。
 Weapon	武器
 Weapons	武器
@@ -5038,7 +4600,6 @@ WingToolHandle-{0}	WingToolHandle-{0}
 Wings	机翼
 Wingspan	翼展
 Wingtip	翼尖
-Wingtip style '	翼尖样式“
 Wiping text entries from web cache.	正在清除网页缓存中的文本条目。
 WireframeEdge_{0}	WireframeEdge_{0}
 Wishlist SP2!	把 SP2 加入愿望单！
@@ -5085,7 +4646,6 @@ You can clone parts by clicking and dragging them with the right mouse button.	�
 You can disable this functionality now if you would prefer. It can always be re-enabled in the game settings under 'Game -> Flight -> Mouse As Joystick'. You can permanently dismiss this dialog by clicking 'Don't Show Again'.	如果您愿意，现在可以禁用此功能。随时可在游戏设置“游戏 -> 飞行 -> 鼠标作为摇杆”中重新启用。点击“不再显示”可永久关闭此对话框。
 You can hold down control while rotating or panning the view to prevent accidentally dragging a part.	旋转或平移视图时可按住 Ctrl，防止意外拖动部件。
 You can press CTRL+Z to undo and CTRL+Y to redo.	可按 Ctrl+Z 撤销，Ctrl+Y 重做。
-You can rotate the view around by [click:]ing and dragging. Go ahead and try, just try not to [click:] on any parts.	可通过[click:]并拖动旋转视图。试试看，注意不要[click:]任何部件。
 You can rotate the view around by clicking and dragging or by using 	可通过点击并拖动旋转视图，或使用
 You can rotate the view around by clicking and dragging. Go ahead and try. Just try not to click on any parts.	可通过点击并拖动旋转视图。试试看，注意不要点击任何部件。
 You can thank me later!	您可以稍后谢我！
@@ -5111,7 +4671,6 @@ You have it in the right place, but this is the wrong part. Try dragging this pa
 You have modified properties that have a high risk of breaking something.	您修改了有较高破坏风险的属性。
 You have no banned or temp-banned Steam players.	没有被封禁或临时封禁的 Steam 玩家。
 You have the correct part, but its symmetry mode is not correct. First, select the part to change its symmetry mode.	您选对了部件，但对称模式不正确。先选中部件以更改其对称模式。
-You have the correct part, but its symmetry mode is not correct. [Click:] the symmetry button on the right[keyboard: or hit the '[keybind:SymmetryMultiPartToggle]' key] to 	您选对了部件，但对称模式不正确。[Click:]右侧的对称按钮[keyboard:或按“[keybind:SymmetryMultiPartToggle]”键]以
 You have the right part, but it's not in the right place. Try and move it to the indicated spot.	您选对了部件，但位置不对。试着把它移到指定位置。
 You have the right part, but it's not in the right place. Try and move it to the spot that I'm indicating. You can always restart this step by clicking the button to the left, or click the button to the right to skip this step.	您选对了部件，但位置不对。试着把它移到我指示的位置。可点击左侧按钮重启此步骤，或点击右侧按钮跳过。
 You have unsaved character settings.	您有未保存的角色设置。
@@ -5166,18 +4725,6 @@ Zoomed	已缩放
 [!!!] Double binary operator failed to cast to result type.	[!!!] 双精度二元运算符转换为结果类型失败。
 [!!!] String binary operator failed to cast to result type.	[!!!] 字符串二元运算符转换为结果类型失败。
 [A-z_][A-z_0-9]*	[A-z_][A-z_0-9]*
-[Click:] and drag the '	[Click:]并拖动“
-[Click:] and drag the colored circles to rotate the part so that it matches the indicated position.	[Click:]并拖动彩色圆圈旋转部件，使其与指定位置匹配。
-[Click:] empty space to deselect your part so we can toggle symmetry.	[Click:]空白处取消选择部件，以便切换对称。
-[Click:] the 'Add Parts' button to open the parts list.	[Click:]“添加部件”按钮打开部件列表。
-[Click:] the 'Add Section' button to add a new section to the end of this fuselage	[Click:]“添加分段”按钮，在此机身末端添加新分段
-[Click:] the 'Part Properties' button to open the part property options for this part.	[Click:]“部件属性”按钮打开此部件的属性选项。
-[Click:] the back button in the part list header to go back to the part categories, then select the '	[Click:]部件列表头部的返回按钮回到部件类别，然后选择“
-[Click:] the indicated button to activate the move part tool.	[Click:]指定按钮激活移动部件工具。
-[Click:] the indicated button to activate the rotate tool.	[Click:]指定按钮激活旋转工具。
-[Click:] the indicated button to activate the translate tool.	[Click:]指定按钮激活平移工具。
-[Click:] the indicated button to activate the view tool.	[Click:]指定按钮激活视图工具。
-[Click:] the indicated button to open the tool list.	[Click:]指定按钮打开工具列表。
 [CraftDatabase] 	[CraftDatabase]
 [CraftDatabase] A critical error occurred while initializing craft database at path: 	[CraftDatabase] A critical error occurred while initializing craft database at path:
 [CraftDatabase] A critical error occurred while rescanning craft database for changes at path: 	[CraftDatabase] A critical error occurred while rescanning craft database for changes at path:
@@ -5188,46 +4735,28 @@ Zoomed	已缩放
 [CraftDatabase] An error occurred while trying to process the tag list retrieved from the website. Using locally cached tag list.	[CraftDatabase] An error occurred while trying to process the tag list retrieved from the website. Using locally cached tag list.
 [CraftDatabase] An error occurred while trying to rename the craft file from path: 	[CraftDatabase] An error occurred while trying to rename the craft file from path:
 [CraftDatabase] An error occurred while trying to restore the stock craft	[CraftDatabase] An error occurred while trying to restore the stock craft
-[CraftDatabase] An error occurred while trying to restore the stock craft '	[CraftDatabase] An error occurred while trying to restore the stock craft '
-[CraftDatabase] An error occurred while trying to restore the stock craft with Id '	[CraftDatabase] An error occurred while trying to restore the stock craft with Id '
 [CraftDatabase] An error occurred while trying to retrieve the tag list from the website: 	[CraftDatabase] An error occurred while trying to retrieve the tag list from the website:
 [CraftDatabase] Craft Database initialization found no craft files. Restoring stock and required crafts...	[CraftDatabase] Craft Database initialization found no craft files. Restoring stock and required crafts...
 [CraftDatabase] Craft file added: 	[CraftDatabase] Craft file added:
 [CraftDatabase] Craft file modified: 	[CraftDatabase] Craft file modified:
 [CraftDatabase] Craft file removed: 	[CraftDatabase] Craft file removed:
 [CraftDatabase] Deleted craft file: 	[CraftDatabase] Deleted craft file:
-[CraftDatabase] Duplicate tags found for craft file '	[CraftDatabase] Duplicate tags found for craft file '
 [CraftDatabase] Error processing craft file at path: 	[CraftDatabase] Error processing craft file at path:
-[CraftDatabase] Failed to load craft XML for craft file '	[CraftDatabase] Failed to load craft XML for craft file '
 [CraftDatabase] Failed to retrieve tag list from website. Response indicated failure: 	[CraftDatabase] Failed to retrieve tag list from website. Response indicated failure:
-[CraftDatabase] Renamed craft file from '	[CraftDatabase] Renamed craft file from '
-[CraftDatabase] Restoring Stock Craft '	[CraftDatabase] Restoring Stock Craft '
 [CraftDatabase] Restoring Stock Craft...	[CraftDatabase] Restoring Stock Craft...
-[CraftDatabase] Tag '	[CraftDatabase] Tag '
 [CraftDatabase] Tag list web request was canceled. Using locally cached tag list.	[CraftDatabase] Tag list web request was canceled. Using locally cached tag list.
-[CraftDatabase] Unable to delete craft file at path '	[CraftDatabase] Unable to delete craft file at path '
-[CraftDatabase] Unable to delete craft file with id '	[CraftDatabase] Unable to delete craft file with id '
-[CraftDatabase] Unable to remove craft file '	[CraftDatabase] Unable to remove craft file '
-[CraftDatabase] Unable to rename craft file at path '	[CraftDatabase] Unable to rename craft file at path '
-[CraftDatabase] While scanning for craft file changes, found an existing craft file with id '	[CraftDatabase] While scanning for craft file changes, found an existing craft file with id '
 [CustomLogHandler Formatting Error: 	[CustomLogHandler Formatting Error:
 [CustomLogHandler] OnEnable called but this instance is already the log handler.	[CustomLogHandler] OnEnable called but this instance is already the log handler.
 [EDITOR] 	[EDITOR]
 [Log Cleanup] Suppressed {0} {1} times since last logged: {2}	[Log Cleanup] Suppressed {0} {1} times since last logged: {2}
 [Log Cleanup] Suppressed {0} {1} times since last logged: {2} 	[Log Cleanup] Suppressed {0} {1} times since last logged: {2}
-[MemoryInventory] Report written to '	[MemoryInventory] Report written to '
 [Suppressed {0} {1}s]: {2}	[Suppressed {0} {1}s]: {2}
 [[link removed]]	[链接已移除]
 [a-z][A-Z]	[a-z][A-Z]
 [bB8]	[bB8]
-[cCkK(<]	[cCkK(<]
-[click:]	[click:]
-[clicking:]	[clicking:]
 [color=#ffffff80]No part selected	[color=#ffffff80]未选择部件
 [eE3]	[eE3]
 [gG69q]	[gG69q]
-[kKcC(<]	[kKcC(<]
-[keybind:	[keybind:
 [not set]	[未设置]
 [oO0]	[oO0]
 [s]	[s]
@@ -5236,8 +4765,6 @@ Zoomed	已缩放
 [uUvV]	[uUvV]
 [{0}_{1}] Found missing line GameObject during property update. Forcing recreation.	[{0}_{1}] Found missing line GameObject during property update. Forcing recreation.
 [{0}_{1}] Found missing line GameObject during visibility update. Forcing recreation.	[{0}_{1}] Found missing line GameObject during visibility update. Forcing recreation.
-]	]
-] Original format: '	] Original format: '
 _Color{0}	_Color{0}
 _levelBaseScript is null	_levelBaseScript is null
 a downward	向下
@@ -5322,7 +4849,6 @@ baseVertex is not supported in ConvertToMeshGLSimple	baseVertex is not supported
 became a landmark	成为了地标
 became one with the ground	与大地融为一体
 because mod code execution is not supported in this version of the game.	因为此版本游戏不支持模组代码执行。
-because the part already belongs to part group '	因为该部件已属于部件组“
 best-score	best-score
 best-score-text	best-score-text
 blueprint-header	blueprint-header
@@ -5484,7 +5010,6 @@ decalTargetOverride {0} provided to ProceduralPartMeshRenderer, with UseSharedMe
 default-values	default-values
 default: 	默认：
 delete-button	delete-button
-delta mine = {0} delta theirs = {1} (listener = {2}, proxy = {3}	delta mine = {0} delta theirs = {1} (listener = {2}, proxy = {3}
 demo-restricted-airspace-threat	demo-restricted-airspace-threat
 demo-restricted-airspace-warning	demo-restricted-airspace-warning
 demo-tutorial-panel	demo-tutorial-panel
@@ -5566,7 +5091,6 @@ fire-weapon-inactive	fire-weapon-inactive
 fire-weapon-ready	fire-weapon-ready
 flight-btn-disabled	flight-btn-disabled
 flight-chat	flight-chat
-float2(	float2(
 fly-dialog	fly-dialog
 fly-dialog-panel	fly-dialog-panel
 flyout-activity-settings	flyout-activity-settings
@@ -5609,7 +5133,6 @@ from URL: 	来自网址：
 fuel-progress	fuel-progress
 fuel-text	fuel-text
 game-over-text	game-over-text
-gas the jews	gas the jews
 gave the ground a high-five	和地面击了个掌
 gear-name-text	gear-name-text
 generic-part-properties	generic-part-properties
@@ -5691,18 +5214,6 @@ keyboard-binding-text	keyboard-binding-text
 keyboard-buttons	keyboard-buttons
 keyboard:	键盘：
 kick-player-button	kick-player-button
-kill all blacks	kill all blacks
-kill all gays	kill all gays
-kill all jews	kill all jews
-kill all the blacks	kill all the blacks
-kill all the gays	kill all the gays
-kill all the jews	kill all the jews
-kill blacks	kill blacks
-kill gays	kill gays
-kill jews	kill jews
-kill the blacks	kill the blacks
-kill the gays	kill the gays
-kill the jews	kill the jews
 kilograms per meter squared	千克每平方米
 kilometers per hour	千米每小时
 label, part {0}	标签，部件 {0}
@@ -5760,7 +5271,6 @@ middle-button	middle-button
 middle-button-text	middle-button-text
 miles per hour	英里每小时
 mirror-plane-spinner	mirror-plane-spinner
-mm)	毫米）
 mo ago	个月前
 mobile:	移动设备：
 mopped up	被收拾了
@@ -5858,7 +5368,6 @@ platform-color-button	platform-color-button
 platform-spinner	platform-spinner
 play-button	play-button
 play-reverse-button	play-reverse-button
-player '	玩家“
 player-avatar-icon	player-avatar-icon
 player-joined	player-joined
 player-name	player-name
@@ -6165,7 +5674,6 @@ texture-button-selected	texture-button-selected
 texture-picker-big	texture-picker-big
 texture-preview	texture-preview
 tgp-camera	tgp-camera
-the "	该“
 the fuselage has a non-zero amount of 'Run', making it asymmetrical.	机身有非零纵延量，使其不对称。
 the selected	所选
 the symmetric part with id '{0}' and a symmetry id of '{1}'.	ID 为“{0}”、对称 ID 为“{1}”的对称部件。
@@ -6185,7 +5693,6 @@ timeline-slider	timeline-slider
 timer-text	timer-text
 title-text	title-text
 to end the activity because a player with that id could not be found.	以结束活动，因为找不到该 ID 的玩家。
-to finish loading before positioning at start location '	在起始地点……定位前完成加载
 to start the activity because a player with that id could not be found.	以开始活动，因为找不到该 ID 的玩家。
 toggle-chat-button	toggle-chat-button
 toggle-cutting-outlines	toggle-cutting-outlines
@@ -6463,7 +5970,6 @@ zero-slider	zero-slider
 {0}: Unregistered Terrain '{1}' with {2} trees	{0}：已注销地形“{1}”，含 {2} 棵树
 {0}: Updating Query '{1}'	{0}：正在更新查询“{1}”
 {0}: Water height query '{1}' was active for {2} frames without completing. The query will be abandoned.	{0}：水体高度查询“{1}”持续 {2} 帧未完成。该查询将被放弃。
-{0}: {1} (threshold - {2}	{0}: {1}（阈值 - {2}
 {0}: {1} objects, {2}	{0}：{1} 个对象，{2}
 {0}: {1}: Data Length = {2}, {3}	{0}: {1}: Data Length = {2}, {3}
 {0}: {1}: Local Damage Healed: {2} (Total: {3}) [{4}][{5}]	{0}: {1}: Local Damage Healed: {2} (Total: {3}) [{4}][{5}]
@@ -6958,7 +6464,7 @@ Special camera that can give you a different view from your plane. Check the Par
 This is a magical 'camera' that gives you the ability to orbit the camera around different parts of your plane. Don't worry about its ugly appearance, it will disappear when you start flying.	一个神奇的“相机”，让您能围绕飞机的不同部件环绕观察；别在意它丑陋的外表，开始飞行后它就会消失。
 These blocks float! Place them strategically around your aircraft to build floats, or in certain places of the hull to make a full-on boat plane.  They take some number-crunching to make work, so don't use more than you need or will slow the game down.	这些方块能浮起来！将它们布置在飞机周围制作浮筒，或放在船体特定位置打造完整的水上飞机；它们需要一定算力才能工作，因此别用得过多，否则会拖慢游戏。
 Part Name	部件名称
-SimplePlanes 2 Demo	SimplePlanes 2 演示版
+SimplePlanes 2 Demo	SimplePlanes 2 试玩版
 Diameter	直径
 Fan Style	风扇样式
 Straight	直叶
@@ -6980,7 +6486,6 @@ Talon	利爪
 5 more blocks.	再添加 5 个方块。
 A Steam lobby data update failed.	Steam 大厅数据更新失败。
 A localized string provider is already set. Only one localized string provider can exist at a time.	本地化字符串提供程序已设置，同一时间只能存在一个本地化字符串提供程序。
-A matching controller was not found for tag "	未找到与标签“
 A member ('{0}') can't have discording MoonSharpHiddenAttribute and MoonSharpVisibleAttribute.	成员（'{0}'）不能同时标注相互冲突的 MoonSharpHiddenAttribute 和 MoonSharpVisibleAttribute。
 A network flight object is being registered with the manager when an	网络飞行对象正被注册到管理器，而此时
 A userdata was passed, but was not a previously prepared expression.	传入了用户数据，但它不是预先准备好的表达式。
@@ -6995,13 +6500,9 @@ An angled block behind the cockpit would make the plane look nicer.	在驾驶舱
 An error occurred trying to find symmetric part pairs for parts '{0}' and '{1}'.	尝试为部件“{0}”和“{1}”查找对称部件对时出错。
 An error occurred trying to load the craft over multiple frames.	尝试分多帧加载载具时出错。
 An exception occurred loading craft for player '{0}' (ID: {1}) when the craft was flagged as unloaded.	在载具被标记为未加载时，为玩家“{0}”（ID：{1}）加载载具出现异常。
-An exception occurred trying to end networked activity '	尝试结束网络活动“
 An exception occurred trying to end networked activity '{0}' for player '{1}' (id: {2}).	尝试为玩家“{1}”（id：{2}）结束网络活动“{0}”时出现异常。
 An exception occurred trying to get the craft bounds for player '{0}' (id: {1}) in networked activity '{2}'.	在网络活动“{2}”中，尝试获取玩家“{0}”（id：{1}）的载具边界时出现异常。
-An exception occurred trying to start networked activity '	尝试开始网络活动“
 An exception occurred trying to start networked activity '{0}' for player '{1}' (id: {2}).	尝试为玩家“{1}”（id：{2}）开始网络活动“{0}”时出现异常。
-An exception occurred trying to wait for all players to end networked activity '	尝试等待所有玩家结束网络活动“
-An exception occurred trying to wait for all players to start networked activity '	尝试等待所有玩家开始网络活动“
 An exception was thrown running the AI craft loaded callback when the craft was flagged as unloaded.	在载具被标记为未加载时，运行 AI 载具已加载回调引发了异常。
 An unexpected and unhandled exception occurred loading a craft.	加载载具时发生了意外且未处理的异常。
 Are you certain you want to do this?	您确定要这样做吗？
@@ -7026,7 +6527,6 @@ Beam {0} has a skewingLocalForwardDirection with a null Z, which is forbidden	�
 Begin chunk {0}	开始块 {0}
 Begin function {0}	开始函数 {0}
 Bend Constraint contains a null reference.	弯曲约束包含空引用。
-Bend Constraint is referencing to a bone '	弯曲约束引用了骨骼“
 Biped does not seem to be facing its forward axis. Please make sure that in the initial pose the character is facing towards the positive Z axis of the Biped root gameobject.	双足角色似乎没有朝向其正前方。请确保在初始姿势中，角色朝向双足根游戏对象的正 Z 轴。
 Biped's root Transform's position should be at ground level relative to the character (at the character's feet not at its pelvis).	双足根变换的位置应位于角色的地面高度（在角色的脚部，而非骨盆）。
 Biped's spine bone nr	双足脊柱骨骼编号
@@ -7102,7 +6602,6 @@ Current Season: Winter	当前季节：冬季
 Current error regex : {0}	当前错误正则表达式：{0}
 CurvedUI: No WORLD CAMERA assigned to Canvas	CurvedUI：未给画布指定世界相机
 CurvedUI: Sphere shape canvases as children of rigidbodies do not support user input. Switch to Cyllinder shape or remove the rigidbody from parent.	CurvedUI：作为刚体子对象的球形画布不支持用户输入，请切换为圆柱形或从父级移除刚体。
-CurvedUI: The Z position of "	CurvedUI：“
 CurvedUI: Your Canvas size must be bigger than 0!	CurvedUI：画布尺寸必须大于 0！
 CurvedUI: Your EventSystem component is missing from the scene! Unity Canvas will not track interactions without it.	CurvedUI：场景中缺少 EventSystem 组件！没有它，Unity 画布将无法追踪交互。
 Debug session has been closed by the hosting process.	调试会话已被宿主进程关闭。
@@ -7205,13 +6704,11 @@ HumanoidBaker GameObject does not have a Humanoid Animator component, can not ba
 HumanoidBaker GameObject does not have a PlayableDirector component, can not bake.	HumanoidBaker 游戏对象没有 PlayableDirector 组件，无法烘焙。
 IK Effector bone is null.	IK 效应器骨骼为空。
 IK Effector contains a null reference.	IK 效应器包含空引用。
-IK Effector is referencing to a bone '	IK 效应器引用了骨骼“
 IK chain has less than	IK 链少于
 IK chain has no Bones.	IK 链没有骨骼。
 IK unassigned in FABRIKChain.	FABRIKChain 中的 IK 未分配。
 IKMappingBone's bone is null.	IKMappingBone 的骨骼为空。
 IKMappingLimb contains a null reference.	IKMappingLimb 包含空引用。
-IKMappingLimb is referencing to a bone '	IKMappingLimb 引用了骨骼“
 IKMappingSpine does not contain any nodes.	IKMappingSpine 不包含任何节点。
 IKMappingSpine is missing the left thigh bone.	IKMappingSpine 缺少左大腿骨骼。
 IKMappingSpine is missing the left upper arm bone.	IKMappingSpine 缺少左上臂骨骼。
@@ -7404,8 +6901,6 @@ Precise (uses more system resources)	精确（占用更多系统资源）
 Prefab missing UISliderControl component!	预制体缺少 UISliderControl 组件！
 Press a key to assign it to {0}. Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	按一个按键将其分配给 {0}，也可以使用修饰键；要单独分配某个修饰键，请按住它 1 秒。
 Press a mouse button or move an axis to assign it to {0}.	按一个鼠标按钮或移动一个轴，将其分配给 {0}。
-Press any button on "	在“
-Press any button or axis on "	在“
 Press any button or axis to assign it to this action.	按任意按钮或移动轴，将其分配给此操作。
 Press any button or move an axis on the controller you would like to use.	在您要使用的控制器上按任意按钮或移动轴。
 Press any key to assign it to this action. You may also use the modifier keys Command, Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.	按任意按键将其分配给此操作，也可以使用 Command、Control、Alt 和 Shift 修饰键；若要将修饰键本身分配给此操作，请按住该键 1 秒。
@@ -7602,10 +7097,6 @@ Unable to determine the symmetric slice index of parts '{0}' and '{1}' relative 
 Unable to find any non-static objects to merge	找不到任何可合并的非静态对象
 Unable to find the symmetric part modifier on part {0} for source part {1} and modifier	在部件 {0} 上找不到源部件 {1} 和修改器的对称部件修改器
 Unable to find the symmetric part modifier target on part {0} for source part {1} and modifier	在部件 {0} 上找不到源部件 {1} 和修改器的对称部件修改器目标
-Unable to load CraftDecals.xml from '	无法加载 CraftDecals.xml
-Unable to load PaintTextures.xml from '	无法加载 PaintTextures.xml
-Unable to load SteamPlayerBans.xml from '	无法加载 SteamPlayerBans.xml
-Unable to load SteamPlayerChatBlocks.xml from '	无法加载 SteamPlayerChatBlocks.xml
 Unable to load craft list from	无法加载载具列表
 Unable to mirror part	无法镜像部件
 Unable to position the current symmetric part selections.	无法定位当前的对称部件选区。
@@ -7729,8 +7220,6 @@ has left the server	已离开服务器
 has no Path Component attached.	没有附加路径组件。
 has no Raycaster set.	没有设置 Raycaster。
 has no ScreenRaycaster component set. This will prevent OnlyRotateWhenDragStartsOnObject flag from working.	没有设置 ScreenRaycaster 组件，这会导致 OnlyRotateWhenDragStartsOnObject 标志无法工作。
-has no associated MeshFilter '	没有关联的 MeshFilter：
-has no associated mesh on its MeshFilter component on part '	部件“
 has no mesh renderer available	没有可用的网格渲染器
 has no path! Please set Path Container.	没有路径！请设置路径容器。
 has the state	具有状态
@@ -7744,7 +7233,6 @@ invalid hex digit near '{0}'	“{0}”附近有无效的十六进制数字
 invalid hex float format near '{0}'	“{0}”附近有无效的十六进制浮点数格式
 invalid key to 'next'	“next”的键无效
 invalid long {0} delimiter near '{1}'	“{1}”附近有无效的长 {0} 分隔符
-invalid option '	无效选项：
 invalid order function for sorting	排序用的顺序函数无效
 invalid pattern capture	无效的模式捕获
 invalid replacement value (a {0})	无效的替换值（一个 {0}）
@@ -7771,7 +7259,6 @@ is represented multiple times in the Bones.	在骨骼中被多次表示。
 is represented multiple times in the LegIK.	在 LegIK 中被多次表示。
 is represented multiple times in the same BipedReferences limb.	在同一个 BipedReferences 肢体中被多次表示。
 is unable to enter the craft because it is currently occupied by another player.	无法进入该载具，因为它目前被另一名玩家占用。
-is unable to enter the craft because it is currently occupied by player '	无法进入该载具，因为它目前被玩家“
 is unable to exit the craft because it is not currently occupied by that player.	无法退出该载具，因为当前占用它的不是该玩家。
 label '{0}' already defined on line {1}	标签“{0}”已在第 {1} 行定义
 length is zero, can not solve.	长度为零，无法求解。
@@ -7780,9 +7267,7 @@ listed as its child.	被列为其子级。
 loop in call	调用中存在循环
 loop in gettable	gettable 中存在循环
 loop in settable	settable 中存在循环
-m); 0 collides immediately.	m）；0 会立即碰撞。
 malformed number near '{0}'	“{0}”附近有格式错误的数字
-malformed pattern (missing	格式错误的模式（缺少“
 mipLevel cannot be more than number of mipmaps.	mipLevel 不能大于 mipmap 的数量。
 module '{0}' not found	未找到模块“{0}”：
 must implement ITexturePropertyHandler	必须实现 ITexturePropertyHandler
@@ -7792,7 +7277,6 @@ object length is not a number	对象长度不是数字
 objects to binary STL file.	对象导出为二进制 STL 文件。
 objects to text based STL file.	对象导出为基于文本的 STL 文件。
 of the fuselage to continue.	机身的……以继续。
-on game object '	在游戏对象“
 path not well formed: '{0}'	路径格式不正确：“{0}”
 pattern too complex	模式过于复杂
 pitch angle between {2:F0} and {3:F0} degrees.	俯仰角在 {2:F0} 到 {3:F0} 度之间。
@@ -7855,8 +7339,6 @@ valueType is not a value type	valueType 不是值类型
 version of the game.	游戏的版本。
 vibrate the left motor.	振动左侧马达。
 vibrate the right motor.	振动右侧马达。
-view by [clicking:] the indicated button.	通过[clicking:]指定的按钮来查看。
-view for this step. First, [click:] the indicated button to open the view panel.	此步骤的视图。首先，[click:]指定的按钮以打开视图面板。
 was in the list of unregistered discoverable locations but the location itself was actually registered.	曾在未注册的可发现位置列表中，但该位置实际上已注册。
 wheels must be off the ground.	机轮必须离地。
 wheels must be touching the ground.	机轮必须接触地面。
@@ -7916,7 +7398,6 @@ Disabling gyro	正在禁用陀螺仪
 Display info	显示信息
 Dust Particles	尘埃粒子
 Enabling gyro	正在启用陀螺仪
-Exception (	异常（
 Execution ended.	执行已结束。
 Existing Location:	现有位置：
 Extra text:	附加文本：
@@ -7950,7 +7431,6 @@ Invalid type:	无效类型：
 Invalid version	无效版本
 Joystick Reassignment	摇杆重新分配
 KeepAlive enabled:	KeepAlive 已启用：
-Key "	键“
 Landscape Left	左横屏
 Landscape Right	右横屏
 LeftHand.Index.1 Stretched	左手食指 1 伸展
@@ -8004,7 +7484,7 @@ Open File	打开文件
 Open Folder	打开文件夹
 Operation Mode:	操作模式：
 Paired Devices:	已配对设备：
-Parking brake	停机刹车
+Parking brake	驻车刹车
 Part damaged:	部件受损：
 Path Invalid	路径无效
 Path Partial	路径不完整
@@ -8107,7 +7587,6 @@ file ({0:X8})	文件（{0:X8}）
 for Player	用于玩家
 from URL:	来自 URL：
 from XML.	来自 XML。
-function '	函数“
 in pattern	在模式中
 invalid mode	无效模式
 invalid option	无效选项
@@ -8120,7 +7599,6 @@ no value	无值
 not found.	未找到。
 not supported	不支持
 null collider	空碰撞体
-of '	的“
 on effect	在效果上
 on map	在地图上
 or '{0}'	或“{0}”
@@ -8195,7 +7673,7 @@ Collective Range	总距范围
 Collective Torque	总距扭矩
 Compressor Stages	压气机级数
 Contra-Rotating	对转
-Control\nScheme	控制方案
+Control\nScheme	控制\n方案
 Corner Radius	圆角半径
 Curvature	曲率
 Curve Direction	曲线方向

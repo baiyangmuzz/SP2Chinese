@@ -68,13 +68,18 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - name: 编译 WPF 安装器与测试工程
+      - name: 编译 WPF 安装器并运行离线测试工程
         run: |
           dotnet build dist/setup/SP2Chinese.Setup.csproj -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           foreach ($p in Get-ChildItem dist/setup/test/*.csproj) {
             dotnet build $p.FullName -c Release --nologo
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+          .\dist\setup\test\bin\Release\net48\UpdateTest.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\setup\test\bin\Release\net48\SecurityTest.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: PowerShell 语法解析（Windows PowerShell 5.1）
         shell: powershell
         run: |

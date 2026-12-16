@@ -105,7 +105,7 @@ def load_payload(dict_data):
     return plug_dst
 
 
-def readme_text(version, rows, dict_chars):
+def readme_text(version, rows):
     return r"""SimplePlanes 2 简体中文汉化 v{ver}
 ================================================================
 
@@ -199,7 +199,7 @@ A: 涂装名、跑道编号、载具名、挑战名这些是专有名词，
 交流群      QQ 1128992783
 
 本软件开源免费。如果有人在任何平台向你收费，那不是我们。
-"""
+""".format(ver=version, rows=rows)
 
 
 def sha256_of(path):
@@ -240,30 +240,19 @@ def build_manifest(version, rows):
         "repository": repo,
         "files": files,
         "update": {
-            # 与 DictionaryUpdater.cs 的 IsAllowedDictionaryUrl 白名单、MirrorUrl 逻辑一致：
-            # 主地址用 raw.githubusercontent.com，插件失败时自动切 fastly.jsdelivr.net。
             "dictionary": "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/dictionary_zh_cn.tsv",
-            # Big update (plugin code changed): send people to the full package.
+            "dictionaryGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/dictionary_zh_cn.tsv",
             "release": repo + "/releases/latest",
         },
     }
 
 
 def write_dict_build(build):
-    """把构建号写到字典旁边：插件与安装器据此判断本地是否已经比线上新。"""
-    targets = [
-        os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese", "dict.build"),
-    ]
-    # 同步一份到已部署的游戏目录，便于本机热更新调试；失败不影响发布包。
-    if os.path.isdir(PLUG_SRC):
-        targets.append(os.path.join(PLUG_SRC, "dict.build"))
-    for t in targets:
-        try:
-            os.makedirs(os.path.dirname(t), exist_ok=True)
-            with open(t, "w", encoding="utf-8", newline="\n") as f:
-                f.write(str(build) + "\n")
-        except OSError:
-            pass
+    """把构建号写到发行 payload 字典旁边：插件与安装器据此判断本地是否已经比线上新。"""
+    target = os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese", "dict.build")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(str(build) + "\n")
 
 
 def main():
@@ -306,7 +295,7 @@ def main():
             out.write(b"\xef\xbb\xbf" + text.encode("utf-8"))
     with open(os.path.join(stage, "安装说明.txt"), "w",
               encoding="utf-8-sig", newline="\r\n") as out:
-        out.write(readme_text(version, rows, len(chars)))
+        out.write(readme_text(version, rows))
 
     # 构建号必须先写进 PAYLOAD，再整体拷到 stage，否则安装包里不会有这个文件，
     # 安装器读不到本地 build 就会误判"本地是旧版"而去拉线上旧词库。

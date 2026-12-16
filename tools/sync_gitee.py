@@ -111,7 +111,9 @@ def sync_file(repo, token, remote_path, data, message, branch="master"):
 
 def sync_repo_files(repo, token, root, version, sync_site=True):
     """同步 manifest.json / manifest.json.sig / README.md 以及可选的官网文件。"""
+    # 先上传词库再上传 manifest/sig，避免同步中断时留下「新清单 + 旧词库」哈希撕裂窗口。
     master_pairs = [
+        ("dictionary_zh_cn.tsv", "dictionary_zh_cn.tsv"),
         ("manifest.json", "manifest.json"),
         ("manifest.json.sig", "manifest.json.sig"),
         ("README.md", os.path.join("docs", "gitee-mirror-readme.md")),

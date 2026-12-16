@@ -106,9 +106,9 @@ python tools/check_dict.py      # 必须输出 RESULT: OK
 
 ## 实现原理简述
 
-- **文本匹配与入口**：通过 Harmony 钩子拦截 `TMPro.TMP_Text`（`set_text` / `SetText`）、`TextMeshProUGUI.Awake`、`UIBehaviour.Awake` 与 `TextWidget` 的读写；场景切换时执行一次 `ScanActiveScene()` 兜底预制体静态文本。
+- **文本匹配与入口**：通过 Harmony 钩子拦截 `TMPro.TMP_Text`（`set_text` / `SetText`）、`TextMeshProUGUI.Awake`、`UnityEngine.UI.Text.OnEnable` 与 `TextWidget` 的读写；场景切换时执行一次 `ScanActiveScene()` 兜底预制体静态文本。
 - **逻辑与显示分离**：`TextWidget` 的 getter 返回原始英文 `_text`，保证游戏内部按按钮文字做字符串比对（如「绑定输入」对话框、涂装分类等）不会因汉化失效，同时显示层正常渲染中文。
-- **字体图集与防卡顿**：启动时将词库汉字预烘焙进 `4096×4096` 静态主图集（`Static`），并挂接 `1024×1024` 轻量动态溢出图集处理生僻字，同时关闭 CJK 字形的 `getFontFeatures` 扫描并在渲染前批量补字，避免运行时触发 OpenType `GSUB/GPOS` 扫描导致界面卡顿。
+- **字体图集与防卡顿**：采用 `1024×1024` 动态多图集（`Dynamic` + `isMultiAtlasTexturesEnabled`），启动时仅同步预热当前词库实际用到的全部非 ASCII 字符，兼顾冷启动速度与运行期流畅度；同时关闭 CJK 字形的 `getFontFeatures` 扫描并在渲染前批量补字，避免运行时触发 OpenType `GSUB/GPOS` 扫描导致界面卡顿。
 - **第三方 Mod 隔离与字体共享**：仅对游戏本体程序集（`Game`、`Assembly-CSharp`、`Jundroo.*`）的 `WidgetScript` 界面执行文本替换；第三方 Mod 自定义界面自动跳过文本翻译，但保留全局中文字体回落，方便其他 Mod 直接显示中文。
 - **安全更新**：`manifest.json` 搭配 `manifest.json.sig`（RSA-2048 / SHA-256），插件与安装器均采用「先验签、后比对哈希、限制分发域名、失败自动回滚」的闭环校验。
 

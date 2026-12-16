@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,12 +35,41 @@ DICT_REL = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 PLUGIN_CS = os.path.join(ROOT, "src", "Plugin.cs")
 README = os.path.join(ROOT, "README.md")
 SETUP_CSPROJ = os.path.join(ROOT, "dist", "setup", "SP2Chinese.Setup.csproj")
+SETUP_APP_MANIFEST = os.path.join(ROOT, "dist", "setup", "app.manifest")
+INSTALL_PS1 = os.path.join(ROOT, "dist", "install.ps1")
 
 # 随包分发但不写入游戏目录的辅助文件，不列入 manifest.files。
 PAYLOAD_EXTRA_OK = {
     "VERSION.txt", "manifest.json",
 }
-ALLOWED_HOSTS = ("raw.githubusercontent.com", "github.com", "jsdelivr.net")
+
+
+def is_allowed_repo_url(url, kind):
+    """用 urlparse 严格校验 scheme + host + 仓库路径前缀，拒绝 UserInfo/Query/Fragment 与路径穿越。"""
+    if not url:
+        return False
+    low = url.lower()
+    if ".." in url or "\\" in url or "%2e" in low or "%5c" in low:
+        return False
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or not u.hostname:
+        return False
+    if u.username or u.password or u.query or u.fragment:
+        return False
+    host = u.hostname.lower()
+    path = u.path or ""
+    if kind == "github":
+        return host in ("raw.githubusercontent.com", "github.com") and \
+               path.lower().startswith("/baiyangmuzz/sp2chinese/")
+    if kind == "gitee":
+        return host == "gitee.com" and path.lower().startswith("/baiyangmuzz/sp2-chinese/")
+    if kind == "dict":
+        if host in ("raw.githubusercontent.com", "github.com"):
+            return path.lower().startswith("/baiyangmuzz/sp2chinese/")
+        if host in ("cdn.jsdelivr.net", "fastly.jsdelivr.net"):
+            pl = path.lower()
+            return pl.startswith("/gh/baiyangmuzz/sp2chinese/") or pl.startswith("/gh/baiyangmuzz/sp2chinese@")
+    return False
 
 
 def sha256_file(path):
@@ -133,6 +163,17 @@ def check_versions(problems, mf):
     except OSError:
         problems.append("cannot read setup csproj")
 
+    try:
+        app_mf = open(SETUP_APP_MANIFEST, encoding="utf-8-sig").read()
+        m = re.search(r'<assemblyIdentity\s+version="([\d.]+)"', app_mf)
+        expected_app_ver = version + ".0" if version.count(".") == 2 else version
+        if not m:
+            problems.append("setup app.manifest 缺少 assemblyIdentity version")
+        elif m.group(1) != expected_app_ver:
+            problems.append("setup app.manifest version=%s != %s" % (m.group(1), expected_app_ver))
+    except OSError:
+        problems.append("cannot read setup app.manifest")
+
     setup = mf.get("setup")
     if not setup:
         problems.append("manifest 缺少 setup 段（发布前运行 python dist/build_setup.py）")
@@ -140,9 +181,12 @@ def check_versions(problems, mf):
     if setup.get("version") != version:
         problems.append("manifest.setup.version=%s != Plugin.cs %s"
                         % (setup.get("version"), version))
-    for key in ("url", "urlGitee"):
-        if ("/v%s/" % version) not in str(setup.get(key) or ""):
-            problems.append("manifest.setup.%s 不指向 v%s: %s" % (key, version, setup.get(key)))
+    for key, kind in (("url", "github"), ("urlGitee", "gitee")):
+        su = str(setup.get(key) or "")
+        if not is_allowed_repo_url(su, kind):
+            problems.append("manifest.setup.%s 不在允许的 %s 仓库路径内: %s" % (key, kind, su))
+        elif ("/v%s/" % version) not in su:
+            problems.append("manifest.setup.%s 不指向 v%s: %s" % (key, version, su))
     return version
 
 
@@ -253,6 +297,14 @@ def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
             else:
                 problems.append("zip has no %s: %s" % (DICT_REL, zip_name))
 
+            rnames = [n for n in zf.namelist() if n.endswith("/安装说明.txt")]
+            if rnames:
+                rtxt = zf.read(rnames[0]).decode("utf-8-sig")
+                if "{ver}" in rtxt or "{rows}" in rtxt:
+                    problems.append("zip 安装说明.txt contains unexpanded placeholders: " + zip_name)
+            else:
+                problems.append("zip missing 安装说明.txt: " + zip_name)
+
             if inspect_payload:
                 entries = {}
                 build_text = None
@@ -331,10 +383,20 @@ def main():
         problems.append("root dictionary_zh_cn.tsv missing")
 
     url = str((mf.get("update") or {}).get("dictionary") or "")
-    if not url.startswith("https://"):
-        problems.append("update.dictionary is not https: " + url)
-    elif not any(("://" + h) in url or ("." + h) in url for h in ALLOWED_HOSTS):
-        problems.append("update.dictionary host not in allowlist: " + url)
+    if not is_allowed_repo_url(url, "dict"):
+        problems.append("update.dictionary not in allowed repo path: " + url)
+    url_gitee = str((mf.get("update") or {}).get("dictionaryGitee") or "")
+    if url_gitee:
+        if not is_allowed_repo_url(url_gitee, "gitee"):
+            problems.append("update.dictionaryGitee not under allowed Gitee repo: " + url_gitee)
+        try:
+            ps_txt = open(INSTALL_PS1, encoding="utf-8-sig").read()
+            if "dictionaryGitee" not in ps_txt:
+                problems.append("dist/install.ps1 未接入 manifest.update.dictionaryGitee（与插件/安装器不一致）")
+            if ".EndsWith('.jsdelivr.net'" in ps_txt:
+                problems.append("dist/install.ps1 仍使用宽松 *.jsdelivr.net 白名单（应与 C# 对齐）")
+        except OSError:
+            problems.append("cannot read dist/install.ps1")
     if not str(mf.get("dictBuild", "")).isdigit():
         problems.append("dictBuild is not a plain integer: " + str(mf.get("dictBuild")))
 

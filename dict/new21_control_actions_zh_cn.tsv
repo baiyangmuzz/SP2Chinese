@@ -139,16 +139,12 @@ Activate 8	激活 8
 Self Destruct	自毁
 Search Actions	搜索动作
 Multiple Parts	多个部件
-Toggle Gunner's HMD	切换炮手头盔显示器
 Mirroring disabled for part {*}	已为部件 {*} 关闭镜像
 Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.	低头看自己的双手即可看到飞行操作提示。如果想再次查看，可以在设置里的弹出菜单中找到操作提示按钮。
 You can rotate the view around by clicking and dragging. Go ahead and try, just try not to click on any parts.	按住鼠标拖动可以旋转视角。来试试吧，只是尽量别点到部件上。
 {0}d ago	{0} 天前
 {0}m ago	{0} 分钟前
 {0}h ago	{0} 小时前
-Wind Speed: {0}mph	风速：{0} 英里/小时
-Wind Speed: {0}km/h	风速：{0} 公里/小时
-Wind Speed: {0}m/s	风速：{0} 米/秒
 Wind Speed: {0}mph	风速：{0} 英里/小时
 Wind Speed: {0}km/h	风速：{0} 公里/小时
 Wind Speed: {0}m/s	风速：{0} 米/秒

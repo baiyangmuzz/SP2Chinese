@@ -31,8 +31,6 @@ Open the wing shape tool. This can be done by double clicking the part or it can
 Change the value of the 'Fuel' property to '15%'.	把「燃油」属性的值改为「15%」。
 Click and drag the 'Horizontal Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「水平尾翼」部件，按指示位置添加到载具上。
 Click and drag the 'Vertical Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「垂直尾翼」部件，按指示位置添加到载具上。
-We don't want this part mirrored. Click the symmetry button to turn it off. Shortcut: 'Ctrl + X'	我们不希望这个部件镜像。点击对称按钮将其关闭。快捷键：「Ctrl + X」
-We want this part mirrored. Click the symmetry button to turn it on. Shortcut: 'Ctrl + X'	我们希望这个部件镜像。点击对称按钮将其开启。快捷键：「Ctrl + X」
 Click empty space to deselect your part so we can toggle symmetry.	点击空白处取消选择部件，这样才能切换对称。
 Click the back button in the part list header to go back to the part categories, then select the 'Aircraft Propulsion' category.	点击部件列表顶部的返回按钮回到分类列表，然后选择「航空推进」分类。
 Select the 'Aircraft Propulsion' category in the part list flyout on the left.	在左侧部件列表里选择「航空推进」分类。
@@ -46,7 +44,6 @@ Add a tiny wheel in the back to keep the tail out of the dirt.	在尾部加一�
 Click and drag the 'Fixed Gear' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「固定起落架」部件，按指示位置添加到载具上。
 Change the value of the 'Turnable' property to 'Yes'.	把「可转向」属性的值改为「是」。
 Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, click the indicated button to open the view panel.	这一步里开孔部件可能碍事。先把它们的轮廓关掉。首先，点击指示的按钮打开视图面板。
-Disable the hole cutting outlines by clicking the indicated button. You can also use the '/' key.	点击指示的按钮关闭开孔轮廓。也可以用「/」键。
 Select the main section of the fuselage by clicking the 'Backwards' button. Alternatively, you can click on the middle of the part directly.	点击「向后」按钮选择机身主段。也可以直接点击部件中部。
 Select the main section of the fuselage by clicking the 'Forwards' button. Alternatively, you can click on the middle of the part directly.	点击「向前」按钮选择机身主段。也可以直接点击部件中部。
 Select the front of the fuselage by clicking the 'Forwards' button. Alternatively, you can click on the front of the part directly.	点击「向前」按钮选择机身前段。也可以直接点击部件前部。
@@ -63,3 +60,38 @@ Click and drag the 'Differential' part from the part list and add it to your cra
 Click and drag the 'Street Wheel' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「街道轮」部件，按指示位置添加到载具上。
 Click and drag the 'Double Wishbone' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「双叉臂」部件，按指示位置添加到载具上。
 Change the value of the 'Turning Angle' property to '20'.	把「转向角」属性的值改为「20」。
+We don't want this part mirrored. Click the symmetry button to turn it off. Shortcut: '{*}'	我们不希望这个部件镜像。点击对称按钮将其关闭。快捷键：「{*}」
+We don't want this part mirrored. Click the symmetry button to turn it off.	我们不希望这个部件镜像。点击对称按钮将其关闭。
+We want this part mirrored. Click the symmetry button to turn it on. Shortcut: '{*}'	我们希望这个部件镜像。点击对称按钮将其开启。快捷键：「{*}」
+We want this part mirrored. Click the symmetry button to turn it on.	我们希望这个部件镜像。点击对称按钮将其开启。
+Disable the hole cutting outlines by clicking the indicated button. You can also use the '{*}' key.	点击指示的按钮关闭开孔轮廓。也可以按「{*}」键。
+Disable the hole cutting outlines by clicking the indicated button.	点击指示的按钮关闭开孔轮廓。
+Enable the hole cutting outlines by clicking the indicated button. You can also use the '{*}' key.	点击指示的按钮开启开孔轮廓。也可以按「{*}」键。
+Enable the hole cutting outlines by clicking the indicated button.	点击指示的按钮开启开孔轮廓。
+We want to be able to see the outlines of our hole cutting parts for this step. Let's enable their outlines for now. First, click the indicated button to open the view panel.	这一步需要看到开孔部件的轮廓。先把它们的轮廓开启。首先，点击指示的按钮打开视图面板。
+It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it. You can also select the part and hit the '{*}' key.	看起来选错了部件。可以把它拖到右上角的垃圾桶删除，也可以选中该部件后按「{*}」键。
+The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right or hit the '{*}' key to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但未开启对称。点击右侧的对称按钮或按「{*}」键开启对称，系统会自动创建并关联对称部件。
+The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但未开启对称。点击右侧的对称按钮开启对称，系统会自动创建并关联对称部件。
+You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right or hit the '{*}' key to enable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮或按「{*}」键为此部件开启对称。
+You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right to enable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮为此部件开启对称。
+You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right or hit the '{*}' key to disable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮或按「{*}」键为此部件关闭对称。
+You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right to disable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮为此部件关闭对称。
+Pro tip 2: Hold '{*}' while moving or cloning to affect only the selected part. It also toggles Selected/Connected mode for the Rotate and Translate tools.	进阶技巧 2：移动或复制时按住「{*}」可仅影响当前选中的部件；在旋转和平移工具下也能切换「单选 / 连接」模式。
+Adjust the front height to match the indicated shape by clicking and dragging the green arrow at the front of the fuselage.	拖动机身前端的绿色箭头，调整前端高度以匹配指示形状。
+We need to activate the rotate tool. Click the indicated button to open the tool list.	需要启用旋转工具。点击指示的按钮打开工具列表。
+We need to activate the translate tool. Click the indicated button to open the tool list.	需要启用平移工具。点击指示的按钮打开工具列表。
+We want to move all connected parts. Click the indicated button to enable connected mode.	需要移动所有相连部件。点击指示的按钮开启连接模式。
+We want to move only this part. Click the indicated button to disable connected mode.	只需要移动这个部件。点击指示的按钮关闭连接模式。
+We want to move the part along its local axes. Click the indicated button to switch to local space.	需要沿部件自身坐标轴移动。点击指示的按钮切换到局部坐标系。
+We want to move the part along the global axes. Click the indicated button to switch to world space.	需要沿全局坐标轴移动部件。点击指示的按钮切换到世界坐标系。
+We want to rotate all connected parts. Click the indicated button to enable connected mode.	需要旋转所有相连部件。点击指示的按钮开启连接模式。
+We want to rotate only this part. Click the indicated button to disable connected mode.	只需要旋转这个部件。点击指示的按钮关闭连接模式。
+Click and drag the colored circles to rotate the part so that it matches the indicated position.	点击并拖动彩色圆环旋转部件，使其与指示位置对齐。
+Let's reset the view now. Click the flashing button in the top right.	现在重置一下视角。点击右上角闪烁的按钮。
+Now click the Side View button.	现在点击「侧视图」按钮。
+Enable {*} view by clicking the indicated button.	点击指示的按钮开启 {*} 视图。
+Disable {*} view by clicking the indicated button.	点击指示的按钮关闭 {*} 视图。
+We need to enable {*} view for this step. First, click the indicated button to open the view panel.	这一步需要开启 {*} 视图。首先，点击指示的按钮打开视图面板。
+We need to disable {*} view for this step. First, click the indicated button to open the view panel.	这一步需要关闭 {*} 视图。首先，点击指示的按钮打开视图面板。
+Click and drag the '{*}' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「{*}」部件，按指示位置添加到载具上。
+Click the back button in the part list header to go back to the part categories, then select the '{*}' category.	点击部件列表顶部的返回按钮回到分类列表，然后选择「{*}」分类。

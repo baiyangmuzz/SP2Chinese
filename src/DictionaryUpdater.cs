@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -10,101 +11,100 @@ using System.Threading.Tasks;
 namespace SP2Chinese
 {
     /// <summary>
-    /// 词库自动更新。
-    ///
-    /// 小更新（只改词库）：从 GitHub 拉 latest 的 dictionary_zh_cn.tsv，SHA256 校验通过后
-    /// 交给主线程替换并热重载 —— 玩家不用重装、不用重启。
-    /// 大更新（插件代码变了）：只在日志里提示，让玩家去群里/Releases 下完整包。
-    ///
-    /// 所有网络失败都静默降级到本地词库。这个类绝不能因为断网而影响游戏启动。
+    /// 词库自动热更新：仅在签名校验与 SHA256 校验全部通过后，将内存字节整体交给主线程原子替换；
+    /// 所有网络失败均静默降级到本地词库，绝不阻塞游戏启动。
     /// </summary>
     internal static class DictionaryUpdater
     {
         private static readonly string[] ManifestUrls =
         {
-            // 国内优先走 Gitee 镜像；镜像不可达时再回落 GitHub / jsDelivr。
             "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json",
             "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/manifest.json",
             "https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/manifest.json",
             "https://cdn.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/manifest.json",
         };
 
-        // FetchManifest 失败时把具体原因带给主线程，便于日志区分「网络不通」和「签名不对」。
-        private static string _manifestError;
+        private const string GiteeDictionaryUrl =
+            "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/dictionary_zh_cn.tsv";
 
-        /// <summary>
-        /// 已下载并校验通过的词库。用 volatile 引用把「字节 + 构建号 + 期望哈希」作为一个
-        /// 不可变整体交给主线程，后台线程不再落盘 .download —— 避免「校验内存字节、却从
-        /// 可预测文件复制安装」的 TOCTOU 窗口，主线程安装前还能再复验一次哈希。
-        /// 主线程消费后应置 null（见 Plugin.ApplyDownloadedDictionary）。
-        /// </summary>
         internal sealed class Download
         {
             internal readonly byte[] Bytes;
             internal readonly string Build;
             internal readonly string Sha256;
             internal readonly string VersionId;
+
             internal Download(byte[] bytes, string build, string sha256, string versionId)
             {
-                Bytes = bytes; Build = build; Sha256 = sha256; VersionId = versionId;
+                Bytes = bytes;
+                Build = build;
+                Sha256 = sha256;
+                VersionId = versionId;
             }
         }
 
         internal static volatile Download Pending;
-
         internal static volatile string LastStatus;
-
-        /// <summary>线上有更新的插件版本时非空；游戏内新闻面板与启动提示框据此显示。</summary>
         internal static volatile string RemoteModVersion;
+        internal static volatile bool LastErrorRetryable;
 
-        private static int _started;
+        private static int _statusSeq;
+        internal static int StatusSeq => Volatile.Read(ref _statusSeq);
 
-        // 复用单一 HttpClient，每次请求用独立 CancellationTokenSource 控制超时，避免频繁开关句柄。
+        // 0 = Idle, 1 = Running；严格串行保护 Kick 与 Retry，避免并发覆盖状态或漏掉重试。
+        private static int _running;
+
         private static readonly HttpClient SharedHttp = CreateSharedClient();
+        private const int MaxDictionaryBytes = 8 * 1024 * 1024;
 
         private static HttpClient CreateSharedClient()
         {
             var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            // GitHub raw 需要 UA，否则可能被拒
             http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SP2Chinese-Updater");
             return http;
         }
 
-        // 允许的最大下载体积（当前词典约 795 KB；给未来增长留足余量，同时挡住超大文件 DoS）。
-        private const int MaxDictionaryBytes = 8 * 1024 * 1024;
-        internal static volatile bool LastErrorRetryable;
-
         internal static void Kick(string localDictPath, string localVersion)
         {
-            if (Interlocked.Exchange(ref _started, 1) == 1) return;
-            Task.Run(() => Run(localDictPath, localVersion));
+            StartCheck(localDictPath, localVersion, false);
         }
 
         internal static void Retry(string localDictPath, string localVersion)
         {
-            if (Pending != null) return;
-            if (Interlocked.CompareExchange(ref _started, 0, 1) != 1) return;
-            LastErrorRetryable = false;
-            LastStatus = null;
-            Task.Run(() => Run(localDictPath, localVersion));
+            StartCheck(localDictPath, localVersion, true);
         }
 
-        private static void Run(string localDictPath, string localVersion)
+        private static void StartCheck(string localDictPath, string localVersion, bool isRetry)
+        {
+            if (Pending != null) return;
+            if (Interlocked.CompareExchange(ref _running, 1, 0) != 0) return;
+            if (isRetry)
+            {
+                LastErrorRetryable = false;
+                LastStatus = null;
+            }
+            Task.Run(() => RunAsync(localDictPath, localVersion));
+        }
+
+        private static async Task RunAsync(string localDictPath, string localVersion)
         {
             RemoteModVersion = null;
             LastErrorRetryable = false;
             try
             {
-                var json = FetchManifest();
-                if (string.IsNullOrEmpty(json))
+                var fetched = await FetchManifestAsync().ConfigureAwait(false);
+                if (string.IsNullOrEmpty(fetched.Text))
                 {
+                    // 任何验签失败的清单绝不采用；但允许有限退避重试，避免镜像同步窗口或单节点旧缓存锁死整局更新。
                     LastErrorRetryable = true;
-                    LastStatus = _manifestError ?? "manifest 获取失败，使用本地词库";
+                    LastStatus = fetched.SignatureFailed
+                        ? "manifest 签名校验失败，已拒绝更新（稍后重试）"
+                        : "manifest 获取失败，使用本地词库";
                     return;
                 }
 
                 MiniJson manifest;
-                try { manifest = MiniJson.Parse(json); }
+                try { manifest = MiniJson.Parse(fetched.Text); }
                 catch (Exception e)
                 {
                     LastStatus = "manifest 解析失败：" + e.Message;
@@ -116,8 +116,6 @@ namespace SP2Chinese
                     return;
                 }
 
-                // 远程插件比本地新才提示下载完整包，不动字典（避免新旧逻辑配新字典出新问题）。
-                // 只比字符串不等会把“本地开发版比线上新”误报成有新版本。
                 var remoteMod = Str(manifest, "modVersion");
                 if (!string.IsNullOrEmpty(remoteMod) && IsNewer(remoteMod, localVersion))
                 {
@@ -133,19 +131,12 @@ namespace SP2Chinese
                 var localDictId = Sha256OfFile(localDictPath);
                 if (localDictId != null && localDictId.Length > 12) localDictId = localDictId.Substring(0, 12);
 
-                // 词库构建序号：本地不旧于线上就不下载。
-                // 只比哈希会把"本地已修好、线上还是旧版"的情况误判成需要更新，反而覆盖掉修复。
                 var remoteBuild = Long(manifest, "dictBuild");
                 var localBuild = ReadLocalBuild(localDictPath);
-                if (localBuild > 0)
+                if (localBuild > 0 && (remoteBuild == 0 || remoteBuild <= localBuild))
                 {
-                    // 远程没写版本号（老 manifest）或版本不高于本地，都保留本地：
-                    // 本地带版本号说明是比线上更新的构建，覆盖只会把修复打回去。
-                    if (remoteBuild == 0 || remoteBuild <= localBuild)
-                    {
-                        LastStatus = "词库已是本地较新版本（build " + localBuild + "），不覆盖";
-                        return;
-                    }
+                    LastStatus = "词库已是本地较新版本（build " + localBuild + "），不覆盖";
+                    return;
                 }
 
                 if (string.IsNullOrEmpty(remoteDictId) || remoteDictId == localDictId)
@@ -154,21 +145,18 @@ namespace SP2Chinese
                     return;
                 }
 
-                var url = DictUrl(manifest, "dictionary");
-                if (string.IsNullOrEmpty(url))
+                var primaryUrl = DictUrl(manifest, "dictionary");
+                if (string.IsNullOrEmpty(primaryUrl))
                 {
                     LastStatus = "manifest 里没有字典地址";
                     return;
                 }
-                // 下载地址完全由 manifest 指定：限制 scheme 与 host，避免被改成 http://
-                // 或指向任意第三方主机（配合无签名 manifest 的供应链风险）。
-                if (!IsAllowedDictionaryUrl(url))
+                if (!IsAllowedDictionaryUrl(primaryUrl))
                 {
                     LastStatus = "字典地址不在允许列表，已拒绝下载";
                     return;
                 }
 
-                // 期望哈希必须在下载前确定，缺失时直接拒绝（fail-closed）。
                 var expect = Str(manifest, "dictSha256");
                 if (string.IsNullOrEmpty(expect))
                 {
@@ -182,37 +170,68 @@ namespace SP2Chinese
                     return;
                 }
 
-                var body = FetchBytes(url);
-                if (body == null)
+                var candidates = BuildDictionaryCandidates(manifest, primaryUrl);
+                byte[] matchedBody = null;
+                string lastActualHash = null;
+                foreach (var candidateUrl in candidates)
                 {
-                    var mirror = MirrorUrl(url);
-                    if (mirror != null && IsAllowedDictionaryUrl(mirror)) body = FetchBytes(mirror);
-                }
-                if (body == null)
-                {
-                    LastErrorRetryable = true;
-                    LastStatus = "词库下载失败或超过大小上限，继续用本地版本";
-                    return;
+                    var body = await FetchBytesAsync(candidateUrl, 20, CancellationToken.None).ConfigureAwait(false);
+                    if (body == null || body.Length == 0) continue;
+                    var actual = Sha256OfBytes(body);
+                    if (string.Equals(expect, actual, StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchedBody = body;
+                        break;
+                    }
+                    lastActualHash = actual;
                 }
 
-                var actual = Sha256OfBytes(body);
-                if (!string.Equals(expect, actual, StringComparison.OrdinalIgnoreCase))
+                if (matchedBody == null)
                 {
-                    LastStatus = "词库哈希不符（期望 " + Short(expect) + "，实际 " + Short(actual) + "），已丢弃";
+                    LastErrorRetryable = true;
+                    LastStatus = lastActualHash != null
+                        ? "词库哈希不符（期望 " + Short(expect) + "，实际 " + Short(lastActualHash) + "），可能镜像缓存未刷新"
+                        : "词库下载失败或超过大小上限，继续用本地版本";
                     return;
                 }
 
                 var build = remoteBuild > 0
-                    ? remoteBuild.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    ? remoteBuild.ToString(CultureInfo.InvariantCulture)
                     : null;
-                Pending = new Download(body, build, actual, remoteDictId);
-                LastStatus = "已下载新词库 " + remoteDictId + "（" + (body.Length / 1024) + " KB），等待热重载";
+                Pending = new Download(matchedBody, build, expect.ToLowerInvariant(), remoteDictId);
+                LastStatus = "已下载新词库 " + remoteDictId + "（" + (matchedBody.Length / 1024) + " KB），等待热重载";
             }
             catch (Exception e)
             {
                 LastErrorRetryable = true;
                 LastStatus = "更新检查异常：" + e.GetType().Name + "：" + e.Message;
             }
+            finally
+            {
+                if (!string.IsNullOrEmpty(LastStatus))
+                    Interlocked.Increment(ref _statusSeq);
+                Interlocked.Exchange(ref _running, 0);
+            }
+        }
+
+        private static List<string> BuildDictionaryCandidates(MiniJson manifest, string primaryUrl)
+        {
+            var urls = new List<string>(4);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void Add(string u)
+            {
+                if (!string.IsNullOrEmpty(u) && IsAllowedDictionaryUrl(u) && seen.Add(u))
+                    urls.Add(u);
+            }
+
+            // 国内优先从 Gitee 同源拉取词库，避免 Gitee manifest 与 jsDelivr @main 缓存产生哈希撕裂。
+            Add(DictUrl(manifest, "dictionaryGitee"));
+            Add(GiteeDictionaryUrl);
+            Add(primaryUrl);
+            Add(MirrorUrl(primaryUrl, "fastly.jsdelivr.net"));
+            Add(MirrorUrl(primaryUrl, "cdn.jsdelivr.net"));
+            return urls;
         }
 
         private static string Short(string s)
@@ -238,14 +257,10 @@ namespace SP2Chinese
             if (node == null) return null;
             object v;
             if (!node.TryGet(key, out v) || v == null) return null;
-            // Manifest numeric fields (dictBuild, dictRows, files.*.size) are parsed as
-            // long, not string. Using `as string` here silently returned null for all of
-            // them, which made Long()/dictBuild read 0 and disabled in-game dictionary
-            // auto-update entirely. Read the boxed value in a culture-invariant way.
             var s = v as string;
             if (s != null) return s;
-            if (v is long) return ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            if (v is double) return ((double)v).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            if (v is long) return ((long)v).ToString(CultureInfo.InvariantCulture);
+            if (v is double) return ((double)v).ToString("R", CultureInfo.InvariantCulture);
             if (v is bool) return (bool)v ? "true" : "false";
             return null;
         }
@@ -254,59 +269,57 @@ namespace SP2Chinese
         {
             internal string Text;
             internal bool SawManifest;
+            internal bool SignatureFailed;
         }
 
-        private static string FetchManifest()
+        private static async Task<ManifestFetch> FetchManifestAsync()
         {
-            // manifest 与签名逐个源并行请求：最快的验签通过就采纳并立即取消其余源，
-            // 整体耗时约等于最快的可用源，失败时继续用缓存/本地词库。
-            _manifestError = "manifest 获取失败，使用本地词库";
             using (var winnerCts = new CancellationTokenSource())
             {
                 var ct = winnerCts.Token;
                 var pending = new List<Task<ManifestFetch>>(ManifestUrls.Length);
 
-                // Gitee 优先：先单独给它 700ms，验签通过就直接采纳；
-                // 超时/失败再并行拉其余源，不拖慢整体。
-                var gitee = Task.Run(() => FetchOneManifest(ManifestUrls[0], ct));
+                // Gitee 优先 700ms，超时或失败再并行拉其余源，不拖慢整体。
+                var gitee = FetchOneManifestAsync(ManifestUrls[0], ct);
                 pending.Add(gitee);
-                if (Task.WaitAny(new Task[] { gitee }, 700) == 0)
+                if (await Task.WhenAny(gitee, Task.Delay(700)).ConfigureAwait(false) == gitee)
                 {
-                    ManifestFetch giteeResult = gitee.GetAwaiter().GetResult();
-                    if (!string.IsNullOrEmpty(giteeResult.Text)) return giteeResult.Text;
+                    var giteeResult = await gitee.ConfigureAwait(false);
+                    if (!string.IsNullOrEmpty(giteeResult.Text))
+                        return giteeResult;
+                    pending.Remove(gitee);
                 }
+
                 for (var i = 1; i < ManifestUrls.Length; i++)
-                {
-                    var url = ManifestUrls[i];
-                    pending.Add(Task.Run(() => FetchOneManifest(url, ct)));
-                }
+                    pending.Add(FetchOneManifestAsync(ManifestUrls[i], ct));
+
                 var sawManifest = false;
                 while (pending.Count > 0)
                 {
-                    var done = Task.WhenAny(pending).GetAwaiter().GetResult();
+                    var done = await Task.WhenAny(pending).ConfigureAwait(false);
                     pending.Remove(done);
-                    ManifestFetch result = done.GetAwaiter().GetResult();
+                    var result = await done.ConfigureAwait(false);
                     if (result.SawManifest) sawManifest = true;
                     if (!string.IsNullOrEmpty(result.Text))
                     {
                         winnerCts.Cancel();
-                        return result.Text;
+                        return result;
                     }
                 }
 
-                if (sawManifest) _manifestError = "manifest 签名校验失败，已拒绝更新";
-                return null;
+                return new ManifestFetch { SawManifest = sawManifest, SignatureFailed = sawManifest };
             }
         }
 
-        private static ManifestFetch FetchOneManifest(string url, CancellationToken parentToken)
+        private static async Task<ManifestFetch> FetchOneManifestAsync(string url, CancellationToken parentToken)
         {
             var result = new ManifestFetch();
             try
             {
-                var bodyTask = Task.Run(() => FetchBytes(url, 4, parentToken));
-                var sigTask = Task.Run(() => Fetch(url + ".sig", 4, parentToken));
-                Task.WaitAll(bodyTask, sigTask);
+                var bodyTask = FetchBytesAsync(url, 4, parentToken);
+                var sigTask = FetchTextAsync(url + ".sig", 4, parentToken);
+                await Task.WhenAll(bodyTask, sigTask).ConfigureAwait(false);
+
                 var bytes = bodyTask.Result;
                 if (bytes == null || bytes.Length == 0) return result;
                 result.SawManifest = true;
@@ -330,49 +343,34 @@ namespace SP2Chinese
             return data;
         }
 
-        private static string Fetch(string url, int timeoutSeconds, CancellationToken parentToken = default)
+        private static async Task<string> FetchTextAsync(string url, int timeoutSeconds, CancellationToken parentToken)
         {
-            try
-            {
-                using (var cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken))
-                {
-                    cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
-                    using (var resp = SharedHttp.GetAsync(url, HttpCompletionOption.ResponseContentRead, cts.Token)
-                                                .GetAwaiter().GetResult())
-                    {
-                        resp.EnsureSuccessStatusCode();
-                        return resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                    }
-                }
-            }
-            catch
-            {
-                return null;
-            }
+            var bytes = await FetchBytesAsync(url, timeoutSeconds, parentToken).ConfigureAwait(false);
+            return bytes == null || bytes.Length == 0 ? null : Encoding.UTF8.GetString(StripBom(bytes));
         }
 
-        private static byte[] FetchBytes(string url, int timeoutSeconds = 20, CancellationToken parentToken = default)
+        private static async Task<byte[]> FetchBytesAsync(string url, int timeoutSeconds, CancellationToken parentToken)
         {
             try
             {
                 using (var cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken))
                 {
                     cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
-                    using (var resp = SharedHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token)
-                                                .GetAwaiter().GetResult())
+                    using (var resp = await SharedHttp.GetAsync(
+                        url, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
                     {
                         resp.EnsureSuccessStatusCode();
-                        // Content-Length 能在读完响应体之前就拒绝明显超大的文件。
                         var declared = resp.Content.Headers.ContentLength;
                         if (declared.HasValue && declared.Value > MaxDictionaryBytes) return null;
-                        using (var stream = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
+
+                        using (var stream = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                        using (cts.Token.Register(() => { try { stream.Close(); } catch { } }))
                         using (var ms = new MemoryStream())
                         {
                             var buf = new byte[64 * 1024];
                             int n;
-                            while ((n = stream.Read(buf, 0, buf.Length)) > 0)
+                            while ((n = await stream.ReadAsync(buf, 0, buf.Length, cts.Token).ConfigureAwait(false)) > 0)
                             {
-                                cts.Token.ThrowIfCancellationRequested();
                                 if (ms.Length + n > MaxDictionaryBytes) return null;
                                 ms.Write(buf, 0, n);
                             }
@@ -387,40 +385,112 @@ namespace SP2Chinese
             }
         }
 
-        /// <summary>只接受 https 且属于项目自身分发域名的字典地址。</summary>
+        /// <summary>只接受 https、无 UserInfo/Query/Fragment 且严格属于本项目仓库路径前缀的词库地址。</summary>
         private static bool IsAllowedDictionaryUrl(string url)
         {
+            if (string.IsNullOrWhiteSpace(url)) return false;
+            if (url.IndexOf("..", StringComparison.Ordinal) >= 0
+                || url.IndexOf("%2e", StringComparison.OrdinalIgnoreCase) >= 0
+                || url.IndexOf('\\') >= 0
+                || url.IndexOf("%5c", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+
             Uri u;
             if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
             if (u.Scheme != Uri.UriSchemeHttps) return false;
+            if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment))
+                return false;
+
             var host = u.Host.ToLowerInvariant();
-            // raw.githubusercontent.com 与 jsDelivr 的若干节点；镜像 URL 由 MirrorUrl() 生成。
-            return host == "raw.githubusercontent.com" ||
-                   host == "github.com" ||
-                   host.EndsWith(".jsdelivr.net", StringComparison.Ordinal) ||
-                   host == "cdn.jsdelivr.net" ||
-                   host == "fastly.jsdelivr.net";
+            var path = u.AbsolutePath;
+
+            if (host == "raw.githubusercontent.com" || host == "github.com")
+                return path.StartsWith("/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase);
+            if (host == "gitee.com")
+                return path.StartsWith("/baiyangmuzz/sp2-chinese/", StringComparison.OrdinalIgnoreCase);
+            if (host == "cdn.jsdelivr.net" || host == "fastly.jsdelivr.net")
+                return path.StartsWith("/gh/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase)
+                    || path.StartsWith("/gh/baiyangmuzz/SP2Chinese@", StringComparison.OrdinalIgnoreCase);
+            return false;
         }
 
         private static bool IsNewer(string remote, string local)
         {
-            try { return new Version(remote) > new Version(local); }
-            catch { return false; }
+            if (!TryParseVersion(remote, out var rParts, out var rPre)
+                || !TryParseVersion(local, out var lParts, out var lPre))
+                return false;
+
+            var len = Math.Max(rParts.Length, lParts.Length);
+            for (var i = 0; i < len; i++)
+            {
+                var rv = i < rParts.Length ? rParts[i] : 0;
+                var lv = i < lParts.Length ? lParts[i] : 0;
+                if (rv != lv) return rv > lv;
+            }
+            if (rPre.Length == 0 && lPre.Length == 0) return false;
+            if (rPre.Length == 0) return true;
+            if (lPre.Length == 0) return false;
+            var preLen = Math.Min(rPre.Length, lPre.Length);
+            for (var i = 0; i < preLen; i++)
+            {
+                if (string.Equals(rPre[i], lPre[i], StringComparison.Ordinal)) continue;
+                var numR = int.TryParse(rPre[i], NumberStyles.None, CultureInfo.InvariantCulture, out var nr);
+                var numL = int.TryParse(lPre[i], NumberStyles.None, CultureInfo.InvariantCulture, out var nl);
+                if (numR && numL) return nr > nl;
+                if (numR != numL) return !numR;
+                return string.CompareOrdinal(rPre[i], lPre[i]) > 0;
+            }
+            return rPre.Length > lPre.Length;
         }
 
-        /// <summary>把 GitHub 下载地址换成 jsDelivr 镜像，raw 被墙时还有一条路。
-        /// 同时兼容 manifest 里的两种历史写法：
-        ///   https://github.com/<repo>/raw/main/<file>              （302 跳到 raw.githubusercontent）
-        ///   https://raw.githubusercontent.com/<repo>/main/<file>  （当前主地址）
-        /// </summary>
-        private static string MirrorUrl(string url)
+        private static bool TryParseVersion(string raw, out int[] parts, out string[] prerelease)
+        {
+            parts = null;
+            prerelease = null;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+
+            var s = raw.Trim().TrimStart('v', 'V');
+            var plus = s.IndexOf('+');
+            if (plus >= 0) s = s.Substring(0, plus);
+
+            string prePart = null;
+            var dash = s.IndexOf('-');
+            if (dash >= 0)
+            {
+                prePart = s.Substring(dash + 1);
+                if (string.IsNullOrEmpty(prePart)) return false;
+                s = s.Substring(0, dash);
+            }
+
+            var segs = s.Split('.');
+            if (segs.Length == 0) return false;
+            parts = new int[segs.Length];
+            for (var i = 0; i < segs.Length; i++)
+            {
+                if (segs[i].Length == 0
+                    || !int.TryParse(segs[i], NumberStyles.None, CultureInfo.InvariantCulture, out parts[i]))
+                    return false;
+            }
+
+            if (prePart == null)
+            {
+                prerelease = Array.Empty<string>();
+                return true;
+            }
+            var preSegs = prePart.Split('.');
+            for (var i = 0; i < preSegs.Length; i++)
+                if (string.IsNullOrEmpty(preSegs[i])) return false;
+            prerelease = preSegs;
+            return true;
+        }
+
+        private static string MirrorUrl(string url, string cdnHost)
         {
             const string marker = "/SP2Chinese/";
             var i = url.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
             if (i < 0) return null;
 
             var rest = url.Substring(i + marker.Length);
-            // github.com/<repo>/raw/main/<file> 里的 "raw/" 前缀
             if (rest.StartsWith("raw/main/", StringComparison.OrdinalIgnoreCase))
                 rest = rest.Substring("raw/main/".Length);
             else if (rest.StartsWith("main/", StringComparison.OrdinalIgnoreCase))
@@ -428,9 +498,8 @@ namespace SP2Chinese
             else
                 return null;
 
-            return "https://fastly.jsdelivr.net/gh/baiyangmuzz/SP2Chinese@main/" + rest;
+            return "https://" + cdnHost + "/gh/baiyangmuzz/SP2Chinese@main/" + rest;
         }
-
 
         private static string CachePath(string localDictPath)
         {
@@ -451,10 +520,7 @@ namespace SP2Chinese
 
         private static void SaveCachedMod(string localDictPath, string remoteMod)
         {
-            try
-            {
-                File.WriteAllText(CachePath(localDictPath), remoteMod, new UTF8Encoding(false));
-            }
+            try { File.WriteAllText(CachePath(localDictPath), remoteMod, new UTF8Encoding(false)); }
             catch { }
         }
 
@@ -496,10 +562,7 @@ namespace SP2Chinese
                 using (var fs = File.OpenRead(path))
                     return Hex(sha.ComputeHash(fs));
             }
-            catch
-            {
-                return null;
-            }
+            catch { return null; }
         }
 
         internal static string Sha256OfBytes(byte[] data)
@@ -516,19 +579,12 @@ namespace SP2Chinese
         }
     }
 
-    /// <summary>
-    /// 极简 JSON 读取器 —— 只为解析 manifest.json，不引第三方库。
-    /// 支持对象 / 数组 / 字符串 / 数字 / true / false / null。
-    /// </summary>
     internal sealed class MiniJson
     {
-        private readonly System.Collections.Generic.Dictionary<string, object> _map =
-            new System.Collections.Generic.Dictionary<string, object>(StringComparer.Ordinal);
+        private readonly Dictionary<string, object> _map =
+            new Dictionary<string, object>(StringComparer.Ordinal);
 
-        internal bool TryGet(string key, out object value)
-        {
-            return _map.TryGetValue(key, out value);
-        }
+        internal bool TryGet(string key, out object value) => _map.TryGetValue(key, out value);
 
         internal static MiniJson Parse(string text)
         {
@@ -552,8 +608,6 @@ namespace SP2Chinese
                 case '{': return ParseObject(s, ref i, depth + 1);
                 case '[': return ParseArray(s, ref i, depth + 1);
                 case '"': return ParseString(s, ref i);
-                // Validate the whole literal instead of blindly skipping 4/5 characters:
-                // a tampered manifest could otherwise hide a trailing payload behind "truex".
                 case 't': Expect(s, ref i, "true"); return true;
                 case 'f': Expect(s, ref i, "false"); return false;
                 case 'n': Expect(s, ref i, "null"); return null;
@@ -572,7 +626,7 @@ namespace SP2Chinese
         private static MiniJson ParseObject(string s, ref int i, int depth)
         {
             var obj = new MiniJson();
-            i++; // {
+            i++;
             SkipWs(s, ref i);
             if (i < s.Length && s[i] == '}') { i++; return obj; }
 
@@ -592,10 +646,10 @@ namespace SP2Chinese
             return obj;
         }
 
-        private static System.Collections.Generic.List<object> ParseArray(string s, ref int i, int depth)
+        private static List<object> ParseArray(string s, ref int i, int depth)
         {
-            var list = new System.Collections.Generic.List<object>();
-            i++; // [
+            var list = new List<object>();
+            i++;
             SkipWs(s, ref i);
             if (i < s.Length && s[i] == ']') { i++; return list; }
 
@@ -635,8 +689,7 @@ namespace SP2Chinese
                         {
                             var hex = s.Substring(i, 4);
                             int code;
-                            if (int.TryParse(hex, System.Globalization.NumberStyles.HexNumber,
-                                             null, out code))
+                            if (int.TryParse(hex, NumberStyles.HexNumber, null, out code))
                                 sb.Append((char)code);
                             i += 4;
                         }
@@ -650,20 +703,14 @@ namespace SP2Chinese
         private static object ParseNumber(string s, ref int i)
         {
             var start = i;
-            while (i < s.Length && ("+-0123456789.eE".IndexOf(s[i]) >= 0)) i++;
+            while (i < s.Length && "+-0123456789.eE".IndexOf(s[i]) >= 0) i++;
             var token = s.Substring(start, i - start);
             if (token.Length == 0) throw new FormatException("expected number at " + start);
-            // Integers come back as long, not double: manifest fields such as dictBuild /
-            // dictRows / files.*.size are integers, and the Str()/Long() helpers below read
-            // them through Convert.ToString. Keeping them integral also avoids the precision
-            // loss a double would introduce for a 12-digit yyyyMMddHHmm build number.
             long l;
-            if (long.TryParse(token, System.Globalization.NumberStyles.Integer,
-                              System.Globalization.CultureInfo.InvariantCulture, out l))
+            if (long.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out l))
                 return l;
             double d;
-            if (double.TryParse(token, System.Globalization.NumberStyles.Float,
-                                System.Globalization.CultureInfo.InvariantCulture, out d))
+            if (double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out d))
                 return d;
             throw new FormatException("invalid number '" + token + "' at " + start);
         }

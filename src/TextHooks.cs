@@ -8,25 +8,64 @@ using UnityEngine.UI;
 
 namespace SP2Chinese
 {
-    /// <summary>豁免 3D 世界空间文本、载具零件屏幕（MFD/Label）、输入框编辑值、XML 属性名、玩家/AI 呼号以及玩家聊天发言。</summary>
+    /// <summary>豁免 3D 世界空间文本、载具零件屏幕（MFD/Label）、输入框编辑值、XML 属性名、玩家/AI 呼号、第三方 Mod UI 以及玩家聊天发言。</summary>
     internal static class MachineText
     {
         private static readonly object RoleNormal = new object();
         private static readonly object RoleExempt = new object();
         private static readonly object RoleChat = new object();
         private static readonly object RoleBilingual = new object();
-        private static readonly ConditionalWeakTable<Component, object> WidgetRoleCache =
-            new ConditionalWeakTable<Component, object>();
+
+        // 绑定至多 24 层祖先链签名：任一层祖先重新挂载或脱离都会使缓存立即失效；
+        // 尚处于孤立未挂载状态（parent == null）的动态模板不缓存 RoleNormal，防止 Awake 竞态。
+        private sealed class CachedRole
+        {
+            public int HierarchyHash;
+            public int Depth;
+            public object Role;
+        }
+
+        private static readonly ConditionalWeakTable<Component, CachedRole> WidgetRoleCache =
+            new ConditionalWeakTable<Component, CachedRole>();
+
+        private static void ComputeHierarchyStamp(Transform tr, out int hash, out int depth)
+        {
+            unchecked
+            {
+                var h = 17;
+                var d = 0;
+                for (var cur = tr; cur != null && d < 24; cur = cur.parent, d++)
+                    h = h * 31 + cur.GetInstanceID();
+                hash = h;
+                depth = d;
+            }
+        }
 
         private static object GetWidgetRole(Component c)
         {
             if (c == null) return RoleExempt;
-            object cached;
-            if (WidgetRoleCache.TryGetValue(c, out cached))
-                return cached;
+            var tr = c.transform;
+            int hash, depth;
+            ComputeHierarchyStamp(tr, out hash, out depth);
+
+            CachedRole cached;
+            if (WidgetRoleCache.TryGetValue(c, out cached) &&
+                cached.HierarchyHash == hash &&
+                cached.Depth == depth)
+                return cached.Role;
 
             var role = ComputeWidgetRole(c);
-            WidgetRoleCache.Add(c, role);
+            if (tr != null && tr.parent == null && ReferenceEquals(role, RoleNormal))
+                return role;
+
+            if (cached == null)
+            {
+                cached = new CachedRole();
+                WidgetRoleCache.Add(c, cached);
+            }
+            cached.HierarchyHash = hash;
+            cached.Depth = depth;
+            cached.Role = role;
             return role;
         }
 
@@ -57,9 +96,19 @@ namespace SP2Chinese
             return c != null && ReferenceEquals(GetWidgetRole(c), RoleBilingual);
         }
 
+        private static bool IsPlayerChatMessage(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return false;
+            if (s.IndexOf("> ", StringComparison.Ordinal) <= 0) return false;
+            // VoteKickManager 将系统投票结果以服务端 ClientId 广播，渲染为 "<color=#ffffff>Null></color> ..."，放行翻译。
+            if (s.StartsWith("<color=#ffffff>Null></color> ", StringComparison.OrdinalIgnoreCase) ||
+                s.StartsWith("Null> ", StringComparison.Ordinal))
+                return false;
+            return true;
+        }
+
         internal static bool Skip(string s, UnityEngine.Object owner)
         {
-            // 3D 世界空间 TextMeshPro（座舱 Label / 贴纸文字等）属于玩家载具内容，不参与 2D 界面汉化。
             if (owner is TMPro.TextMeshPro) return true;
             if (MachineIdentifiers.Contains(s) &&
                 (Translator.I == null || !Translator.I.HasContextOverride(s)))
@@ -73,18 +122,13 @@ namespace SP2Chinese
                     return !tmpField.readOnly && tmpField.interactable;
                 if (role is InputField uiField)
                     return !uiField.readOnly && uiField.interactable;
-                if (ReferenceEquals(role, RoleChat) &&
-                    s != null && s.IndexOf("> ", StringComparison.Ordinal) > 0)
+                if (ReferenceEquals(role, RoleChat) && IsPlayerChatMessage(s))
                     return true;
             }
             return false;
         }
     }
 
-    /// <summary>
-    /// 仅为命中的多义冲突词解析所属 UI 面板上下文（如 TexturePicker / PartProperties）。
-    /// 99.99% 的普通文本不经过这里，零运行时开销。
-    /// </summary>
     internal static class UiContext
     {
         private static bool _inited;
@@ -118,9 +162,8 @@ namespace SP2Chinese
             if (c == null) return 0;
             EnsureInit();
 
-            // 挂在载具零件（PartScript，如 MFD 屏幕）下的文本一律豁免。
             if (_partScriptType != null && c.GetComponentInParent(_partScriptType) != null)
-                return 1; // Exempt
+                return 1;
 
             if (_widgetType == null || _widgetIdProp == null) return 0;
 
@@ -140,11 +183,11 @@ namespace SP2Chinese
                         if (!string.IsNullOrEmpty(id))
                         {
                             if (id == "player-name" || id == "logged-in-username" || id == "server-name-text")
-                                return 1; // Exempt
+                                return 1;
                             if (id == "chat-messages" || id == "chat-preview-text")
-                                return 2; // Chat
+                                return 2;
                             if (id == "autocomplete-value")
-                                return 3; // Bilingual (Overload XML enum dropdown)
+                                return 3;
                             if (depth <= 2 && id == "name-text")
                                 sawNameText = true;
                             if (depth <= 2 && id == "name")
@@ -152,9 +195,9 @@ namespace SP2Chinese
                             if (depth <= 2 && id == "value-text")
                                 sawValueText = true;
                             if (sawNameText && id == "target-root-container")
-                                return 1; // Exempt
+                                return 1;
                             if (sawValueText && id == "spinner-theme")
-                                return 1; // Exempt
+                                return 1;
                         }
                     }
                     if (_widgetScriptType != null)
@@ -163,9 +206,9 @@ namespace SP2Chinese
                         if (ws != null)
                         {
                             if (!IsGameAssembly(ws.GetType().Assembly))
-                                return 1; // Exempt third-party mod UI
+                                return 1;
                             if (sawPlainName && ws.GetType().Name == "PlayerListRowScript")
-                                return 1; // Exempt
+                                return 1;
                         }
                     }
                 }
@@ -194,18 +237,14 @@ namespace SP2Chinese
                         {
                             var id = _widgetIdProp.GetValue(w) as string;
                             if (!string.IsNullOrEmpty(id))
-                            {
                                 sb.Append('#').Append(id);
-                            }
                         }
                     }
                     if (_widgetScriptType != null)
                     {
                         var ws = go.GetComponent(_widgetScriptType);
                         if (ws != null)
-                        {
                             sb.Append(':').Append(ws.GetType().Name);
-                        }
                     }
                 }
                 cur = cur.parent;
@@ -225,8 +264,6 @@ namespace SP2Chinese
             public bool HasOriginalFont;
         }
 
-        // 记录每个已翻译文本组件的原文与译文，供「中英文对照」热键瞬间切换；
-        // 使用 ConditionalWeakTable，UI 销毁后自动回收，不会造成内存泄漏。
         private static readonly ConditionalWeakTable<UnityEngine.Object, SourceRecord> SourceTable =
             new ConditionalWeakTable<UnityEngine.Object, SourceRecord>();
 
@@ -264,6 +301,15 @@ namespace SP2Chinese
             finally { _replaying = prev; }
         }
 
+        private static void RestoreOriginalFont(TMPro.TMP_Text t, SourceRecord rec)
+        {
+            if (rec.HasOriginalFont && rec.OriginalFont != null)
+            {
+                t.font = rec.OriginalFont;
+                t.fontWeight = rec.OriginalFontWeight;
+            }
+        }
+
         internal static void RefreshAllForToggle(bool enabled)
         {
             if (enabled)
@@ -282,11 +328,7 @@ namespace SP2Chinese
                         !string.IsNullOrEmpty(rec.Original) &&
                         t.text == rec.Translated)
                     {
-                        if (rec.HasOriginalFont && rec.OriginalFont != null)
-                        {
-                            t.font = rec.OriginalFont;
-                            t.fontWeight = rec.OriginalFontWeight;
-                        }
+                        RestoreOriginalFont(t, rec);
                         t.text = rec.Original;
                     }
                 }
@@ -320,31 +362,33 @@ namespace SP2Chinese
             }
         }
 
-        internal static void Force(TMPro.TMP_Text t, string s)
+        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, string s, bool skipped)
         {
-            if (t == null || string.IsNullOrEmpty(s)) return;
-            var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
-            if (font == null || !Translator.ContainsCjk(s)) return;
+            if (t == null || string.IsNullOrEmpty(s) || !Translator.ContainsCjk(s)) return;
             FontLoader.EnsureText(s);
+            if (skipped) return;
+            var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
+            if (font == null) return;
             RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
         }
 
-        internal static void Force(TMPro.TMP_Text t, StringBuilder sb)
+        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, StringBuilder sb, bool skipped)
         {
-            if (t == null || sb == null || sb.Length == 0) return;
-            var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
-            if (font == null || !Translator.ContainsCjk(sb)) return;
+            if (t == null || sb == null || sb.Length == 0 || !Translator.ContainsCjk(sb)) return;
             FontLoader.EnsureText(sb);
+            if (skipped) return;
+            var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
+            if (font == null) return;
             RememberOriginalFont(t, font);
             if (t.font != font) t.font = font;
             if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
         }
 
         /// <summary>
-        /// Full-scene fallback sweep for serialized prefab text that slipped past Awake hooks,
-        /// or when a dictionary hot-reload brings in new translations.
+        /// 场景扫描与热重载刷新：对已记录原文且内容未变的组件优先以原始英文重译，
+        /// 确保词库热更新后当前屏幕上的旧译文立即刷新为新译文。
         /// </summary>
         internal static void ScanActiveScene()
         {
@@ -354,125 +398,155 @@ namespace SP2Chinese
             foreach (var t in Resources.FindObjectsOfTypeAll<TMPro.TMP_Text>())
             {
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
-                var orig = t.text;
-                if (string.IsNullOrEmpty(orig) || MachineText.Skip(orig, t)) continue;
+                var current = t.text;
+                if (string.IsNullOrEmpty(current)) continue;
+
+                SourceRecord rec;
+                var fromSource = SourceTable.TryGetValue(t, out rec) &&
+                                 !string.IsNullOrEmpty(rec.Original) &&
+                                 current == rec.Translated;
+                var orig = fromSource ? rec.Original : current;
+                if (MachineText.Skip(orig, t)) continue;
+
                 var translated = TranslateFor(t, orig);
-                if (translated != orig) t.text = translated;
+                if (translated != current)
+                {
+                    if (fromSource && translated == orig) RestoreOriginalFont(t, rec);
+                    t.text = translated;
+                }
             }
 
             foreach (var t in Resources.FindObjectsOfTypeAll<Text>())
             {
                 if (t == null || !t.gameObject.scene.IsValid()) continue;
-                var orig = t.text;
-                if (string.IsNullOrEmpty(orig) || MachineText.Skip(orig, t)) continue;
+                var current = t.text;
+                if (string.IsNullOrEmpty(current)) continue;
+
+                SourceRecord rec;
+                var fromSource = SourceTable.TryGetValue(t, out rec) &&
+                                 !string.IsNullOrEmpty(rec.Original) &&
+                                 current == rec.Translated;
+                var orig = fromSource ? rec.Original : current;
+                if (MachineText.Skip(orig, t)) continue;
+
                 var translated = TranslateFor(t, orig);
-                if (translated != orig) t.text = translated;
+                if (translated != current) t.text = translated;
             }
         }
     }
 
-    /// <summary>在 TextMeshProUGUI 创建时翻译序列化在 prefab 里的静态文本。</summary>
     [HarmonyPatch(typeof(TMPro.TextMeshProUGUI), "Awake")]
     internal static class TmpAwakePatch
     {
         private static void Postfix(TMPro.TextMeshProUGUI __instance)
         {
-            Translate(__instance);
-        }
-
-        internal static void Translate(TMPro.TMP_Text t)
-        {
-            if (Translator.I == null || t == null) return;
-            var s = t.text;
-            if (string.IsNullOrEmpty(s) || MachineText.Skip(s, t)) return;
-            var r = TmpHook.TranslateFor(t, s);
-            if (r != s) t.text = r;
+            if (Translator.I == null || __instance == null) return;
+            var s = __instance.text;
+            if (string.IsNullOrEmpty(s) || MachineText.Skip(s, __instance)) return;
+            var r = TmpHook.TranslateFor(__instance, s);
+            if (r != s) __instance.text = r;
         }
     }
 
-    /// <summary>Legacy uGUI Text. It declares no Awake of its own, so the inherited
-    /// UIBehaviour.Awake is the one that actually runs - and unlike TMP, this one is
-    /// reached through the normal inheritance chain.</summary>
-    [HarmonyPatch(typeof(UnityEngine.EventSystems.UIBehaviour), "Awake")]
-    internal static class UiAwakePatch
+    /// <summary>仅挂在 UnityEngine.UI.Text 自身重写的 OnEnable 上，避免拦截全部 UIBehaviour。</summary>
+    [HarmonyPatch(typeof(Text), "OnEnable")]
+    internal static class UiTextOnEnablePatch
     {
-        private static void Postfix(UnityEngine.EventSystems.UIBehaviour __instance)
+        private static void Postfix(Text __instance)
         {
-            var t = __instance as Text;
-            if (t == null || Translator.I == null) return;
-            var s = t.text;
-            if (string.IsNullOrEmpty(s) || MachineText.Skip(s, t)) return;
-            var r = TmpHook.TranslateFor(t, s);
-            if (r != s) t.text = r;
+            if (__instance == null || Translator.I == null) return;
+            var s = __instance.text;
+            if (string.IsNullOrEmpty(s) || MachineText.Skip(s, __instance)) return;
+            var r = TmpHook.TranslateFor(__instance, s);
+            if (r != s) __instance.text = r;
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "set_text")]
     internal static class TmpTextPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string value)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string value, out bool __state)
         {
+            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(value)) return;
-            if (MachineText.Skip(value, __instance)) return;
+            if (MachineText.Skip(value, __instance))
+            {
+                __state = true;
+                return;
+            }
             value = TmpHook.TranslateFor(__instance, value);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string value)
+        private static void Postfix(TMPro.TMP_Text __instance, string value, bool __state)
         {
-            TmpHook.Force(__instance, value);
+            TmpHook.ApplyFontAfterSet(__instance, value, __state);
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(string) })]
     internal static class TmpSetTextPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText, out bool __state)
         {
+            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance)) return;
+            if (MachineText.Skip(sourceText, __instance))
+            {
+                __state = true;
+                return;
+            }
             sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
+        private static void Postfix(TMPro.TMP_Text __instance, string sourceText, bool __state)
         {
-            TmpHook.Force(__instance, sourceText);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
         }
     }
 
-    /// <summary>拦截 TMP_Text.SetText(string, bool) 路径（许多面板直接调此重载而绕过 set_text）。</summary>
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(string), typeof(bool) })]
     internal static class TmpSetTextBoolPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText, out bool __state)
         {
+            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance)) return;
+            if (MachineText.Skip(sourceText, __instance))
+            {
+                __state = true;
+                return;
+            }
             sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
+        private static void Postfix(TMPro.TMP_Text __instance, string sourceText, bool __state)
         {
-            TmpHook.Force(__instance, sourceText);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(StringBuilder) })]
     internal static class TmpSetSbPatch
     {
-        private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
+        private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText, out bool __state)
         {
+            __state = false;
             if (Translator.I == null || sourceText == null || sourceText.Length == 0) return true;
             var before = sourceText.ToString();
-            if (MachineText.Skip(before, __instance)) return true;
+            if (MachineText.Skip(before, __instance))
+            {
+                __state = true;
+                return true;
+            }
             var after = TmpHook.TranslateFor(__instance, before);
             if (after == before) return true;
             TmpHook.SetTextNoRetranslate(__instance, after);
             return false;
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText)
+        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText, bool __state)
         {
-            TmpHook.Force(__instance, sourceText);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
         }
     }
 
@@ -488,19 +562,8 @@ namespace SP2Chinese
     }
 
     /// <summary>
-    /// 游戏有些逻辑直接把 <c>TextWidget.Text</c> 当数据用：
-    ///
-    /// 1. 「绑定输入」对话框用 <c>CenterButtonText.Text == "Remove"</c> 判断该移除还是替换；
-    /// 2. 贴纸/涂装分类用按钮上的文字去匹配 <c>textureItem.Category</c>；
-    /// 3. 可折叠分区用 header 的显示文字当展开状态的字典 key。
-    ///
-    /// 这个 getter 在 Jundroo 包里返回的是 TMP 渲染后的文字，汉化改的就是它，于是
-    /// 这些比较全部落空：按钮点了没反应、分类列表变空。逐个改调用点只能追着游戏
-    /// 版本跑，所以这里从源头分开——getter 返回 TextWidget 自己保存的原始字符串
-    /// <c>_text</c>，显示层仍由 TMP 钩子翻译。游戏逻辑看到英文源串，玩家看到中文。
-    ///
-    /// <c>_text</c> 为空时（例如只有 prefab 序列化文本、从没调用过 Text setter）
-    /// 退回原 getter，保持旧行为。
+    /// 让 TextWidget.Text getter 返回游戏内部保留的原始字符串 _text，
+    /// 避免游戏逻辑把翻译后的中文显示文本拿去匹配分类名、按钮名或折叠键。
     /// </summary>
     [HarmonyPatch]
     internal static class TextWidgetSourceTextPatch

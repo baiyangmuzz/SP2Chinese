@@ -30,6 +30,7 @@ namespace SP2Chinese.Setup
         internal long DictRows;
         internal string DictSha256 = "";
         internal string UpdateDictionary = "";
+        internal string UpdateDictionaryGitee = "";
 
         internal readonly Dictionary<string, FileHash> Files =
             new Dictionary<string, FileHash>(StringComparer.OrdinalIgnoreCase);
@@ -60,7 +61,11 @@ namespace SP2Chinese.Setup
             };
 
             MiniJson upd = Sub(root, "update");
-            if (upd != null) m.UpdateDictionary = Str(upd, "dictionary");
+            if (upd != null)
+            {
+                m.UpdateDictionary = Str(upd, "dictionary");
+                m.UpdateDictionaryGitee = Str(upd, "dictionaryGitee");
+            }
 
             // setup：安装器自身的版本 / 哈希 / 下载地址。
             // 有 sha256 才允许自更新（无哈希的下载一律只提示、不执行）。

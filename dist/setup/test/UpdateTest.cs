@@ -30,6 +30,7 @@ internal static class UpdateTest
             TestNewer(dir);
             TestSame(dir);
             TestOlder(dir);
+            TestMalformedVersion(dir);
             TestUnreachable(dir);
         }
         finally
@@ -77,6 +78,18 @@ internal static class UpdateTest
         // 正确的判据是「新版本号出现在提示里」。
         Check("不提示有新版本", !r.Message.Contains("1.6.2"), r.Message);
         Check("提示已是最新", r.Message.Contains("已是最新"), r.Message);
+    }
+
+    private static void TestMalformedVersion(string dir)
+    {
+        Console.WriteLine();
+        Console.WriteLine("-- 分支 3.5：畸形线上版本号（不能伪报已是最新）--");
+        string mf = WriteManifest(dir, "garbage", 202611010000);
+        Updater.RemoteVersion r = Updater.CheckVersionAsync("1.6.3", ToUrl(mf)).GetAwaiter().GetResult();
+
+        Check("联网成功", r.Online);
+        Check("不提示有新版本", !r.HasUpdate);
+        Check("明确提示版本号格式异常", r.Message.Contains("异常"), r.Message);
     }
 
     private static void TestUnreachable(string dir)

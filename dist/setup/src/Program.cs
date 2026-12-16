@@ -53,7 +53,7 @@ namespace SP2Chinese.Setup
 
         private static void EnableDpiAwareness()
         {
-            try { if (SetProcessDpiAwareness(2) == 0) return; } catch { }   // PER_MONITOR
+            try { if (SetProcessDpiAwareness(2) == 0) return; } catch { }
             try { SetProcessDPIAware(); } catch { }
         }
 
@@ -67,7 +67,6 @@ namespace SP2Chinese.Setup
             catch { return false; }
         }
 
-        /// <summary>以管理员权限重启自己；用户取消 UAC 时返回 false。</summary>
         private static bool RelaunchElevated(string[] args)
         {
             try
@@ -75,7 +74,7 @@ namespace SP2Chinese.Setup
                 var psi = new ProcessStartInfo
                 {
                     FileName = Process.GetCurrentProcess().MainModule.FileName,
-                    Arguments = JoinArguments(args),
+                    Arguments = Updater.JoinArguments(args),
                     UseShellExecute = true,
                     Verb = "runas",
                     WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory
@@ -85,27 +84,13 @@ namespace SP2Chinese.Setup
             }
             catch (Win32Exception)
             {
-                return false;   // 用户拒绝 UAC，安静退出
+                return false;
             }
             catch (Exception ex)
             {
                 ShowFatal(ex);
                 return false;
             }
-        }
-
-        private static string JoinArguments(string[] args)
-        {
-            var sb = new System.Text.StringBuilder();
-            foreach (var a in args)
-            {
-                if (sb.Length > 0) sb.Append(' ');
-                if (a.IndexOf(' ') >= 0 || a.IndexOf('\t') >= 0)
-                    sb.Append('"').Append(a.Replace("\"", "\\\"")).Append('"');
-                else
-                    sb.Append(a);
-            }
-            return sb.ToString();
         }
 
         private static bool IsInstallerProcess(int pid)
@@ -199,7 +184,6 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>已有实例可能还在 UAC/初始化阶段，等它的窗口出现再切过去。</summary>
         private static bool TryActivateExistingWindow(int timeoutMs)
         {
             var watch = Stopwatch.StartNew();
@@ -209,25 +193,11 @@ namespace SP2Chinese.Setup
                 if (hWnd != IntPtr.Zero)
                 {
                     ActivateWindow(hWnd);
-                    LogInstance("activated existing window " + hWnd);
                     return true;
                 }
                 System.Threading.Thread.Sleep(200);
             } while (watch.ElapsedMilliseconds < timeoutMs);
-            LogInstance("no existing window after " + timeoutMs + " ms");
             return false;
-        }
-
-        private static void LogInstance(string message)
-        {
-            try
-            {
-                File.AppendAllText(Path.Combine(Path.GetTempPath(), "sp2-single-instance.log"),
-                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
-                    + " pid=" + Process.GetCurrentProcess().Id + " " + message
-                    + Environment.NewLine);
-            }
-            catch { }
         }
 
         [STAThread]
@@ -235,29 +205,21 @@ namespace SP2Chinese.Setup
         {
             EnableDpiAwareness();
 
-            // 自测模式：不显示界面，直接跑一遍安装核心逻辑。
-            // 用于 CI / 打包后自动验证「exe 里的 payload 与安装代码真的能用」，
-            // 而不只是「能编译、能开窗」。
             bool selfTest = args.Length >= 2 && args[0] == "--selftest";
-
-            // 清单是 asInvoker：安装/更新需要管理员，安装器自己提权；
-            // --selftest 只写临时目录，普通权限即可（否则 CI 无法自动跑）。
+            // --selftest 只写临时目录，普通权限即可，供 CI 自动验证。
             if (!selfTest && !IsElevated() && !RelaunchElevated(args)) return 1;
 
             if (selfTest)
                 return SelfTest.Run(args[1]);
 
-            // 自替换：由「新 exe」启动，等旧进程退出后覆盖旧 exe 并重启。
-            // args: --replace-self <旧exe路径> <旧PID> <新版本号>
             if (args.Length >= 4 && args[0] == "--replace-self")
                 return Updater.RunReplaceSelf(args[1], args[2], args[3],
                     Path.Combine(Path.GetTempPath(), "sp2-selfupdate-error.txt"));
 
-            // 自替换完成后清理临时下载的 exe（仅允许删除 %TEMP% 下本安装器临时文件）。
             if (args.Length >= 2 && args[0] == "--cleanup-temp")
             {
                 string tempExe = args[1];
-                if (IsSafeTempInstallerPath(tempExe))
+                if (Updater.IsSafeTempInstallerPath(tempExe))
                 {
                     System.Threading.ThreadPool.QueueUserWorkItem(_ =>
                     {
@@ -275,42 +237,24 @@ namespace SP2Chinese.Setup
                 }
             }
 
-            // 渲染宣传图用：隐藏版本徽标，截图不会因版本变化而过时
             foreach (string a in args)
                 if (a == "--no-version") HideVersionBadge = true;
 
-            // 回滚窗口预览（开发验证用）：列出指定游戏目录的历史备份并弹出选择框
-            if (args.Length >= 2 && args[0] == "--show-history")
-                return ShowHistoryPreview(args[1]);
-
-            // 单实例保护：两个安装器同时跑会互相覆盖文件，还可能争抢备份目录。
-            // 用命名互斥体拦住第二个实例，把已有的窗口叫到前台。
+            // 单实例保护：防止并发安装争抢目录与备份。
             bool createdNew;
             using (var mutex = new System.Threading.Mutex(true, MutexName, out createdNew))
             {
                 bool ownsMutex = createdNew;
                 if (!createdNew)
                 {
-                    // 前一个实例可能刚释放、也可能是崩溃后留下的 abandoned mutex。
-                    // 只有确实还被人持有，才算「已在运行」。
                     try { ownsMutex = mutex.WaitOne(0); }
                     catch (System.Threading.AbandonedMutexException) { ownsMutex = true; }
-                    bool otherInstaller = HasOtherInstallerProcess();
-                    LogInstance("existing mutex, owned=" + ownsMutex
-                        + ", otherInstaller=" + otherInstaller);
 
                     if (!ownsMutex)
                     {
-                        // 锁存在但找不到实际安装器进程：可能是别的 Windows 会话/别的程序
-                        // 占用了同名对象，不能因此把本会话的首次启动挡死。
-                        if (!otherInstaller)
-                        {
-                            LogInstance("mutex held but no installer process; continuing");
+                        if (!HasOtherInstallerProcess())
                             return RunGui();
-                        }
 
-                        // 旧实例可能还在 UAC 或初始化，窗口尚未创建；等它出现后切过去，
-                        // 不要立即弹一个「已经在运行」的死路提示。
                         if (TryActivateExistingWindow(10000)) return 0;
 
                         MessageBox.Show(
@@ -321,20 +265,15 @@ namespace SP2Chinese.Setup
                             MessageBoxButton.OK, MessageBoxImage.Information);
                         return 0;
                     }
-                    LogInstance("acquired released/abandoned mutex");
                 }
                 try { return RunGui(); }
                 finally { if (ownsMutex) try { mutex.ReleaseMutex(); } catch { } }
             }
         }
 
-        /// <summary>渲染宣传图时隐藏版本徽标（--no-version），避免截图随版本过时。</summary>
         internal static bool HideVersionBadge;
 
-        /// <summary>
-        /// 只拦当前 Windows 会话：跨会话的旧进程/旧锁无法把窗口切出来，
-        /// 却会让本会话首次启动误报「已经在运行」。
-        /// </summary>
+        // 仅限定当前 Windows 会话，避免跨会话同名锁误拦截。
         private const string MutexName = "Local\\SP2Chinese.Setup.Instance";
 
         private static int RunGui()
@@ -361,80 +300,6 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>开发用：直接弹出历史版本选择窗口，验证布局与列表内容。</summary>
-        private static int ShowHistoryPreview(string gameDir)
-        {
-            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            var items = Installer.ListHistory(gameDir);
-            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "sp2-history-dir.txt"),
-                "gameDir=" + gameDir + "\r\nitems=" + items.Count); } catch { }
-            Console.WriteLine("[show-history] " + items.Count + " backups");
-
-            var win = new HistoryWindow(items);
-            // 把列表数据写成文本，证明绑定源本身正确（RenderTargetBitmap 对
-            // ListBox 虚拟化项的抓取有已知局限，文字可能不出现在位图里）
-            try
-            {
-                var lines = new System.Text.StringBuilder();
-                foreach (var it in items) lines.AppendLine(it.Display + "   |   " + it.Name);
-                File.WriteAllText(Path.Combine(Path.GetTempPath(), "sp2-history-data.txt"),
-                    lines.ToString(), new System.Text.UTF8Encoding(false));
-            }
-            catch { }
-            win.ContentRendered += (s, e) =>
-            {
-                try
-                {
-                    // 必须等布局完成 + 强制刷新一次，否则 ListBox 的虚拟化项
-                    // 还没生成，RenderTargetBitmap 只能抓到空的选中条。
-                    win.UpdateLayout();
-                    win.Dispatcher.BeginInvoke(
-                        System.Windows.Threading.DispatcherPriority.ApplicationIdle,
-                        new Action(() =>
-                        {
-                            try
-                            {
-                                win.UpdateLayout();
-                                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
-                                    (int)win.ActualWidth, (int)win.ActualHeight, 96, 96,
-                                    System.Windows.Media.PixelFormats.Pbgra32);
-                                rtb.Render(win);
-                                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
-                                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
-                                string outPath = Path.Combine(Path.GetTempPath(), "sp2-history-preview.png");
-                                using (var fs = File.Create(outPath)) enc.Save(fs);
-                            }
-                            catch (Exception ex) { Console.WriteLine("[show-history] render failed: " + ex.Message); }
-                            // 留 4 秒供 UIAutomation / 人工核对，之后自动退出
-                            var timer = new System.Windows.Threading.DispatcherTimer
-                            {
-                                Interval = TimeSpan.FromSeconds(4)
-                            };
-                            timer.Tick += (ts, te) => { timer.Stop(); app.Shutdown(); };
-                            timer.Start();
-                        }));
-                }
-                catch (Exception ex) { Console.WriteLine("[show-history] layout failed: " + ex.Message); app.Shutdown(); }
-            };
-            app.Run(win);
-            return 0;
-        }
-
-        private static bool IsSafeTempInstallerPath(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return false;
-            try
-            {
-                string full = Path.GetFullPath(path);
-                string tempDir = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\', '/') + "\\";
-                if (!full.StartsWith(tempDir, StringComparison.OrdinalIgnoreCase)) return false;
-                string fileName = Path.GetFileName(full);
-                return fileName.StartsWith("SP2Chinese-Setup-", StringComparison.OrdinalIgnoreCase)
-                    && fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
-            }
-            catch { return false; }
-        }
-
         private static Manifest LoadManifest()
         {
             Assembly asm = Assembly.GetExecutingAssembly();
@@ -442,7 +307,7 @@ namespace SP2Chinese.Setup
             {
                 if (!n.EndsWith("manifest.json", StringComparison.OrdinalIgnoreCase)) continue;
                 using (Stream s = asm.GetManifestResourceStream(n))
-                using (var reader = new StreamReader(s, System.Text.Encoding.UTF8, true))
+                using (var reader = new StreamReader(s, Encoding.UTF8, true))
                     return Manifest.Parse(reader.ReadToEnd());
             }
             throw new InvalidOperationException("安装包不完整：缺少内嵌 manifest.json");
