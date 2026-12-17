@@ -282,6 +282,46 @@ namespace SP2Chinese.Setup
                 Check("替换后目标大小与当前 exe 一致",
                     new FileInfo(targetExe).Length == new FileInfo(Updater.SelfExePath).Length);
 
+                // 验证并发自替换互斥锁：在另一线程持有锁时，后发调用必须立即返回且不触碰目标文件。
+                using (var acquired = new System.Threading.ManualResetEventSlim(false))
+                using (var release = new System.Threading.ManualResetEventSlim(false))
+                {
+                    bool holderLocked = false;
+                    var t = new System.Threading.Thread(() =>
+                    {
+                        using (var holder = new System.Threading.Mutex(true, Updater.ReplaceSelfMutexName, out bool gotLock))
+                        {
+                            holderLocked = gotLock;
+                            acquired.Set();
+                            if (gotLock)
+                            {
+                                release.Wait(5000);
+                                try { holder.ReleaseMutex(); } catch { }
+                            }
+                        }
+                    });
+                    t.IsBackground = true;
+                    t.Start();
+                    acquired.Wait(5000);
+                    try
+                    {
+                        if (holderLocked)
+                        {
+                            // 若未触发互斥拦截，传入不存在的假路径将返回 1；被互斥锁拦截则直接返回 0。
+                            int rcDup = Updater.RunReplaceSelf(Path.Combine(simDir, "not-exist.exe"),
+                                "2147483646", "1.9.4", errLog,
+                                waitTimeoutMs: 300, showUiOnError: false, launchFinal: false,
+                                requireTempSelf: false, useSingleInstanceMutex: true);
+                            Check("并发自替换被互斥锁拦截直接退出", rcDup == 0);
+                        }
+                    }
+                    finally
+                    {
+                        release.Set();
+                        t.Join(5000);
+                    }
+                }
+
                 // 词库事务替换：正常替换与恢复失败时绝不删除唯一备份。
                 string dictDir = Path.Combine(simDir, "dict-tx");
                 Directory.CreateDirectory(dictDir);

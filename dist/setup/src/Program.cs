@@ -206,8 +206,10 @@ namespace SP2Chinese.Setup
             EnableDpiAwareness();
 
             bool selfTest = args.Length >= 2 && args[0] == "--selftest";
-            // --selftest 只写临时目录，普通权限即可，供 CI 自动验证。
-            if (!selfTest && !IsElevated() && !RelaunchElevated(args)) return 1;
+            // --selftest 只写临时目录，普通权限即可，供 CI 自动验证；
+            // 提权拉起管理员新进程后，原非管理员进程必须立即退出，禁止双进程并发执行。
+            if (!selfTest && !IsElevated())
+                return RelaunchElevated(args) ? 0 : 1;
 
             if (selfTest)
                 return SelfTest.Run(args[1]);

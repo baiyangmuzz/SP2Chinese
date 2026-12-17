@@ -761,16 +761,29 @@ namespace SP2Chinese.Setup
             }
         }
 
+        internal const string ReplaceSelfMutexName = "Local\\SP2Chinese.Setup.ReplaceSelf";
+
         internal static int RunReplaceSelf(string oldExePath, string oldPidStr,
                                            string newVersion, string logPath,
                                            int waitTimeoutMs = 15000, bool showUiOnError = true,
-                                           bool launchFinal = true, bool requireTempSelf = true)
+                                           bool launchFinal = true, bool requireTempSelf = true,
+                                           bool useSingleInstanceMutex = true)
         {
             string finalPath = null;
             string backupPath = null;
             string incomingPath = null;
+            Mutex replaceMutex = null;
+            bool ownsMutex = false;
             try
             {
+                if (useSingleInstanceMutex)
+                {
+                    replaceMutex = new Mutex(false, ReplaceSelfMutexName);
+                    try { ownsMutex = replaceMutex.WaitOne(0); }
+                    catch (AbandonedMutexException) { ownsMutex = true; }
+                    if (!ownsMutex) return 0;
+                }
+
                 if (!int.TryParse(oldPidStr, out int oldPid)) return 1;
                 if (!IsValidVersion(newVersion)) return 1;
                 if (requireTempSelf && !IsSafeTempInstallerPath(SelfExePath))
@@ -887,6 +900,14 @@ namespace SP2Chinese.Setup
                 try { File.WriteAllText(logPath, "replace-self failed: " + ex); } catch { }
                 if (showUiOnError) ShowSelfUpdateErrorDialog(ex.Message, logPath);
                 return 1;
+            }
+            finally
+            {
+                if (replaceMutex != null)
+                {
+                    if (ownsMutex) try { replaceMutex.ReleaseMutex(); } catch { }
+                    replaceMutex.Dispose();
+                }
             }
         }
 
