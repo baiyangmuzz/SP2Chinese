@@ -97,8 +97,8 @@
   },
   "setup": {
     "version": "1.9.5",
-    "sha256": "4fd8417494b0ce75b24f5ae7292da5c080e9d853b888b3517bf67595024c1457",
-    "size": 1250304,
+    "sha256": "4e588136a9cf641731e749b8c803a552381e08d29f5f36cc9ed8ce071c1da735",
+    "size": 1250816,
     "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.5/SP2Chinese-Setup-v1.9.5.exe",
     "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.5/SP2Chinese-Setup-v1.9.5.exe"
   }

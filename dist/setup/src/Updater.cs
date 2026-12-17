@@ -828,8 +828,11 @@ namespace SP2Chinese.Setup
                     return 1;
                 }
 
-                // 先在同目录新建独立 .incoming 文件，再移开旧文件并重命名就位，避免覆写时跟随链接。
-                incomingPath = finalPath + ".incoming-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+                // 先在同目录新建独立 .incoming-<rand>.exe 文件，写完即触发并完成实时扫描，
+                // 再移开旧文件并重命名就位，避免覆写时跟随链接。
+                incomingPath = Path.Combine(finalDir,
+                    Path.GetFileNameWithoutExtension(finalPath) + ".incoming-"
+                    + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
                 File.Copy(SelfExePath, incomingPath, false);
                 if (!File.Exists(incomingPath) || new FileInfo(incomingPath).Length == 0)
                     throw new IOException("复制后的安装器文件为空");
@@ -854,6 +857,7 @@ namespace SP2Chinese.Setup
 
                 if (launchFinal)
                 {
+                    WaitUntilReadable(finalPath);
                     string selfCopy = SelfExePath;
                     string args = string.Equals(selfCopy, finalPath, StringComparison.OrdinalIgnoreCase)
                         ? ""
@@ -883,6 +887,19 @@ namespace SP2Chinese.Setup
                 try { File.WriteAllText(logPath, "replace-self failed: " + ex); } catch { }
                 if (showUiOnError) ShowSelfUpdateErrorDialog(ex.Message, logPath);
                 return 1;
+            }
+        }
+
+        private static void WaitUntilReadable(string path)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                try
+                {
+                    using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                        return;
+                }
+                catch { Thread.Sleep(250); }
             }
         }
 
