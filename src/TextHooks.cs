@@ -8,21 +8,32 @@ using UnityEngine.UI;
 
 namespace SP2Chinese
 {
-    /// <summary>豁免 3D 世界空间文本、载具零件屏幕（MFD/Label）、输入框编辑值、XML 属性名、玩家/AI 呼号、第三方 Mod UI 以及玩家聊天发言。</summary>
+    internal enum WidgetKind
+    {
+        Normal,
+        GameProtected,
+        Chat,
+        Bilingual,
+        ExternalOrWorld
+    }
+
+    /// <summary>
+    /// 区分两件正交的事：
+    /// 1) Skip：是否跳过翻译（3D 文本、零件屏幕、第三方 Mod UI、游戏本体输入框/玩家名/玩家聊天、机器标识符）。
+    /// 2) PreserveFont：是否禁止替换字体与字重（仅限 3D 文本、零件屏幕与第三方 Mod UI）；
+    ///    游戏本体的 2D 输入框、聊天与玩家名含中文时仍应用统一中文字体，保持与界面一致的清晰字重。
+    /// </summary>
     internal static class MachineText
     {
-        private static readonly object RoleNormal = new object();
-        private static readonly object RoleExempt = new object();
-        private static readonly object RoleChat = new object();
-        private static readonly object RoleBilingual = new object();
-
         // 绑定至多 24 层祖先链签名：任一层祖先重新挂载或脱离都会使缓存立即失效；
-        // 尚处于孤立未挂载状态（parent == null）的动态模板不缓存 RoleNormal，防止 Awake 竞态。
+        // 尚处于孤立未挂载状态（parent == null）的动态模板不缓存 Normal，防止 Awake 竞态。
         private sealed class CachedRole
         {
             public int HierarchyHash;
             public int Depth;
-            public object Role;
+            public WidgetKind Kind;
+            public TMPro.TMP_InputField TmpInput;
+            public InputField UiInput;
         }
 
         private static readonly ConditionalWeakTable<Component, CachedRole> WidgetRoleCache =
@@ -41,9 +52,9 @@ namespace SP2Chinese
             }
         }
 
-        private static object GetWidgetRole(Component c)
+        private static CachedRole GetWidgetRole(Component c)
         {
-            if (c == null) return RoleExempt;
+            if (c == null) return new CachedRole { Kind = WidgetKind.ExternalOrWorld };
             var tr = c.transform;
             int hash, depth;
             ComputeHierarchyStamp(tr, out hash, out depth);
@@ -52,11 +63,32 @@ namespace SP2Chinese
             if (WidgetRoleCache.TryGetValue(c, out cached) &&
                 cached.HierarchyHash == hash &&
                 cached.Depth == depth)
-                return cached.Role;
+                return cached;
 
-            var role = ComputeWidgetRole(c);
-            if (tr != null && tr.parent == null && ReferenceEquals(role, RoleNormal))
-                return role;
+            var kind = UiContext.ResolveWidgetKind(c);
+            TMPro.TMP_InputField tmpInput = null;
+            InputField uiInput = null;
+            if (kind != WidgetKind.ExternalOrWorld)
+            {
+                if (c is TMPro.TMP_Text tmp)
+                {
+                    var field = tmp.GetComponentInParent<TMPro.TMP_InputField>(true);
+                    if (field != null && ReferenceEquals(field.textComponent, tmp))
+                        tmpInput = field;
+                }
+                else if (c is Text uiText)
+                {
+                    var field = uiText.GetComponentInParent<InputField>(true);
+                    if (field != null && ReferenceEquals(field.textComponent, uiText))
+                        uiInput = field;
+                }
+            }
+
+            if (tr != null && tr.parent == null && kind == WidgetKind.Normal &&
+                tmpInput == null && uiInput == null)
+            {
+                return new CachedRole { HierarchyHash = hash, Depth = depth, Kind = kind };
+            }
 
             if (cached == null)
             {
@@ -65,35 +97,23 @@ namespace SP2Chinese
             }
             cached.HierarchyHash = hash;
             cached.Depth = depth;
-            cached.Role = role;
-            return role;
-        }
-
-        private static object ComputeWidgetRole(Component c)
-        {
-            if (c is TMPro.TMP_Text tmp)
-            {
-                var field = tmp.GetComponentInParent<TMPro.TMP_InputField>(true);
-                if (field != null && ReferenceEquals(field.textComponent, tmp))
-                    return field;
-            }
-            else if (c is Text uiText)
-            {
-                var field = uiText.GetComponentInParent<InputField>(true);
-                if (field != null && ReferenceEquals(field.textComponent, uiText))
-                    return field;
-            }
-
-            var kind = UiContext.ResolveWidgetRole(c);
-            if (kind == 1) return RoleExempt;
-            if (kind == 2) return RoleChat;
-            if (kind == 3) return RoleBilingual;
-            return RoleNormal;
+            cached.Kind = kind;
+            cached.TmpInput = tmpInput;
+            cached.UiInput = uiInput;
+            return cached;
         }
 
         internal static bool IsBilingual(Component c)
         {
-            return c != null && ReferenceEquals(GetWidgetRole(c), RoleBilingual);
+            return c != null && GetWidgetRole(c).Kind == WidgetKind.Bilingual;
+        }
+
+        internal static bool PreserveFont(UnityEngine.Object owner)
+        {
+            if (owner == null || owner is TMPro.TextMeshPro) return true;
+            if (owner is Component comp)
+                return GetWidgetRole(comp).Kind == WidgetKind.ExternalOrWorld;
+            return false;
         }
 
         private static bool IsPlayerChatMessage(string s)
@@ -117,12 +137,13 @@ namespace SP2Chinese
             if (owner is Component comp)
             {
                 var role = GetWidgetRole(comp);
-                if (ReferenceEquals(role, RoleExempt)) return true;
-                if (role is TMPro.TMP_InputField tmpField)
-                    return !tmpField.readOnly && tmpField.interactable;
-                if (role is InputField uiField)
-                    return !uiField.readOnly && uiField.interactable;
-                if (ReferenceEquals(role, RoleChat) && IsPlayerChatMessage(s))
+                if (role.Kind == WidgetKind.ExternalOrWorld || role.Kind == WidgetKind.GameProtected)
+                    return true;
+                if (role.TmpInput != null)
+                    return !role.TmpInput.readOnly && role.TmpInput.interactable;
+                if (role.UiInput != null)
+                    return !role.UiInput.readOnly && role.UiInput.interactable;
+                if (role.Kind == WidgetKind.Chat && IsPlayerChatMessage(s))
                     return true;
             }
             return false;
@@ -157,64 +178,72 @@ namespace SP2Chinese
                    name.StartsWith("Jundroo.", StringComparison.Ordinal);
         }
 
-        internal static int ResolveWidgetRole(Component c)
+        internal static WidgetKind ResolveWidgetKind(Component c)
         {
-            if (c == null) return 0;
+            if (c == null) return WidgetKind.Normal;
             EnsureInit();
 
             if (_partScriptType != null && c.GetComponentInParent(_partScriptType) != null)
-                return 1;
+                return WidgetKind.ExternalOrWorld;
 
-            if (_widgetType == null || _widgetIdProp == null) return 0;
+            if (_widgetType == null || _widgetIdProp == null) return WidgetKind.Normal;
 
             var sawNameText = false;
             var sawPlainName = false;
             var sawValueText = false;
+            var matched = WidgetKind.Normal;
             var cur = c.transform;
             for (var depth = 0; depth < 24 && cur != null; depth++)
             {
                 var go = cur.gameObject;
                 if (go != null)
                 {
-                    var w = go.GetComponent(_widgetType);
-                    if (w != null)
-                    {
-                        var id = _widgetIdProp.GetValue(w) as string;
-                        if (!string.IsNullOrEmpty(id))
-                        {
-                            if (id == "player-name" || id == "logged-in-username" || id == "server-name-text")
-                                return 1;
-                            if (id == "chat-messages" || id == "chat-preview-text")
-                                return 2;
-                            if (id == "autocomplete-value")
-                                return 3;
-                            if (depth <= 2 && id == "name-text")
-                                sawNameText = true;
-                            if (depth <= 2 && id == "name")
-                                sawPlainName = true;
-                            if (depth <= 2 && id == "value-text")
-                                sawValueText = true;
-                            if (sawNameText && id == "target-root-container")
-                                return 1;
-                            if (sawValueText && id == "spinner-theme")
-                                return 1;
-                        }
-                    }
                     if (_widgetScriptType != null)
                     {
                         var ws = go.GetComponent(_widgetScriptType);
                         if (ws != null)
                         {
                             if (!IsGameAssembly(ws.GetType().Assembly))
-                                return 1;
-                            if (sawPlainName && ws.GetType().Name == "PlayerListRowScript")
-                                return 1;
+                                return WidgetKind.ExternalOrWorld;
+                            if (matched == WidgetKind.Normal && sawPlainName &&
+                                ws.GetType().Name == "PlayerListRowScript")
+                                matched = WidgetKind.GameProtected;
+                        }
+                    }
+                    if (matched == WidgetKind.Normal)
+                    {
+                        var w = go.GetComponent(_widgetType);
+                        if (w != null)
+                        {
+                            var id = _widgetIdProp.GetValue(w) as string;
+                            if (!string.IsNullOrEmpty(id))
+                            {
+                                if (id == "player-name" || id == "logged-in-username" || id == "server-name-text")
+                                    matched = WidgetKind.GameProtected;
+                                else if (id == "chat-messages" || id == "chat-preview-text")
+                                    matched = WidgetKind.Chat;
+                                else if (id == "autocomplete-value")
+                                    matched = WidgetKind.Bilingual;
+                                else
+                                {
+                                    if (depth <= 2 && id == "name-text")
+                                        sawNameText = true;
+                                    if (depth <= 2 && id == "name")
+                                        sawPlainName = true;
+                                    if (depth <= 2 && id == "value-text")
+                                        sawValueText = true;
+                                    if (sawNameText && id == "target-root-container")
+                                        matched = WidgetKind.GameProtected;
+                                    else if (sawValueText && id == "spinner-theme")
+                                        matched = WidgetKind.GameProtected;
+                                }
+                            }
                         }
                     }
                 }
                 cur = cur.parent;
             }
-            return 0;
+            return matched;
         }
 
         internal static string Resolve(Component c)
@@ -362,23 +391,24 @@ namespace SP2Chinese
             }
         }
 
-        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, string s, bool skipped)
+        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, string s)
         {
             if (t == null || string.IsNullOrEmpty(s) || !Translator.ContainsCjk(s)) return;
             FontLoader.EnsureText(s);
-            if (skipped) return;
-            var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
-            if (font == null) return;
-            RememberOriginalFont(t, font);
-            if (t.font != font) t.font = font;
-            if (t.fontWeight != TMPro.FontWeight.Bold) t.fontWeight = TMPro.FontWeight.Bold;
+            if (MachineText.PreserveFont(t)) return;
+            ApplyPrimaryFont(t);
         }
 
-        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, StringBuilder sb, bool skipped)
+        internal static void ApplyFontAfterSet(TMPro.TMP_Text t, StringBuilder sb)
         {
             if (t == null || sb == null || sb.Length == 0 || !Translator.ContainsCjk(sb)) return;
             FontLoader.EnsureText(sb);
-            if (skipped) return;
+            if (MachineText.PreserveFont(t)) return;
+            ApplyPrimaryFont(t);
+        }
+
+        private static void ApplyPrimaryFont(TMPro.TMP_Text t)
+        {
             var font = FontLoader.Assets.Count > 0 ? FontLoader.Assets[0] : null;
             if (font == null) return;
             RememberOriginalFont(t, font);
@@ -442,9 +472,15 @@ namespace SP2Chinese
         {
             if (Translator.I == null || __instance == null) return;
             var s = __instance.text;
-            if (string.IsNullOrEmpty(s) || MachineText.Skip(s, __instance)) return;
+            if (string.IsNullOrEmpty(s)) return;
+            if (MachineText.Skip(s, __instance))
+            {
+                TmpHook.ApplyFontAfterSet(__instance, s);
+                return;
+            }
             var r = TmpHook.TranslateFor(__instance, s);
             if (r != s) __instance.text = r;
+            else TmpHook.ApplyFontAfterSet(__instance, s);
         }
     }
 
@@ -465,88 +501,68 @@ namespace SP2Chinese
     [HarmonyPatch(typeof(TMPro.TMP_Text), "set_text")]
     internal static class TmpTextPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string value, out bool __state)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string value)
         {
-            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(value)) return;
-            if (MachineText.Skip(value, __instance))
-            {
-                __state = true;
-                return;
-            }
+            if (MachineText.Skip(value, __instance)) return;
             value = TmpHook.TranslateFor(__instance, value);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string value, bool __state)
+        private static void Postfix(TMPro.TMP_Text __instance, string value)
         {
-            TmpHook.ApplyFontAfterSet(__instance, value, __state);
+            TmpHook.ApplyFontAfterSet(__instance, value);
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(string) })]
     internal static class TmpSetTextPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText, out bool __state)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance))
-            {
-                __state = true;
-                return;
-            }
+            if (MachineText.Skip(sourceText, __instance)) return;
             sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string sourceText, bool __state)
+        private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
         {
-            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText);
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(string), typeof(bool) })]
     internal static class TmpSetTextBoolPatch
     {
-        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText, out bool __state)
+        private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            __state = false;
             if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance))
-            {
-                __state = true;
-                return;
-            }
+            if (MachineText.Skip(sourceText, __instance)) return;
             sourceText = TmpHook.TranslateFor(__instance, sourceText);
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, string sourceText, bool __state)
+        private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
         {
-            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText);
         }
     }
 
     [HarmonyPatch(typeof(TMPro.TMP_Text), "SetText", new Type[] { typeof(StringBuilder) })]
     internal static class TmpSetSbPatch
     {
-        private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText, out bool __state)
+        private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
         {
-            __state = false;
             if (Translator.I == null || sourceText == null || sourceText.Length == 0) return true;
             var before = sourceText.ToString();
-            if (MachineText.Skip(before, __instance))
-            {
-                __state = true;
-                return true;
-            }
+            if (MachineText.Skip(before, __instance)) return true;
             var after = TmpHook.TranslateFor(__instance, before);
             if (after == before) return true;
             TmpHook.SetTextNoRetranslate(__instance, after);
             return false;
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText, bool __state)
+        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText)
         {
-            TmpHook.ApplyFontAfterSet(__instance, sourceText, __state);
+            TmpHook.ApplyFontAfterSet(__instance, sourceText);
         }
     }
 

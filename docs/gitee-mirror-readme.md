@@ -13,10 +13,14 @@ https://github.com/baiyangmuzz/SP2Chinese
 文件是从 GitHub 原样同步过来的，大小和 SHA256 与 GitHub Release 页面一致：
 
 ```
-SP2Chinese-Setup-v1.9.4.exe
-大小   1249792 字节
-SHA256 962167060fb03fdcd213988a5b9435f0e5252097b63527007ffaebad9d8a3ce3
+SP2Chinese-Setup-v1.9.5.exe
+大小   1250304 字节
+SHA256 4fd8417494b0ce75b24f5ae7292da5c080e9d853b888b3517bf67595024c1457
 ```
+
+## 1.9.5 更新
+
+- **修复**：游戏本体输入框、联机聊天及玩家名显示中文时统一应用清晰粗体中文字体，解决输入汉字发细的问题，同时继续严格保护 3D 零件屏与第三方 Mod 界面不被改字体字重。
 
 ## 1.9.4 更新
 
