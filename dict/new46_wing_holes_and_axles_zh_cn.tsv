@@ -1,0 +1,79 @@
+Solid Axle	整体桥
+A solid axle on coilovers with a built-in differential.	带内置差速器的螺旋弹簧减震器整体桥。
+Leaf Spring Axle	钢板弹簧整体桥
+A solid axle on old-school leaf springs. Simple, sturdy, and right at home under trucks and trailers.	采用传统钢板弹簧的整体桥。结构简单坚固，非常适合卡车与拖车。
+X-Differential	X 型差速器
+Differential X	X 型差速器
+Drive Hub	传动轴轮毂
+Toggle Cutting Outlines	切换切削轮廓显示
+Show or hide outlines around cutting parts.	显示或隐藏切削部件的轮廓线。
+Articulation	铰接摆动度
+How freely the axle tilts to follow the terrain. Higher values keep the wheels planted on rough ground, but allow more body roll.	车桥随地形起伏倾斜的自由程度。数值越高在崎岖地面越贴地，但车身侧倾也越大。
+Differential Position	差速器位置
+Changes the position of the differential along the axle.	调整差速器在车桥上的横向位置。
+Turn off for an unpowered axle, like on a trailer.	关闭后变为无动力从动桥（如拖车车桥）。
+How far the axle hangs below the chassis at full extension.	悬架完全伸展时车桥下探于车架的距离。
+Leaf Length	钢板弹簧长度
+Changes the length of the leaf springs. Longer springs allow more travel, as long as the axle is high enough.	调整钢板弹簧长度。只要车桥高度足够，更长的板簧可提供更大悬架行程。
+Spring Position	弹簧安装位置
+Mounts the leaf springs over or under the axle. Under sits lower, and over allows more height.	选择将钢板弹簧装在车桥上方或下方。下方重心更低，上方离地间隙更大。
+Over	上方
+Under	下方
+Axle Mount	车桥安装点
+Chassis Mount	车架安装点
+Linkage	连杆机构
+Adds control arms or shocks between the axle and the chassis. Purely cosmetic.	在车桥与车架之间添加控制臂或减震器（仅外观装饰）。
+Pass-Through	贯通
+Adds a drive shaft output to the back of the differential, to power another axle.	在差速器后方增加传动轴输出端，用于串联驱动下一根车桥。
+Changes the thickness of the axle, differential, and coilovers.	调整车桥、差速器与螺旋弹簧减震器的粗细。
+Spring Spacing	弹簧间距
+Changes the distance between the coilovers. Moving them closer together gives the wheels more travel.	调整螺旋弹簧减震器之间的距离。间距越近，车轮可获得的悬架行程越大。
+The stiffness of the springs.	弹簧的刚度。
+How far the wheels can travel.	车轮可上下活动的悬架行程。
+Left Spring Compression	左弹簧压缩量
+Right Spring Compression	右弹簧压缩量
+Freewheel	超越离合
+Lets the attached parts spin faster than the shaft, like a helicopter rotor in autorotation. They can no longer turn the engine or be slowed by it.	允许连接的部件比驱动轴转得更快（如直升机旋翼自转），但不再能反拖发动机或受发动机制动。
+The fastest the attached parts will be driven. Above it the hub slips, so use a gearbox to bring engine RPM down to the speed you want.	连接部件可被驱动的最高转速。超过该转速轮毂会打滑，请配合齿轮箱把发动机转速降到所需范围。
+Bottom Brake Deflection	下减速板偏转角
+Top Brake Deflection	上减速板偏转角
+Flap Deflection	襟翼偏转角
+Max Deflection	最大偏转角
+Plume Tuning	尾焰调校
+NACA 5-digit airfoils are not currently supported.	暂不支持 NACA 5 位数字翼型。
+Precise Part Selection	精确部件拾取
+Hovers and selects parts by their visible shape instead of their simplified collision shape.	按部件可见外观而非简化碰撞体悬停与选中部件。
+Part Sort Mode	部件排序方式
+Bomb Predictor	炸弹落点预测
+Shows the predicted path and impact point of the selected bomb in air-to-ground mode.	在对地模式下显示所选炸弹的预测弹道与落点。
+Exit Without Saving	不保存退出
+The host paused the game	房主已暂停游戏
+The host enabled slow motion	房主已开启慢动作
+The host enabled fast forward	房主已开启快进
+The host resumed the game	房主已恢复游戏
+The host restored normal speed	房主已恢复正常倍速
+Only the host can pause in multiplayer.	联机模式下仅房主可暂停游戏。
+Only the host can use slow motion in multiplayer.	联机模式下仅房主可使用慢动作。
+Only the host can fast forward in multiplayer.	联机模式下仅房主可使用快进。
+Ban Craft Name	封禁载具名称
+Ban Player Name	封禁玩家名称
+Name Ban	名称封禁
+Craft Ban	载具封禁
+Crafts whose name matches won't load on your servers. Use * to match any characters and ? to match one character. Case is ignored.	名称匹配的载具将不会在你的服务器中加载。可用 * 匹配任意字符，? 匹配单个字符（忽略大小写）。
+Players whose name matches can't join your servers. Use * to match any characters and ? to match one character. Case is ignored.	名称匹配的玩家将无法加入你的服务器。可用 * 匹配任意字符，? 匹配单个字符（忽略大小写）。
+You have been banned from public servers and may not connect.	你已被公共服务器封禁，无法连接。
+Could not load craft because its performance cost of {0:n0} exceeds the server limit of {1:n0}.	无法加载载具，因为其性能开销 {0:n0} 超过了服务器上限 {1:n0}。
+Could not load craft because it uses about {0:n0} MB of memory, which exceeds the server limit of {1:n0} MB.	无法加载载具，因为其内存占用约 {0:n0} MB，超过了服务器上限 {1:n0} MB。
+Could not load craft because it shares {0:n0} bytes of custom data with other players, which exceeds the limit of {1:n0} bytes.	无法加载载具，因为其与其他玩家共享了 {0:n0} 字节自定义数据，超过了上限 {1:n0} 字节。
+Chat Filter	聊天过滤
+When enabled, chat messages with bad words are only shown to the player who sent them.	开启后，包含不良用语的聊天消息将仅对发送者本人可见。
+Gears	挡位
+RotorRPM	旋翼转速
+Target Point Altitude	目标点高度
+Target Point Distance	目标点距离
+Target Point Latitude	目标点纬度
+Target Point Longitude	目标点经度
+File path	文件路径
+Text color	文字颜色
+Above	上方
+Share	分享

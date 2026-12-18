@@ -1,9 +1,9 @@
 {
   "modVersion": "1.9.5",
-  "dictVersion": "9ede60724c80",
-  "dictBuild": 202612170622,
-  "dictRows": 10764,
-  "dictSha256": "9ede60724c80213024e1d8303445162b4ce5436d6d9054f39ce4d8169397d8a3",
+  "dictVersion": "a62d1ebe4799",
+  "dictBuild": 202612180501,
+  "dictRows": 10879,
+  "dictSha256": "a62d1ebe4799fb110b085e4fb03085c5d6484b9d4c70bf3a39e66fa7c28df4e1",
   "generatedAt": "2026-12-17T14:22:26+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
@@ -74,8 +74,8 @@
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
-      "sha256": "9ede60724c80213024e1d8303445162b4ce5436d6d9054f39ce4d8169397d8a3",
-      "size": 827215
+      "sha256": "a62d1ebe4799fb110b085e4fb03085c5d6484b9d4c70bf3a39e66fa7c28df4e1",
+      "size": 836305
     },
     "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt": {
       "sha256": "f2ceca48af033d8adf337a8f9453e633cfad10a1f8c9fec2e5ae55a2d8ffe952",

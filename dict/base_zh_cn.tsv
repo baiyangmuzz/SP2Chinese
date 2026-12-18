@@ -240,7 +240,7 @@
 : Unable to disable the spawner because the object's Unique ID is zero.	：无法禁用生成器，因为该对象的唯一 ID 为零。
 : Unable to register as a resettable object because it does not have a UniqueID	：无法注册为可重置对象，因为它没有唯一 ID
 < Backwards	< 向后
-< Root	< 根目录
+< Root	< 翼根
 </b> from the game?	</b> 移出游戏？
 <<Truncated>>	<<已截断>>
 <Slice> element missing required float parameter position	<Slice> 元素缺少必需的浮点参数 position
@@ -4047,7 +4047,7 @@ Tick {0}	更新 {0}
 Time of Day	时间
 Time: {0:n0}ms	时间：{0:n0}毫秒
 Timeline	时间线
-Tip >	提示 >
+Tip >	翼尖 >
 Tip: 	提示：
 Tire	轮胎
 Tired of waiting? Start Now!	等不及了？立即开始！
