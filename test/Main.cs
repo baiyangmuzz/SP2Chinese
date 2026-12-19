@@ -285,6 +285,15 @@ internal static class Program
             new[] { "白杨_木 had a bad landing", "白杨_木 着陆不太理想" },
             new[] { "Fox Three（主动弹发射）", "Fox Three（主动弹发射）" },
             new[] { "Target broke lock on 77 - ARH", "目标已摆脱 77 - ARH 的锁定" },
+            new[] { "You unlocked the Babushka!\n4/48 Hidden Crafts", "已解锁 Babushka！\n隐藏载具 4/48" },
+            new[] { "You unlocked the Zephyr Mk II!\n12/48 Hidden Crafts", "已解锁 Zephyr Mk II！\n隐藏载具 12/48" },
+            new[] { "You unlocked the Babushka!", "已解锁 Babushka！" },
+            new[] { "You unlocked the door and left", "You unlocked the door and left" },
+            new[] { "Max Range", "最大长度" },
+            new[] { "Start Range", "起始长度" },
+            new[] { "Plume Tuning", "尾焰调校" },
+            new[] { "Toggle Cutting Outlines", "切换切割轮廓" },
+            new[] { "Show or hide outlines around cutting parts.", "显示或隐藏切割部件周围的轮廓。" },
             // TrySegment 防 {*} 注入：前一个捕获值含字面量 {*} 时不得干扰后续替换。
             new[] { "{*} was wrecked by Sunset", "{*} 被 Sunset 击成残骸" },
             // Unwrap 非对称首尾标签保护与正常配对标签保留。

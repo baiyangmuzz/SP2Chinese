@@ -2,13 +2,13 @@
 
 本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
-> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 10,764 curated dictionary rows (9,087 translated + 1,677 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
+> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 10,879 curated dictionary rows (9,202 translated + 1,677 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
 
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
 - **插件版本**：1.9.5
-- **兼容游戏版本**：SimplePlanes 2（0.7.10）
-- **词库条目**：10,764（9,087 条译文 + 1,677 条保留英文）
+- **兼容游戏版本**：SimplePlanes 2（0.7.10 / 0.7.11，当前适配 0.7.11.104）
+- **词库条目**：10,879（9,202 条译文 + 1,677 条保留英文）
 - **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
 - **交流群**：QQ 1128992783
 - **项目主页**：https://sp2chinese-10j3b3qz.maozi.io/
@@ -18,9 +18,19 @@
 ## 功能亮点
 
 - **游戏内中英文切换（`F1`）**：随时一键切换中文与原版英文（可在「控制设置 → 其他」改键）。
+- **适配 SimplePlanes 2 0.7.11**：补齐机翼开孔与切割轮廓、整体桥与钢板弹簧车桥、聊天过滤、封禁及服务器限制提示等新界面文本，并校对绞盘滑杆术语和隐藏载具解锁提示。
 - **Overload XML 编辑器中英对照**：属性名、元素树与枚举下拉菜单统一显示为「英文（中文）」。
 - **第三方 Mod 隔离与中文字体支持**：按程序集自动跳过第三方 Mod 的界面文本替换，避免误译英文 Mod；同时保留全局中文字体回落与动态字形补充，其他 Mod 无需额外配置字体即可直接显示中文，避免缺字方框（□）。
 - **可校验的自动更新**：词库更新经 RSA-2048 验签与 SHA256 校验后原子热重载（旧版留存 `.bak-auto`），插件大版本更新在游戏「新闻」面板提示；可在 `BepInEx\config\sp2.zh.cfg` 关闭自动检查。
+
+### 词库修订（v1.9.5 热更新）
+
+本次只发布词库、清单与签名，插件和安装包仍为 v1.9.5；已有 v1.9.5 可在游戏内自动更新词库，无需重装。
+
+- **绞盘滑杆**：`Max Range` 译为「最大长度」，`Start Range` 译为「起始长度」。
+- **隐藏载具解锁提示**：单行与带进度的两行提示改用命名占位符，正确保留动态载具名，例如 `You unlocked the Babushka!\n4/48 Hidden Crafts` → `已解锁 Babushka！\n隐藏载具 4/48`；普通英文句子不会被套用。
+- **机翼开孔**：`Toggle Cutting Outlines` 统一为「切换切割轮廓」，说明为「显示或隐藏切割部件周围的轮廓。」；`Plume Tuning` 保留原译「尾焰调校」。
+- **词库规模**：10,879 条（9,202 条译文 + 1,677 条保留英文）。
 
 ## 下载与安装
 

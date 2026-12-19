@@ -4679,7 +4679,7 @@ You may be running an older version of the game. Verify that your game is up to 
 You might not see the fire, but I do!	您可能看不见火，但我看得见！
 You need to include at least one screenshot.	您需要至少包含一张截图。
 You need to log in before you can upload.	您需要先登录才能上传。
-You unlocked the {0}!	您解锁了 {0}！
+You unlocked the {CraftName}!	已解锁 {CraftName}！
 You will be able to access it from the part menu under the <i>Subassemblies</i> category.	您可在部件菜单的<i>子组件</i>类别中访问它。
 You win! All locations are now unlocked...	您赢了！所有地点现已解锁……
 You're invited!	您被邀请了！
@@ -7790,7 +7790,7 @@ Maintain Head Rotation	保持头部旋转
 Max Gimbal Angle	最大矢量偏转角
 Max Pitch	最大桨距
 Max RPM	最大转速
-Max Range	最大射程
+Max Range	最大长度
 Max Speed	最大速度
 Max Value	最大值
 Min Value	最小值
@@ -7864,7 +7864,7 @@ Spread	散布
 Spring Force Scale	弹簧力比例
 Spring Strength	弹簧强度
 Start Open	初始打开
-Start Range	起始范围
+Start Range	起始长度
 Stiffness	刚度
 Supercharger	机械增压器
 Suspension Strength	悬挂强度

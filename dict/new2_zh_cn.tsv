@@ -51,4 +51,4 @@ Well done. \nNow let go of the grip buttons to complete the adjustment.	做得�
 Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下握持键时，你的双手靠得不够近。\n松开握持键，把双手移得更近一些再试。
 The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以从零开始打造飞机、汽车，以及几乎任何你能想象的东西。\n\n在本次公开测试中，设计器功能受限，但你仍然可以载入并涂装载具，使其成为你的专属载具。
 New Personal Best!\n	新的个人最佳纪录！\n
-You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解锁了{0}！\n隐藏载具 {1}/{2}
+You unlocked the {CraftName}!\n{Found}/{Total} Hidden Crafts	已解锁 {CraftName}！\n隐藏载具 {Found}/{Total}

@@ -4679,7 +4679,7 @@ You may be running an older version of the game. Verify that your game is up to 
 You might not see the fire, but I do!	您可能看不见火，但我看得见！
 You need to include at least one screenshot.	您需要至少包含一张截图。
 You need to log in before you can upload.	您需要先登录才能上传。
-You unlocked the {0}!	您解锁了 {0}！
+You unlocked the {CraftName}!	已解锁 {CraftName}！
 You will be able to access it from the part menu under the <i>Subassemblies</i> category.	您可在部件菜单的<i>子组件</i>类别中访问它。
 You win! All locations are now unlocked...	您赢了！所有地点现已解锁……
 You're invited!	您被邀请了！
@@ -7790,7 +7790,7 @@ Maintain Head Rotation	保持头部旋转
 Max Gimbal Angle	最大矢量偏转角
 Max Pitch	最大桨距
 Max RPM	最大转速
-Max Range	最大射程
+Max Range	最大长度
 Max Speed	最大速度
 Max Value	最大值
 Min Value	最小值
@@ -7864,7 +7864,7 @@ Spread	散布
 Spring Force Scale	弹簧力比例
 Spring Strength	弹簧强度
 Start Open	初始打开
-Start Range	起始范围
+Start Range	起始长度
 Stiffness	刚度
 Supercharger	机械增压器
 Suspension Strength	悬挂强度
@@ -9394,7 +9394,7 @@ Well done. \nNow let go of the grip buttons to complete the adjustment.	做得�
 Your hands were not close enough together when gripped. \nRelease your grips, move your hands closer together and try again.	按下握持键时，你的双手靠得不够近。\n松开握持键，把双手移得更近一些再试。
 The full game will let you build planes, cars, and just about anything you can imagine, all from the ground up.\n\nIn this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	完整版中，你可以从零开始打造飞机、汽车，以及几乎任何你能想象的东西。\n\n在本次公开测试中，设计器功能受限，但你仍然可以载入并涂装载具，使其成为你的专属载具。
 New Personal Best!\n	新的个人最佳纪录！\n
-You unlocked the {0}!\n{1}/{2} Hidden Crafts	你解锁了{0}！\n隐藏载具 {1}/{2}
+You unlocked the {CraftName}!\n{Found}/{Total} Hidden Crafts	已解锁 {CraftName}！\n隐藏载具 {Found}/{Total}
 Gas	油门
 Manage Bans	管理封禁
 BANS	封禁
@@ -9781,8 +9781,8 @@ A solid axle on old-school leaf springs. Simple, sturdy, and right at home under
 X-Differential	X 型差速器
 Differential X	X 型差速器
 Drive Hub	传动轴轮毂
-Toggle Cutting Outlines	切换切削轮廓显示
-Show or hide outlines around cutting parts.	显示或隐藏切削部件的轮廓线。
+Toggle Cutting Outlines	切换切割轮廓
+Show or hide outlines around cutting parts.	显示或隐藏切割部件周围的轮廓。
 Articulation	铰接摆动度
 How freely the axle tilts to follow the terrain. Higher values keep the wheels planted on rough ground, but allow more body roll.	车桥随地形起伏倾斜的自由程度。数值越高在崎岖地面越贴地，但车身侧倾也越大。
 Differential Position	差速器位置
