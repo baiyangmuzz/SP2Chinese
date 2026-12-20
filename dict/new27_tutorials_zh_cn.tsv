@@ -21,7 +21,7 @@ Select the 'Interiors' category in the part list flyout on the left.	在左侧�
 Click and drag the 'Basic Seat' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「基础座椅」部件，按指示位置添加到载具上。
 Click the back button in the part list header to go back to the part categories, then select the 'Structure' category.	点击部件列表顶部的返回按钮回到分类列表，然后选择「结构」分类。
 Click and drag the 'Bay' part from the part list and add it to your craft at the indicated position.	从部件列表里拖出「舱」部件，按指示位置添加到载具上。
-Change the Bottom cutting parameter to 50% using the indicated slider.	用指示的滑块把底部切削参数改为 50%。
+Change the Bottom cutting parameter to 50% using the indicated slider.	用指示的滑块把底部切割参数改为 50%。
 Change the value of the 'Hollow' property to 'Yes'.	把「中空」属性的值改为「是」。
 Change the value of the 'Width' property to '0.7'.	把「宽度」属性的值改为「0.7」。
 Click the back button in the part list header to go back to the part categories, then select the 'Wings' category.	点击部件列表顶部的返回按钮回到分类列表，然后选择「机翼」分类。

@@ -339,7 +339,7 @@ Activity Name	活动名称
 Activity Scores: 	活动成绩：
 Activity Team IDs:	活动队伍 ID：
 Activity Team Id	活动队伍 ID
-Activity Unlocked: {0}	活动已解锁：{0}
+Activity Unlocked: {Name}	活动已解锁：{Name}
 Activity data requires a 'category' attribute: {0}	活动数据需要 'category' 属性：{0}
 Activity data requires a 'description' attribute: {0}	活动数据需要 'description' 属性：{0}
 Activity data requires a 'displayName' attribute: {0}	活动数据需要 'displayName' 属性：{0}
@@ -782,7 +782,7 @@ Camber Height	弯度高度
 Camber Offset	弯度偏移
 Camera	相机
 Camera Image	相机图像
-Camera Mode: {0}	相机模式：{0}
+Camera Mode: {Mode}	相机模式：{Mode}
 Camera Smoothing FPV	第一人称相机平滑
 Camera Speed FPV	第一人称相机速度
 Camera {0}	相机 {0}
@@ -793,7 +793,7 @@ Canada	加拿大
 Cancel	取消
 Canceled request 	已取消请求
 Cannon	机炮
-Cannot advance weapon: No additional ordinance for {0} available.	无法切换武器：{0} 没有可用的额外弹药。
+Cannot advance weapon: No additional ordinance for {Mode} available.	无法切换武器：{Mode} 没有可用的额外弹药。
 Cannot advance weapon: No ordinance available.	无法切换武器：没有可用弹药。
 Cannot advance weapon: Only guns available.	无法切换武器：只有机炮可用。
 Cannot advance weapon: Targeting is disabled.	无法切换武器：瞄准已禁用。
@@ -829,7 +829,7 @@ Cast Shadows:	投射阴影：
 Categories	分类
 Category,Name,SizeBytes,Detail	Category,Name,SizeBytes,Detail
 Caustics:	焦散：
-Caution: {0} overspeeding ({1}rpm)	注意：{0} 超速（{1}转/分）
+Caution: {Engine} overspeeding ({Rpm}rpm)	注意：{Engine} 超速（{Rpm} 转/分）
 Ceil	向上取整
 Cell	单元
 Center	居中
@@ -1612,7 +1612,7 @@ Failed to upgrade subassemblies: 	升级子组件失败：
 Failures occurred executing pre-start initialization plan synchronously. {0} initialization tasks are still pending	同步执行启动前初始化方案时出现失败。仍有 {0} 个初始化任务待处理
 Fast Forward	快进
 Fast Forward Enabled	已启用快进
-Fast Forward {0}	快进 {0}
+Fast Forward {State}	快进：{State}
 Fast forward	快进
 Fast forward disabled in multiplayer.	多人游戏中已禁用快进。
 Favor RPM	优先转速
@@ -2200,6 +2200,7 @@ Local notable damage from damage receiver with id '{0}' could not be registered 
 Local-space center-of-mass offset. Defaults to the part type's value.	本地空间质心偏移。默认为部件类型的值。
 Location	地点
 Location 	地点
+Location Discovered: {Location}	已发现地点：{Location}
 Location Discovered: 	已发现地点：
 Location: {0}, 	地点：{0}，
 Locked	已锁定
@@ -2217,6 +2218,7 @@ Low memory warning	内存不足警告
 Lower the landing gear	放下起落架
 Lua script error: 	Lua 脚本错误：
 Lua syntax error: 	Lua 语法错误：
+MEM AVAIL: {Mem}	可用内存：{Mem}
 MEM AVAIL: 	可用内存：
 MEMORY INVENTORY - 	内存清单——
 MENU	菜单
@@ -2796,6 +2798,7 @@ Part '{0}' belongs to symmetric slice '{1}' but part '{2}' belongs to symmetric 
 Part Connections\nView and manage how this part connects to others.	部件连接\n查看并管理此部件与其他部件的连接方式。
 Part Count	部件数
 Part Drag Render	部件阻力渲染
+Part Manipulation Mode: {Mode}	部件操作模式：{Mode}
 Part Manipulation Mode: 	部件操作模式：
 Part Material BDM (Shared)	Part Material BDM (Shared)
 Part Material Default (Shared)	Part Material Default (Shared)
@@ -2811,7 +2814,8 @@ Part Outlines	部件轮廓
 Part Properties\nOpens the Part Properties menu for the selected part. Many parts have settings that can be customized.\nShortcut: [TogglePartPropertiesPanel]	部件属性\n打开所选部件的部件属性菜单。许多部件都有可自定义的设置。\n快捷键：[TogglePartPropertiesPanel]
 Part Type	部件类型
 Part Type list has duplicate ID: 	部件类型列表有重复 ID：
-Part concealment set to: 	部件隐藏设置为：
+Part concealment set to: {Mode}	部件隐藏模式：{Mode}
+Part concealment set to: 	部件隐藏模式：
 Part connection failure between {0} and {1}: {2}	{0} 与 {1} 之间部件连接失败：{2}
 Part damaged: 	部件受损：
 Part hidden	部件已隐藏
@@ -3524,7 +3528,7 @@ Slice {0} {1}	切片 {0} {1}
 Slow Blink	慢速闪烁
 Slow Motion	慢动作
 Slow Motion Enabled	已启用慢动作
-Slow Motion {0}	慢动作 {0}
+Slow Motion {State}	慢动作：{State}
 Slow down to a speed of less than {0}.	减速到低于 {0} 的速度。
 Slow motion	慢动作
 Slow motion disabled in multiplayer.	多人游戏中已禁用慢动作。
@@ -3710,7 +3714,7 @@ Symmetry mode of '{0}' is not currently supported.	当前不支持对称模式�
 Symmetry mode set to Radial 2x	对称模式已设为径向 2 倍
 Symmetry mode set to Radial 3x	对称模式已设为径向 3 倍
 Symmetry mode set to Radial 4x	对称模式已设为径向 4 倍
-Symmetry mode set to {0}	对称模式已设为 {0}
+Symmetry mode set to {Mode}	对称模式已设为：{Mode}
 Symmetry mode was changed while having an active part selection but not having a selected part.	有活动部件选择但没有选中部件时更改了对称模式。
 Symmetry {0} for part {1} and {2} other parts	部件 {1} 及另外 {2} 个部件的对称 {0}
 SymmetryUtility.AsymmetricRepositionPrepass	SymmetryUtility.AsymmetricRepositionPrepass
@@ -3765,7 +3769,7 @@ TRANSFORM PART	变换部件
 Tag	标签
 Tags	标签
 Tags: {1}{2}	标签：{1}{2}
-Tail Mode: {0}	尾翼模式：{0}
+Tail Mode: {Mode}	尾桨模式：{Mode}
 Tail Rotor	尾桨
 Take your current craft design for a flight	驾驶当前设计的载具飞行
 Tank	坦克
@@ -4705,7 +4709,8 @@ YouTube-jacksepticeye	YouTube-jacksepticeye
 YouTube-oDDDReviews	YouTube-oDDDReviews
 Your Best Score: 	您的最佳成绩：
 Your Best Score: 1:18	您的最佳成绩：1:18
-Your Score: 	您的成绩：
+Your Score: {Score}	您的得分：{Score}
+Your Score: 	您的得分：
 Your Uploads	您的上传
 Your Version: {0}	您的版本：{0}
 Your aircraft has been critically damaged	您的飞机已受到致命损伤
@@ -5896,7 +5901,7 @@ zero-slider	zero-slider
 {0}  -angularVelocity- {1} (mag: {2})	{0}  -angularVelocity- {1} (mag: {2})
 {0} #{1} Fix Mirrored Position	{0} #{1} 修正镜像位置
 {0} #{1} Reset Run	{0} #{1} 重置纵延
-{0} #{1} is not connected correctly and will not function properly.	{0} #{1} 连接不正确，将无法正常工作。
+{Part} #{Id} is not connected correctly and will not function properly.	{Part} #{Id} 连接不正确，将无法正常工作。
 {0} '{1}' (ID: {2}) loading craft '{3}' {4}	{0} '{1}' (ID: {2}) loading craft '{3}' {4}
 {0} '{1}' is out of range. (0 -> {2})	{0} '{1}' 超出范围。（0 -> {2}）
 {0} ({1:n0} parts)	{0}（{1:n0} 个部件）
@@ -5933,11 +5938,11 @@ zero-slider	zero-slider
 {0} pairs were expected but part '{1}' found {2} symmetric parts and part '{3}' found '{4}' symmetric parts.	预期有 {0} 对，但部件“{1}”找到 {2} 个对称部件，部件“{3}”找到“{4}”个。
 {0} phases, 	{0} 个阶段，
 {0} players	{0} 名玩家
-{0} returned to safe RPM ({1}rpm)	{0} 回到安全转速（{1}rpm）
+{Engine} returned to safe RPM ({Rpm}rpm)	{Engine} 已恢复安全转速（{Rpm} 转/分）
 {0} samples, {1}ch, {2}	{0} 采样，{1}声道，{2}
 {0} scored {1} point{2}	{0} 获得 {1} 分{2}
 {0} stole {1} orbs from {2}!	{0} 从 {2} 处偷走了 {1} 个光球！
-{0} weapon selected	已选择 {0} 武器
+{Mode} weapon selected	已选择 {Mode} 武器
 {0} x {1}	{0} x {1}
 {0}% complete.	{0}% 完成。
 {0}.{1} not supported.	不支持 {0}.{1}。
@@ -6004,7 +6009,6 @@ zero-slider	zero-slider
 {0}{1}: Designer craft autosaved in {2:F2} seconds	{0}{1}：设计器载具已自动保存，耗时 {2:F2} 秒
 {0}{1}: Designer craft quicksaved in {2:F2} seconds	{0}{1}：设计器载具已快速保存，耗时 {2:F2} 秒
 {1}	{1}
-{1}/{2} Hidden Crafts	{1}/{2} 隐藏载具
 {2}	{2}
 {3}	{3}
 {4}	{4}
@@ -7450,10 +7454,10 @@ LeftHand.Thumb.2 Stretched	左手拇指 2 伸展
 LeftHand.Thumb.3 Stretched	左手拇指 3 伸展
 Line spacing	行距
 Loading URL:	正在加载 URL：
-Location Discovered:	已发现位置：
+Location Discovered:	已发现地点：
 Location: {0},	位置：{0}，
 MEM ALLOC:	内存已分配：
-MEM AVAIL:	内存可用：
+MEM AVAIL:	可用内存：
 MEM MONO:	Mono 内存：
 MEM TOTAL:	内存总量：
 MS Default	MS 默认

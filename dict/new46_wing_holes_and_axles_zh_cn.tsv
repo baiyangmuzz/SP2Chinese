@@ -14,7 +14,7 @@ Changes the position of the differential along the axle.	调整差速器在车�
 Turn off for an unpowered axle, like on a trailer.	关闭后变为无动力从动桥（如拖车车桥）。
 How far the axle hangs below the chassis at full extension.	悬架完全伸展时车桥下探于车架的距离。
 Leaf Length	钢板弹簧长度
-Changes the length of the leaf springs. Longer springs allow more travel, as long as the axle is high enough.	调整钢板弹簧长度。只要车桥高度足够，更长的板簧可提供更大悬架行程。
+Changes the length of the leaf springs. Longer springs allow more travel, as long as the axle is high enough.	调整钢板弹簧长度。只要车桥高度足够，更长的钢板弹簧可提供更大悬架行程。
 Spring Position	弹簧安装位置
 Mounts the leaf springs over or under the axle. Under sits lower, and over allows more height.	选择将钢板弹簧装在车桥上方或下方。下方重心更低，上方离地间隙更大。
 Over	上方
