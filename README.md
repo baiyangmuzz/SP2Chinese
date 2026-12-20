@@ -2,13 +2,13 @@
 
 本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
-> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 10,879 curated dictionary rows (9,202 translated + 1,677 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
+> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 10,910 curated dictionary rows (9,233 translated + 1,677 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
 
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
 - **插件版本**：1.9.5
 - **兼容游戏版本**：SimplePlanes 2（0.7.10 / 0.7.11，当前适配 0.7.11.104）
-- **词库条目**：10,879（9,202 条译文 + 1,677 条保留英文）
+- **词库条目**：10,910（9,233 条译文 + 1,677 条保留英文）
 - **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
 - **交流群**：QQ 1128992783
 - **项目主页**：https://sp2chinese-10j3b3qz.maozi.io/
@@ -30,7 +30,8 @@
 - **绞盘滑杆**：`Max Range` 译为「最大长度」，`Start Range` 译为「起始长度」。
 - **隐藏载具解锁提示**：单行与带进度的两行提示改用命名占位符，正确保留动态载具名，例如 `You unlocked the Babushka!\n4/48 Hidden Crafts` → `已解锁 Babushka！\n隐藏载具 4/48`；普通英文句子不会被套用。
 - **机翼开孔**：`Toggle Cutting Outlines` 统一为「切换切割轮廓」，说明为「显示或隐藏切割部件周围的轮廓。」；`Plume Tuning` 保留原译「尾焰调校」。
-- **词库规模**：10,879 条（9,202 条译文 + 1,677 条保留英文）。
+- **动态提示与术语校对（build `202612200821`）**：将 16 条含非数字参数的 `{0}` / `{1}` 及裸前缀提示改为命名占位符，按 `Game.dll` 枚举值补齐 27 条精确中文句子（相机模式、对称模式、尾桨模式、部件操作模式、隐藏方式、武器切换与快进/慢动作开关），统一「转/分」「钢板弹簧」「切割」等用词并移除孤立死词条 `{1}/{2} Hidden Crafts`。
+- **词库规模**：10,910 条（9,233 条译文 + 1,677 条保留英文）。
 
 ## 下载与安装
 
@@ -77,6 +78,13 @@ SP2汉化.bat -TestUpdate         :: 仅诊断更新源连通性
 - **Windows 提示「已保护你的电脑」**：安装包尚未购买商业代码签名证书，点击「更多信息」→「仍要运行」即可。全部源码与打包脚本均在本仓库公开。
 - **安装后进游戏仍是英文**：建议从 Steam 正常启动游戏，检查是否误按了 `F1`；若仍无效，请携带 `BepInEx\LogOutput.log` 与 `BepInEx\plugins\SP2Chinese\loaded-build.txt` 到 QQ 群或 Issue 反馈。
 - **是否影响联机**：仅在本地替换 UI 显示文本，不改动游戏物理、联机协议或存档逻辑。
+
+## 安全性与验证说明
+
+- **CI 校验范围**：因版权原因，仓库与 GitHub Actions runner 不包含游戏本体 DLL，因此云端 CI 负责校验词库格式、离线翻译引擎回归测试、清单签名与安装器安全/事务逻辑；插件本体 `SP2Chinese.dll` 在本地引用实机游戏程序集构建。
+- **源码公开与校验**：插件、安装器与打包脚本全部公开，每次发版均提供 `SP2Chinese-Setup-v<版本>.exe` 的字节大小与 SHA256 校验值，可自行编译比对。
+- **自动更新边界**：游戏内自动更新仅拉取纯文本词库数据，经 RSA-2048 验签与 SHA256 校验后才替换重载，不会在游戏内下载或执行远程代码。
+- **开发说明**：本项目由作者主导需求设计、实机测试与维护，开发过程中借助 AI 工具辅助编码与审查。
 
 ## 参与贡献与二次开发
 
