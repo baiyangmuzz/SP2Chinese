@@ -3,29 +3,14 @@ bin/
 obj/
 _stage/
 dist/payload/
-# 安装器构建时生成的中间资源（payload.zip 是从 dist/payload 压出来的）
 dist/setup/resources/
 
-# 本地反编译缓存（10MB+，不要进仓库）
-.cache/
-
-# 反编译产物、端到端测试包、分析缓存（仅本地使用）
-_decomp/
-_e2e/
-_ref/
-_funcs.json
-
-# 测试脚手架
-_other.json
-_test*/
-probe*.txt
-diag.txt
-
-# 分发包：走 Releases，不进 git 历史
+# 分发包与安装包（走 Releases）
 *.zip
-_archive_zip/
-# 单文件安装程序同样走 Releases
 SP2Chinese-Setup*.exe
+
+# manifest 签名私钥
+_keys/
 
 # Python
 __pycache__/
@@ -40,25 +25,3 @@ __pycache__/
 # 系统
 Thumbs.db
 desktop.ini
-# 本机测试用的旧版安装包解压目录（不属于源码）
-_oldpkg_test/
-# 内部审查记录，不进公开仓库
-审查报告_*.md
-# Gitee 镜像仓的本地暂存目录（不是本项目的一部分）
-_gitee_mirror/
-# 本地截图/测量工具，不入库
-_captool/
-_sitebranch/
-# 本地词库校对表
-SP2Chinese_v*_词库对照表.*
-# 内部工作文案与本地预览图，不公开
-_internal_docs/
-/_fav_preview*.png
-/_v16*.png
-# manifest 签名私钥：只保存在本机，绝不进仓库
-_keys/
-# 本地宣传视频/落地页工程（不进主代码仓库）
-promo-video/
-promo-web/
-# 本地协作规范（仅保留本地）
-AGENTS.md
