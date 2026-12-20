@@ -60,3 +60,5 @@ _keys/
 # 本地宣传视频/落地页工程（不进主代码仓库）
 promo-video/
 promo-web/
+# 本地协作规范（仅保留本地）
+AGENTS.md
