@@ -760,30 +760,20 @@ namespace SP2Chinese
             var m = PartNumberHeading.Match(core);
             if (!m.Success) return null;
 
-            var partName = m.Groups[1].Value;
-            var tail = m.Groups[2].Value;
-            var changed = false;
-
-            string translatedPart;
-            if (TryDirect(partName, out translatedPart))
-            {
-                partName = translatedPart;
-                changed = true;
-            }
-
+            // PartNameFormat 的名称段来自玩家可编辑的 PartData.Name，保留原名，仅翻译可选的子项后缀。
             if (m.Groups[3].Success)
             {
                 var sub = m.Groups[3].Value;
                 string translatedSub;
                 if (TryDirect(sub, out translatedSub))
                 {
+                    var tail = m.Groups[2].Value;
                     var cut = tail.Length - sub.Length;
-                    tail = string.Concat(tail.Substring(0, cut), translatedSub);
-                    changed = true;
+                    return string.Concat(m.Groups[1].Value, tail.Substring(0, cut), translatedSub);
                 }
             }
 
-            return changed ? string.Concat(partName, tail) : null;
+            return core;
         }
 
         private string TryTranslateAlignedCard(string core)

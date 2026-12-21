@@ -13,10 +13,15 @@ https://github.com/baiyangmuzz/SP2Chinese
 文件是从 GitHub 原样同步过来的，大小和 SHA256 与 GitHub Release 页面一致：
 
 ```
-SP2Chinese-Setup-v1.9.5.exe
-大小   1251840 字节
-SHA256 a61967122ca7976c1b3e13edfd1bd60fdc782b04e5ac67a03772ea6f3cae1278
+SP2Chinese-Setup-v1.9.6.exe
+大小   1255424 字节
+SHA256 08fcd47e2052b05a39146ba4333d91f6383459e4948ce7db82580946ff92e349
 ```
+
+## 1.9.6 更新
+
+- **修复**：不再对 `PartNameFormat`（`<名称>  #<编号>`）的零件实例名查通用词库，搜索部件、连接、对称、Overload、动画编辑器与属性面板均保留玩家自定义的零件原名（仅翻译属性面板可选的 ` - <子项>` 后缀）。
+- **词库**：随包内置最新词库（10,910 条：9,233 条译文 + 1,677 条保留英文，build `202612210352`）。
 
 ## 1.9.5 更新
 

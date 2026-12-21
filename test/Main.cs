@@ -329,7 +329,13 @@ internal static class Program
                 "Game Version: 0.7.10.102\nPeacefulMode: True\n\nWelcome to my server!",
                 "游戏版本：0.7.10.102\n和平模式：开启\n\nWelcome to my server!"
             },
-            new[] { "Fuel Tank  <color=#ffffff50><size=90%>#66", "油箱  <color=#ffffff50><size=90%>#66" },
+            new[] { "Body  <color=#ffffff50><size=90%>#444", "Body  <color=#ffffff50><size=90%>#444" },
+            new[] { "Fuel Tank  <color=#ffffff50><size=90%>#66", "Fuel Tank  <color=#ffffff50><size=90%>#66" },
+            new[]
+            {
+                "Body  <color=#ffffff50><size=90%>#444</color><size=100%> - Fuel Tank",
+                "Body  <color=#ffffff50><size=90%>#444</color><size=100%> - 油箱"
+            },
             new[]
             {
                 "We want this part mirrored. Click the symmetry button to turn it on. Shortcut: 'Ctrl + M'",
