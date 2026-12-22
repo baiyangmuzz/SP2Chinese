@@ -18,7 +18,7 @@ Overall conditions, from clear skies to storms	整体天气状况，从晴空到
 Wind speed. Follows the weather unless set here.	风速。除非在此指定，否则跟随天气。
 Direction the wind blows from. Follows the weather unless set here.	风的来向。除非在此指定，否则跟随天气。
 Height of the waves. Follows the weather unless set here.	浪高。除非在此指定，否则跟随天气。
-Real minutes per full day. Forever freezes the time of day.	每个完整昼夜对应的现实分钟数。-1 表示永远冻结当前时刻。
+Real minutes per full day. Forever freezes the time of day.	设置游戏中一昼夜对应的现实分钟数。选择「永久」可让时间停在当前时刻。
 Current time of day	当前时刻
 Air rises where wind blows up a slope and sinks on the far side	风吹上坡处空气上升，背风侧则下沉
 Columns of rising air, strongest in clear weather and light wind	上升空气柱，晴天微风时最强
@@ -55,9 +55,9 @@ AoA Limiter	迎角限制器
 Alt Hold	高度保持
 Attitude Hold	姿态保持
 Attitude hold	姿态保持
-Anti-Lock Brakes	防抱死刹车
-Anti lock brakes	防抱死刹车
-Bank angle	倾斜角
+Anti-Lock Brakes	防抱死制动系统
+Anti lock brakes	防抱死制动
+Bank angle	坡度角
 Controls Limiter	操纵限制器
 Changes Limiter Profile	切换限制器配置
 Disables Control Limits	禁用操纵限制
@@ -80,15 +80,15 @@ Lower Hook	放下吊钩
 Lower/Raise Hook	放下/收起尾钩
 Main Power (INOP)	主电源（失效）
 Manual Mode	手动模式
-Master Arm	总军械开关
+Master Arm	武器总开关
 Master Power	总电源
 Nitro Boost	氮气加速
 Pit Limiter	维修区限速
 Prop Rpm	螺旋桨转速
 Propeller Pitch	螺旋桨桨距
 Reverse Blade Pitch	反转桨距
-Rotor Brake	旋翼刹车
-Rotor brake	旋翼刹车
+Rotor Brake	旋翼制动器
+Rotor brake	旋翼制动器
 Stabilizing Gyro	增稳陀螺
 Start/Stop Engine	启动/停止发动机
 Steer assist	转向辅助

@@ -4,6 +4,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../src/UpdatePolicy.cs" />
     <Compile Include="UpdateTest.cs" />
     <Compile Include="..\src\Manifest.cs" />
     <Compile Include="..\src\ManifestSignature.cs" />

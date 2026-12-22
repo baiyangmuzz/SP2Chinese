@@ -39,6 +39,7 @@ python tools/verify_dict.py
 python tools/check_dict.py
 python dist/build_dist.py          # 合并 dict/ 批次、生成 payload、zip 与 manifest.json
 python dist/build_setup.py         # 打包内嵌资源、编译 exe、跑 --selftest、回写 setup 段并签名
+python tools/sync_dictionary_stats.py  # 同步当前词库统计和官网副本
 python tools/check_dist.py         # 发布前总核验：产物、版本、公钥与 manifest 完全一致
 ```
 
@@ -58,6 +59,7 @@ dotnet build test/trtest.csproj -c Release
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv                    # 往返 + 占位符审计
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --format           # 格式模板回归
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --context          # 上下文覆写校验
+dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --reload           # 失败保留旧快照、恢复后切换
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --diag             # 内部索引状态
 dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
 ```
@@ -65,6 +67,8 @@ dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
 ---
 
 ## 词库贡献流程
+
+翻译前请查阅[专业术语、游戏资源覆盖检查和实机验收](docs/localization.md)。游戏升级后可运行 `tools/audit_game.py` 比对原文变化。
 
 > [!TIP]
 > **只想纠错或补充少数词条（推荐普通玩家）：**
@@ -78,19 +82,36 @@ dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
 # 1. 新建或修改批次文件（UTF-8 无 BOM，LF 换行，英文<TAB>中文）
 #    例如新增：dict/new44_你的主题_zh_cn.tsv
 
-# 2. 合并进运行时字典并同步 manifest 哈希（关键一步，勿漏）
-python tools/rebuild_dict.py
+# 2. 重建运行时词库
+python tools/rebuild_dict.py --no-manifest
 
-# 3. 校验（只改词库无需安装 .NET SDK）
-python tools/verify_dict.py     # 必须输出 RESULT: in sync.
-python tools/check_dict.py      # 必须输出 RESULT: OK
+# 3. 校验译稿
+python tools/verify_dict.py
+python tools/check_dict.py --no-manifest
 ```
 
-完成后提交 `dict/`、`dictionary_zh_cn.tsv`、`manifest.json` 并发起 Pull Request 到 `main`。
+提交 `dict/` 与 `dictionary_zh_cn.tsv`，向 `main` 发起 Pull Request。PR 的签名回归测试使用目标分支的已签名清单，译者无需持有私钥。维护者应在合入发布分支前准备好配套的清单与签名，避免线上词库与清单脱节。
 
-### 译稿发布机制
+### 维护者发布词库
 
-`rebuild_dict.py` 只更新词库内容哈希，不推进 `dictBuild`；维护者会在合并多批译稿后统一运行 `dist/build_dist.py` 推进 `dictBuild` 并发布 Release，避免单条译稿合并就触发全量在线玩家热重载。
+完整版本按上面的打包流程构建。独立词库更新保留当前安装器、ZIP 及其发布记录，只更新根词库与线上清单。构建号使用当前 UTC 分钟和上次构建号的下一分钟两者中较晚的一项。`$base` 应指向上次实际发布词库的提交或标签。
+
+```powershell
+$base = 'v1.9.6'
+python tools/rebuild_dict.py --next-build
+python tools/verify_dict.py
+python tools/check_dict.py
+python tools/sync_dictionary_stats.py
+```
+
+运行上面的 `trtest` 全部检查。通过后由维护者签名并验证。
+
+```powershell
+python tools/sign_manifest.py
+python tools/check_dist.py --dictionary-only $base
+```
+
+校验会核对两份清单的签名、构建号、词库内容和分发信息。全量发布仍须通过 `python tools/check_dist.py`。`dist/manifest.json` 与 `dist/payload` 属于完整安装包，不参与独立词库发布。官网当前统计跟随根词库，历史更新日志保留当时的数据。
 
 ### 词条格式规范
 

@@ -3,7 +3,7 @@ KMH / MPH dispay switch	KMH/MPH 显示切换
 MPH / KMH display change	MPH/KMH 显示切换
 Arrestor hook - Pirate Mode	着舰钩——海盗模式
 Spin Protection (on by default)	防尾旋（默认开启）
-Cruise mode bank angle indicator	巡航模式倾斜角指示器
+Cruise mode bank angle indicator	巡航模式坡度指示器
 A Button For Serious Dogfighting.	一个用于严肃格斗的按钮。
 A Switch For Not Very Serious Dogfighting.	一个用于不太严肃格斗的开关。
 Lights you up like a Christmas tree.	让你亮得像棵圣诞树。
@@ -28,7 +28,7 @@ Landing gear\nShortcut: [LandingGear]	起落架\n快捷键：[LandingGear]
 Air-to-air targeting\nShortcut: [CycleTargetingMode]	对空瞄准\n快捷键：[CycleTargetingMode]
 Air-to-ground targeting\nShortcut: [CycleTargetingMode]	对地瞄准\n快捷键：[CycleTargetingMode]
 Toggle Orthographic/Perspective View\nSwitch between orthographic (no perspective) and perspective projection.	切换正交/透视视图\n在正交（无透视）与透视投影之间切换。
-Speed\nIAS: Indicated airspeed, what the wings feel.\nTAS: True airspeed through the air.\nGS: Ground speed, your speed over the terrain.	速度\nIAS：指示空速，机翼实际感受到的速度。\nTAS：真空速，相对空气的真实速度。\nGS：地速，相对地面的移动速度。
+Speed\nIAS: Indicated airspeed, what the wings feel.\nTAS: True airspeed through the air.\nGS: Ground speed, your speed over the terrain.	速度\nIAS：指示空速，反映机翼受到的气流作用。\nTAS：真空速，飞机相对于空气的速度。\nGS：地速，飞机相对于地面的速度。
 Engines & Lights	发动机与灯光
 Engines &amp; Lights	发动机与灯光
 Drive through the forest in Bannock and zoom between its hangars.	驾车穿过 Bannock 的森林，在机库之间飞驰。

@@ -1,8 +1,8 @@
 {0}hr ago	{0} 小时前
 {0}mo ago	{0} 个月前
 {0}yr ago	{0} 年前
-Parking brake engaged	驻车刹车已启用
-Parking brake disengaged	驻车刹车已解除
+Parking brake engaged	驻车制动已启用
+Parking brake disengaged	驻车制动已解除
 Activation group {0}	激活组 {0}
 Deleted {*}	已删除 {*}
 Top Edge Curvature	顶部边缘曲率
@@ -58,7 +58,7 @@ Cylinder	圆柱形
 Collar	领环
 Screws	螺钉
 Rolleron	滚转陀螺翼
-Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.\n\nYou can adjust your view by moving your hands close together and then holding the grab button on both controllers. Then move your hands to change your view.\n\nEnjoy your flight!\n	低头看您的双手即可查看飞行控制说明。若之后还想再次查看，可在弹出菜单的「设置」中找到「控制」按钮。\n\n将双手靠拢并同时按住两个手柄的抓取键，随后移动双手即可调整视角。\n\n祝您飞行愉快！\n
+Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.\n\nYou can adjust your view by moving your hands close together and then holding the grab button on both controllers. Then move your hands to change your view.\n\nEnjoy your flight!\n	低头看你的双手即可查看飞行控制说明。若之后还想再次查看，可在弹出菜单的「设置」中找到「控制」按钮。\n\n将双手靠拢并同时按住两个手柄的抓取键，随后移动双手即可调整视角。\n\n祝你飞行愉快！\n
 Null> The vote kick for player '{*}' failed	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票未通过
 Null> The vote kick for player '{*}' passed	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票已通过
 Null> The vote kick for player '{*}' expired without enough votes	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票因票数不足已过期
@@ -95,3 +95,12 @@ Part Manipulation Mode: Rotation Z-Axis	部件操作模式：绕 Z 轴旋转
 Part Manipulation Mode: Translation X-Axis	部件操作模式：沿 X 轴平移
 Part Manipulation Mode: Translation Y-Axis	部件操作模式：沿 Y 轴平移
 Part Manipulation Mode: Translation Z-Axis	部件操作模式：沿 Z 轴平移
+Helmet	头盔
+Helmet Color	头盔颜色
+Visor	面罩
+Sunglasses	墨镜
+Shirt Color	衬衫颜色
+Suit Color	飞行服颜色
+Boot Color	靴子颜色
+Mirroring enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of mirrored parts.\nAutomatically created {*} mirrored parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。\n自动链接了 {*} 组已有的镜像部件。\n自动创建了 {*} 个镜像部件。
+Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of symmetric parts.\nAutomatically created {*} symmetric parts.	已为部件 {*} 及另外 {*} 个部件开启对称。\n自动链接了 {*} 组已有的对称部件。\n自动创建了 {*} 个对称部件。

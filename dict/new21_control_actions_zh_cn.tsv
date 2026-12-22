@@ -83,16 +83,16 @@ Nudge Part Z-	部件 Z- 微移
 Part Symmetry	部件对称
 Toggle Symmetry Panel	切换对称面板
 Test Pitch	测试俯仰
-Test Pitch Forward	测试俯仰前推
-Test Pitch Back	测试俯仰后拉
+Test Pitch Forward	测试推杆低头
+Test Pitch Back	测试拉杆抬头
 Test Roll	测试滚转
 Test Roll Right	测试右滚
 Test Roll Left	测试左滚
 Test Yaw	测试偏航
 Test Yaw Right	测试右偏航
 Test Yaw Left	测试左偏航
-Pitch Forward	俯仰前推
-Pitch Back	俯仰后拉
+Pitch Forward	推杆低头
+Pitch Back	拉杆抬头
 Roll Right	右滚
 Roll Left	左滚
 Yaw Right	右偏航
@@ -106,7 +106,7 @@ Trim Down	向下配平
 Brake Increase	增加刹车
 Brake Decrease	减小刹车
 Toggle Autopilot	切换自动驾驶
-Toggle Parking Brake	切换驻车刹车
+Toggle Parking Brake	切换驻车制动
 Toggle Mouse Joystick	切换鼠标摇杆
 Zero Throttle	油门归零
 Max Throttle	最大油门
@@ -128,14 +128,14 @@ Slew Down	瞄准吊舱下转
 Zoom Targeting Pod	缩放瞄准吊舱
 Activation Groups	激活组
 Toggle Panel	切换面板
-Activate 1	激活 1
-Activate 2	激活 2
-Activate 3	激活 3
-Activate 4	激活 4
-Activate 5	激活 5
-Activate 6	激活 6
-Activate 7	激活 7
-Activate 8	激活 8
+Activate 1	激活组 1
+Activate 2	激活组 2
+Activate 3	激活组 3
+Activate 4	激活组 4
+Activate 5	激活组 5
+Activate 6	激活组 6
+Activate 7	激活组 7
+Activate 8	激活组 8
 Self Destruct	自毁
 Search Actions	搜索动作
 Multiple Parts	多个部件

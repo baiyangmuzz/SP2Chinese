@@ -28,11 +28,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="src/UpdatePolicy.cs" />
     <Compile Include="src\Plugin.cs" />
     <Compile Include="src\FontLoader.cs" />
     <Compile Include="src\TextHooks.cs" />
     <Compile Include="src\ToggleKey.cs" />
     <Compile Include="src\Translator.cs" />
+    <Compile Include="src\DictionarySnapshot.cs" />
+    <Compile Include="src\DictionaryStore.cs" />
     <Compile Include="src\Identifiers.cs" />
     <Compile Include="src\ManifestSignature.cs" />
     <Compile Include="src\NewsNotice.cs" />

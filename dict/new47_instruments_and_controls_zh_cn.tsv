@@ -1,0 +1,19 @@
+Lets a drive shaft spin any parts attached to the hub's face.	将部件装到轮毂端面后，传动轴就能带动这些部件旋转。
+Drive Shaft Hub\nLets a drive shaft spin any parts attached to the hub's face.	传动轴轮毂\n将部件装到轮毂端面后，传动轴就能带动这些部件旋转。
+Username	用户名
+Expression	表达式
+Search...	搜索…
+Describe the bug and how to reproduce it	请描述问题及复现步骤
+Parking Brake	驻车制动
+Knots	节
+Mode1 - int'l	模式 1（国际）
+Mode2 - USA	模式 2（美国）
+{0:N0} drag points	{0:N0} 阻力点
+{0:N0} drag point	{0:N0} 阻力点
+Laser Target\n{0:F1}km	激光目标\n{0:F1} km
+Laser Target\n{0:F1}m	激光目标\n{0:F1} m
+Laser Target\n{0:F1}ft	激光目标\n{0:F1} ft
+Laser Target\n{0:F1}mi	激光目标\n{0:F1} mi
+Laser Target\n{0:F1}nm	激光目标\n{0:F1} nm
+Laser Target\n{0:F1}nmi	激光目标\n{0:F1} nmi
+G\nE\nA\nR	起\n落\n架

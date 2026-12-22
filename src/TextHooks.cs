@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -222,7 +223,7 @@ namespace SP2Chinese
                                     matched = WidgetKind.GameProtected;
                                 else if (id == "chat-messages" || id == "chat-preview-text")
                                     matched = WidgetKind.Chat;
-                                else if (id == "autocomplete-value")
+                                else if (id == "autocomplete-value" || id == "output-id")
                                     matched = WidgetKind.Bilingual;
                                 else
                                 {
@@ -291,12 +292,76 @@ namespace SP2Chinese
             public TMPro.TMP_FontAsset OriginalFont;
             public TMPro.FontWeight OriginalFontWeight;
             public bool HasOriginalFont;
+            public float OriginalSize;
+            public float FittedSize;
+
+            public void ResetSize(TMPro.TMP_Text label)
+            {
+                if (FittedSize > 0 && Mathf.Approximately(label.fontSize, FittedSize))
+                    label.fontSize = OriginalSize;
+                FittedSize = 0;
+            }
         }
 
         private static readonly ConditionalWeakTable<UnityEngine.Object, SourceRecord> SourceTable =
             new ConditionalWeakTable<UnityEngine.Object, SourceRecord>();
 
         private static bool _replaying;
+
+        private static HashSet<TMPro.TextMeshProUGUI> PendingLayout = new HashSet<TMPro.TextMeshProUGUI>();
+        private static HashSet<TMPro.TextMeshProUGUI> ProcessingLayout = new HashSet<TMPro.TextMeshProUGUI>();
+        private static readonly List<TMPro.TextMeshProUGUI> DeferredLayout = new List<TMPro.TextMeshProUGUI>();
+
+        // 在当帧 LateUpdate 直接处理 PendingLayout，避免样式重刷后渲染出 1 帧原始大字号。
+        internal static void FitLabels()
+        {
+            if (PendingLayout.Count == 0) return;
+            (ProcessingLayout, PendingLayout) = (PendingLayout, ProcessingLayout);
+            foreach (var label in ProcessingLayout)
+            {
+                if (!label || !SourceTable.TryGetValue(label, out var record)) continue;
+                record.ResetSize(label);
+                if (!ToggleKey.Enabled || label.enableAutoSizing || string.IsNullOrEmpty(label.text)) continue;
+                var rect = label.rectTransform;
+                var height = rect.rect.height - label.margin.y - label.margin.w;
+                var width = rect.rect.width - label.margin.x - label.margin.z;
+                if (width <= 0 || height <= 0)
+                {
+                    if (label.gameObject.activeInHierarchy) DeferredLayout.Add(label);
+                    continue;
+                }
+
+                float scale;
+                if (IsReadout(label))
+                {
+                    var preferred = label.GetPreferredValues(label.text);
+                    scale = Mathf.Min(width / preferred.x, height / preferred.y);
+                }
+                else
+                {
+                    if (label.text != record.Translated || !Translator.ContainsCjk(label.text) ||
+                        !label.text.Contains("\n")) continue;
+                    var preferred = label.GetPreferredValues(label.text, width, Mathf.Infinity);
+                    var lines = 1;
+                    foreach (var ch in label.text) if (ch == '\n') lines++;
+                    scale = height / Mathf.Max(preferred.y, lines * label.fontSize * 1.3f);
+                }
+                if (scale >= 1f || scale <= 0f) continue;
+                record.OriginalSize = label.fontSize;
+                record.FittedSize = label.fontSize * Mathf.Clamp(scale * .96f, .65f, 1f);
+                label.fontSize = record.FittedSize;
+            }
+            ProcessingLayout.Clear();
+            if (DeferredLayout.Count > 0)
+            {
+                for (var i = 0; i < DeferredLayout.Count; i++) PendingLayout.Add(DeferredLayout[i]);
+                DeferredLayout.Clear();
+            }
+        }
+
+        private static bool IsReadout(TMPro.TMP_Text label) =>
+            label.overflowMode == TMPro.TextOverflowModes.Truncate && !string.IsNullOrEmpty(label.text) &&
+            label.text.Length <= 16 && char.IsDigit(label.text[0]) && !MachineText.Skip(label.text, label);
 
         internal static string TranslateFor(Component c, string text)
         {
@@ -332,6 +397,7 @@ namespace SP2Chinese
 
         private static void RestoreOriginalFont(TMPro.TMP_Text t, SourceRecord rec)
         {
+            rec.ResetSize(t);
             if (rec.HasOriginalFont && rec.OriginalFont != null)
             {
                 t.font = rec.OriginalFont;
@@ -353,8 +419,9 @@ namespace SP2Chinese
                 foreach (var t in Resources.FindObjectsOfTypeAll<TMPro.TMP_Text>())
                 {
                     if (t == null || !t.gameObject.scene.IsValid()) continue;
-                    if (SourceTable.TryGetValue(t, out var rec) &&
-                        !string.IsNullOrEmpty(rec.Original) &&
+                    if (!SourceTable.TryGetValue(t, out var rec)) continue;
+                    rec.ResetSize(t);
+                    if (!string.IsNullOrEmpty(rec.Original) &&
                         t.text == rec.Translated)
                     {
                         RestoreOriginalFont(t, rec);
@@ -393,6 +460,7 @@ namespace SP2Chinese
 
         internal static void ApplyFontAfterSet(TMPro.TMP_Text t, string s)
         {
+            QueueLayout(t);
             if (t == null || string.IsNullOrEmpty(s) || !Translator.ContainsCjk(s)) return;
             FontLoader.EnsureText(s);
             if (MachineText.PreserveFont(t)) return;
@@ -401,10 +469,20 @@ namespace SP2Chinese
 
         internal static void ApplyFontAfterSet(TMPro.TMP_Text t, StringBuilder sb)
         {
+            QueueLayout(t);
             if (t == null || sb == null || sb.Length == 0 || !Translator.ContainsCjk(sb)) return;
             FontLoader.EnsureText(sb);
             if (MachineText.PreserveFont(t)) return;
             ApplyPrimaryFont(t);
+        }
+
+        private static void QueueLayout(TMPro.TMP_Text text)
+        {
+            if (!(text is TMPro.TextMeshProUGUI label) || !label) return;
+            if (IsReadout(label)) SourceTable.GetOrCreateValue(label);
+            if (SourceTable.TryGetValue(label, out var rec) && (rec.FittedSize > 0 ||
+                label.overflowMode == TMPro.TextOverflowModes.Truncate ||
+                (rec.Translated != null && rec.Translated.Contains("\n")))) PendingLayout.Add(label);
         }
 
         private static void ApplyPrimaryFont(TMPro.TMP_Text t)

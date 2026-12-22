@@ -5,8 +5,8 @@ Adjusts the maximum output RPM. Power stays constant, so lower RPM means more to
 Adjusts the responsiveness of the differential under acceleration. Higher values make the lock react more quickly to slip, while lower values feel smoother and less snappy.	调整加速时差速器的响应速度。数值越大，锁止对打滑的反应越快；数值越小，越平顺、越不突兀。
 Adjusts the responsiveness of the differential under braking. Higher values make the lock react more quickly to slip, while lower values feel smoother and less snappy.	调整制动时差速器的响应速度。数值越大，锁止对打滑的反应越快；数值越小，越平顺、越不突兀。
 Allows the engine to push air forward to slow down the craft.	允许发动机向前推气以使载具减速。
-Beams torque wirelessly from an engine, transmission, or gearbox for when you don't have the patience for drive shafts. A physical powertrain connection overrides it.	从发动机、变速箱或分动箱无线传输扭矩，省去连接传动轴的耐心。若已有实体动力连接，则优先使用实体连接。
-Beams torque wirelessly from an engine/transmission/gearbox directly to this part. Ideal for when you need power but don't have the patience to connect drive shafts. Note: if a powertrain is physically connected to this part then it will not use magical torque beams.	从发动机/变速箱/分动箱无线传输扭矩直供本部件。适合需要动力却懒得接传动轴的场合。注意：若本部件已实体连接动力总成，则不会使用这种“魔法扭矩”。
+Beams torque wirelessly from an engine, transmission, or gearbox for when you don't have the patience for drive shafts. A physical powertrain connection overrides it.	无需连接传动轴，即可从发动机、变速箱或齿轮箱无线传递扭矩。存在实体传动连接时，优先使用实体连接。
+Beams torque wirelessly from an engine/transmission/gearbox directly to this part. Ideal for when you need power but don't have the patience to connect drive shafts. Note: if a powertrain is physically connected to this part then it will not use magical torque beams.	无需连接传动轴，即可从发动机、变速箱或齿轮箱无线传递扭矩。存在实体传动连接时，优先使用实体连接。
 Blade pitch can be fixed, hold a constant RPM automatically, or follow an input controller.	桨距可固定、自动保持恒定转速，或跟随输入控制器。
 Changes how long the engine burns.	改变发动机燃烧时长。
 Changes how long the nose is, but longer doesn't necessarily mean it's lying.	改变弹头长度，长一点也不一定是在吹牛。
@@ -26,7 +26,7 @@ Controls how much power is transferred to the wheel with more grip. Higher value
 Controls the order in which decals are rendered when they are overlapping	控制贴花重叠时的渲染顺序
 Cutoff Angle	截止角度
 Determines which parts are affected.	决定受影响的部件。
-Engine vents whatever the selected engine is burning. Input drives the plume from any input or expression.	排放所选发动机正在燃烧的物质。输入可由任意输入端或表达式驱动羽流。
+Engine vents whatever the selected engine is burning. Input drives the plume from any input or expression.	排放所选发动机正在燃烧的物质。输入可由任意输入端或表达式驱动烟羽。
 Fade Start Angle	淡出起始角度
 Flips the assembly's layout. The exact behavior depends on the selected wheel-assembly style.	翻转组件布局。具体效果取决于所选轮组样式。
 Flips the gear leg to the other side.	把起落架支柱翻到另一侧。
@@ -35,18 +35,18 @@ Gets the gear ratio for reverse	获取倒挡传动比
 How big each particle is.	每个粒子的大小。
 How explosive the missile is.	导弹的爆炸威力。
 How far past flat the blades turn at full reverse input. Zero disables reverse thrust.	满反推输入时桨叶越过平桨位置的角度。为 0 则禁用反推。
-How hard the gas shoots out of the pipe.	气体从管中喷出的力度。
+How hard the gas shoots out of the pipe.	控制气体喷出排气管的速度。
 How long particles last before fading.	粒子在淡出前的存活时长。
 How long to wait after firing until the engine is ignited.	点火后等待多久才点燃发动机。
 How long to wait after launch before the missile starts guiding. A short delay helps to ensure the missile safely clears your aircraft before turning.	发射后等待多久导弹才开始制导。短暂延迟可确保导弹转向之前安全脱离载具。
-How many particles the plume emits. Turn it up for thick smoke, down for a thin haze.	羽流发射的粒子数量。调高为浓烟，调低为薄雾。
+How many particles the plume emits. Turn it up for thick smoke, down for a thin haze.	烟羽发射的粒子数量。调高为浓烟，调低为薄雾。
 How much extra length the torque link has, which sets how much it bends. 0 keeps it straight at full extension; higher values give it a deeper, permanent bend.	扭矩连杆多出的长度，决定其弯曲程度。为 0 时完全伸展仍保持笔直；数值越大，弯曲越深且永久。
-How much the plume billows out as it trails away.	羽流拖尾时的翻卷扩散程度。
-How quickly the air slows the plume down.	空气使羽流减速的快慢。
+How much the plume billows out as it trails away.	烟羽拖尾时的翻卷扩散程度。
+How quickly the air slows the plume down.	控制烟羽在空气中减速的快慢。
 How quickly the missile can change its heading.	导弹改变航向的快慢。
 How quickly the missile reaches its top speed. Higher acceleration results in a higher achievable top speed.	导弹达到极速的快慢。加速度越高，可达极速也越高。
-How strongly the effect shows.	效果的显现强度。
-How wide the plume opens up.	羽流的张开宽度。
+How strongly the effect shows.	控制烟羽的可见程度。
+How wide the plume opens up.	烟羽的张开宽度。
 I think I'm seeing double.	我大概是看到重影了。
 Increasing compression can increase fuel efficiency (and thrust up to a point), but also increases the length and weight of the core.	提高压缩比可提升燃油效率（在一定范围内也能提升推力），但会增加核心的长度与重量。
 It greatly increases the power of the engine but it decreases efficiency.	大幅提升发动机功率，但会降低效率。
@@ -60,9 +60,9 @@ More blades give more thrust at the same RPM, but more drag and mass to spin.	�
 More stages improve fuel efficiency and power, but add length and mass.	级数越多，燃油效率与功率越高，但长度与重量也增加。
 Move it away / closer to the surface of the missile.	远离 / 靠近导弹表面。
 Multiplier for all gears. Higher values = More Acceleration. Lower values = Higher Top Speed.	所有挡位的倍率。数值越大＝加速越快；数值越小＝极速越高。
-Positive floats the plume upwards like hot smoke, negative lets it fall.	正值使羽流如热烟般上浮，负值使其下沉。
+Positive floats the plume upwards like hot smoke, negative lets it fall.	正值使烟羽像热烟一样上浮，负值使烟羽下沉。
 Purely cosmetic. It doesn't affect traction but it does affect how you feel about your tires.	纯外观。不影响抓地力，但会影响你对轮胎的心理感受。
-Pushes the plume out of the pipe or pulls it back in.	把羽流推出管外，或吸回管内。
+Pushes the plume out of the pipe or pulls it back in.	沿排气管轴线向外或向内移动烟羽。
 Racing has the best traction on roads, Offroad has the best traction off the roads, and Street is somewhere in between.	竞速胎在公路上抓地最好，越野胎在路外抓地最好，街道胎介于两者之间。
 Reduces the turning angle as speed increases.	随速度提高而减小转向角。
 Reverse the direction the wheel should spin when powered.	反转驱动时车轮的旋转方向。
@@ -111,7 +111,7 @@ The type of engine the missile uses	导弹使用的发动机类型
 The type of seeker the missile uses.	导弹使用的导引头类型。
 The width (chord-length) of the propeller blades	螺旋桨桨叶宽度（弦长）
 This is the throttle at which the afterburner will kick in.	加力燃烧室介入的油门位置。
-Tints the particles. White is default, and the alpha thins the plume out.	为粒子着色。默认白色，降低不透明度可使羽流更稀薄。
+Tints the particles. White is default, and the alpha thins the plume out.	为粒子着色。默认白色，降低不透明度可使烟羽更稀薄。
 Turns the blades edge-on to the airflow when the engine stops.	发动机停车时使桨叶转为迎风立起（顺桨）。
 Used when automatically assigning IK targets, lower numbers are higher priority.	用于自动分配 IK 目标时，数值越小优先级越高。
 When enabled, the rocket will attempt to guide itself to the current laser target.	启用后，火箭会尝试自主导向当前激光目标。

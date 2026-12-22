@@ -30,8 +30,8 @@
     <Copyright>Copyright © 2026 白杨木 (baiyangmuzz)</Copyright>
     <RepositoryUrl>https://github.com/baiyangmuzz/SP2Chinese</RepositoryUrl>
 
-    <Version>1.9.6</Version>
-    <FileVersion>1.9.6.0</FileVersion>
+    <Version>1.9.7</Version>
+    <FileVersion>1.9.7.0</FileVersion>
     <AssemblyTitle>SimplePlanes 2 简体中文汉化安装程序</AssemblyTitle>
   </PropertyGroup>
 
@@ -43,12 +43,14 @@
 
   <ItemGroup>
     <!-- 逻辑层：与 UI 无关，WPF 与旧 WinForms 版共用 -->
+    <Compile Include="../../src/UpdatePolicy.cs" />
     <Compile Include="src\Program.cs" />
     <Compile Include="src\GameLocator.cs" />
     <Compile Include="src\Manifest.cs" />
     <Compile Include="src\ManifestSignature.cs" />
     <Compile Include="src\Payload.cs" />
     <Compile Include="src\Installer.cs" />
+    <Compile Include="src\InstallTransaction.cs" />
     <Compile Include="src\Updater.cs" />
     <Compile Include="src\SelfTest.cs" />
     <!-- UI 层：WPF 重写 -->

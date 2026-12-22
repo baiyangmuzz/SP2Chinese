@@ -1,0 +1,70 @@
+Left Mouse Button	鼠标左键
+Right Mouse Button	鼠标右键
+Middle Mouse Button	鼠标中键
+MIDDLE MOUSE BUTTON	鼠标中键
+Mouse Button 3	鼠标中键
+Mouse Button 4	鼠标 4 键
+Mouse Button 5	鼠标 5 键
+Mouse Button 6	鼠标 6 键
+Mouse Button 7	鼠标 7 键
+Mouse Wheel	鼠标滚轮
+Mouse Wheel Up	滚轮向上
+Mouse Wheel Down	滚轮向下
+Mouse Wheel Horizontal	水平滚轮
+Mouse Wheel Right	滚轮向右
+Mouse Wheel Left	滚轮向左
+Mouse Move	移动鼠标
+Mouse Horizontal	鼠标水平移动
+Mouse Vertical	鼠标垂直移动
+Mouse Right	鼠标右移
+Mouse Left	鼠标左移
+Mouse Up	鼠标上移
+Mouse Down	鼠标下移
+Left Shift	左 Shift
+Right Shift	右 Shift
+Left Control	左 Ctrl
+Right Control	右 Ctrl
+Left Alt	左 Alt
+Right Alt	右 Alt
+@ctx:controlsettingsdialog::Space	空格键
+@ctx:controlsettingsdialog::Enter	回车键
+@ctx:controlsettingsdialog::Return	回车键
+@ctx:controlsettingsdialog::Escape	Esc
+@ctx:controlsettingsdialog::Backspace	退格键
+@ctx:controlsettingsdialog::Delete	删除键
+Left Arrow	左方向键
+Right Arrow	右方向键
+Up Arrow	上方向键
+Down Arrow	下方向键
+Keypad 0	小键盘 0
+Keypad 1	小键盘 1
+Keypad 2	小键盘 2
+Keypad 3	小键盘 3
+Keypad 4	小键盘 4
+Keypad 5	小键盘 5
+Keypad 6	小键盘 6
+Keypad 7	小键盘 7
+Keypad 8	小键盘 8
+Keypad 9	小键盘 9
+@ctx:controlsettingsdialog::Run	奔跑
+@ctx:controlsettingsdialog::Dance	跳舞
+Page Down	向下翻页
+Page Up	向上翻页
+Keypad +	小键盘 +
+Keypad -	小键盘 -
+Keypad *	小键盘 *
+Keypad /	小键盘 /
+Keypad .	小键盘 .
+Keypad Enter	小键盘回车
+@ctx:controlsettingsdialog::Roll Right	向右滚转
+@ctx:controlsettingsdialog::Roll Left	向左滚转
+@ctx:controlsettingsdialog::Yaw Right	向右偏航
+@ctx:controlsettingsdialog::Yaw Left	向左偏航
+@ctx:controlsettingsdialog::Restart Here	原地重置
+@ctx:controlsettingsdialog::Restart	重新开始
+Back Quote	反引号键
+@ctx:controlsettingsdialog::Zoom	缩放视图
+@ctx:flyout-craft-properties::Infinitykg/m^2	不适用
+@ctx:flyout-craft-properties::Infinitylb/ft^2	不适用
+@ctx:flyout-craft-properties::NaNkg/m^2	不适用
+@ctx:flyout-craft-properties::NaNlb/ft^2	不适用

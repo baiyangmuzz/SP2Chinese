@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -27,8 +28,7 @@ namespace SP2Chinese.Setup
             _manifest = manifest;
             InitializeComponent();
 
-            RefreshSubtitle(null);
-            DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + _manifest.DictBuild;
+            RefreshSubtitle();
             VersionBadge.Text = "v" + _manifest.ModVersion;
             if (hideVersion && VersionBadgeBox != null)
                 VersionBadgeBox.Visibility = Visibility.Collapsed;
@@ -44,24 +44,21 @@ namespace SP2Chinese.Setup
             CloseButton.Click += (s, e) => { if (!_busy) Close(); };
         }
 
-        /// <summary>刷新顶部副标题（installedBuild 为 null 时显示安装包内置词库版本）。</summary>
-        private void RefreshSubtitle(long? installedBuild)
+        private void RefreshSubtitle()
         {
-            if (!Dispatcher.CheckAccess())
+            DictInfoRun.Text = $"安装包 {_manifest.DictRows} 条 · Build {_manifest.DictBuild}";
+            if (string.IsNullOrEmpty(_gameDir)) return;
+            var path = Path.Combine(_gameDir, Installer.DictRel);
+            if (!File.Exists(path)) return;
+            try
             {
-                Dispatcher.BeginInvoke(new Action(() => RefreshSubtitle(installedBuild)));
-                return;
+                long build = Installer.ReadBuildFile(Path.GetDirectoryName(path));
+                int rows = File.ReadLines(path).Count(line => line.IndexOf('\t') > 0);
+                DictInfoRun.Text = $"已安装 {rows} 条" + (build > 0 ? " · Build " + build : "");
             }
-
-            long builtIn = _manifest.DictBuild;
-            if (!installedBuild.HasValue || installedBuild.Value == builtIn)
+            catch (Exception ex)
             {
-                DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + builtIn;
-            }
-            else
-            {
-                DictInfoRun.Text = _manifest.DictRows + " 条 · Build " + installedBuild.Value
-                    + "（已更新，原 " + builtIn + "）";
+                AppendLog("读取本地词库统计失败：" + ex.Message);
             }
         }
 
@@ -95,9 +92,7 @@ namespace SP2Chinese.Setup
             AppendLog("游戏目录：" + dir);
             InstallButton.IsEnabled = true;
 
-            long installedBuild = Installer.ReadBuildFile(
-                Path.Combine(dir, "BepInEx", "plugins", Installer.PluginDirName));
-            if (installedBuild > 0) RefreshSubtitle(installedBuild);
+            RefreshSubtitle();
         }
 
         /// <summary>
@@ -223,26 +218,25 @@ namespace SP2Chinese.Setup
                 s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
 
             string gameDir = _gameDir;
-            // 安装本身在后台线程跑（有磁盘 IO），但回调统一由 Installer 的
-            // progress/log 委托转到 UI 线程，不会跨线程碰控件。
-            Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(
-                () => installer.Install(gameDir));
-
-            foreach (string note in outcome.Notes) AppendLog(note);
-
-            if (outcome.Success)
+            SetStatus("检查词库更新…", "Accent");
+            var update = await Updater.FetchDictionaryAsync(_manifest.ModVersion, _manifest.DictBuild, _manifest.DictVersion);
+            AppendLog(update.Message);
+            if (IsGameRunning())
             {
-                long? updated = await ApplyNewerDictAsync(gameDir);
-                long? effectiveBuild = updated ?? Installer.ReadBuildFile(
-                    Path.Combine(gameDir, "BepInEx", "plugins", "SP2Chinese"));
-                RefreshSubtitle(effectiveBuild);
+                SetBusy(false);
+                SetStatus("游戏已启动，已取消安装", "Warn");
+                return;
             }
+            Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(
+                () => installer.Install(gameDir, update.Update));
 
             SetBusy(false);
 
             if (outcome.Success)
             {
                 SetProgress(100);
+                RefreshSubtitle();
+                foreach (string note in outcome.Notes) AppendLog(note);
                 SetStatus("安装完成，可以启动游戏了", "Ok");
                 AppendLog("");
                 AppendLog("=== 安装完成 ===");
@@ -259,37 +253,8 @@ namespace SP2Chinese.Setup
                 AppendLog("!!! " + outcome.Message);
                 MessageBox.Show(this,
                     "安装没有完成：\n\n" + outcome.Message +
-                    "\n\n游戏目录已保持安装前状态。如果反复失败，请把日志发给 QQ 群 1128992783。",
+                    "\n\n如果反复失败，请把日志发给 QQ 群 1128992783。",
                     "安装失败", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private async System.Threading.Tasks.Task<long?> ApplyNewerDictAsync(string gameDir)
-        {
-            string dictPath = Path.Combine(gameDir, Installer.DictRel.Replace('/', '\\'));
-            string pluginDir = Path.GetDirectoryName(dictPath);
-            try
-            {
-                long localBuild = Installer.ReadBuildFile(pluginDir);
-                string localSha = File.Exists(dictPath)
-                    ? Payload.Sha256OfFile(dictPath).Substring(0, 12) : "";
-
-                Updater.Result up = await Updater.CheckAsync(localBuild, localSha);
-                if (!string.IsNullOrEmpty(up.Message)) AppendLog(up.Message);
-                if (!up.HasUpdate) return null;
-
-                if (!Installer.ApplyDownloadedDictionary(pluginDir, up.Dictionary, up.Build, AppendLog))
-                    return null;
-
-                AppendLog("已顺带更新到最新词库（build " + up.Build + "）");
-                AppendLog("注意：词库已更新，但安装器/插件本体仍是 v" + _manifest.ModVersion
-                        + "，如需新功能请到 Releases 下载新安装包。");
-                return up.Build > 0 ? up.Build : (long?)null;
-            }
-            catch (Exception ex)
-            {
-                AppendLog("词库更新跳过：" + ex.Message);
-                return null;
             }
         }
 
@@ -320,6 +285,7 @@ namespace SP2Chinese.Setup
             Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(() => installer.Uninstall(gameDir));
             SetBusy(false);
 
+            if (outcome.Success) RefreshSubtitle();
             if (outcome.NothingToDo)
             {
                 // 本来就没装：中性提示，不该显示成「失败」
@@ -386,9 +352,7 @@ namespace SP2Chinese.Setup
                 SetProgress(100);
                 SetStatus("已回滚到 " + chosen, "Ok");
                 AppendLog("=== 回滚完成 ===");
-                long real = Installer.ReadBuildFile(
-                    Path.Combine(gameDir, "BepInEx", "plugins", Installer.PluginDirName));
-                RefreshSubtitle(real > 0 ? real : (long?)null);
+                RefreshSubtitle();
             }
             else
             {
@@ -421,7 +385,7 @@ namespace SP2Chinese.Setup
                 if (installedBuild > 0)
                 {
                     localBuild = installedBuild;
-                    RefreshSubtitle(installedBuild);
+                    RefreshSubtitle();
                 }
                 if (File.Exists(dictPath))
                 {
@@ -488,7 +452,7 @@ namespace SP2Chinese.Setup
             }
             else if (instUpd != null && instUpd.Online
                      && !string.IsNullOrEmpty(instUpd.Version)
-                     && Updater.TryCompareVersions(instUpd.Version, localVersion, out int instCmp)
+                     && UpdatePolicy.TryCompareVersions(instUpd.Version, localVersion, out int instCmp)
                      && instCmp > 0)
             {
                 finalStatus = "发现新版本 v" + instUpd.Version + "，请到 Releases / QQ 群下载新版安装包";

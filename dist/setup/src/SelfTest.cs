@@ -37,7 +37,8 @@ namespace SP2Chinese.Setup
                 TestExistingBepInEx(payload, manifest);
                 TestUninstall(payload, manifest);
                 TestRollback(payload, manifest);
-                TestTampered(payload, manifest);
+                TestTampered(payload);
+                TestDictionaryTransaction(payload, manifest);
                 TestUpdaterGuards();
 
                 Line("");
@@ -172,23 +173,41 @@ namespace SP2Chinese.Setup
             finally { SafeDelete(game); }
         }
 
-        private static void TestTampered(Payload payload, Manifest manifest)
+        private static void TestDictionaryTransaction(Payload payload, Manifest manifest)
+        {
+            string game = NewFakeGame();
+            try
+            {
+                var installer = new Installer(payload, manifest, null, null);
+                var bytes = System.Text.Encoding.UTF8.GetBytes("Gas\t油门\n");
+                var update = new DictionaryUpdate(bytes, manifest.DictBuild + 1, Payload.Sha256OfBytes(bytes));
+                string path = Path.Combine(game, Installer.DictRel);
+                string plugin = Path.GetDirectoryName(path);
+                Check("在线词库与构建号同时安装", installer.Install(game, update).Success &&
+                    Payload.Sha256OfFile(path) == update.Sha256 && Installer.ReadBuildFile(plugin) == update.Build);
+                var corrupt = new DictionaryUpdate(new byte[] { 0 }, update.Build + 1, update.Sha256);
+                Check("拒绝损坏的在线词库并保留原版本", !installer.Install(game, corrupt).Success &&
+                    Payload.Sha256OfFile(path) == update.Sha256 && Installer.ReadBuildFile(plugin) == update.Build);
+                using (File.Open(Path.Combine(plugin, "dict.build"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    var newer = new DictionaryUpdate(bytes, update.Build + 1, update.Sha256);
+                    Check("构建号被占用时保持原版本", !installer.Install(game, newer).Success &&
+                        Installer.ReadBuildFile(plugin) == update.Build && Payload.Sha256OfFile(path) == update.Sha256);
+                }
+            }
+            finally { SafeDelete(game); }
+        }
+
+        private static void TestTampered(Payload payload)
         {
             Line("");
             Line("-- 场景 5：坏包必须被拒绝 --");
             string game = NewFakeGame();
             try
             {
-                // 构造一个条目不匹配的 payload：拿真 payload 的条目表，但让哈希校验失败
-                // （不改动真实资源，直接用一个空 Payload 模拟「文件对不上」）
-                var badPayload = Payload.Open();
-                // 篡改期望哈希：把 manifest 里某条目的哈希改掉，等价于包被改坏
-                var badManifest = Manifest.Parse(
-                    "{\"modVersion\":\"x\",\"dictBuild\":1,\"dictRows\":1,\"dictSha256\":\"deadbeef\"," +
-                    "\"files\":{\"BepInEx/plugins/SP2Chinese/SP2Chinese.dll\":{\"sha256\":\"" +
-                    new string('0', 64) + "\",\"size\":1}}}");
-
-                var inst = new Installer(badPayload, badManifest, (p, s) => { }, s => { });
+                var badManifest = LoadManifest();
+                badManifest.Files[Installer.DllRel].Sha256 = new string('0', 64);
+                var inst = new Installer(payload, badManifest, null, null);
                 Installer.Outcome o = inst.Install(game);
 
                 Check("坏包被拒绝", !o.Success);
@@ -219,13 +238,13 @@ namespace SP2Chinese.Setup
             Check("拒绝编码路径穿越",
                 !Updater.IsAllowed("https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/%2e%2e/x"));
             Check("正式版高于同号预发布版",
-                Updater.TryCompareVersions("1.9.4", "1.9.4-beta", out int c1) && c1 > 0);
+                UpdatePolicy.TryCompareVersions("1.9.4", "1.9.4-beta", out int c1) && c1 > 0);
             Check("预发布版按 SemVer 排序",
-                Updater.TryCompareVersions("1.9.4-alpha", "1.9.4-beta", out int c2) && c2 < 0);
+                UpdatePolicy.TryCompareVersions("1.9.4-alpha", "1.9.4-beta", out int c2) && c2 < 0);
             Check("支持四段以上版本比较",
-                Updater.TryCompareVersions("1.9.4.1", "1.9.4", out int c3) && c3 > 0);
+                UpdatePolicy.TryCompareVersions("1.9.4.1", "1.9.4", out int c3) && c3 > 0);
             Check("非法版本号返回 false",
-                !Updater.TryCompareVersions("garbage", "1.9.4", out _));
+                !UpdatePolicy.TryCompareVersions("garbage", "1.9.4", out _));
             string escaped = Updater.JoinArguments(new[] { "--path", @"D:\Steam Library\SP2\" });
             Check("转义含空格与末尾反斜杠参数",
                 escaped == "--path \"D:\\Steam Library\\SP2\\\\\"", escaped);
@@ -322,47 +341,6 @@ namespace SP2Chinese.Setup
                     }
                 }
 
-                // 词库事务替换：正常替换与恢复失败时绝不删除唯一备份。
-                string dictDir = Path.Combine(simDir, "dict-tx");
-                Directory.CreateDirectory(dictDir);
-                string dictFile = Path.Combine(dictDir, "dictionary_zh_cn.tsv");
-                string buildFile = Path.Combine(dictDir, "dict.build");
-                File.WriteAllText(dictFile, "OLD-DICT");
-                File.WriteAllText(buildFile, "100\n");
-
-                bool okTx = Installer.ApplyDownloadedDictionary(dictDir, System.Text.Encoding.UTF8.GetBytes("NEW-DICT"), 200, null);
-                Check("词库事务替换成功且清理备份",
-                    okTx && File.ReadAllText(dictFile) == "NEW-DICT"
-                    && File.ReadAllText(buildFile).Trim() == "200"
-                    && !File.Exists(dictFile + ".bak-install") && !File.Exists(buildFile + ".bak-install"));
-
-                // 场景 A：词库已替换但 dict.build 写入受阻，自动恢复原词库并清理备份。
-                Directory.CreateDirectory(buildFile + ".incoming");
-                try
-                {
-                    bool failedTx = Installer.ApplyDownloadedDictionary(dictDir, System.Text.Encoding.UTF8.GetBytes("BROKEN-DICT"), 300, null);
-                    Check("dict.build 写入受阻时自动恢复原词库并清理备份",
-                        !failedTx && File.ReadAllText(dictFile) == "NEW-DICT"
-                        && File.ReadAllText(buildFile).Trim() == "200"
-                        && !File.Exists(dictFile + ".bak-install") && !File.Exists(buildFile + ".bak-install"));
-                }
-                finally { SafeDelete(buildFile + ".incoming"); }
-
-                // 场景 B：dict.build 只允许读、禁止写（FileShare.Read），使备份成功、词库替换成功，
-                // 但写入 dict.build 与回滚 dict.build 双双失败；验证唯一备份绝不被误删。
-                string lockDir = Path.Combine(simDir, "dict-restore-fail");
-                Directory.CreateDirectory(lockDir);
-                string lockDict = Path.Combine(lockDir, "dictionary_zh_cn.tsv");
-                string lockBuild = Path.Combine(lockDir, "dict.build");
-                File.WriteAllText(lockDict, "ORIG-DICT");
-                File.WriteAllText(lockBuild, "100\n");
-                using (new FileStream(lockBuild, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
-                {
-                    bool failBoth = Installer.ApplyDownloadedDictionary(lockDir, System.Text.Encoding.UTF8.GetBytes("NEXT-DICT"), 300, null);
-                    Check("恢复失败时严禁删除唯一备份",
-                        !failBoth && File.Exists(lockDict + ".bak-install") && File.Exists(lockBuild + ".bak-install")
-                        && File.ReadAllText(lockDict + ".bak-install") == "ORIG-DICT");
-                }
             }
             finally { SafeDelete(simDir); }
         }

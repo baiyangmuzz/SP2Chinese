@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """发布产物与 manifest 一致性检查。
 
-三种模式：
+校验模式：
   1. 默认（本地发布门控，fail-closed）：
      核对静态清单 + dist/payload 全量哈希/大小/未列出文件/dict.build + 本地 zip + setup exe。
      缺少任意产物直接失败。
@@ -9,6 +9,8 @@
      仅核对仓库内静态一致性（签名、三端公钥、版本号、根字典哈希/行数、URL 白名单）。
   3. --release-dir <dir>（Release 发布后 CI）：
      核对静态清单 + <dir> 内的 setup exe（SHA256/大小）与发布 zip 内全量 payload。
+
+  4. --dictionary-only REF：与上一份已签名清单比较，验证独立词库更新。
 
 Exit 0 = 一致，1 = 不一致。
 """
@@ -18,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.parse
 import zipfile
@@ -335,6 +338,37 @@ def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
     return payload_count
 
 
+def verify_dictionary_update(problems, current, ref):
+    def from_git(name):
+        return subprocess.check_output(
+            ["git", "show", "--no-textconv", "--end-of-options", f"{ref}:{name}"], cwd=ROOT
+        )
+
+    try:
+        raw = from_git("manifest.json")
+        if not manifest_sig.verify(raw, from_git("manifest.json.sig").decode("ascii")):
+            problems.append("基准清单签名无效")
+            return
+        previous = json.loads(raw)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        problems.append(f"无法读取已签名基准 {ref}: {exc}")
+        return
+
+    def package_fields(manifest):
+        excluded = {"dictVersion", "dictBuild", "dictRows", "dictSha256", "generatedAt", "files"}
+        fields = {k: v for k, v in manifest.items() if k not in excluded}
+        fields["files"] = {k: v for k, v in manifest["files"].items() if k not in (DICT_REL, BUILD_REL)}
+        return fields
+
+    if package_fields(previous) != package_fields(current):
+        problems.append("独立词库更新不得修改安装包或分发信息")
+    if previous["dictSha256"] == current.get("dictSha256"):
+        problems.append("词库内容未发生变化")
+    build = current.get("dictBuild")
+    if type(build) is not int or build <= previous["dictBuild"]:
+        problems.append("词库构建号必须大于上次发布值")
+
+
 def main():
     ap = argparse.ArgumentParser(description="校验 manifest 与发布产物一致性")
     group = ap.add_mutually_exclusive_group()
@@ -342,6 +376,8 @@ def main():
                        help="仅校验仓库内静态项（签名/公钥/版本/根字典/URL），不检查打包产物")
     group.add_argument("--release-dir", metavar="DIR",
                        help="校验从 Release 下载到 DIR 的 setup exe 与发布 zip（含 zip 内全量 payload）")
+    group.add_argument("--dictionary-only", metavar="REF",
+                       help="与 Git 中上次发布的签名清单核对，仅允许词库更新")
     args = ap.parse_args()
 
     problems = []
@@ -397,11 +433,20 @@ def main():
                 problems.append("dist/install.ps1 仍使用宽松 *.jsdelivr.net 白名单（应与 C# 对齐）")
         except OSError:
             problems.append("cannot read dist/install.ps1")
-    if not str(mf.get("dictBuild", "")).isdigit():
+    if type(mf.get("dictBuild")) is not int or mf["dictBuild"] <= 0:
         problems.append("dictBuild is not a plain integer: " + str(mf.get("dictBuild")))
 
     files = mf.get("files") or {}
-    if args.manifest_only:
+    if os.path.isfile(DICT):
+        for rel, body in ((DICT_REL, data), (BUILD_REL, f"{mf.get('dictBuild')}\n".encode("utf-8"))):
+            entry = files.get(rel, {})
+            if entry.get("size") != len(body) or entry.get("sha256") != sha256_bytes(body):
+                problems.append(f"manifest.files metadata mismatch: {rel}")
+
+    if args.dictionary_only:
+        print("mode          : dictionary-only against", args.dictionary_only)
+        verify_dictionary_update(problems, mf, args.dictionary_only)
+    elif args.manifest_only:
         print("mode          : manifest-only")
     elif args.release_dir:
         print("mode          : release-dir (%s)" % args.release_dir)

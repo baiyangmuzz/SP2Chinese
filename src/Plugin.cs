@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.6")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.7")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -24,7 +24,6 @@ namespace SP2Chinese
         private const float RetryInterval = 120f;
         private const int MaxUpdateAttempts = 3;
 
-        private DictionaryUpdater.Download _pendingHandled;
         private int _lastUpdateSeq;
         private ConfigEntry<bool> _autoUpdate;
         private ConfigEntry<bool> _logUntranslated;
@@ -42,11 +41,11 @@ namespace SP2Chinese
                 "仅维护者排查漏译时开启：将未命中的界面文本写入插件目录 untranslated.txt。普通玩家请保持关闭。");
 
             var logPath = _logUntranslated.Value ? Path.Combine(dir, "untranslated.txt") : null;
-            var translator = new Translator(_dictPath, logPath);
+            var translator = Translator.Initialize(logPath);
+            TryLoadLocalDictionary();
             var localVersion = Info.Metadata.Version.ToString();
 
             MachineIdentifiers.Load();
-            _mtime = File.GetLastWriteTime(_dictPath);
 
             if (_autoUpdate.Value)
             {
@@ -148,6 +147,8 @@ namespace SP2Chinese
                    (failed.Count > 0 ? " (failed: " + string.Join(",", failed.ToArray()) + ")" : "");
         }
 
+        private void LateUpdate() => TmpHook.FitLabels();
+
         private void Update()
         {
             ToggleKey.Update();
@@ -174,166 +175,81 @@ namespace SP2Chinese
             if (_autoUpdate == null || !_autoUpdate.Value) return;
 
             var seq = DictionaryUpdater.StatusSeq;
-            var status = DictionaryUpdater.LastStatus;
-            if (seq != _lastUpdateSeq && !string.IsNullOrEmpty(status))
+            if (seq != _lastUpdateSeq)
             {
                 _lastUpdateSeq = seq;
-                Logger.LogInfo("[更新] " + status);
-                if (DictionaryUpdater.LastErrorRetryable)
+                Logger.LogInfo("[更新] " + DictionaryUpdater.LastStatus);
+                var pending = DictionaryUpdater.TakePending();
+                bool retry = DictionaryUpdater.LastErrorRetryable;
+                if (pending != null)
                 {
-                    if (_updateAttempts < MaxUpdateAttempts)
+                    try
                     {
-                        _nextRetry = nowRt + RetryInterval;
-                        _updateAttempts++;
+                        Translator.I.Install(_dictPath, pending);
+                        _mtime = File.GetLastWriteTimeUtc(_dictPath);
+                        RefreshTranslations();
+                        Logger.LogInfo("词库更新完成，构建号 " + pending.Build);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogWarning("词库更新失败：" + ex.Message);
+                        retry = true;
                     }
                 }
-                else
-                {
-                    _nextRetry = 0f;
-                    _updateAttempts = 0;
-                }
+
+                _nextRetry = retry && _updateAttempts < MaxUpdateAttempts ? nowRt + RetryInterval : 0f;
+                if (!retry) _updateAttempts = 0;
             }
 
             if (_nextRetry > 0f && nowRt >= _nextRetry)
             {
                 _nextRetry = 0f;
+                _updateAttempts++;
                 DictionaryUpdater.Retry(_dictPath, Info.Metadata.Version.ToString());
             }
+        }
 
-            var pending = DictionaryUpdater.Pending;
-            if (pending != null && !ReferenceEquals(pending, _pendingHandled))
+        private DateTime _nextLocalAttempt;
+
+        private bool TryLoadLocalDictionary()
+        {
+            try
             {
-                _pendingHandled = pending;
-                DictionaryUpdater.Pending = null;
-                if (!ApplyDownloadedDictionary(pending) && _updateAttempts < MaxUpdateAttempts)
-                {
-                    _nextRetry = nowRt + RetryInterval;
-                    _updateAttempts++;
-                }
+                var modified = File.GetLastWriteTimeUtc(_dictPath);
+                if (modified == _mtime) return false;
+                Translator.I.Load(_dictPath);
+                _mtime = modified;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _nextLocalAttempt = DateTime.UtcNow.AddSeconds(5);
+                Logger.LogWarning("词库读取失败，保留当前翻译并稍后重试：" + ex.Message);
+                return false;
             }
         }
 
         private void PollLocalHotReload()
         {
-            var now = File.GetLastWriteTime(_dictPath);
-            if (now == _mtime) return;
-            _mtime = now;
-            Translator.I.Load(_dictPath);
-            FontLoader.Ensure(Translator.I.CollectNonAsciiValueChars());
-            TmpHook.ScanActiveScene();
+            if (DateTime.UtcNow >= _nextLocalAttempt && TryLoadLocalDictionary()) RefreshTranslations();
+        }
+
+        private void RefreshTranslations()
+        {
+            try
+            {
+                FontLoader.Ensure(Translator.I.CollectNonAsciiValueChars());
+                TmpHook.ScanActiveScene();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning("词库已加载，刷新界面失败：" + ex.Message);
+            }
         }
 
         private void OnApplicationQuit()
         {
-            try { if (Translator.I != null) Translator.I.FlushLog(); } catch { }
-        }
-
-        private bool ApplyDownloadedDictionary(DictionaryUpdater.Download dl)
-        {
-            var bak = _dictPath + ".bak-auto";
-            var tmp = _dictPath + ".installing";
-            var buildPath = Path.Combine(Path.GetDirectoryName(_dictPath), "dict.build");
-            var tmpBuild = buildPath + ".installing";
-            var bakBuild = buildPath + ".bak-auto";
-            var hadDict = File.Exists(_dictPath);
-            var hadBuild = File.Exists(buildPath);
-            var backedUpBuild = false;
-            var replaced = false;
-            try
-            {
-                var actual = DictionaryUpdater.Sha256OfBytes(dl.Bytes);
-                if (!string.Equals(actual, dl.Sha256, StringComparison.OrdinalIgnoreCase))
-                {
-                    Logger.LogWarning("dictionary auto-update aborted: bytes changed after verification");
-                    return true;
-                }
-
-                if (hadBuild)
-                {
-                    File.Copy(buildPath, bakBuild, true);
-                    backedUpBuild = true;
-                }
-
-                File.WriteAllBytes(tmp, dl.Bytes);
-                if (hadDict)
-                    File.Replace(tmp, _dictPath, bak);
-                else
-                    File.Move(tmp, _dictPath);
-                replaced = true;
-
-                if (!string.IsNullOrEmpty(dl.Build))
-                {
-                    File.WriteAllText(tmpBuild, dl.Build + "\n", new UTF8Encoding(false));
-                    if (File.Exists(buildPath))
-                        File.Replace(tmpBuild, buildPath, null);
-                    else
-                        File.Move(tmpBuild, buildPath);
-                }
-
-                Translator.I.Load(_dictPath);
-                FontLoader.Ensure(Translator.I.CollectNonAsciiValueChars());
-                _mtime = File.GetLastWriteTime(_dictPath);
-                TmpHook.ScanActiveScene();
-
-                Logger.LogInfo("dictionary auto-updated: " + Translator.I.Count + " entries");
-                return true;
-            }
-            catch (Exception e)
-            {
-                Logger.LogWarning("dictionary auto-update failed, rolling back: " + e.Message);
-                TryDelete(tmp);
-                TryDelete(tmpBuild);
-                if (replaced)
-                {
-                    var dictOk = RestoreAutoBackup(_dictPath, bak, hadDict);
-                    var buildOk = RestoreAutoBackup(buildPath, bakBuild, hadBuild && backedUpBuild);
-                    if (dictOk && buildOk)
-                    {
-                        try
-                        {
-                            Translator.I.Load(_dictPath);
-                            FontLoader.Ensure(Translator.I.CollectNonAsciiValueChars());
-                            _mtime = File.GetLastWriteTime(_dictPath);
-                            TmpHook.ScanActiveScene();
-                        }
-                        catch (Exception reloadEx)
-                        {
-                            Logger.LogWarning("rollback reload failed: " + reloadEx.Message);
-                        }
-                    }
-                    else
-                    {
-                        Logger.LogWarning("rollback incomplete; backups preserved at: " + bak);
-                    }
-                }
-                return false;
-            }
-        }
-
-        private bool RestoreAutoBackup(string targetPath, string backupPath, bool hadOriginal)
-        {
-            try
-            {
-                if (hadOriginal)
-                {
-                    if (!File.Exists(backupPath)) return false;
-                    var expectLen = new FileInfo(backupPath).Length;
-                    File.Copy(backupPath, targetPath, true);
-                    return File.Exists(targetPath) && new FileInfo(targetPath).Length == expectLen;
-                }
-                if (File.Exists(targetPath)) File.Delete(targetPath);
-                return !File.Exists(targetPath);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogWarning("restore backup failed (" + Path.GetFileName(targetPath) + "): " + ex.Message);
-                return false;
-            }
-        }
-
-        private static void TryDelete(string path)
-        {
-            try { if (File.Exists(path)) File.Delete(path); } catch { }
+            Translator.I?.FlushLog();
         }
     }
 

@@ -1,0 +1,83 @@
+<i>Funky Trees</i> is our expression language. Wire inputs together with math to build your own fly-by-wire. Check out the <color=#306BBE><link=https://www.simpleplanes.com/Client/FunkyTrees>Funky Trees documentation</link></color> for more info.	<i>Funky Trees</i> 是游戏内的表达式语言。通过数学运算组合不同的输入信号，就能设计自己的电传飞控系统。详见 <color=#306BBE><link=https://www.simpleplanes.com/Client/FunkyTrees>Funky Trees 使用文档</link></color>。
+Example 1: Mix pitch input with trim, scaled down by half.\n<color=#28a745>Pitch + Trim * 0.5</color>	示例 1：将配平输入减半，再与俯仰输入相加。\n<color=#28a745>Pitch + Trim * 0.5</color>
+Example 2: Use Pitch while Activation Group 1 is on, otherwise zero.\n<color=#28a745>Activate1 ? Pitch : 0</color>	示例 2：激活组 1 开启时输出俯仰输入，否则输出 0。\n<color=#28a745>Activate1 ? Pitch : 0</color>
+@ctx:autocomplete-value::Abs	Abs（绝对值）
+@ctx:autocomplete-value::Floor	Floor（向下取整）
+@ctx:autocomplete-value::Ceil	Ceil（向上取整）
+@ctx:autocomplete-value::Round	Round（取最近整数）
+@ctx:autocomplete-value::Clamp	Clamp（限制在指定范围内）
+@ctx:autocomplete-value::Clamp01	Clamp01（限制在 0 到 1 之间）
+@ctx:autocomplete-value::Log	Log（对数）
+@ctx:autocomplete-value::Log10	Log10（常用对数）
+@ctx:autocomplete-value::Lerp	Lerp（线性插值）
+@ctx:autocomplete-value::Min	Min（最小值）
+@ctx:autocomplete-value::Max	Max（最大值）
+@ctx:autocomplete-value::Exp	Exp（指数函数）
+@ctx:autocomplete-value::Pow	Pow（幂运算）
+@ctx:autocomplete-value::Sqrt	Sqrt（平方根）
+@ctx:autocomplete-value::Smooth	Smooth（平滑处理）
+@ctx:autocomplete-value::Sin	Sin（正弦）
+@ctx:autocomplete-value::Cos	Cos（余弦）
+@ctx:autocomplete-value::Tan	Tan（正切）
+@ctx:autocomplete-value::Activate1	Activate1（激活组 1）
+@ctx:autocomplete-value::Activate2	Activate2（激活组 2）
+@ctx:autocomplete-value::Activate3	Activate3（激活组 3）
+@ctx:autocomplete-value::Activate4	Activate4（激活组 4）
+@ctx:autocomplete-value::Activate5	Activate5（激活组 5）
+@ctx:autocomplete-value::Activate6	Activate6（激活组 6）
+@ctx:autocomplete-value::Activate7	Activate7（激活组 7）
+@ctx:autocomplete-value::Activate8	Activate8（激活组 8）
+@ctx:custominputdialog::Abs	Abs（绝对值）
+@ctx:variablesettersdialog::Abs	Abs（绝对值）
+@ctx:variableoutputsdialog::Abs	Abs（绝对值）
+@ctx:custominputdialog::Floor	Floor（向下取整）
+@ctx:variablesettersdialog::Floor	Floor（向下取整）
+@ctx:variableoutputsdialog::Floor	Floor（向下取整）
+@ctx:custominputdialog::Ceil	Ceil（向上取整）
+@ctx:variablesettersdialog::Ceil	Ceil（向上取整）
+@ctx:variableoutputsdialog::Ceil	Ceil（向上取整）
+@ctx:custominputdialog::Round	Round（取最近整数）
+@ctx:variablesettersdialog::Round	Round（取最近整数）
+@ctx:variableoutputsdialog::Round	Round（取最近整数）
+@ctx:custominputdialog::Clamp	Clamp（限制在指定范围内）
+@ctx:variablesettersdialog::Clamp	Clamp（限制在指定范围内）
+@ctx:variableoutputsdialog::Clamp	Clamp（限制在指定范围内）
+@ctx:custominputdialog::Clamp01	Clamp01（限制在 0 到 1 之间）
+@ctx:variablesettersdialog::Clamp01	Clamp01（限制在 0 到 1 之间）
+@ctx:variableoutputsdialog::Clamp01	Clamp01（限制在 0 到 1 之间）
+@ctx:custominputdialog::Log	Log（对数）
+@ctx:variablesettersdialog::Log	Log（对数）
+@ctx:variableoutputsdialog::Log	Log（对数）
+@ctx:custominputdialog::Log10	Log10（常用对数）
+@ctx:variablesettersdialog::Log10	Log10（常用对数）
+@ctx:variableoutputsdialog::Log10	Log10（常用对数）
+@ctx:custominputdialog::Lerp	Lerp（线性插值）
+@ctx:variablesettersdialog::Lerp	Lerp（线性插值）
+@ctx:variableoutputsdialog::Lerp	Lerp（线性插值）
+@ctx:custominputdialog::Min	Min（最小值）
+@ctx:variablesettersdialog::Min	Min（最小值）
+@ctx:variableoutputsdialog::Min	Min（最小值）
+@ctx:custominputdialog::Max	Max（最大值）
+@ctx:variablesettersdialog::Max	Max（最大值）
+@ctx:variableoutputsdialog::Max	Max（最大值）
+@ctx:custominputdialog::Exp	Exp（指数函数）
+@ctx:variablesettersdialog::Exp	Exp（指数函数）
+@ctx:variableoutputsdialog::Exp	Exp（指数函数）
+@ctx:custominputdialog::Pow	Pow（幂运算）
+@ctx:variablesettersdialog::Pow	Pow（幂运算）
+@ctx:variableoutputsdialog::Pow	Pow（幂运算）
+@ctx:custominputdialog::Sqrt	Sqrt（平方根）
+@ctx:variablesettersdialog::Sqrt	Sqrt（平方根）
+@ctx:variableoutputsdialog::Sqrt	Sqrt（平方根）
+@ctx:custominputdialog::Smooth	Smooth（平滑处理）
+@ctx:variablesettersdialog::Smooth	Smooth（平滑处理）
+@ctx:variableoutputsdialog::Smooth	Smooth（平滑处理）
+@ctx:custominputdialog::Sin	Sin（正弦）
+@ctx:variablesettersdialog::Sin	Sin（正弦）
+@ctx:variableoutputsdialog::Sin	Sin（正弦）
+@ctx:custominputdialog::Cos	Cos（余弦）
+@ctx:variablesettersdialog::Cos	Cos（余弦）
+@ctx:variableoutputsdialog::Cos	Cos（余弦）
+@ctx:custominputdialog::Tan	Tan（正切）
+@ctx:variablesettersdialog::Tan	Tan（正切）
+@ctx:variableoutputsdialog::Tan	Tan（正切）

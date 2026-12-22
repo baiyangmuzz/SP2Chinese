@@ -8,6 +8,7 @@
     <Compile Include="..\src\Manifest.cs" />
     <Compile Include="..\src\Payload.cs" />
     <Compile Include="..\src\Installer.cs" />
+    <Compile Include="..\src\InstallTransaction.cs" />
     <Compile Include="..\src\GameLocator.cs" />
   </ItemGroup>
   <ItemGroup>

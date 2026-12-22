@@ -71,12 +71,9 @@ namespace SP2Chinese.Setup
 
         private const int MaxBytes = 8 * 1024 * 1024;
 
-        internal sealed class Result
+        internal sealed class DictionaryResult
         {
-            public bool HasUpdate;
-            public byte[] Dictionary;
-            public string Sha256 = "";
-            public long Build;
+            public DictionaryUpdate Update;
             public string Message = "";
         }
 
@@ -141,7 +138,7 @@ namespace SP2Chinese.Setup
             if (remote != null)
             {
                 summary.Plugin = EvaluatePluginVersion(remote, localVersion);
-                summary.Dict = EvaluateDictStatus(remote, localBuild, localSha);
+                summary.Dict = EvaluateDictStatus(remote, localVersion, localBuild, localSha);
                 summary.Installer = EvaluateInstallerFromManifest(remote, localVersion);
             }
             else
@@ -244,7 +241,7 @@ namespace SP2Chinese.Setup
                 ModVersion = remote.ModVersion,
                 ReleaseUrl = ReleaseUrl
             };
-            if (!TryCompareVersions(remote.ModVersion, localVersion, out int cmp))
+            if (!UpdatePolicy.TryCompareVersions(remote.ModVersion, localVersion, out int cmp))
             {
                 r.Message = "线上版本号格式异常（" + (remote.ModVersion ?? "") + "）";
                 return r;
@@ -261,18 +258,14 @@ namespace SP2Chinese.Setup
             return r;
         }
 
-        private static DictStatus EvaluateDictStatus(Manifest remote, long localBuild, string localSha)
+        private static DictStatus EvaluateDictStatus(Manifest remote, string localVersion, long localBuild, string localSha)
         {
             var d = new DictStatus { Online = true, Build = remote.DictBuild };
-            if (localBuild > 0 && (remote.DictBuild <= 0 || remote.DictBuild <= localBuild))
+            string reason = UpdatePolicy.DictionaryUnavailableReason(remote.ModVersion, localVersion,
+                remote.DictBuild, localBuild, remote.DictVersion, localSha);
+            if (reason != null)
             {
-                d.Message = "词库已是最新（build " + localBuild + "）";
-                return d;
-            }
-            if (!string.IsNullOrEmpty(remote.DictVersion) && !string.IsNullOrEmpty(localSha) &&
-                string.Equals(remote.DictVersion, localSha, StringComparison.OrdinalIgnoreCase))
-            {
-                d.Message = "词库已是最新（" + remote.DictVersion + "）";
+                d.Message = reason;
                 return d;
             }
             if (string.IsNullOrEmpty(remote.DictSha256))
@@ -302,7 +295,7 @@ namespace SP2Chinese.Setup
             }
             r.Version = remote.SetupVersion;
 
-            if (!TryCompareVersions(remote.SetupVersion, localVersion, out int cmp))
+            if (!UpdatePolicy.TryCompareVersions(remote.SetupVersion, localVersion, out int cmp))
             {
                 r.Message = "manifest 版本号格式异常，无法自动更新";
                 return r;
@@ -344,82 +337,6 @@ namespace SP2Chinese.Setup
             list.Add(url);
         }
 
-        /// <summary>任意段数版本号比较，按 SemVer 规则处理 -prerelease/+build，无法解析时返回 false。</summary>
-        internal static bool TryCompareVersions(string a, string b, out int result)
-        {
-            result = 0;
-            if (!TryParseVersion(a, out int[] pa, out string[] preA)) return false;
-            if (!TryParseVersion(b, out int[] pb, out string[] preB)) return false;
-
-            int len = Math.Max(pa.Length, pb.Length);
-            for (int i = 0; i < len; i++)
-            {
-                int va = i < pa.Length ? pa[i] : 0;
-                int vb = i < pb.Length ? pb[i] : 0;
-                if (va != vb) { result = va.CompareTo(vb); return true; }
-            }
-
-            if (preA.Length == 0 && preB.Length == 0) return true;
-            if (preA.Length == 0) { result = 1; return true; }
-            if (preB.Length == 0) { result = -1; return true; }
-
-            int preLen = Math.Min(preA.Length, preB.Length);
-            for (int i = 0; i < preLen; i++)
-            {
-                if (string.Equals(preA[i], preB[i], StringComparison.Ordinal)) continue;
-                bool numA = int.TryParse(preA[i], NumberStyles.None, CultureInfo.InvariantCulture, out int na);
-                bool numB = int.TryParse(preB[i], NumberStyles.None, CultureInfo.InvariantCulture, out int nb);
-                if (numA && numB) { result = na.CompareTo(nb); return true; }
-                if (numA != numB) { result = numA ? -1 : 1; return true; }
-                result = string.CompareOrdinal(preA[i], preB[i]);
-                return true;
-            }
-            result = preA.Length.CompareTo(preB.Length);
-            return true;
-        }
-
-        private static bool TryParseVersion(string raw, out int[] parts, out string[] prerelease)
-        {
-            parts = null;
-            prerelease = null;
-            if (string.IsNullOrWhiteSpace(raw)) return false;
-
-            string s = raw.Trim().TrimStart('v', 'V');
-            int plus = s.IndexOf('+');
-            if (plus >= 0) s = s.Substring(0, plus);
-
-            string prePart = null;
-            int dash = s.IndexOf('-');
-            if (dash >= 0)
-            {
-                prePart = s.Substring(dash + 1);
-                if (string.IsNullOrEmpty(prePart)) return false;
-                s = s.Substring(0, dash);
-            }
-
-            string[] segs = s.Split('.');
-            if (segs.Length == 0) return false;
-            parts = new int[segs.Length];
-            for (int i = 0; i < segs.Length; i++)
-            {
-                if (segs[i].Length == 0
-                    || !int.TryParse(segs[i], NumberStyles.None, CultureInfo.InvariantCulture, out parts[i]))
-                    return false;
-            }
-
-            if (prePart == null)
-            {
-                prerelease = new string[0];
-                return true;
-            }
-
-            string[] preSegs = prePart.Split('.');
-            for (int i = 0; i < preSegs.Length; i++)
-                if (string.IsNullOrEmpty(preSegs[i])) return false;
-            prerelease = preSegs;
-            return true;
-        }
-
         private static async Task<NewInstaller> CheckInstallerViaHtml(string localVersion)
         {
             try
@@ -435,7 +352,7 @@ namespace SP2Chinese.Setup
                     if (!m.Success) return null;
 
                     string ver = m.Groups[1].Value;
-                    if (TryCompareVersions(ver, localVersion, out int cmp) && cmp > 0)
+                    if (UpdatePolicy.TryCompareVersions(ver, localVersion, out int cmp) && cmp > 0)
                     {
                         return new NewInstaller
                         {
@@ -474,7 +391,7 @@ namespace SP2Chinese.Setup
                 if (!IsValidVersion(version)) { r.Message = "Releases 版本号格式异常"; return r; }
                 r.Version = version;
 
-                if (!TryCompareVersions(r.Version, localVersion, out int cmp) || cmp <= 0)
+                if (!UpdatePolicy.TryCompareVersions(r.Version, localVersion, out int cmp) || cmp <= 0)
                 {
                     r.Message = "安装器已是最新（" + localVersion + "）";
                     return r;
@@ -980,10 +897,9 @@ namespace SP2Chinese.Setup
 
         internal static string SelfExePath => Process.GetCurrentProcess().MainModule.FileName;
 
-        /// <summary>安装完成后顺带检查并多源回落下载最新词库；所有源不可达或哈希不符时安全跳过。</summary>
-        internal static async Task<Result> CheckAsync(long localBuild, string localSha)
+        internal static async Task<DictionaryResult> FetchDictionaryAsync(string localVersion, long localBuild, string localSha)
         {
-            var outcome = new Result();
+            var outcome = new DictionaryResult();
             try
             {
                 string json = await FetchManifestAsync(ManifestUrls).ConfigureAwait(false);
@@ -994,20 +910,10 @@ namespace SP2Chinese.Setup
                 }
 
                 Manifest remote = Manifest.Parse(json);
-                if (localBuild > 0 && (remote.DictBuild <= 0 || remote.DictBuild <= localBuild))
+                var status = EvaluateDictStatus(remote, localVersion, localBuild, localSha);
+                if (!status.HasUpdate)
                 {
-                    outcome.Message = "词库已是本地较新版本";
-                    return outcome;
-                }
-                if (!string.IsNullOrEmpty(remote.DictVersion)
-                    && string.Equals(remote.DictVersion, localSha, StringComparison.OrdinalIgnoreCase))
-                {
-                    outcome.Message = "词库已是最新";
-                    return outcome;
-                }
-                if (string.IsNullOrEmpty(remote.DictSha256))
-                {
-                    outcome.Message = "线上清单缺少哈希，拒绝未校验的词库";
+                    outcome.Message = status.Message;
                     return outcome;
                 }
 
@@ -1039,10 +945,7 @@ namespace SP2Chinese.Setup
                     return outcome;
                 }
 
-                outcome.HasUpdate = true;
-                outcome.Dictionary = matched;
-                outcome.Sha256 = remote.DictSha256.ToLowerInvariant();
-                outcome.Build = remote.DictBuild;
+                outcome.Update = new DictionaryUpdate(matched, remote.DictBuild, remote.DictSha256);
                 outcome.Message = "已获取新词库（" + (matched.Length / 1024) + " KB）";
                 return outcome;
             }

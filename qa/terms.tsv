@@ -1,0 +1,38 @@
+Root	Airspeed	空速
+Root	Heading	航向
+Root	Flaps	襟翼
+Root	Aileron	副翼
+Root	Pitch	俯仰
+Root	Yaw	偏航
+Root	Roll	滚转
+Root	Thrust	推力
+Root	Wing Loading	翼载荷
+Root	Wingspan	翼展
+Root	Airfoil	翼型
+Root	Landing Gear	起落架
+Root	Center of Mass	质心
+Root	Torque	扭矩
+Root	Mass	质量
+Root	Acceleration	加速度
+Root	Propeller	螺旋桨
+Root	Frequency	频率
+Root	Power	功率
+Root	Trim	配平
+FlightUI	Gear	起落架
+Root	Gear	挡位
+WingEditor	Lift	升力
+PartProperties_GaugeData	Trim	饰边样式
+PartProperties_GyroscopeData	Pitch Range	俯仰范围
+PartProperties_PropEngineAdvancedData	Pitch Range	桨距范围
+PartProperties_MagnetData	Power	磁力
+PartProperties_CarEngineData	Power	发动机功率
+VariableOutputsDialog	Float	浮点数
+CustomInputDialog	Floor	Floor（向下取整）
+CustomInputDialog	Log	Log（对数）
+CustomInputDialog	Round	Round（取最近整数）
+ControlSettingsDialogScript	Run	奔跑
+ControlSettingsDialogScript	Zoom	缩放视图
+Root	Right Mouse Button	鼠标右键
+Root	Mouse Wheel	鼠标滚轮
+Root	Mouse Button 4	鼠标 4 键
+Root	Mouse Button 5	鼠标 5 键

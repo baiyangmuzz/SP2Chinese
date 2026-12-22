@@ -30,20 +30,19 @@ namespace SP2Chinese
         internal sealed class Download
         {
             internal readonly byte[] Bytes;
-            internal readonly string Build;
+            internal readonly long Build;
             internal readonly string Sha256;
-            internal readonly string VersionId;
 
-            internal Download(byte[] bytes, string build, string sha256, string versionId)
+            internal Download(byte[] bytes, long build, string sha256)
             {
                 Bytes = bytes;
                 Build = build;
                 Sha256 = sha256;
-                VersionId = versionId;
             }
         }
 
-        internal static volatile Download Pending;
+        private static Download _pending;
+        internal static Download TakePending() => Interlocked.Exchange(ref _pending, null);
         internal static volatile string LastStatus;
         internal static volatile string RemoteModVersion;
         internal static volatile bool LastErrorRetryable;
@@ -76,7 +75,7 @@ namespace SP2Chinese
 
         private static void StartCheck(string localDictPath, string localVersion, bool isRetry)
         {
-            if (Pending != null) return;
+            if (Volatile.Read(ref _pending) != null) return;
             if (Interlocked.CompareExchange(ref _running, 1, 0) != 0) return;
             if (isRetry)
             {
@@ -117,7 +116,7 @@ namespace SP2Chinese
                 }
 
                 var remoteMod = Str(manifest, "modVersion");
-                if (!string.IsNullOrEmpty(remoteMod) && IsNewer(remoteMod, localVersion))
+                if (!string.IsNullOrEmpty(remoteMod) && UpdatePolicy.IsNewer(remoteMod, localVersion))
                 {
                     RemoteModVersion = remoteMod;
                     SaveCachedMod(localDictPath, remoteMod);
@@ -132,16 +131,12 @@ namespace SP2Chinese
                 if (localDictId != null && localDictId.Length > 12) localDictId = localDictId.Substring(0, 12);
 
                 var remoteBuild = Long(manifest, "dictBuild");
-                var localBuild = ReadLocalBuild(localDictPath);
-                if (localBuild > 0 && (remoteBuild == 0 || remoteBuild <= localBuild))
+                var localBuild = localDictId == null ? 0 : ReadLocalBuild(localDictPath);
+                var reason = UpdatePolicy.DictionaryUnavailableReason(remoteMod, localVersion,
+                    remoteBuild, localBuild, remoteDictId, localDictId);
+                if (reason != null)
                 {
-                    LastStatus = "词库已是本地较新版本（build " + localBuild + "），不覆盖";
-                    return;
-                }
-
-                if (string.IsNullOrEmpty(remoteDictId) || remoteDictId == localDictId)
-                {
-                    LastStatus = "词库已是最新（" + remoteDictId + "）";
+                    LastStatus = reason;
                     return;
                 }
 
@@ -195,10 +190,7 @@ namespace SP2Chinese
                     return;
                 }
 
-                var build = remoteBuild > 0
-                    ? remoteBuild.ToString(CultureInfo.InvariantCulture)
-                    : null;
-                Pending = new Download(matchedBody, build, expect.ToLowerInvariant(), remoteDictId);
+                _pending = new Download(matchedBody, remoteBuild, expect);
                 LastStatus = "已下载新词库 " + remoteDictId + "（" + (matchedBody.Length / 1024) + " KB），等待热重载";
             }
             catch (Exception e)
@@ -414,76 +406,6 @@ namespace SP2Chinese
             return false;
         }
 
-        private static bool IsNewer(string remote, string local)
-        {
-            if (!TryParseVersion(remote, out var rParts, out var rPre)
-                || !TryParseVersion(local, out var lParts, out var lPre))
-                return false;
-
-            var len = Math.Max(rParts.Length, lParts.Length);
-            for (var i = 0; i < len; i++)
-            {
-                var rv = i < rParts.Length ? rParts[i] : 0;
-                var lv = i < lParts.Length ? lParts[i] : 0;
-                if (rv != lv) return rv > lv;
-            }
-            if (rPre.Length == 0 && lPre.Length == 0) return false;
-            if (rPre.Length == 0) return true;
-            if (lPre.Length == 0) return false;
-            var preLen = Math.Min(rPre.Length, lPre.Length);
-            for (var i = 0; i < preLen; i++)
-            {
-                if (string.Equals(rPre[i], lPre[i], StringComparison.Ordinal)) continue;
-                var numR = int.TryParse(rPre[i], NumberStyles.None, CultureInfo.InvariantCulture, out var nr);
-                var numL = int.TryParse(lPre[i], NumberStyles.None, CultureInfo.InvariantCulture, out var nl);
-                if (numR && numL) return nr > nl;
-                if (numR != numL) return !numR;
-                return string.CompareOrdinal(rPre[i], lPre[i]) > 0;
-            }
-            return rPre.Length > lPre.Length;
-        }
-
-        private static bool TryParseVersion(string raw, out int[] parts, out string[] prerelease)
-        {
-            parts = null;
-            prerelease = null;
-            if (string.IsNullOrWhiteSpace(raw)) return false;
-
-            var s = raw.Trim().TrimStart('v', 'V');
-            var plus = s.IndexOf('+');
-            if (plus >= 0) s = s.Substring(0, plus);
-
-            string prePart = null;
-            var dash = s.IndexOf('-');
-            if (dash >= 0)
-            {
-                prePart = s.Substring(dash + 1);
-                if (string.IsNullOrEmpty(prePart)) return false;
-                s = s.Substring(0, dash);
-            }
-
-            var segs = s.Split('.');
-            if (segs.Length == 0) return false;
-            parts = new int[segs.Length];
-            for (var i = 0; i < segs.Length; i++)
-            {
-                if (segs[i].Length == 0
-                    || !int.TryParse(segs[i], NumberStyles.None, CultureInfo.InvariantCulture, out parts[i]))
-                    return false;
-            }
-
-            if (prePart == null)
-            {
-                prerelease = Array.Empty<string>();
-                return true;
-            }
-            var preSegs = prePart.Split('.');
-            for (var i = 0; i < preSegs.Length; i++)
-                if (string.IsNullOrEmpty(preSegs[i])) return false;
-            prerelease = preSegs;
-            return true;
-        }
-
         private static string MirrorUrl(string url, string cdnHost)
         {
             const string marker = "/SP2Chinese/";
@@ -513,7 +435,7 @@ namespace SP2Chinese
                 var path = CachePath(localDictPath);
                 if (!File.Exists(path)) return null;
                 var remote = File.ReadAllText(path).Trim();
-                return IsNewer(remote, localVersion) ? remote : null;
+                return UpdatePolicy.IsNewer(remote, localVersion) ? remote : null;
             }
             catch { return null; }
         }
@@ -534,7 +456,7 @@ namespace SP2Chinese
             catch { }
         }
 
-        private static long ReadLocalBuild(string localDictPath)
+        internal static long ReadLocalBuild(string localDictPath)
         {
             try
             {

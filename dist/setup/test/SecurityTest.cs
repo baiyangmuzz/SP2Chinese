@@ -3,12 +3,6 @@ using System.IO;
 using System.IO.Compression;
 using SP2Chinese.Setup;
 
-/// <summary>
-/// 安全防护测试：路径穿越 / 磁盘检查 / 单实例。
-///
-/// 构造一个含恶意路径的 payload，确认安装器拒绝写入游戏目录之外。
-/// 这是真实威胁：SHA256 只证明「包没被改动」，不证明「路径安全」。
-/// </summary>
 internal static class SecurityTest
 {
     private static int _failed;
@@ -23,14 +17,13 @@ internal static class SecurityTest
         {
             Console.WriteLine("=== 1. 恶意 payload 必须被拒绝 ===");
 
-            // 造一个含 ../ 逃逸路径的 zip
             string evilZip = Path.Combine(tmp, "evil.zip");
             using (var fs = File.Create(evilZip))
             using (var z = new ZipArchive(fs, ZipArchiveMode.Create))
             {
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/SP2Chinese.dll", "MZ-fake");
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv", "k\tv\n");
-                // 关键：试图写到游戏目录之外
+
                 WriteEntry(z, "../../escaped.txt", "should never be written");
             }
 
@@ -38,13 +31,11 @@ internal static class SecurityTest
             Directory.CreateDirectory(game);
             File.WriteAllText(Path.Combine(game, "SimplePlanes 2.exe"), "stub");
 
-            // 用恶意 zip 当 payload；manifest 只列安全文件，所以这里直接测 WriteTo 路径
             var payload = Payload.OpenFromFile(evilZip);
             bool rejected = false;
             string msg = "";
             try
             {
-                // SafeCombine 是 private，通过 Installer.Install 走完整流程验证
                 var m = Manifest.Parse(MakeManifestJson());
                 var inst = new Installer(payload, m, (x, s) => { }, s => { });
                 var outcome = inst.Install(game);
@@ -57,9 +48,8 @@ internal static class SecurityTest
                 msg = ex.Message;
             }
 
-            Check("含 ../ 的包被拒绝", rejected, msg);
+            Check("含 ../ 的包被拒绝", rejected && msg.Contains("上级目录"), msg);
 
-            // 确认没有文件逃逸到游戏目录外
             string escaped = Path.Combine(tmp, "escaped.txt");
             Check("没有文件被写到游戏目录外", !File.Exists(escaped));
 
@@ -72,11 +62,30 @@ internal static class SecurityTest
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/SP2Chinese.dll", "MZ-fake");
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv", "k\tv\n");
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md", "notice\n");
+                WriteEntry(z, "winhttp.dll", "loader");
+                WriteEntry(z, "BepInEx/core/BepInEx.dll", "core");
+                WriteEntry(z, "BepInEx/plugins/SP2Chinese/dict.build", "202611140000\n");
                 WriteEntry(z, "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt", "lgpl\n");
             }
             var p2 = Payload.OpenFromFile(okZip);
             var m2 = Manifest.Parse(MakeManifestJson());
             var inst2 = new Installer(p2, m2, (x, s) => { }, s => { });
+            string loader = Path.Combine(game, "winhttp.dll");
+            string plugin = Path.Combine(game, "BepInEx/plugins/SP2Chinese");
+            string original = Path.Combine(plugin, "original.txt");
+            Directory.CreateDirectory(plugin);
+            File.WriteAllText(original, "keep");
+            File.WriteAllText(loader, "foreign");
+            Check("冲突加载器阻止安装", !inst2.Install(game).Success && File.ReadAllText(loader) == "foreign");
+            File.Delete(loader);
+            var failing = new Installer(p2, m2, (percent, status) =>
+            {
+                if (percent == 95) throw new IOException("模拟提交后失败");
+            }, null);
+            Check("安装失败恢复整个插件目录", !failing.Install(game).Success && File.ReadAllText(original) == "keep");
+            Check("撤销新增运行库", !File.Exists(loader) && !File.Exists(Path.Combine(game, "BepInEx/core/BepInEx.dll")));
+            File.WriteAllText(loader, "loader");
+            Check("失败保留原有相同文件", !failing.Install(game).Success && File.ReadAllText(loader) == "loader");
             var o2 = inst2.Install(game);
             Check("正常包安装成功", o2.Success, o2.Message);
             Check("插件目录已创建",
@@ -114,6 +123,9 @@ internal static class SecurityTest
   ""dictRows"": 1,
   ""dictSha256"": ""aaaa"",
   ""files"": {
+    ""BepInEx/plugins/SP2Chinese/dict.build"": { ""sha256"": ""19e59ca1e0ae07e19e8673b50d1802056159c81b927b1bb12c78d25924202ad8"", ""size"": 13 },
+    ""BepInEx/core/BepInEx.dll"": { ""sha256"": ""0d45f5fd462b8c70bffb10021ac1bcff3f58f29b1faf7568595095427d42812c"", ""size"": 4 },
+    ""winhttp.dll"": { ""sha256"": ""d47712cceb4c780603026e6325221c1bcff90679ebc076baa51c71ebe796717c"", ""size"": 6 },
     ""BepInEx/plugins/SP2Chinese/SP2Chinese.dll"": { ""sha256"": ""b4dfa38ae2092c22ca85b26cf3dd4d54b50682562e2ce3e617b4bac2c8cd9dd4"", ""size"": 7 },
     ""BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"": { ""sha256"": ""44164c6583de4f96a1f8d0906f7444e315fb15d5ef23b472285e5754e726f744"", ""size"": 4 },
     ""BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md"": { ""sha256"": ""5de37b4c620461f2b695f1cf6b8ee36e7d025da8334a3693c4ed9aa48a5c7d6a"", ""size"": 7 },

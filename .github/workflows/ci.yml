@@ -1,9 +1,5 @@
 name: 词库与逻辑检查
 
-# CONTRIBUTING.md 承诺的 CI：验证词库批次可重建运行时字典、占位符/禁译清单完整，
-# 并运行离线测试器的 roundtrip / 格式模板 / 性能 / 索引诊断。
-# 注意：SP2Chinese.csproj 引用游戏安装目录下的 BepInEx / UnityEngine / TMPro DLL，
-# 公共 runner 上没有这些文件，因此插件 DLL 本身的编译不在这里做（需本地有游戏安装）。
 on:
   push:
     branches: [main, master]
@@ -11,6 +7,12 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SIGNED_ROOT: ${{ github.event_name == 'pull_request' && '.signed-base' || '.' }}
 
 jobs:
   dictionary:
@@ -23,6 +25,12 @@ jobs:
           python-version: '3.11'
       - name: 批次能否重建运行时字典（含多 TAB / 跨批次冲突检查）
         run: python tools/verify_dict.py
+      - name: 本地化质量规则和构建号回归
+        run: python -B test/test_localization.py
+      - name: 实机报告判定规则回归
+        run: |
+          python -m pip install Pillow==12.3.0
+          python -B test/test_qa.py
       - name: 词库静态检查（PR 跳过未签名 manifest 校验，防止无私钥贡献者必败）
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -30,6 +38,9 @@ jobs:
           else
             python tools/check_dict.py
           fi
+      - name: 当前词库统计与官网副本
+        if: github.event_name != 'pull_request'
+        run: python tools/sync_dictionary_stats.py --check
       - name: manifest 签名、公钥、版本与根字典一致性
         if: github.event_name != 'pull_request'
         run: python tools/check_dist.py --manifest-only
@@ -39,16 +50,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: PR 从目标提交读取已签名的清单样本
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .signed-base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /manifest.json
+            /manifest.json.sig
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      # trtest 只编译 Translator.cs + DictionaryUpdater.cs + Main.cs，不依赖 Unity/BepInEx。
       - name: 编译离线测试器
         run: dotnet build test/trtest.csproj -c Release --nologo
       - name: 字典往返与占位符审计
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv
       - name: 格式模板回归（非零索引 / 格式说明符 / 字面数字 / 命名槽位）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --format
+      - name: 词库快照与加载失败恢复
+        run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --reload
       - name: 内部索引诊断
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --diag
       - name: 性能基准（冷/热）
@@ -58,13 +80,23 @@ jobs:
       - name: manifest 解析回归（dictBuild 为 JSON 数字，必须被正确读出）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
       - name: manifest 签名回归（有效签名通过 / 篡改与缺失被拒绝）
-        run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --sig manifest.json manifest.json.sig
+        run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --sig "$SIGNED_ROOT/manifest.json" "$SIGNED_ROOT/manifest.json.sig"
 
   installer:
     name: 安装器编译 / PowerShell 语法与验签
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - name: PR 从目标提交读取已签名的清单样本
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .signed-base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /manifest.json
+            /manifest.json.sig
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -80,6 +112,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\dist\setup\test\bin\Release\net48\SecurityTest.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: 安装卸载循环、保留新版词库、历史回滚与脚本安装事务
+        shell: powershell
+        run: .\dist\setup\test\InstallTests.ps1
       - name: PowerShell 语法解析（Windows PowerShell 5.1）
         shell: powershell
         run: |
@@ -106,8 +141,9 @@ jobs:
           $rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider
           $rsa.PersistKeyInCsp = $false
           $rsa.FromXmlString($m.Groups[1].Value)
-          $data = [IO.File]::ReadAllBytes((Resolve-Path manifest.json).Path)
-          $sig = [Convert]::FromBase64String((Get-Content manifest.json.sig -Raw).Trim())
+          $manifest = Join-Path $env:SIGNED_ROOT manifest.json
+          $data = [IO.File]::ReadAllBytes((Resolve-Path $manifest).Path)
+          $sig = [Convert]::FromBase64String((Get-Content "$manifest.sig" -Raw).Trim())
           if (-not $rsa.VerifyData($data, [System.Security.Cryptography.CryptoConfig]::MapNameToOID('SHA256'), $sig)) {
             throw 'manifest signature invalid'
           }
@@ -126,9 +162,10 @@ jobs:
           python-version: '3.11'
       - name: 下载 Release 产物并核对全量哈希与 payload
         env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="$RELEASE_TAG"
           if [ -z "$TAG" ]; then
             TAG="v$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8-sig"))["modVersion"])')"
           fi

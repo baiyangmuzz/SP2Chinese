@@ -1,17 +1,8 @@
 using System;
 using System.IO;
-using System.Threading.Tasks;
+using SP2Chinese;
 using SP2Chinese.Setup;
 
-/// <summary>
-/// 「检查更新」功能的离线测试。
-///
-/// 覆盖三条分支，全部用本地假 manifest 驱动，不依赖线上文件是否恰好更新过：
-///   1. 线上版本更高   -> 应提示「新版 X 可用」
-///   2. 版本相同       -> 应提示「已是最新」
-///   3. 线上版本更低   -> 也应提示「已是最新」（不能把降级当成更新）
-///   4. 拿不到 manifest -> 应报「网络不可用」，而不是崩或误报有新版
-/// </summary>
 internal static class UpdateTest
 {
     private static int _failed;
@@ -27,6 +18,10 @@ internal static class UpdateTest
 
         try
         {
+            Check("预发布版本顺序", UpdatePolicy.IsNewer("1.9.6-beta.10", "1.9.6-beta.2"));
+            Check("新版插件对应词库暂缓更新", UpdatePolicy.DictionaryUnavailableReason("2.0", "1.9", 3, 2, "a", "b") != null);
+            Check("禁止词库降级", UpdatePolicy.DictionaryUnavailableReason("1.9", "1.9", 2, 3, "a", "b") != null);
+            Check("同版本新词库可用", UpdatePolicy.DictionaryUnavailableReason("1.9", "1.9", 3, 2, "a", "b") == null);
             TestNewer(dir);
             TestSame(dir);
             TestOlder(dir);
@@ -103,8 +98,6 @@ internal static class UpdateTest
         Check("给出可读原因", !string.IsNullOrEmpty(r.Message), r.Message);
         Check("不误报有新版", !r.Message.Contains("新版"));
     }
-
-    // ────────────────────────────────────────────────────────────
 
     private static string WriteManifest(string dir, string version, long build)
     {

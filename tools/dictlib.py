@@ -9,6 +9,18 @@
 """
 import os
 from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+
+
+def next_build(previous, now=None):
+    """构建号按 UTC 分钟递增，防止时钟回拨或同一分钟重建导致更新被忽略。"""
+    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    if previous is None:
+        return int(current.strftime("%Y%m%d%H%M"))
+    if type(previous) is not int or len(str(previous)) != 12:
+        raise ValueError("无效的上次词库构建号")
+    last = datetime.strptime(str(previous), "%Y%m%d%H%M").replace(tzinfo=timezone.utc)
+    return int(max(current, last + timedelta(minutes=1)).strftime("%Y%m%d%H%M"))
 
 
 def read_tsv(path, strict=True):

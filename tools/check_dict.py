@@ -7,7 +7,7 @@
    3. 零重复 key（同文件内与跨批次均不允许重复覆盖）
    4. 零被 MachineIdentifiers 屏蔽的裸死词条（须使用 @ctx:<scope>::<key>）
    5. 零未展开的游戏动态输入标签（[click:] / [clicking:] / [keybind:] / [keyboard:] / [mobile:] / [steamdeck:]）
-   6. {n} / {*} / [Binding] 占位符一致、换行数一致、中文括号配对、无单标点全局映射与 @变量残留
+   6. {n} / {*} / [Binding] 占位符一致、段落与竖排布局一致、中文括号配对、无单标点全局映射与 @变量残留
    7. do-not-translate.txt 里的条目若作为独立 key 出现，必须是恒等行
    8. manifest.json 的 dictSha256/dictRows/files 哈希与仓库根字典一致
 
@@ -31,7 +31,7 @@ DICT_DIR_DEFAULT = os.path.join(ROOT, "dict")
 MANIFEST_DEFAULT = os.path.join(ROOT, "manifest.json")
 IDENTIFIERS_CS = os.path.join(ROOT, "src", "Identifiers.cs")
 
-ARG = re.compile(r"\{\d+(?:[^}]*)\}")
+ARG = re.compile(r"\{(?:\d+(?:,-?\d+)?(?::[^}]*)?|[A-Za-z_][A-Za-z0-9_]*)\}")
 WILDCARD = "{*}"
 BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\]")
 UNEXPANDED_INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile|steamdeck):")
@@ -53,10 +53,57 @@ DECAL_WARNING_ALLOWLIST = {
 }
 
 PAIRED_OPTION_GROUPS = [
+    ("Triangle60", "Triangle90", "Triangles"),
     ("V. Striped", "H. Striped", "Checkered"),
     ("Steady", "Slow Blink", "Quick Blink"),
     ("Indicator", "Face"),
 ]
+
+TUTORIAL_LABEL = re.compile(r"'([^']+)' (?:button|category|property|part|tab)\b")
+ACTIVATION = re.compile(r"\bAG\s*(\d+(?:[-–]\d+)?)", re.I)
+QUANTITY = re.compile(r"[-+]?\d+(?:\.\d+)?(?=\s*(?:%|mph|km|rpm|kts|kg|lbs?|hp|ft|knots|m/s))", re.I)
+MARKUP = re.compile(r"</?(?:link|color|i)(?:=[^>]+)?>")
+EXAMPLE = re.compile(r"<color=[^>]+>([^<>]*)</color>")
+
+
+def line_layout(text):
+    lines = text.split("\\n")
+    if len(lines) > 1 and all(len(line) == 1 and line.isalpha() for line in lines):
+        return "vertical"
+    return len(lines)
+
+
+def check_localization(rows, origin):
+    errors = []
+    labels = {key.strip("<> ").casefold(): val.strip("<> ") for key, val in rows.items()
+              if not key.startswith("@ctx:") and len(key) <= 48}
+    for key, value in rows.items():
+        batch = origin.get(key, "")
+        if batch.startswith("new27_"):
+            for name in TUTORIAL_LABEL.findall(key):
+                label = labels.get(name.casefold())
+                if name != WILDCARD and (not label or label not in value):
+                    errors.append(f"教程引用与界面不一致：{name!r} ({label!r}) -> {value!r}")
+        if batch.startswith("new22_"):
+            for source, target in zip(unescape(key).split("\n"), unescape(value).split("\n")):
+                if bool(source.strip()) != bool(target.strip()):
+                    errors.append(f"载具说明行错位：{key[:22]!r} {source[:40]!r}")
+                if ACTIVATION.findall(source) != ACTIVATION.findall(target):
+                    errors.append(f"激活组编号或行位置有误：{key[:22]!r} {source[:40]!r}")
+                numbers = re.findall(r"[-+]?\d+(?:\.\d+)?", target.replace(",", ""))
+                for n in QUANTITY.findall(source.replace(",", "")):
+                    if n not in numbers:
+                        errors.append(f"载具参数缺失：{key[:22]!r} {n}")
+                    else:
+                        numbers.remove(n)
+        if batch.startswith("new48_"):
+            if key.startswith(CTX_PREFIX):
+                symbol = key.partition("::")[2]
+                if not value.startswith(symbol + "（") or not value.endswith("）"):
+                    errors.append(f"函数或变量标识符已更改：{key!r}")
+            if MARKUP.findall(key) != MARKUP.findall(value) or EXAMPLE.findall(key) != EXAMPLE.findall(value):
+                errors.append(f"表达式、颜色或链接发生变化：{key[:60]!r}")
+    return errors
 
 
 def load_machine_identifiers():
@@ -162,6 +209,7 @@ def main():
     bad_binding = []
     unexpanded_tag = []
     bad_ctx = []
+    seen_contexts = set()
     narrow_warning = []
     sentinel = []
     shadowed_id = []
@@ -188,29 +236,26 @@ def main():
             cjk_value += 1
         if k.startswith(CTX_PREFIX):
             ctx_count += 1
-            body = k[len(CTX_PREFIX):]
-            if "::" not in body:
+            scope, _, source = k[len(CTX_PREFIX):].partition("::")
+            rule = (scope.strip().casefold(), source)
+            if not rule[0] or not source or rule in seen_contexts:
                 bad_ctx.append((k, v))
-            else:
-                scope, src_key = body.split("::", 1)
-                if not scope.strip() or not src_key:
-                    bad_ctx.append((k, v))
-            if v.count("（") != v.count("）") or v.count("「") != v.count("」") or v.count("【") != v.count("】"):
-                unbalanced_cjk.append((k, v))
-            continue
-
-        if k in machine_ids:
-            shadowed_id.append((k, v))
-        if (SINGLE_ASCII_WORD.match(k) and NARROW_WARNING_PREFIX.match(v)
-                and k not in DECAL_WARNING_ALLOWLIST):
-            narrow_warning.append((k, v))
-        if len(k) == 1 and not k.isalnum() and k != v:
-            single_punct.append((k, v))
+                continue
+            seen_contexts.add(rule)
+            k = source
+        else:
+            if k in machine_ids:
+                shadowed_id.append((k, v))
+            if (SINGLE_ASCII_WORD.match(k) and NARROW_WARNING_PREFIX.match(v)
+                    and k not in DECAL_WARNING_ALLOWLIST):
+                narrow_warning.append((k, v))
+            if len(k) == 1 and not k.isalnum() and k != v:
+                single_punct.append((k, v))
         if k != v and AT_TEMPLATE_VAR.search(k):
             at_var_residue.append((k, v))
         if v.count("（") != v.count("）") or v.count("「") != v.count("」") or v.count("【") != v.count("】"):
             unbalanced_cjk.append((k, v))
-        if k != v and k.count("\\n") != v.count("\\n"):
+        if k != v and line_layout(k) != line_layout(v):
             newline_mismatch.append((k, v))
 
         uk, uv = unescape(k), unescape(v)
@@ -226,7 +271,7 @@ def main():
     if empty_value:
         problems.append("%d row(s) have an empty value" % empty_value)
     if bad_placeholder:
-        problems.append("%d row(s) have {n} placeholder mismatch, e.g. %r -> %r" % (
+        problems.append("%d row(s) have placeholder mismatch, e.g. %r -> %r" % (
             len(bad_placeholder), bad_placeholder[0][0][:60], bad_placeholder[0][1][:60]))
     if bad_wildcard:
         problems.append("%d row(s) have {*} count mismatch, e.g. %r -> %r" % (
@@ -241,7 +286,7 @@ def main():
         problems.append("%d row(s) still use the '保留' sentinel (should be identity rows), e.g. %r" % (
             len(sentinel), sentinel[0][:60]))
     if bad_ctx:
-        problems.append("%d context-override row(s) have invalid @ctx:<scope>::<key> syntax, e.g. %r" % (
+        problems.append("%d context-override row(s) have duplicate or invalid @ctx:<scope>::<key> syntax, e.g. %r" % (
             len(bad_ctx), bad_ctx[0][0][:60]))
     if shadowed_id:
         problems.append("%d bare key(s) are shadowed by MachineIdentifiers (use @ctx:<scope>::<key> instead), e.g. %r" % (
@@ -264,12 +309,15 @@ def main():
             "e.g. %r -> %r (use neutral global meaning + @ctx:<scope>::<key> if decal-specific)" % (
                 len(narrow_warning), narrow_warning[0][0], narrow_warning[0][1]))
 
+    problems.extend(check_localization(live_map, origin))
     for group in PAIRED_OPTION_GROUPS:
         present = [g for g in group if g in live_map]
         if len(present) == len(group):
             tr = [g for g in present if live_map[g] != g]
             if 0 < len(tr) < len(present):
                 problems.append("paired option group partially translated: %s" % (group,))
+            if len({live_map[g] for g in present}) != len(present):
+                problems.append("paired options must have distinct labels: %s" % (group,))
 
     dnt = os.path.join(dict_dir, "do-not-translate.txt")
     if os.path.isfile(dnt):
@@ -308,15 +356,6 @@ def main():
                 problems.append("manifest.files dictionary sha256 mismatch")
             if entry.get("size") != len(data):
                 problems.append("manifest.files dictionary size mismatch")
-        build_file = os.path.join(ROOT, "dist", "payload", "BepInEx", "plugins",
-                                  "SP2Chinese", "dict.build")
-        if os.path.isfile(build_file):
-            with open(build_file, encoding="utf-8-sig") as f:
-                local_build = f.read().strip()
-            if local_build != str(mf.get("dictBuild")):
-                problems.append("dist/payload dict.build=%s != manifest.dictBuild=%s"
-                                % (local_build, mf.get("dictBuild")))
-
         if not str(mf.get("dictBuild") or "").isdigit():
             problems.append("manifest.dictBuild is not a plain integer: %r" % (mf.get("dictBuild"),))
 

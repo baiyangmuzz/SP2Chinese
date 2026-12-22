@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace SP2Chinese.Setup
+{
+    // BepInEx 会递归扫描 plugins，暂存目录和历史版本必须在其外部。
+    internal sealed class InstallTransaction : IDisposable
+    {
+        private readonly string _history;
+        private readonly string _stage;
+        private readonly Action<string> _log;
+        private readonly List<KeyValuePair<string, string>> _runtime = new List<KeyValuePair<string, string>>();
+        internal string PluginDir { get; }
+        internal string StagedPlugin { get; }
+
+        internal InstallTransaction(string gameDir, Action<string> log)
+        {
+            _log = log;
+            _history = Path.Combine(gameDir, "BepInEx", "_mod_backups");
+            _stage = Path.Combine(_history, ".install-" + Guid.NewGuid().ToString("N"));
+            PluginDir = Path.Combine(gameDir, "BepInEx", "plugins", Installer.PluginDirName);
+            StagedPlugin = Path.Combine(_stage, Installer.PluginDirName);
+            Directory.CreateDirectory(StagedPlugin);
+        }
+
+        internal void StageRuntime(string target, byte[] bytes, string hash)
+        {
+            string source = Path.Combine(_stage, _runtime.Count.ToString());
+            File.WriteAllBytes(source, bytes);
+            if (!string.Equals(Payload.Sha256OfFile(source), hash, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("运行环境写入校验失败：" + target);
+            _runtime.Add(new KeyValuePair<string, string>(source, target));
+        }
+
+        internal string Commit(string prefix, Action reportProgress)
+        {
+            var undo = new Stack<Action>();
+            string backup = "";
+            try
+            {
+                foreach (var item in _runtime)
+                {
+                    string target = item.Value;
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    File.Move(item.Key, target);
+                    undo.Push(() => File.Delete(target));
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(PluginDir));
+                if (Directory.Exists(PluginDir))
+                {
+                    backup = Installer.UniqueDir(_history, prefix + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                    Directory.Move(PluginDir, backup);
+                    undo.Push(() => Directory.Move(backup, PluginDir));
+                    Directory.SetLastWriteTimeUtc(backup, DateTime.UtcNow);
+                }
+
+                Directory.Move(StagedPlugin, PluginDir);
+                undo.Push(() => Directory.Move(PluginDir, StagedPlugin));
+                reportProgress();
+                if (!File.Exists(Path.Combine(PluginDir, "SP2Chinese.dll")) ||
+                    !File.Exists(Path.Combine(PluginDir, "dictionary_zh_cn.tsv")))
+                    throw new IOException("插件目录不完整");
+                return Path.GetFileName(backup);
+            }
+            catch (Exception failure)
+            {
+                var errors = new List<string>();
+                while (undo.Count > 0)
+                {
+                    try { undo.Pop()(); }
+                    catch (Exception ex) { errors.Add(ex.Message); }
+                }
+                if (errors.Count > 0)
+                    throw new IOException(failure.Message + "。恢复未完成，请检查 " + _history + "：" +
+                        string.Join("；", errors), failure);
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            try { Directory.Delete(_stage, true); }
+            catch (Exception ex) { _log("暂存目录清理失败：" + ex.Message); }
+        }
+    }
+}

@@ -16,7 +16,7 @@
 \n<color=#6AAFE6><b><size=115%>Flight</size></b></color>	\n<color=#6AAFE6><b><size=115%>飞行</size></b></color>
 \n•<indent=5%>Fixed countermeasure spam permanently blocking future missile locks.</indent>	\n•<indent=5%>修复了连续投放干扰弹会永久阻止后续导弹锁定的问题。</indent>
 \n•<indent=5%>Fixed craft joints being looser than intended after the Unity 6.3 upgrade</indent>	\n•<indent=5%>修复了升级至 Unity 6.3 后载具连接比预期更松散的问题</indent>
-\n•<indent=5%>Fixed a second gun crosshair appearing behind the camera.</indent>	\n•<indent=5%>修复了摄像机后方出现第二个机炮准星的问题。</indent>
+\n•<indent=5%>Fixed a second gun crosshair appearing behind the camera.</indent>	\n•<indent=5%>修复了摄像机后方出现第二个机枪准星的问题。</indent>
 \n•<indent=5%>Fixed the catapult over-seating craft with large wheel assemblies.</indent>	\n•<indent=5%>修复了弹射器对带大型机轮总成的载具弹射就位过度的问题。</indent>
 \n•<indent=5%>Fixed Chad not hiding when his seat was hidden.</indent>	\n•<indent=5%>修复了隐藏查德的座椅时他本人不会随之隐藏的问题。</indent>
 \n•<indent=5%>Fixed a duplicate T-posing Chad when a suit config referenced an unknown item.</indent>	\n•<indent=5%>修复了套装配置引用未知物品时会出现一个呈 T 字姿势的重复查德的问题。</indent>
@@ -51,4 +51,4 @@
 \n•<indent=5%>Added an auto feather option to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了自动顺桨选项。</indent>
 \n•<indent=5%>Added PitchAngle (degrees), Thrust (N), Torque (Nm), and RPM output variables to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了桨距角（度）、推力（牛）、扭矩（牛·米）和 RPM 输出变量。</indent>
 \n•<indent=5%>Added a `minExtensionForWheelPhysics` to Gear Legs so you can choose when wheel physics turns off during retraction. Default value is 0.4</indent>	\n•<indent=5%>为起落架支柱添加了 `minExtensionForWheelPhysics`，可选择收轮过程中机轮物理在何时关闭，默认值为 0.4</indent>
-\nYou can view these release notes in your browser <color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">here</link></color>.	\n您可以在浏览器中<color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">此处</link></color>查看这些更新说明。
+\nYou can view these release notes in your browser <color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">here</link></color>.	\n可以在浏览器中<color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">此处</link></color>查看这些更新说明。

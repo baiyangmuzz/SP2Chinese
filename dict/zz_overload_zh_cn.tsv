@@ -117,8 +117,8 @@
 @ctx:overloadpanel::collectiveDrag	collectiveDrag（总距阻力）
 @ctx:overloadpanel::collectiveTorque	collectiveTorque（总距扭矩）
 @ctx:overloadpanel::cyclicStrength	cyclicStrength（周期变距强度）
-@ctx:overloadpanel::cyclicPitchMaxDeflection	cyclicPitchMaxDeflection（周期俯仰偏转）
-@ctx:overloadpanel::cyclicRollMaxDeflection	cyclicRollMaxDeflection（周期滚转偏转）
+@ctx:overloadpanel::cyclicPitchMaxDeflection	cyclicPitchMaxDeflection（纵向周期变距最大偏转角）
+@ctx:overloadpanel::cyclicRollMaxDeflection	cyclicRollMaxDeflection（横向周期变距最大偏转角）
 @ctx:overloadpanel::pidGainScalar	pidGainScalar（陀螺增益）
 @ctx:overloadpanel::translationalLift	translationalLift（平移升力）
 @ctx:overloadpanel::input	input（输入）
@@ -219,13 +219,13 @@
 @ctx:overloadpanel::sensitivity	sensitivity（转向灵敏度）
 @ctx:overloadpanel::brakeTorque	brakeTorque（制动扭矩）
 @ctx:overloadpanel::brakeTorquePercentage	brakeTorquePercentage（制动扭矩比）
-@ctx:overloadpanel::spring	spring（悬挂强度）
+@ctx:overloadpanel::spring	spring（悬架强度）
 @ctx:overloadpanel::springForceScale	springForceScale（弹簧力比例）
 @ctx:overloadpanel::damperScale	damperScale（阻尼比例）
 @ctx:overloadpanel::stiffness	stiffness（刚度）
-@ctx:overloadpanel::suspensionTravel	suspensionTravel（悬挂行程）
-@ctx:overloadpanel::suspensionLength	suspensionLength（悬挂行程）
-@ctx:overloadpanel::suspensionDistance	suspensionDistance（悬挂距离）
+@ctx:overloadpanel::suspensionTravel	suspensionTravel（悬架行程）
+@ctx:overloadpanel::suspensionLength	suspensionLength（悬架长度）
+@ctx:overloadpanel::suspensionDistance	suspensionDistance（悬架距离）
 @ctx:overloadpanel::extension	extension（伸出量）
 @ctx:overloadpanel::rideHeight	rideHeight（离地高度）
 @ctx:overloadpanel::shockPosition	shockPosition（减震位置）
@@ -342,7 +342,7 @@
 @ctx:overloadpanel::autoCenterCamera	autoCenterCamera（镜头自动居中）
 @ctx:overloadpanel::lookBackTranslation	lookBackTranslation（后视偏移）
 @ctx:overloadpanel::hidePart	hidePart（隐藏部件）
-@ctx:overloadpanel::gunReticle	gunReticle（机炮准星）
+@ctx:overloadpanel::gunReticle	gunReticle（机枪准星）
 @ctx:overloadpanel::cockpitCameraPriority	cockpitCameraPriority（座舱视角优先级）
 @ctx:overloadpanel::hasCamera	hasCamera（含视角摄像机）
 @ctx:overloadpanel::primarySeat	primarySeat（主座椅）
@@ -479,9 +479,9 @@
 @ctx:overloadpanel::bootB	bootB（防尘套 B）
 @ctx:overloadpanel::visual	visual（外观样式）
 @ctx:overloadpanel::collectiveLift	collectiveLift（总距升力）
-@ctx:overloadpanel::cyclicMotorDragTorque	cyclicMotorDragTorque（周期电机阻力）
-@ctx:overloadpanel::cyclicPitchInputExpo	cyclicPitchInputExpo（周期俯仰指数）
-@ctx:overloadpanel::cyclicRollInputExpo	cyclicRollInputExpo（周期滚转指数）
+@ctx:overloadpanel::cyclicMotorDragTorque	cyclicMotorDragTorque（周期变距电机阻力矩）
+@ctx:overloadpanel::cyclicPitchInputExpo	cyclicPitchInputExpo（纵向周期变距指数）
+@ctx:overloadpanel::cyclicRollInputExpo	cyclicRollInputExpo（横向周期变距指数）
 @ctx:overloadpanel::cyclicRpmFalloffExpo	cyclicRpmFalloffExpo（周期转速衰减）
 @ctx:overloadpanel::gyroscopicLag	gyroscopicLag（陀螺滞后）
 @ctx:overloadpanel::gyroscopicStabilization	gyroscopicStabilization（陀螺稳定性）
@@ -500,10 +500,10 @@
 @ctx:overloadpanel::turningEnabled	turningEnabled（启用转向）
 @ctx:overloadpanel::turnable	turnable（可转向）
 @ctx:overloadpanel::enableAutoTraction	enableAutoTraction（自动牵引）
-@ctx:overloadpanel::enableSuspension	enableSuspension（启用悬挂）
+@ctx:overloadpanel::enableSuspension	enableSuspension（启用悬架）
 @ctx:overloadpanel::catapultConnectorEnabled	catapultConnectorEnabled（弹射挂钩）
 @ctx:overloadpanel::maxAngularVelocity	maxAngularVelocity（最大角速度）
-@ctx:overloadpanel::suspensionStiffness	suspensionStiffness（悬挂刚度）
+@ctx:overloadpanel::suspensionStiffness	suspensionStiffness（悬架刚度）
 @ctx:overloadpanel::useWorldUpAxis	useWorldUpAxis（使用世界上轴）
 @ctx:overloadpanel::frictionCirclePower	frictionCirclePower（摩擦圆指数）
 @ctx:overloadpanel::frictionCircleStrength	frictionCircleStrength（摩擦圆强度）
@@ -683,9 +683,9 @@
 @ctx:overloadpanel::JWheel	JWheel（车轮）
 @ctx:overloadpanel::JWheelAssembly	JWheelAssembly（车轮总成）
 @ctx:overloadpanel::WheelAssemblyStyle	WheelAssemblyStyle（机轮总成样式）
-@ctx:overloadpanel::JWheelSuspension	JWheelSuspension（车轮悬挂）
+@ctx:overloadpanel::JWheelSuspension	JWheelSuspension（车轮悬架）
 @ctx:overloadpanel::ResizableWheel	ResizableWheel（可调车轮）
-@ctx:overloadpanel::Suspension	Suspension（悬挂）
+@ctx:overloadpanel::Suspension	Suspension（悬架）
 @ctx:overloadpanel::CatapultConnector	CatapultConnector（弹射器挂钩）
 @ctx:overloadpanel::ArrestingHook	ArrestingHook（拦阻钩）
 @ctx:overloadpanel::Cockpit	Cockpit（座舱）
@@ -828,7 +828,7 @@
 @ctx:overloadpanel::leafCount	leafCount（钢板弹簧片数）
 @ctx:overloadpanel::differentialPosition	differentialPosition（差速器位置）
 @ctx:overloadpanel::travel	travel（悬架行程）
-@ctx:overloadpanel::articulation	articulation（铰接摆动度）
+@ctx:overloadpanel::articulation	articulation（车桥摆动幅度）
 @ctx:overloadpanel::differential	differential（启用差速器）
 @ctx:overloadpanel::passThrough	passThrough（贯通）
 @ctx:overloadpanel::linkStyle	linkStyle（连杆样式）

@@ -5,9 +5,9 @@ A solid axle on old-school leaf springs. Simple, sturdy, and right at home under
 X-Differential	X 型差速器
 Differential X	X 型差速器
 Drive Hub	传动轴轮毂
-Toggle Cutting Outlines	切换切割轮廓
-Show or hide outlines around cutting parts.	显示或隐藏切割部件周围的轮廓。
-Articulation	铰接摆动度
+Toggle Cutting Outlines	切换开孔轮廓
+Show or hide outlines around cutting parts.	显示或隐藏开孔部件的轮廓。
+Articulation	车桥摆动幅度
 How freely the axle tilts to follow the terrain. Higher values keep the wheels planted on rough ground, but allow more body roll.	车桥随地形起伏倾斜的自由程度。数值越高在崎岖地面越贴地，但车身侧倾也越大。
 Differential Position	差速器位置
 Changes the position of the differential along the axle.	调整差速器在车桥上的横向位置。
@@ -15,8 +15,8 @@ Turn off for an unpowered axle, like on a trailer.	关闭后变为无动力从�
 How far the axle hangs below the chassis at full extension.	悬架完全伸展时车桥下探于车架的距离。
 Leaf Length	钢板弹簧长度
 Changes the length of the leaf springs. Longer springs allow more travel, as long as the axle is high enough.	调整钢板弹簧长度。只要车桥高度足够，更长的钢板弹簧可提供更大悬架行程。
-Spring Position	弹簧安装位置
-Mounts the leaf springs over or under the axle. Under sits lower, and over allows more height.	选择将钢板弹簧装在车桥上方或下方。下方重心更低，上方离地间隙更大。
+Spring Position	钢板弹簧安装位置
+Mounts the leaf springs over or under the axle. Under sits lower, and over allows more height.	设置钢板弹簧相对于车桥的安装位置。装在车桥下方可降低车身，装在上方则可提高车身。
 Over	上方
 Under	下方
 Axle Mount	车桥安装点

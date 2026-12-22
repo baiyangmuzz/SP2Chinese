@@ -9,8 +9,8 @@ A symmetric target part could not be found.\nSymmetry has been disabled for part
 The root part of the craft has been moved.\nThe mirror plane for all symmetric parts has been updated.	载具根部件已移动。\n所有对称部件的镜像平面已更新。
 You are moving the root part of the craft.\nThis will change the position of the mirror plane for all symmetric parts.	你正在移动载具的根部件。\n这会改变所有对称部件的镜像平面位置。
 The target part does not have a mirrored symmetric part.\nUnable to mirror and attach the selected parts.	目标部件没有对应的镜像对称部件。\n无法镜像并连接所选部件。
-The target part does not lie on the mirror plane. Unable to mirror the selected parts.\nThe target fuselage has a non-zero amount of 'Run', shifting its position off the mirror plane\nand making it asymmetrical.	目标部件不在镜像平面上，无法镜像所选部件。\n目标机身的“Run”值不为零，使其位置偏离镜像平面\n并导致不对称。
-The target fuselage lies on the mirror plane but,\nthe fuselage has a non-zero amount of 'Run', making it asymmetrical.	目标机身位于镜像平面上，但\n该机身的“Run”值不为零，导致其不对称。
+The target part does not lie on the mirror plane. Unable to mirror the selected parts.\nThe target fuselage has a non-zero amount of 'Run', shifting its position off the mirror plane\nand making it asymmetrical.	目标部件不在镜像平面上，无法镜像所选部件。\n目标机身的“纵延”值不为零，使其位置偏离镜像平面\n并导致不对称。
+The target fuselage lies on the mirror plane but,\nthe fuselage has a non-zero amount of 'Run', making it asymmetrical.	目标机身位于镜像平面上，但\n该机身的“纵延”值不为零，导致其不对称。
 The airplane uses one or more 'mods'.\nContact the airplane designer to find out more.	该载具使用了一个或多个“模组”。\n请联系载具设计者了解详情。
 There are two possible reasons for this:\n1) You need to update to the newest version of SimplePlanes (check your app store)\n2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	可能有两个原因：\n1) 你需要把 SimplePlanes 更新到最新版本（请查看你的应用商店）\n2) 该载具使用了“模组”，需要联系载具设计者了解详情。
 This airplane requires missing part(s):\n	该载具缺少以下部件：\n
@@ -23,7 +23,7 @@ Invalid syntax in expression on part {0}: Click for details\n{1}\nExpressions: {
 Error calculating bounds for part '{0}' (ID: {1}). \n{2}	计算部件“{0}”（ID：{1}）的边界时出错。\n{2}
 FYI: Your engines aren't getting enough air.\nTry putting some inlets on your plane.	提示：你的发动机进气不足。\n试试在飞机上加装进气道。
 Click\nFlip Switch\nPush Button	点击\n翻转开关\n按下按钮
-Switch Throttle/VTOL	切换 油门/VTOL
+Switch Throttle/VTOL	切换油门与 VTOL
  and 	 和 
 \n\nDo you want to replace it? You may also choose to add the assignment to this action as well.	\n\n要替换它吗？你也可以把该绑定同时添加到此操作上。
 \n\nModifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	\n\n也可以使用修饰键。若要单独绑定某个修饰键，请长按它 1 秒。

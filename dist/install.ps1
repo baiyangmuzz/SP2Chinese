@@ -32,7 +32,6 @@ $ErrorActionPreference = 'Stop'
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PackRoot = $ScriptDir
 $Payload = Join-Path $PackRoot 'payload'
-$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 # manifest.json 的签名公钥（RSA-2048 / SHA-256）。与 tools/manifest_sig.py、
 # dist/setup/src/ManifestSignature.cs、src/ManifestSignature.cs 保持一致。
@@ -68,7 +67,6 @@ try {
 }
 catch { }
 
-# ================================================================ UI 输出
 
 function Wait-Key([string]$msg = '按回车关闭窗口') {
     Write-Host ''
@@ -109,7 +107,6 @@ function Hide-Bar {
     Write-Host ""
 }
 
-# ================================================================ 游戏定位
 
 function Get-SteamLibraries {
     $libs = New-Object System.Collections.Generic.List[string]
@@ -263,20 +260,18 @@ function Get-GameProcess([string]$dir) {
     $procs = @(Get-Process -Name 'SimplePlanes 2' -ErrorAction SilentlyContinue)
     if ($procs.Count -eq 0) { return @() }
 
-    # Only touch the instance that actually lives in the target folder. A blanket
-    # Stop-Process would also kill a second copy the user is flying right now.
-    $full = [System.IO.Path]::GetFullPath($dir).TrimEnd('\')
+    # 同一台电脑可能运行多份游戏，只处理所选安装目录。
+    $full = [IO.Path]::GetFullPath((Join-Path $dir 'SimplePlanes 2.exe'))
     $hit = @()
     foreach ($p in $procs) {
         $path = $null
         try { $path = $p.Path } catch { $path = $null }
-        if (-not $path) { $hit += $p; continue }        # no access, assume it is ours
-        if ($path.StartsWith($full, [System.StringComparison]::OrdinalIgnoreCase)) { $hit += $p }
+        if (-not $path) { throw '无法确认正在运行的游戏路径，请先退出游戏。' }
+        if ([string]::Equals($path, $full, [StringComparison]::OrdinalIgnoreCase)) { $hit += $p }
     }
     return $hit
 }
 
-# ================================================================ 状态检查
 
 function Read-BuildFile([string]$pluginDir) {
     $p = Join-Path $pluginDir 'dict.build'
@@ -338,7 +333,6 @@ function Show-Status {
     Write-Host ''
 }
 
-# ================================================================ 在线更新
 
 # 只信任项目自己的分发域名：GitHub raw 与 jsDelivr 官方节点。
 # 第三方 gh 前缀代理站（gh-proxy.com / gitmirror / moeyy / akams / llkk 等）已从清单移除：
@@ -491,15 +485,8 @@ function Get-VerifiedManifest([string]$url) {
     return $txt
 }
 
-# manifest 下载：逐个源验签，第一个通过的直接采纳。
-# 签名是信任根：单个源被劫持也无法伪造 manifest，所以不再要求「多源内容一致」。
-function Get-ManifestParallel {
-    $proxy = Get-SystemProxy
+function Get-FirstVerifiedManifest {
     $allUrls = Get-ManifestUrls
-    if ($proxy) {
-        $txt = Get-VerifiedManifest $allUrls[0]
-        if ($txt) { return $txt }
-    }
 
     $i = 0
     foreach ($u in $allUrls) {
@@ -550,7 +537,6 @@ function Invoke-UpdateCheck {
     # 依次尝试全部源；全部失败时静默降级到安装包内版本，绝不阻塞安装
     Write-Host '  正在检查更新……' -ForegroundColor Gray
     $mf = $null
-    $overrides = @{}
 
     if ($TestUpdate) {
         # 诊断模式：逐个串行尝试并打印每个源的结果，便于定位是哪一段网络不通
@@ -580,8 +566,7 @@ function Invoke-UpdateCheck {
         }
     }
     else {
-        # 常规安装：按每批 5 个依次探测全部源，避免一次拉起十几个连接
-        $json = Get-ManifestParallel
+        $json = Get-FirstVerifiedManifest
         if ($json) {
             try { $mf = $json | ConvertFrom-Json } catch { $mf = $null }
         }
@@ -609,7 +594,7 @@ function Invoke-UpdateCheck {
         else {
             Write-Host '  想要最新词库：开着 Watt Toolkit / Steam++ 的 GitHub 加速再选一次 [1]。' -ForegroundColor DarkGray
         }
-        return $overrides
+        return $null
     }
     Write-Host ''
 
@@ -627,162 +612,77 @@ function Invoke-UpdateCheck {
         Write-Host ("  建议先到 {0} 下载完整包；本次继续安装包内版本。" -f $mf.update.release) -ForegroundColor DarkGray
     }
 
-    # 词库更新：下载并 SHA256 校验后替换
-    $dictFile = Join-Path $Payload 'BepInEx\plugins\SP2Chinese\dictionary_zh_cn.tsv'
-    if (-not (Test-Path $dictFile)) { return $overrides }
-
-    # 构建序号：安装包内的词库若已不旧于线上，就不去覆盖它。
-    # 只比哈希会误判——本地修过的词库哈希必然和线上不同，一更新就被打回旧版。
-    $localBuildFile = Join-Path $Payload 'BepInEx\plugins\SP2Chinese\dict.build'
-    $localBuild = 0
-    if (Test-Path $localBuildFile) {
-        [void][long]::TryParse((Get-Content $localBuildFile -Raw).Trim(), [ref]$localBuild)
-    }
-    $remoteBuild = 0
-    if ($mf.dictBuild) { [void][long]::TryParse([string]$mf.dictBuild, [ref]$remoteBuild) }
-    if ($localBuild -gt 0 -and ($remoteBuild -eq 0 -or $remoteBuild -le $localBuild)) {
-        Write-Ok ("词库已是较新版本（build {0}），跳过更新" -f $localBuild)
-        return $overrides
-    }
-
-    # 线上清单已验签，dictSha256 就是唯一可信的期望哈希。
-    # 旧实现同时要求「下载内容 == 包内 manifest 哈希」，而触发条件又是
-    # 「包内字典 != 线上 dictVersion」——两者互斥，结果永远装不到新词库。
-    $sha = (Get-FileHash $dictFile -Algorithm SHA256).Hash.ToLower()
-    if ($mf.dictVersion -and -not ($sha.StartsWith($mf.dictVersion))) {
-        $expectedSha = [string]$mf.dictSha256
-        if (-not $expectedSha) {
-            Write-Warn2 '线上清单缺少 dictSha256，拒绝安装未校验的词库'
-            return $overrides
+    if ($TestUpdate -or $newer) { return $null }
+    $remoteBuild = [long]$mf.dictBuild
+    $expectedSha = [string]$mf.dictSha256
+    if ($remoteBuild -le (Get-PayloadBuild)) { return $null }
+    if ($expectedSha -notmatch '^[0-9a-f]{64}$') { throw '线上清单缺少有效的词库哈希' }
+    $expectedSize = [long]$mf.files.'BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv'.size
+    $dictUrls = @()
+    $seenUrls = @{}
+    $candidates = @()
+    if ($mf.update -and $mf.update.dictionaryGitee) { $candidates += [string]$mf.update.dictionaryGitee }
+    if ($mf.update -and $mf.update.dictionary) { $candidates += [string]$mf.update.dictionary }
+    $candidates += Get-DictionaryUrls
+    foreach ($cand in $candidates) {
+        if ($cand -and (Test-AllowedDictUrl $cand) -and -not $seenUrls.ContainsKey($cand.ToLowerInvariant())) {
+            $seenUrls[$cand.ToLowerInvariant()] = $true
+            $dictUrls += $cand
         }
-        $expectedSize = 0
-        $dictEntry = $null
-        if ($mf.files) { $dictEntry = $mf.files.'BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv' }
-        if ($dictEntry -and $dictEntry.size) {
-            [void][long]::TryParse([string]$dictEntry.size, [ref]$expectedSize)
-        }
+    }
 
-        $dictUrls = @()
-        $seenUrls = @{}
-        $candidates = @()
-        if ($mf.update -and $mf.update.dictionaryGitee) { $candidates += [string]$mf.update.dictionaryGitee }
-        if ($mf.update -and $mf.update.dictionary) { $candidates += [string]$mf.update.dictionary }
-        $candidates += Get-DictionaryUrls
-        foreach ($cand in $candidates) {
-            if ($cand -and (Test-AllowedDictUrl $cand) -and -not $seenUrls.ContainsKey($cand.ToLowerInvariant())) {
-                $seenUrls[$cand.ToLowerInvariant()] = $true
-                $dictUrls += $cand
+    $download = [IO.Path]::GetTempFileName()
+    try {
+        foreach ($url in $dictUrls) {
+            if (-not (Save-FileViaCurl $url $download $expectedSize)) { continue }
+            if ((Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -ne $expectedSha) { continue }
+            return [pscustomobject]@{
+                Bytes = [IO.File]::ReadAllBytes($download)
+                Sha256 = $expectedSha
+                Build = $remoteBuild
             }
         }
-
-        Write-Host '  发现新词库，正在下载……' -ForegroundColor Gray
-        $bak = $dictFile + '.bak-inpkg'
-        $haveBak = $false
-        $okDl = $false
-        try {
-            Copy-Item $dictFile $bak -Force
-            $haveBak = $true
-        }
-        catch {
-            Write-Warn2 ('安装包目录不可写，跳过在线词库更新：' + $_.Exception.Message)
-            return $overrides
-        }
-
-        try {
-            $i = 0
-            foreach ($u in $dictUrls) {
-                $i++
-                Show-Bar ([int](100 * $i / $dictUrls.Count)) ("[{0}/{1}] {2}" -f $i, $dictUrls.Count, ([uri]$u).Host)
-                if (Save-FileViaCurl $u $dictFile $expectedSize) {
-                    $got = (Get-FileHash $dictFile -Algorithm SHA256).Hash.ToLower()
-                    if ($got -eq $expectedSha.ToLower()) {
-                        $okDl = $true
-                        # 词库和构建号一起落盘。只换词库不写 dict.build 的话，
-                        # 下次比较时本地 build 仍落后于自己的词库，版本保护会失效。
-                        if ($remoteBuild -gt 0) {
-                            Set-Content -Path $localBuildFile -Value ([string]$remoteBuild) -Encoding ASCII -NoNewline
-                            $overrides['BepInEx/plugins/SP2Chinese/dict.build'] = (Get-FileHash $localBuildFile -Algorithm SHA256).Hash.ToLower()
-                        }
-                        $overrides['BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv'] = $got
-                        Write-Ok ("  词库已更新到 {0}（{1} 条）" -f $mf.dictVersion, $mf.dictRows)
-                        break
-                    }
-                }
-            }
-        }
-        finally {
-            Hide-Bar
-            if ($haveBak) {
-                if ($okDl) { Remove-Item $bak -Force -ErrorAction SilentlyContinue }
-                else { Move-Item $bak $dictFile -Force }
-            }
-        }
-        if (-not $okDl) {
-            Write-Host '  词库下载或校验失败，使用安装包内版本。' -ForegroundColor DarkGray
-        }
+        Write-Warn2 '词库下载或校验失败，将使用已验证的本地版本。'
     }
-    else {
-        Write-Ok '词库已是最新'
-    }
-    return $overrides
+    finally { [IO.File]::Delete($download) }
 }
 
-# ================================================================ 历史版本
+function New-BackupPath([string]$root, [string]$prefix) {
+    $name = $prefix + (Get-Date -Format 'yyyyMMdd-HHmmss')
+    $path = Join-Path $root $name
+    for ($n = 2; Test-Path -LiteralPath $path; $n++) { $path = Join-Path $root "$name-$n" }
+    return $path
+}
 
-function Get-History([string]$dir) {
+function Get-PluginHistory([string]$dir) {
     $root = Join-Path $dir 'BepInEx\_mod_backups'
     if (-not (Test-Path $root)) { return @() }
-    return @(Get-ChildItem $root -Directory -Filter 'SP2Chinese-*' |
+    return @(Get-ChildItem -LiteralPath $root -Directory -Filter 'SP2Chinese-*' |
         Sort-Object LastWriteTime -Descending)
 }
 
-# 三类备份各自计数、互不挤占：安装 3 份、卸载 3 份、回滚前 2 份（与 exe 安装器一致）。
-# 旧实现只清安装备份，卸载/回滚备份会无限增长（每次约 1 MB）。
-function Get-InstallBackups([string]$dir) {
-    return @(Get-History $dir | Where-Object {
-        $_.Name -notlike '*-uninstalled-*' -and $_.Name -notlike '*-pre-rollback-*'
-    })
-}
-
-function Get-UninstallBackups([string]$dir) {
-    return @(Get-History $dir | Where-Object { $_.Name -like '*-uninstalled-*' })
-}
-
-function Get-RollbackBackups([string]$dir) {
-    return @(Get-History $dir | Where-Object { $_.Name -like '*-pre-rollback-*' })
-}
-
 function Prune-History([string]$dir) {
-    $old = @()
-    $old += @(Get-InstallBackups $dir | Select-Object -Skip 3)
-    $old += @(Get-UninstallBackups $dir | Select-Object -Skip 3)
-    $old += @(Get-RollbackBackups $dir | Select-Object -Skip 2)
-    foreach ($item in $old) {
-        Remove-Item $item.FullName -Recurse -Force -ErrorAction SilentlyContinue
-    }
-}
-
-# 安装中途失败时把状态恢复到「旧插件还在、新文件不在」。$backupPath 是本次安装
-# 开始时移走的旧插件目录；$written 是已经写入的目标路径列表。
-function Restore-FailedInstall([string]$pluginDir, $backupPath, $written) {
+    $limits = @{ install = 3; uninstall = 3; rollback = 2 }
     try {
-        foreach ($p in @($written)) {
-            if ($p -and (Test-Path $p)) { Remove-Item $p -Force -ErrorAction SilentlyContinue }
-        }
-        if ($backupPath -and (Test-Path $backupPath)) {
-            if (Test-Path $pluginDir) { Remove-Item $pluginDir -Recurse -Force -ErrorAction SilentlyContinue }
-            Move-Item $backupPath $pluginDir -Force
-            Write-Ok '已恢复安装前的版本'
+        foreach ($item in Get-PluginHistory $dir) {
+            if ($item.Name -notmatch '^SP2Chinese-(uninstalled-|pre-rollback-)?\d{8}-\d{6}(-\d+)?$') { continue }
+            $kind = if ($item.Name -like '*-uninstalled-*') { 'uninstall' }
+                    elseif ($item.Name -like '*-pre-rollback-*') { 'rollback' }
+                    else { 'install' }
+            $limits[$kind]--
+            if ($limits[$kind] -lt 0) {
+                Remove-Item -LiteralPath $item.FullName -Recurse -Force
+            }
         }
     }
-    catch {
-        Write-Err ('回滚失败：' + $_.Exception.Message +
-                   '。请到 BepInEx\_mod_backups 手动取回最近一次备份。')
-    }
+    catch { Write-Warn2 ('清理历史备份失败：' + $_.Exception.Message) }
 }
 
 function Show-Rollback([string]$dir) {
-    $hist = Get-History $dir | Select-Object -First 3
+    $hist = @(Get-PluginHistory $dir | Where-Object {
+        [IO.File]::Exists((Join-Path $_.FullName 'SP2Chinese.dll')) -and
+        [IO.File]::Exists((Join-Path $_.FullName 'dictionary_zh_cn.tsv'))
+    } | Select-Object -First 3)
     if (-not $hist -or $hist.Count -eq 0) {
         Write-Warn2 '没有可回滚的历史版本（每次安装都会自动记录一个）。'
         return
@@ -833,296 +733,146 @@ function Show-Rollback([string]$dir) {
         Write-Host '  已返回。' -ForegroundColor DarkGray
         return
     }
-    # 回滚前先把当前版本挪进备份，别让回滚本身变成不可逆操作
-    $pluginDir = Join-Path $dir 'BepInEx\plugins\SP2Chinese'
-    if (Test-Path $pluginDir) {
-        $backupRoot = Join-Path $dir 'BepInEx\_mod_backups'
-        New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
-        Move-Item $pluginDir (Join-Path $backupRoot ("SP2Chinese-pre-rollback-" + $Stamp))
-    }
     $chosen = $hist[$n - 1]
-    Copy-Item $chosen.FullName $pluginDir -Recurse -Force
-    Prune-History $dir
     $chosenVer = Read-LoadedVersion $chosen.FullName
+    [void](Install-Payload -dir $dir -restore $chosen.FullName)
     $chosenText = if ($chosenVer) { 'v' + $chosenVer } else { '所选版本' }
     Write-Ok ("已回滚到 {0}（{1}）。重启游戏生效。" -f $chosen.Name, $chosenText)
 }
 
-# ================================================================ 安装
+function Assert-FileDigest([string]$path, [string]$expected) {
+    if ($expected -notmatch '^[0-9a-f]{64}$' -or
+        (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $expected) {
+        throw "文件校验失败：$path"
+    }
+}
 
-function Install-Payload([string]$dir, $overrides) {
+function Get-PackageFiles {
+    $manifest = Get-Content -LiteralPath (Join-Path $PackRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $files = @{}
+    foreach ($entry in $manifest.files.PSObject.Properties) {
+        $rel = $entry.Name
+        if ($rel -notmatch '^(winhttp\.dll|doorstop_config\.ini|\.doorstop_version|BepInEx/(core|plugins/SP2Chinese)/[\w.-]+)$' -or
+            [IO.Path]::GetFileName($rel) -in @('.', '..')) { throw "无效的文件路径：$rel" }
+        $files[$rel] = $entry.Value.sha256
+        Assert-FileDigest (Join-Path $Payload $rel) $files[$rel]
+    }
+    foreach ($name in 'SP2Chinese.dll','dictionary_zh_cn.tsv','dict.build','THIRD-PARTY-NOTICES.md','LICENSE-LGPL-2.1.txt') {
+        if (-not $files.ContainsKey("BepInEx/plugins/SP2Chinese/$name")) { throw "清单缺少 $name" }
+    }
+    return $files
+}
+
+function Install-Payload([string]$dir, $update, [string]$restore) {
     $info = Get-InstalledInfo $dir
-    $pkgBuild = Get-PayloadBuild
-    $pluginDir = $info.PluginDir
-    if ($null -eq $overrides) { $overrides = @{} }
-
-    # 先验证整个 payload 完整性，再动游戏目录里的任何东西。
-    Assert-PayloadIntegrity $overrides
-
-    # --- 先备份旧插件，再写任何文件 ---
-    # 顺序不能反：先复制新文件会把旧版覆盖掉，备份下来的就成了新版本，
-    # 菜单 [3] 的回滚也就失去意义。
-    # 备份必须放在 plugins 之外：BepInEx 会递归扫描 plugins 下所有目录，
-    # 把 plugins\SP2Chinese.bak-xxx\SP2Chinese.dll 也当成插件加载一遍，
-    # 同一个 GUID 被加载两次会引发 Harmony 补丁冲突。
-    $backupPath = $null
-    if (Test-Path $pluginDir) {
-        $hasFiles = @(Get-ChildItem $pluginDir -Force -ErrorAction SilentlyContinue)
-        if ($hasFiles.Count -gt 0) {
-            $backupRoot = Join-Path $dir 'BepInEx\_mod_backups'
-            New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
-            $backupPath = Join-Path $backupRoot ("SP2Chinese-" + $Stamp)
-            Move-Item $pluginDir $backupPath
-            $script:LastBackupPath = $backupPath
-            Write-Ok ("旧版已备份到 BepInEx\_mod_backups\" + (Split-Path $backupPath -Leaf))
+    $plugin = $info.PluginDir
+    $history = Join-Path $dir 'BepInEx\_mod_backups'
+    $stage = Join-Path $history ('.install-' + [Guid]::NewGuid().ToString('N'))
+    $prepared = Join-Path $stage 'SP2Chinese'
+    $added = New-Object 'System.Collections.Generic.List[string]'
+    $runtime = @{}
+    $backup = $null
+    $published = $false
+    $keep = $false
+    try {
+        [void][IO.Directory]::CreateDirectory($stage)
+        if ($restore) {
+            $prefix = 'SP2Chinese-pre-rollback-'
+            Copy-Item -LiteralPath $restore -Destination $prepared -Recurse
         }
-    }
-
-    # 机器上已装的词库比包内新（比如游戏内热更新过）就保留，不覆盖。
-    # 只比较包内和线上不够：安装包本身可能比机器上的版本旧。
-    $keepDict = ($info.HasDict -and $backupPath -and $info.InstalledBuild -gt $pkgBuild)
-    if ($keepDict) {
-        Write-Ok ("已装词库 build {0} 比包内 build {1} 新，保留已装词库" -f $info.InstalledBuild, $pkgBuild)
-    }
-
-    # --- 组装复制清单（逐文件复制以便显示进度条）---
-    # BepInEx 前置只在缺失时进清单；core/config 显式列出，绝不整目录拷贝。
-    $copyList = @()
-    $needsBep = -not $info.HasBepInEx
-    if ($needsBep) {
-        foreach ($f in @('winhttp.dll', 'doorstop_config.ini', '.doorstop_version')) {
-            $src = Join-Path $Payload $f
-            if (Test-Path $src) { $copyList += @{ src = $src; dst = (Join-Path $dir $f); rel = $f; kept = $false } }
-        }
-        $coreSrc = Join-Path $Payload 'BepInEx\core'
-        Get-ChildItem $coreSrc -Recurse -File | ForEach-Object {
-            $rel = $_.FullName.Substring($Payload.Length + 1)
-            $copyList += @{ src = $_.FullName; dst = (Join-Path $dir $rel); rel = $rel.Replace('\', '/'); kept = $false }
-        }
-        $cfgSrc = Join-Path $Payload 'BepInEx\config'
-        if ((Test-Path $cfgSrc) -and -not (Test-Path (Join-Path $dir 'BepInEx\config'))) {
-            Get-ChildItem $cfgSrc -Recurse -File | ForEach-Object {
-                $rel = $_.FullName.Substring($Payload.Length + 1)
-                $copyList += @{ src = $_.FullName; dst = (Join-Path $dir $rel); rel = $rel.Replace('\', '/'); kept = $false }
+        else {
+            $prefix = 'SP2Chinese-'
+            $files = Get-PackageFiles
+            $packageBuild = Get-PayloadBuild
+            $build = $packageBuild
+            if ($update -and $update.Build -gt $build) { $build = $update.Build }
+            else { $update = $null }
+            $keep = $info.HasDict -and $info.InstalledBuild -gt $packageBuild -and $info.InstalledBuild -ge $build
+            [void][IO.Directory]::CreateDirectory($prepared)
+            foreach ($rel in $files.Keys) {
+                $source = Join-Path $Payload $rel
+                $hash = $files[$rel]
+                if ($rel -like 'BepInEx/plugins/SP2Chinese/*') {
+                    $name = [IO.Path]::GetFileName($rel)
+                    $target = Join-Path $prepared $name
+                    if ($name -in @('dictionary_zh_cn.tsv','dict.build')) {
+                        if ($keep) {
+                            $source = Join-Path $plugin $name
+                            $hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+                        }
+                        elseif ($update) {
+                            if ($name -eq 'dict.build') {
+                                [IO.File]::WriteAllText($target, ([string]$build + [char]10))
+                                if ((Read-BuildFile $prepared) -ne $build) { throw '构建号写入失败' }
+                            }
+                            else {
+                                [IO.File]::WriteAllBytes($target, $update.Bytes)
+                                Assert-FileDigest $target $update.Sha256
+                            }
+                            continue
+                        }
+                    }
+                }
+                else {
+                    if ($info.HasBepInEx -and $rel -like 'BepInEx/core/*') { continue }
+                    $destination = Join-Path $dir $rel
+                    if ([IO.File]::Exists($destination)) {
+                        if (-not $info.HasBepInEx) { Assert-FileDigest $destination $hash }
+                        continue
+                    }
+                    $target = Join-Path $stage ([string]$runtime.Count)
+                    $runtime[$target] = $destination
+                }
+                [IO.File]::Copy($source, $target)
+                Assert-FileDigest $target $hash
             }
         }
-    }
 
-    # 插件三件套：DLL 用包内的；词库和 dict.build 在“已装更新”时从备份里捞回来。
-    $plugSrc = Join-Path $Payload 'BepInEx\plugins\SP2Chinese'
-    foreach ($f in @('SP2Chinese.dll', 'dictionary_zh_cn.tsv', 'dict.build')) {
-        $rel = 'BepInEx/plugins/SP2Chinese/' + $f
-        $kept = $false
-        if ($keepDict -and $f -ne 'SP2Chinese.dll') {
-            $src = Join-Path $backupPath $f
-            $kept = $true
+        foreach ($file in $runtime.GetEnumerator()) {
+            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file.Value))
+            [IO.File]::Move($file.Key, $file.Value)
+            $added.Add($file.Value)
         }
-        else {
-            $src = Join-Path $plugSrc $f
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($plugin))
+        if ([IO.Directory]::Exists($plugin)) {
+            $path = New-BackupPath $history $prefix
+            [IO.Directory]::Move($plugin, $path)
+            $backup = $path
+            [IO.Directory]::SetLastWriteTimeUtc($backup, [DateTime]::UtcNow)
         }
-        if (Test-Path $src) {
-            $copyList += @{ src = $src; dst = (Join-Path $pluginDir $f); rel = $rel; kept = $kept }
-        }
-        elseif ($f -eq 'dict.build') {
-            Write-Warn2 '包内缺少 dict.build，游戏内词库版本保护会失效'
-        }
-        else {
-            throw ('payload 缺少 ' + $f)
+        [IO.Directory]::Move($prepared, $plugin)
+        $published = $true
+        foreach ($name in 'SP2Chinese.dll','dictionary_zh_cn.tsv') {
+            if (-not [IO.File]::Exists((Join-Path $plugin $name))) { throw "插件缺少 $name" }
         }
     }
-
-    # --- 逐文件复制并刷新进度条 ---
-    $total = $copyList.Count
-    $i = 0
-    foreach ($c in $copyList) {
-        $i++
-        Show-Bar ([int](100 * $i / $total)) $c.rel
-        $dstDir = Split-Path $c.dst -Parent
-        if (-not (Test-Path $dstDir)) { New-Item -ItemType Directory -Path $dstDir -Force | Out-Null }
-        # PowerShell 的 -Force 不覆盖 ReadOnly 属性，游戏目录常见只读文件需先清属性。
-        if (Test-Path $c.dst) {
-            try { Set-ItemProperty -Path $c.dst -Name IsReadOnly -Value $false -ErrorAction Stop } catch {}
+    catch {
+        $reason = $_.Exception.Message
+        $errors = @()
+        try {
+            if ($published) { [IO.Directory]::Move($plugin, $prepared) }
+            if ($backup) { [IO.Directory]::Move($backup, $plugin) }
+        } catch { $errors += $_.Exception.Message }
+        foreach ($path in $added) {
+            try { [IO.File]::Delete($path) } catch { $errors += $_.Exception.Message }
         }
-        Copy-Item $c.src $c.dst -Force
-        Start-Sleep -Milliseconds 25
+        if ($errors.Count) { throw ($reason + "。恢复未完成，请检查 $history " + ($errors -join '；')) }
+        throw $reason
     }
-    Hide-Bar
-
-    if ($needsBep) { Write-Ok 'BepInEx 运行环境已就位' }
-    else           { Write-Ok '检测到已安装 BepInEx，沿用现有版本（不改动 core）' }
-
-    # 顺带清掉 BepInEx 的旧缓存，避免仍加载旧链
-    $cache = Join-Path $dir 'BepInEx\cache'
-    if (Test-Path $cache) {
-        Get-ChildItem $cache -Filter '*.dat' -ErrorAction SilentlyContinue |
-            Remove-Item -Force -ErrorAction SilentlyContinue
+    finally {
+        if ([IO.Directory]::Exists($stage)) {
+            try { [IO.Directory]::Delete($stage, $true) }
+            catch { Write-Warn2 ("暂存目录清理失败：" + $_.Exception.Message) }
+        }
     }
 
     Prune-History $dir
-
-    $backupName = ''
-    if ($backupPath) { $backupName = Split-Path $backupPath -Leaf }
-
     return [pscustomobject]@{
-        PluginDir    = $pluginDir
-        Copied       = $copyList
-        KeptDict     = $keepDict
-        PackageBuild = $pkgBuild
-        BackupName   = $backupName
-        BackupPath   = $backupPath
+        PluginDir = $plugin
+        KeptDict = $keep
+        BackupName = [IO.Path]::GetFileName($backup)
     }
 }
-
-function Test-Install([string]$pluginDir) {    $dll  = Join-Path $pluginDir 'SP2Chinese.dll'
-    $dict = Join-Path $pluginDir 'dictionary_zh_cn.tsv'
-
-    if (-not (Test-Path $dll))  { Write-Err 'SP2Chinese.dll 缺失';  return $false }
-    if (-not (Test-Path $dict)) { Write-Err 'dictionary_zh_cn.tsv 缺失'; return $false }
-
-    $build = Join-Path $pluginDir 'dict.build'
-    if (-not (Test-Path $build)) {
-        Write-Warn2 'dict.build 缺失，游戏内词库版本保护会失效'
-    }
-
-    $rows = (Get-Content $dict -Encoding UTF8 | Measure-Object -Line).Lines
-    $size = [math]::Round((Get-Item $dll).Length / 1KB, 1)
-
-    $verFile = Join-Path $Payload 'VERSION.txt'
-    if (Test-Path $verFile) {
-        Write-Ok ("汉化版本               v{0}" -f (Get-Content $verFile -Raw).Trim())
-    }
-
-    Write-Host ''
-    Write-Ok ("SP2Chinese.dll          {0} KB" -f $size)
-    Write-Ok ("dictionary_zh_cn.tsv   {0} 条译文" -f $rows)
-
-    if ($rows -lt 1000) { Write-Warn2 '译文条数偏少，字典可能不完整'; return $false }
-    return $true
-}
-
-# ================================================================ 哈希校验
-
-# 可信锚点：manifest.files 里的哈希（随包分发、不经网络），在线更新过的文件用
-# $overrides 覆盖。任何文件缺少锚点都必须 fail-closed，
-# 绝不能退化成「拿被复制的源文件自己算哈希给自己验」的自证式校验。
-$script:ManifestData = $null
-function Get-ManifestData {
-    if ($null -ne $script:ManifestData) { return $script:ManifestData }
-    $mfPath = Join-Path $PackRoot 'manifest.json'
-    if (Test-Path $mfPath) {
-        try { $script:ManifestData = Get-Content $mfPath -Raw -Encoding UTF8 | ConvertFrom-Json }
-        catch { $script:ManifestData = $null }
-    }
-    return $script:ManifestData
-}
-
-function Get-ExpectedHash([string]$rel, $overrides) {
-    if ($overrides -and $overrides.ContainsKey($rel)) { return [string]$overrides[$rel] }
-    $data = Get-ManifestData
-    if ($data) {
-        $prop = $data.files.PSObject.Properties[$rel]
-        if ($prop -and $prop.Value.sha256) { return [string]$prop.Value.sha256 }
-    }
-    return '__MISSING__'                                   # fail-closed 标记
-}
-
-# 覆盖写入之前先验证整个 payload 自身完整。坏包（被篡改 / 下载不全 / 打包半途失败）
-# 在移动旧插件之前就被拦下，游戏目录完全不动。manifest.files 是唯一可信锚点。
-function Assert-PayloadIntegrity($overrides) {
-    $data = Get-ManifestData
-    if (-not $data -or -not $data.files) {
-        throw ('安装包缺少 manifest.json（或缺少 files 清单），无法校验完整性，已中止安装：' + $PackRoot)
-    }
-    $bad = New-Object System.Collections.Generic.List[string]
-    $checked = 0
-    foreach ($prop in $data.files.PSObject.Properties) {
-        $rel = $prop.Name
-        $p = Join-Path $Payload ($rel.Replace('/', '\'))
-        if (-not (Test-Path $p)) { $bad.Add($rel + ' (payload 缺失)'); continue }
-        $expect = Get-ExpectedHash $rel $overrides
-        $actual = (Get-FileHash -Path $p -Algorithm SHA256).Hash.ToLower()
-        $checked++
-        if ($expect -eq '__MISSING__') {
-            $bad.Add($rel + ' (manifest 缺少可信哈希锚点)')
-        }
-        elseif ($expect -and $actual -ne $expect.ToLower()) {
-            $bad.Add($rel + ' (payload 内容不符)')
-        }
-    }
-    if ($bad.Count -gt 0) {
-        throw ('安装包完整性校验失败，已中止安装：' + [string]::Join('；', $bad))
-    }
-    Write-Ok ("安装包完整性预校验通过（{0} 个文件）" -f $checked)
-}
-
-function Verify-InstalledFiles([string]$dir, $copied, $overrides) {
-    <#
-      只校验本次安装真正写入的文件。
-      旧版按 manifest 全量校验，会把“检测到已有 BepInEx 就没装”的 core/winhttp
-      也当成失败，已有 BepInEx 的用户每次升级都会看到一堆红字。
-    #>
-    $copied = @($copied)
-    if ($copied.Count -eq 0) {
-        Write-Warn2 '没有可校验的文件'
-        return $true
-    }
-
-    $checked = 0
-    $keptCount = 0
-    $bad = New-Object System.Collections.Generic.List[string]
-
-    foreach ($c in $copied) {
-        $checked++
-        if (-not (Test-Path $c.dst)) {
-            $bad.Add($c.rel + ' (缺失)')
-            continue
-        }
-        $expect = Get-ExpectedHash $c.rel $overrides
-        $actual = (Get-FileHash -Path $c.dst -Algorithm SHA256).Hash.ToLower()
-        if ($c.kept) {
-            # 保留的本地较新文件：只按它自己被保留下来的那份哈希核对，确保复制没损坏。
-            $keptCount++
-            $srcHash = (Get-FileHash -Path $c.src -Algorithm SHA256).Hash.ToLower()
-            if ($actual -ne $srcHash) { $bad.Add($c.rel + ' (保留文件复制损坏)') }
-            continue
-        }
-        Show-Bar ([int](100 * $checked / $copied.Count)) ("SHA256 " + ($c.rel.Split('/')[-1]))
-        if ($expect -eq '__MISSING__') {
-            $bad.Add($c.rel + ' (manifest 缺少可信哈希锚点)')
-        }
-        elseif ($expect -and $actual -ne $expect.ToLower()) {
-            $bad.Add($c.rel + ' (内容不符)')
-        }
-        elseif (-not $expect) {
-            # 明确的 config 豁免：按源文件自身哈希校验复制是否无损。
-            $srcHash = (Get-FileHash -Path $c.src -Algorithm SHA256).Hash.ToLower()
-            if ($actual -ne $srcHash) { $bad.Add($c.rel + ' (复制损坏)') }
-        }
-    }
-    Hide-Bar
-
-    if ($keptCount -gt 0) {
-        Write-Ok ("保留了 {0} 个本地较新文件（已核对复制无误）" -f $keptCount)
-    }
-
-    if ($bad.Count -eq 0) {
-        Write-Ok ("哈希校验通过（{0} 个文件）" -f $checked)
-        # 打印实际装上的词库，不用包内 manifest 的旧值：在线更新过词库时那份已经过期。
-        $installedDict = Join-Path $dir 'BepInEx\plugins\SP2Chinese\dictionary_zh_cn.tsv'
-        if (Test-Path $installedDict) {
-            $rows = (Get-Content $installedDict -Encoding UTF8 | Measure-Object -Line).Lines
-            $dictShort = (Get-FileHash $installedDict -Algorithm SHA256).Hash.ToLower().Substring(0, 12)
-            Write-Host ("         词典版本 {0}，{1} 条" -f $dictShort, $rows) -ForegroundColor DarkGray
-        }
-        return $true
-    }
-
-    Write-Err ("{0} 个文件校验失败：" -f $bad.Count)
-    foreach ($b in $bad) { Write-Host ("         " + $b) -ForegroundColor DarkGray }
-    return $false
-}
-
-# ================================================================ 卸载
 
 function Uninstall-Plugin([string]$dir) {
     $pluginDir = Join-Path $dir 'BepInEx\plugins\SP2Chinese'
@@ -1132,14 +882,14 @@ function Uninstall-Plugin([string]$dir) {
     }
     $backupRoot = Join-Path $dir 'BepInEx\_mod_backups'
     New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
-    $moved = Join-Path $backupRoot ("SP2Chinese-uninstalled-" + $Stamp)
-    Move-Item $pluginDir $moved
+    $moved = New-BackupPath $backupRoot 'SP2Chinese-uninstalled-'
+    [IO.Directory]::Move($pluginDir, $moved)
+    [IO.Directory]::SetLastWriteTimeUtc($moved, [DateTime]::UtcNow)
     Prune-History $dir
     Write-Ok ("汉化已卸载（已移到 BepInEx\_mod_backups\{0}，没有删除）" -f (Split-Path $moved -Leaf))
     Write-Host '  BepInEx 本体保留，其他模组不受影响。' -ForegroundColor DarkGray
 }
 
-# ================================================================ 主流程
 
 # 控制台头部横幅与项目信息只在纯控制台模式打印。GUI 模式下窗体标题栏与副标题
 # 已经显示版本 / 作者 / QQ 群，若在这里先打到 cmd 会留下一个「黑窗口 + GUI」双窗口，
@@ -1249,7 +999,7 @@ function Stop-RunningGame([string]$dir) {
     return $false
 }
 
-function Show-InstallSummary([string]$dir, $result, [bool]$hashOk) {
+function Show-InstallSummary([string]$dir, $result) {
     $dict = Join-Path $result.PluginDir 'dictionary_zh_cn.tsv'
     $rows = 0
     if (Test-Path $dict) { $rows = (Get-Content $dict -Encoding UTF8 | Measure-Object -Line).Lines }
@@ -1257,66 +1007,33 @@ function Show-InstallSummary([string]$dir, $result, [bool]$hashOk) {
     $verText = if ($script:PackageVersion) { 'v' + $script:PackageVersion } else { '未知' }
     $buildText = if ($build -gt 0) { [string]$build } else { '未知' }
     $dictNote = if ($result.KeptDict) { '（保留机器上较新的版本）' } else { '' }
-    $checkColor = if ($hashOk) { 'Gray' } else { 'Yellow' }
-
     Write-Host ''
     Write-Host ('    安装包    {0}' -f $verText) -ForegroundColor Gray
     Write-Host ('    词库      {0} 条{1}' -f $rows, $dictNote) -ForegroundColor Gray
     Write-Host ('    词库构建  {0}' -f $buildText) -ForegroundColor Gray
     Write-Host ('    游戏目录  {0}' -f $dir) -ForegroundColor Gray
     if ($result.BackupName) { Write-Host ('    旧版备份  {0}' -f $result.BackupName) -ForegroundColor Gray }
-    Write-Host ('    校验      {0}' -f $(if ($hashOk) { '通过' } else { '有文件不一致' })) -ForegroundColor $checkColor
+    Write-Host '    校验      通过' -ForegroundColor Gray
 }
 
 function Invoke-InstallFlow([string]$dir) {
-    # 交互与静默两条路径共用：都要先检查在线词库更新，再把 overrides 传进安装与校验，
-    # 并且任一校验失败都必须回滚、返回非零，而不是「装完再告诉你有红字」。
-    # 更新检查是可选步骤：它自己已经做了降级，这里再兜一层，任何异常都不该挡住安装。
-    $overrides = @{}
-    try {
-        $o = Invoke-UpdateCheck
-        if ($null -ne $o) { $overrides = $o }
-    }
-    catch {
-        Write-Warn2 ('更新检查失败，跳过在线更新：' + $_.Exception.Message)
-    }
-    $result = $null
-    $script:LastBackupPath = $null
-    try {
-        $result = Install-Payload $dir $overrides
-        if (-not (Test-Install $result.PluginDir)) {
-            throw '安装后基础校验未通过（DLL / 词库缺失）。'
-        }
-        $hashOk = Verify-InstalledFiles $dir $result.Copied $overrides
-        if (-not $hashOk) {
-            throw '写入文件与 manifest 记录不一致，安装未通过校验。'
-        }
-        Write-Host ''
-        Write-Head '安装完成'
-        Show-InstallSummary $dir $result $true
-        Write-Host ''
-        Write-Host '  启动游戏即可，界面应为中文。' -ForegroundColor Green
-        Write-Host ''
-        Write-Host '  首次进游戏如果仍是英文：' -ForegroundColor Gray
-        Write-Host '   1. 确认是从 Steam 正常启动（不要用别的快捷方式）' -ForegroundColor DarkGray
-        Write-Host '   2. 完全退出游戏后重新打开' -ForegroundColor DarkGray
-        Write-Host ('   3. 检查 BepInEx\LogOutput.log 里有没有 "SP2 chinese"') -ForegroundColor DarkGray
-        return $true
-    }
-    catch {
-        Write-Err $_.Exception.Message
-        Write-Host '  已中止安装并尝试回滚，游戏目录保持安装前状态。' -ForegroundColor Yellow
-        if ($result) {
-            Restore-FailedInstall $result.PluginDir $result.BackupPath @($result.Copied | ForEach-Object { $_.dst })
-        }
-        elseif ($script:LastBackupPath) {
-            # Install-Payload 在返回前就抛异常：从备份目录把旧插件放回原处。
-            $pd = Join-Path $dir 'BepInEx\plugins\SP2Chinese'
-            Restore-FailedInstall $pd $script:LastBackupPath @()
-        }
-        Write-Host '  如果提示文件被占用，请彻底关闭游戏（含任务栏图标）后重试。' -ForegroundColor Yellow
+    $update = $null
+    try { $update = Invoke-UpdateCheck }
+    catch { Write-Warn2 ('跳过在线更新：' + $_.Exception.Message) }
+
+    if (Get-GameProcess $dir) {
+        Write-Err '游戏已启动，已取消安装。'
         return $false
     }
+    try { $result = Install-Payload -dir $dir -update $update }
+    catch {
+        Write-Err $_.Exception.Message
+        return $false
+    }
+    Write-Head '安装完成'
+    Show-InstallSummary $dir $result
+    Write-Host '  启动游戏即可，首次进入可能需要等待字体加载。' -ForegroundColor Green
+    return $true
 }
 
 if ($UseGui) {

@@ -6,6 +6,20 @@ using System.Text;
 
 namespace SP2Chinese.Setup
 {
+    internal sealed class DictionaryUpdate
+    {
+        internal readonly byte[] Bytes;
+        internal readonly long Build;
+        internal readonly string Sha256;
+
+        internal DictionaryUpdate(byte[] bytes, long build, string sha256)
+        {
+            Bytes = bytes;
+            Build = build;
+            Sha256 = sha256;
+        }
+    }
+
     /// <summary>
     /// manifest.json 的只读视图：版本号、字典哈希、以及每个待写文件的 SHA256。
     ///

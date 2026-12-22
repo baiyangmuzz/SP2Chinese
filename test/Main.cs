@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.Json;
 using SP2Chinese;
 
 internal static class Program
@@ -10,12 +11,20 @@ internal static class Program
     {
         var dict = args.Length > 0 ? args[0] : throw new ArgumentException("dict path required");
         var probe = args.Length > 1 ? args[1] : null;
-        var log = Path.Combine(Path.GetTempPath(), "sp2zh_miss.txt");
-        if (File.Exists(log)) File.Delete(log);
-
         _benchDict = dict;
-        var t = new Translator(dict, log);
-        Console.OutputEncoding = Encoding.UTF8;
+        var t = new Translator(dict, null);
+        Console.OutputEncoding = new UTF8Encoding(false);
+        if (probe == "--batch")
+        {
+            MachineIdentifiers.Load();
+            var requests = JsonSerializer.Deserialize<string[][]>(Console.OpenStandardInput());
+            var results = Array.ConvertAll(requests, request =>
+                MachineIdentifiers.Contains(request[1])
+                    ? t.ApplyContextOnly(request[1], () => request[0])
+                    : t.Apply(request[1], () => request[0]));
+            Console.WriteLine(JsonSerializer.Serialize(results));
+            return 0;
+        }
         Console.WriteLine("entries: " + t.Count);
 
         if (probe == "--manifest")
@@ -80,7 +89,7 @@ internal static class Program
         if (probe == "--diag")
         {
             Diag(t);
-            return 0;
+            return t.SegmentBuckets > 0 && t.ShortcutBuckets > 0 && t.FormatTemplateCount > 0 ? 0 : 1;
         }
 
         if (probe == "--bench")
@@ -98,6 +107,52 @@ internal static class Program
                 new[] { "Gas", "Root/TexturePicker:TexturePickerScript", "小心毒气" },
                 new[] { "Magnet", "", "磁铁" },
                 new[] { "Magnet", "Root/TexturePicker:TexturePickerScript", "小心磁场" },
+                new[] { "Gear", "Root/FlightUI", "起落架" },
+                new[] { "Gear", "", "挡位" },
+                new[] { "Pitch Range", "Root/PartProperties_GyroscopeData", "俯仰范围" },
+                new[] { "Pitch Range", "Root/PartProperties_PropEngineAdvancedData", "桨距范围" },
+                new[] { "Trim", "PartProperties_GaugeData", "饰边样式" },
+                new[] { "Trim", "PartProperties_ControlSurfaceData", "配平" },
+                new[] { "Power", "PartProperties_MagnetData", "磁力" },
+                new[] { "Power", "PartProperties_CarEngineData", "发动机功率" },
+                new[] { "Floor", "Root#autocomplete-value", "Floor（向下取整）" },
+                new[] { "Floor", "PartList", "地板" },
+                new[] { "Floor", "Root/CustomInputDialog", "Floor（向下取整）" },
+                new[] { "Log", "VariableSettersDialog", "Log（对数）" },
+                new[] { "Round", "CustomInputDialog", "Round（取最近整数）" },
+                new[] { "Log", "Root#autocomplete-value", "Log（对数）" },
+                new[] { "Log", "Root", "日志" },
+                new[] { "Activate1", "Root#autocomplete-value", "Activate1（激活组 1）" },
+                new[] { "Activate1", "CustomInputDialog", "Activate1" },
+                new[] { "Speed", "PartProperties_WinchData", "收放速度" },
+                new[] { "Speed", "PartProperties_PistonData", "伸缩速度" },
+                new[] { "Color", "Root/PartProperties", "颜色" },
+                new[] { "Color", "Root", "Color" },
+                new[] { "Float", "Root/PartProperties", "烟羽浮升" },
+                new[] { "Float", "Root/VariableOutputsDialog", "浮点数" },
+                new[] { "Float", "Root", "Float" },
+                new[] { "True", "SettingsDialog", "开启" },
+                new[] { "True", "PartProperties", "是" },
+                new[] { "True", "CustomInputDialog", "真" },
+                new[] { "Zoom", "ControlSettingsDialogScript", "缩放视图" },
+                new[] { "Infinitykg/m^2", "flyout-craft-properties", "不适用" },
+                new[] { "Infinitykg/m^2", "", "Infinitykg/m^2" },
+                new[] { "Run", "ControlSettingsDialogScript", "奔跑" },
+                new[] { "Left Mouse Button", "", "鼠标左键" },
+                new[] { "Right Mouse Button", "ControlSettingsDialogScript", "鼠标右键" },
+                new[] { "Right Mouse Button", "", "鼠标右键" },
+                new[] { "Mouse Button 3", "", "鼠标中键" },
+                new[] { "Mouse Button 4", "FlightUI", "鼠标 4 键" },
+                new[] { "Mouse Button 5", "", "鼠标 5 键" },
+                new[] { "Mouse Wheel", "", "鼠标滚轮" },
+                new[] { "Mouse Wheel Down", "Designer", "滚轮向下" },
+                new[] { "Mouse Wheel Left", "", "滚轮向左" },
+                new[] { "mousewheel+", "", "mousewheel+" },
+                new[] { "MouseButton3", "", "MouseButton3" },
+                new[] { "Keypad +", "", "小键盘 +" },
+                new[] { "Run", "JFuselageShape", "纵延" },
+                new[] { "Run", "Root", "运行" },
+                new[] { "massScale", "OverloadPanel", "massScale（质量倍率）" },
             };
             var fail = 0;
             foreach (var c in cases)
@@ -113,31 +168,39 @@ internal static class Program
             return fail == 0 ? 0 : 1;
         }
 
+        if (probe == "--reload") return ReloadRegression(t);
         if (probe == null)
         {
-            // sanity: dictionary round trip and placeholder audit
-            var bad = 0;
-            foreach (var line in File.ReadAllLines(dict))
+            int bad = 0, translated = 0, identity = 0, contexts = 0;
+            foreach (var line in File.ReadLines(dict))
             {
-                var i = line.IndexOf('\t');
-                if (i <= 0) continue;
-                var key = Translator.Unescape(line.Substring(0, i));
-                var val = Translator.Unescape(line.Substring(i + 1));
-                var k = Args(key);
-                var v = Args(val);
-                if (k.Count != v.Count)
+                if (line.Length == 0) continue;
+                var tab = line.IndexOf('\t');
+                var key = Translator.Unescape(line.Substring(0, tab));
+                var expected = Translator.Unescape(line.Substring(tab + 1));
+                string scope = null;
+                if (key.StartsWith("@ctx:", StringComparison.Ordinal))
                 {
-                    if (bad < 40) Console.WriteLine("PLACEHOLDER MISMATCH: [" + key.Replace("\n", "\\n") + "] -> [" + val.Replace("\n", "\\n") + "]  " + string.Join(",", k) + " vs " + string.Join(",", v));
-                    bad++;
+                    var split = key.IndexOf("::", StringComparison.Ordinal);
+                    scope = key.Substring(5, split - 5);
+                    key = key.Substring(split + 2);
+                    contexts++;
                 }
-                if (t.Apply(key) != val && t.Apply(key) != key)
+                else if (key == expected) identity++;
+                else translated++;
+
+                var result = scope == null ? t.Apply(key) : t.Apply(key, () => scope);
+                var sourceArgs = Args(key);
+                var targetArgs = Args(expected);
+                sourceArgs.Sort(StringComparer.Ordinal);
+                targetArgs.Sort(StringComparer.Ordinal);
+                if (result != expected || !System.Linq.Enumerable.SequenceEqual(sourceArgs, targetArgs))
                 {
-                    if (bad < 40) Console.WriteLine("ROUNDTRIP FAIL: [" + key.Replace("\n", "\\n") + "] => [" + t.Apply(key).Replace("\n", "\\n") + "]");
-                    bad++;
+                    if (bad++ < 40) Console.WriteLine($"FAIL [{scope}] {Quote(key)} => {Quote(result)} expected {Quote(expected)}");
                 }
             }
-            Console.WriteLine("problems: " + bad);
-            return 0;
+            Console.WriteLine($"translated: {translated}, identity: {identity}, contexts: {contexts}, problems: {bad}");
+            return bad == 0 ? 0 : 1;
         }
 
         var lines = File.ReadAllLines(probe);
@@ -292,8 +355,8 @@ internal static class Program
             new[] { "Max Range", "最大长度" },
             new[] { "Start Range", "起始长度" },
             new[] { "Plume Tuning", "尾焰调校" },
-            new[] { "Toggle Cutting Outlines", "切换切割轮廓" },
-            new[] { "Show or hide outlines around cutting parts.", "显示或隐藏切割部件周围的轮廓。" },
+            new[] { "Toggle Cutting Outlines", "切换开孔轮廓" },
+            new[] { "Show or hide outlines around cutting parts.", "显示或隐藏开孔部件的轮廓。" },
             new[] { "Tail Mode: HeadingHold", "尾桨模式：航向保持" },
             new[] { "Tail Mode: Rate", "尾桨模式：角速率" },
             new[] { "Tail Mode: CustomMode", "尾桨模式：CustomMode" },
@@ -309,7 +372,47 @@ internal static class Program
             new[] { "Caution: Engine 1 overspeeding (4500rpm)", "注意：Engine 1 超速（4500 转/分）" },
             new[] { "Engine 1 returned to safe RPM (3200rpm)", "Engine 1 已恢复安全转速（3200 转/分）" },
             new[] { "Differential #42 is not connected correctly and will not function properly.", "Differential #42 连接不正确，将无法正常工作。" },
-            new[] { "Your Score: 1,250", "您的得分：1,250" },
+            new[] { "Your Score: 1,250", "你的得分：1,250" },
+            new[] { "Laser Target\n5.2km", "激光目标\n5.2 km" },
+            new[] { "G\nE\nA\nR", "起\n落\n架" },
+            new[] { "Laser Target\n5.2 km", "激光目标\n5.2 km" },
+            new[] { "Laser Target\n5.2\u00a0km", "激光目标\n5.2 km" },
+            new[] { "Laser Target\n<color=#ffffff>5.2km</color>", "激光目标\n<color=#ffffff>5.2 km</color>" },
+            new[] { "Laser Target\n<b><color=#abcdef>12.3 km</color></b>", "激光目标\n<b><color=#abcdef>12.3 km</color></b>" },
+            new[] { "Laser Target\n<color=red>5.2</color>km", "激光目标\n<color=red>5.2</color> km" },
+            new[] { "Laser Target\n<b><color=orange>5.2</color></b>km", "激光目标\n<b><color=orange>5.2</color></b> km" },
+            new[] { "<b>738</b> drag points", "<b>738</b> 阻力点" },
+            new[] { "Laser Target\n15%km", "Laser Target\n15%km" },
+            new[] { "Laser Target\n12km extra", "Laser Target\n12km extra" },
+            new[] { "Laser Target\r\n765m", "激光目标\n765 m" },
+            new[] { "Laser Target\n1,820ft", "激光目标\n1,820 ft" },
+            new[] { "Laser Target\nuserkm", "Laser Target\nuserkm" },
+            new[] { "738 drag points", "738 阻力点" },
+            new[] { "1 drag point", "1 阻力点" },
+            new[] { "pilot drag points", "pilot drag points" },
+            new[] { "Pitch + Trim * 0.5", "Pitch + Trim * 0.5" },
+            new[] { "Activate1 ? Pitch : 0", "Activate1 ? Pitch : 0" },
+            new[] { "Clamp01(Activate8 ? Pitch : 0)", "Clamp01(Activate8 ? Pitch : 0)" },
+            new[]
+            {
+                "Little Gebie\r\nBy: Walv!s\r\n\r\n\r\n AG1: Toggle Taxi Mode",
+                "Little Gebie\r\n作者：Walv!s\r\n\r\n\r\n AG1: 切换滑行模式"
+            },
+            new[]
+            {
+                "Little Gebie\nBy: Walv!s\n\nAG2: Toggle Taxi Mode",
+                "Little Gebie\nBy: Walv!s\n\nAG2: Toggle Taxi Mode"
+            },
+            new[]
+            {
+                "Example 1: Mix pitch input with trim, scaled down by half.\r\n  <color=#BADA55FF>Pitch + Trim * 0.5</color>",
+                "示例 1：将配平输入减半，再与俯仰输入相加。\r\n  <color=#BADA55FF>Pitch + Trim * 0.5</color>"
+            },
+            new[]
+            {
+                "Example 2: Use Pitch while Activation Group 1 is on, otherwise zero.\n<color=#28a745>Activate1 ? Pitch : 0</color>",
+                "示例 2：激活组 1 开启时输出俯仰输入，否则输出 0。\n<color=#28a745>Activate1 ? Pitch : 0</color>"
+            },
             new[] { "MEM AVAIL: 4.2 GB", "可用内存：4.2 GB" },
             // TrySegment 防 {*} 注入：前一个捕获值含字面量 {*} 时不得干扰后续替换。
             new[] { "{*} was wrecked by Sunset", "{*} 被 Sunset 击成残骸" },
@@ -339,12 +442,22 @@ internal static class Program
             new[]
             {
                 "We want this part mirrored. Click the symmetry button to turn it on. Shortcut: 'Ctrl + M'",
-                "我们希望这个部件镜像。点击对称按钮将其开启。快捷键：「Ctrl + M」"
+                "点击「对称」按钮，开启部件镜像。快捷键：「Ctrl + M」"
             },
             new[]
             {
                 "You can also zoom in and out with the mouse wheel. Go ahead and try it out.",
-                "您也可以用鼠标滚轮缩放。试试看。"
+                "也可以滚动鼠标滚轮来缩放视图，试试看。"
+            },
+            new[]
+            {
+                "Mirroring enabled for part 'Pylon (Id: 79)' and 12 other parts.\nAutomatically linked 1 existing sets of mirrored parts.\nAutomatically created 12 mirrored parts.",
+                "已为部件 'Pylon (Id: 79)' 及另外 12 个部件开启镜像。\n自动链接了 1 组已有的镜像部件。\n自动创建了 12 个镜像部件。"
+            },
+            new[]
+            {
+                "Symmetry enabled for part '测试机翼 (Id: 123)' and 2 other parts.\nAutomatically linked 0 existing sets of symmetric parts.\nAutomatically created 2 symmetric parts.",
+                "已为部件 '测试机翼 (Id: 123)' 及另外 2 个部件开启对称。\n自动链接了 0 组已有的对称部件。\n自动创建了 2 个对称部件。"
             },
         };
         var guardMiss = 0;
@@ -358,7 +471,7 @@ internal static class Program
             }
         }
         // 回归：IndexFormatRow 重复槽位（{0} ... {0} ... {1}）的捕获组索引不得错位。
-        var dupSlotDict = Path.Combine(Path.GetTempPath(), "sp2zh_dupslot_test.tsv");
+        var dupSlotDict = Path.GetTempFileName();
         try
         {
             File.WriteAllText(dupSlotDict,
@@ -385,52 +498,66 @@ internal static class Program
         return ok ? 0 : 1;
     }
 
-    /// <summary>
-    /// Cold pass = first sighting of each string (regex pipeline).
-    /// Hot pass = the steady state the game actually runs in once memoization is in place.
-    /// </summary>
-    /// <summary>Dumps the private lookup tables so a silent indexing bug is visible.</summary>
+    private static int ReloadRegression(Translator t)
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            const string valid = "Gas\t油门\n@ctx:picker::Gas\t毒气\nShip {*}\t飞船 {*}\n";
+            File.WriteAllText(file, valid);
+            t.Load(file);
+            var initial = t.Apply("Gas");
+            foreach (var invalid in new[] { null, "", "Gas\t新值\nbroken", valid + valid, "Ship {*}\t船", "@ctx:::Gas\tX" })
+            {
+                if (invalid == null) File.Delete(file);
+                else File.WriteAllText(file, invalid);
+                try { t.Load(file); return 1; }
+                catch (FileNotFoundException) when (invalid == null) { }
+                catch (InvalidDataException) { }
+                if (initial != "油门" || t.Apply("Gas") != initial ||
+                    t.Apply("Gas", () => "picker") != "毒气" || t.Apply("Ship A") != "飞船 A") return 1;
+            }
+            File.WriteAllText(file, "Gas\t气体\n");
+            t.Load(file);
+            if (t.Apply("Gas") != "气体" || t.HasContextOverride("Gas") || t.Apply("Ship A") != "Ship A") return 1;
+            string folder = Directory.CreateTempSubdirectory("sp2-reload-").FullName;
+            try
+            {
+                string path = Path.Combine(folder, "dictionary_zh_cn.tsv");
+                string build = Path.Combine(folder, "dict.build");
+                File.Copy(file, path);
+                File.WriteAllText(build, "1\n");
+                var bytes = Encoding.UTF8.GetBytes(valid);
+                var download = new DictionaryUpdater.Download(bytes, 2, DictionaryUpdater.Sha256OfBytes(bytes));
+                var malformed = Encoding.UTF8.GetBytes("broken");
+                var invalid = new DictionaryUpdater.Download(malformed, 2, DictionaryUpdater.Sha256OfBytes(malformed));
+                try { t.Install(path, invalid); return 1; }
+                catch (InvalidDataException) { }
+                File.Delete(build);
+                Directory.CreateDirectory(build);
+                try { t.Install(path, download); return 1; }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                Directory.Delete(build);
+                if (File.ReadAllText(path) != File.ReadAllText(file) || t.Apply("Gas") != "气体") return 1;
+                File.WriteAllText(build, "1\n");
+                t.Install(path, download);
+                if (t.Apply("Gas") != "油门" || File.ReadAllText(build) != "2\n" ||
+                    File.ReadAllText(path + ".bak-auto") != File.ReadAllText(file)) return 1;
+                try { t.Install(path, download); return 1; }
+                catch (InvalidDataException) { }
+                if (Directory.GetFiles(folder, "*.installing").Length > 0) return 1;
+            }
+            finally { Directory.Delete(folder, true); }
+            Console.WriteLine("RESULT: reload OK");
+            return 0;
+        }
+        finally { File.Delete(file); }
+    }
+
     private static void Diag(Translator t)
     {
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        foreach (var name in new[] { "_segmentIndex", "_shortcutIndex" })
-        {
-            var f = typeof(Translator).GetField(name, flags);
-            if (f == null) { Console.WriteLine(name + ": FIELD MISSING"); continue; }
-            var dict = f.GetValue(t) as System.Collections.IDictionary;
-            if (dict == null) { Console.WriteLine(name + ": null"); continue; }
-            Console.WriteLine(name + ": " + dict.Count + " bucket(s)");
-            foreach (System.Collections.DictionaryEntry e in dict)
-            {
-                var list = e.Value as System.Collections.IEnumerable;
-                Console.WriteLine("   '" + e.Key + "' bucket:");
-                if (list == null) continue;
-                foreach (var item in list)
-                {
-                    var tp = item.GetType();
-                    var pre = tp.GetField("Prefix", flags);
-                    var suf = tp.GetField("Suffix", flags);
-                    var parts = tp.GetField("Parts", flags);
-                    if (pre != null)
-                        Console.WriteLine("      shortcut prefix=[" + pre.GetValue(item) + "] suffix=[" + suf.GetValue(item) + "]");
-                    else if (parts != null)
-                        Console.WriteLine("      segment parts=[" + string.Join(" || ", (string[])parts.GetValue(item)) + "]");
-                }
-            }
-        }
-
-        var probes = new[] { "Loaded 'Kicking Fish'", "Part damaged: Fuselage", "白杨木 tried to defy gravity and lost" };
-        foreach (var p in probes)
-            Console.WriteLine("APPLY [" + p + "] => [" + t.Apply(p) + "]");
-
-        var ts = typeof(Translator).GetMethod("TrySegment", flags);
-        var tc = typeof(Translator).GetMethod("TryShortcut", flags);
-        if (ts != null)
-            foreach (var p in probes)
-                Console.WriteLine("  TrySegment[" + p + "] => [" + (ts.Invoke(t, new object[] { p }) ?? "<null>") + "]");
-        if (tc != null)
-            foreach (var p in probes)
-                Console.WriteLine("  TryShortcut[" + p + "] => [" + (tc.Invoke(t, new object[] { p }) ?? "<null>") + "]");
+        Console.WriteLine($"segment buckets: {t.SegmentBuckets}, shortcut buckets: {t.ShortcutBuckets}, formats: {t.FormatTemplateCount}");
     }
 
     private static void Bench(Translator t)

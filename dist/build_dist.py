@@ -18,7 +18,7 @@ import re
 import shutil
 import sys
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime
 
 # 路径可用环境变量覆盖，不再绑死作者本机：
 #   SP2_REPO        仓库根目录（默认 = 本文件所在 dist/ 的上一级）
@@ -28,9 +28,6 @@ DIST_ROOT = os.environ.get("SP2_REPO") or os.path.dirname(SRC)
 sys.path.insert(0, os.path.join(DIST_ROOT, "tools"))
 import dictlib
 GAME = os.environ.get("SP2_GAME_DIR") or r"D:\steam\steamapps\common\SimplePlanes 2"
-# 词库构建序号（UTC yyyyMMddHHmm）：插件与安装器据此判断本地是否已比线上新。
-# 用 UTC 而非本地时间，避免跨时区 / 时钟回拨生成更小的 build 导致「本地较新」误判。
-DICT_BUILD = int(datetime.now(timezone.utc).strftime("%Y%m%d%H%M"))
 PAYLOAD = os.path.join(SRC, "payload")
 BEP_SRC = os.path.join(GAME, "BepInEx")
 PLUG_SRC = os.path.join(BEP_SRC, "plugins", "SP2Chinese")
@@ -210,7 +207,7 @@ def sha256_of(path):
     return h.hexdigest()
 
 
-def build_manifest(version, rows):
+def build_manifest(version, rows, build):
     """File-by-file hashes so the installer can verify an install and the plugin can
     decide purely from content whether its dictionary is stale (no version guessing)."""
     files = {}
@@ -231,7 +228,7 @@ def build_manifest(version, rows):
         "modVersion": version,
         # Content hash, not a date: unchanged dictionary => identical id => nobody re-downloads.
         "dictVersion": dict_sha[:12],
-        "dictBuild": DICT_BUILD,
+        "dictBuild": build,
         "dictRows": rows,
         "dictSha256": dict_sha,
         "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -257,6 +254,12 @@ def write_dict_build(build):
 
 def main():
     version = read_version()
+    manifest_path = os.path.join(DIST_ROOT, "manifest.json")
+    previous = None
+    if os.path.isfile(manifest_path):
+        with open(manifest_path, encoding="utf-8-sig") as stream:
+            previous = json.load(stream)["dictBuild"]
+    build = dictlib.next_build(previous)
     dict_data, rows = merged_dictionary()
     plug_dst = load_payload(dict_data)
 
@@ -299,11 +302,11 @@ def main():
 
     # 构建号必须先写进 PAYLOAD，再整体拷到 stage，否则安装包里不会有这个文件，
     # 安装器读不到本地 build 就会误判"本地是旧版"而去拉线上旧词库。
-    write_dict_build(DICT_BUILD)
+    write_dict_build(build)
     shutil.copytree(PAYLOAD, os.path.join(stage, "payload"))
 
     # --- manifest: lets the installer verify files and lets the plugin self-update ---
-    manifest = build_manifest(version, rows)
+    manifest = build_manifest(version, rows, build)
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
     # 同一份 manifest 写到三处：stage 包内、dist/ 源目录（供直接跑 install.ps1）、仓库根
