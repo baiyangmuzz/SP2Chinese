@@ -2279,7 +2279,7 @@ Max Cars	最大车辆数
 Max Collider Distance too small: {0}	最大碰撞体距离过小：{0}
 Max Drag Range	最大阻力范围
 Max Part Count	最大部件数
-Max Parts	最大部件数
+Max Parts	最大 部件数
 Max Parts: {0}, 	最大部件数：{0}，
 Max Players	最大玩家数
 Max power	最大功率
@@ -3139,7 +3139,7 @@ Refreshes the server list	刷新服务器列表
 Refreshing server list...	正在刷新服务器列表……
 Refueling Tanker	空中加油机
 Region Slice x = {0}. CS {1}, Region {2}, {3} ({4})	区域切片 x = {0}。CS {1}，区域 {2}，{3}（{4}）
-Regional	支线
+Regional	区域
 Register	注册
 Register Here	在此注册
 RelativeVelocityZoneScript on 	RelativeVelocityZoneScript 位于
@@ -9817,6 +9817,9 @@ Suit Color	飞行服颜色
 Boot Color	靴子颜色
 Mirroring enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of mirrored parts.\nAutomatically created {*} mirrored parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。\n自动链接了 {*} 组已有的镜像部件。\n自动创建了 {*} 个镜像部件。
 Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of symmetric parts.\nAutomatically created {*} symmetric parts.	已为部件 {*} 及另外 {*} 个部件开启对称。\n自动链接了 {*} 组已有的对称部件。\n自动创建了 {*} 个对称部件。
+Enter a name for this new subassembly.\nYou will be able to access it from the part menu under the <i>Subassemblies</i> category.	请输入新子组件的名称。\n你可在部件菜单的<i>子组件</i>类别中访问它。
+Laser Target\nToo Far	激光目标\n过远
+default: {*}	默认：{*}
 Solid Axle	整体桥
 A solid axle on coilovers with a built-in differential.	带内置差速器的螺旋弹簧减震器整体桥。
 Leaf Spring Axle	钢板弹簧整体桥

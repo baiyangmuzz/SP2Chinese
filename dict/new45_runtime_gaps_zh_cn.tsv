@@ -104,3 +104,6 @@ Suit Color	飞行服颜色
 Boot Color	靴子颜色
 Mirroring enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of mirrored parts.\nAutomatically created {*} mirrored parts.	已为部件 {*} 及另外 {*} 个部件开启镜像。\n自动链接了 {*} 组已有的镜像部件。\n自动创建了 {*} 个镜像部件。
 Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} existing sets of symmetric parts.\nAutomatically created {*} symmetric parts.	已为部件 {*} 及另外 {*} 个部件开启对称。\n自动链接了 {*} 组已有的对称部件。\n自动创建了 {*} 个对称部件。
+Enter a name for this new subassembly.\nYou will be able to access it from the part menu under the <i>Subassemblies</i> category.	请输入新子组件的名称。\n你可在部件菜单的<i>子组件</i>类别中访问它。
+Laser Target\nToo Far	激光目标\n过远
+default: {*}	默认：{*}
