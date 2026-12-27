@@ -39,19 +39,13 @@
       一律走预定义的 Brush 资源。
     -->
     <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
-    <SolidColorBrush x:Key="CloseHoverBrush" Color="#FFEF4444" />
     <SolidColorBrush x:Key="DisabledBrush" Color="#FF232326" />
     <SolidColorBrush x:Key="DangerBorderBrush" Color="#FF5B2D2D" />
     <SolidColorBrush x:Key="DangerHoverBgBrush" Color="#FF2A1A1C" />
-    <SolidColorBrush x:Key="SecondaryHoverBgBrush" Color="{StaticResource CardColor}" />
     <SolidColorBrush x:Key="TitleBtnHoverBgBrush" Color="#FF242429" />
     <SolidColorBrush x:Key="ListSelectedBgBrush" Color="#FF2C3D55" />
     <SolidColorBrush x:Key="ListHoverBgBrush" Color="#FF262B35" />
     <SolidColorBrush x:Key="MiniHoverBgBrush" Color="#FF27272C" />
-
-    <!-- 窗口投影：放在独立容器 Border 上，与画圆角的 Border 分离 -->
-    <DropShadowEffect x:Key="WindowShadow"
-                      BlurRadius="28" ShadowDepth="0" Opacity="0.5" Color="Black" />
 
     <FontFamily x:Key="UiFont">Microsoft YaHei UI</FontFamily>
     <FontFamily x:Key="MonoFont">Consolas</FontFamily>

@@ -1,10 +1,10 @@
 {
-  "modVersion": "1.9.8",
-  "dictVersion": "37da105136cf",
-  "dictBuild": 202612241057,
-  "dictRows": 11145,
-  "dictSha256": "37da105136cf91de6231b8e3d619a45ebd0dfa27393fcbb3898e3b0fef518ea0",
-  "generatedAt": "2026-12-24T18:57:12+08:00",
+  "modVersion": "1.9.9",
+  "dictVersion": "b7713a66484e",
+  "dictBuild": 202612270629,
+  "dictRows": 11201,
+  "dictSha256": "b7713a66484eed362e3f02f209a89d5202db80ff99e043b734a95fe0558813ef",
+  "generatedAt": "2026-12-27T14:29:22+08:00",
   "author": "白杨木",
   "qqGroup": "1128992783",
   "repository": "https://github.com/baiyangmuzz/SP2Chinese",
@@ -70,24 +70,24 @@
       "size": 187904
     },
     "BepInEx/plugins/SP2Chinese/dict.build": {
-      "sha256": "5eaa561970ee8783fcc0bc96583003c9e8e7e27a0c737c2c48a0cde073d0350f",
+      "sha256": "3584b2be52e65408471e391e98a38f19e0a24d02d3ada5d4694aef32b2cbd7ce",
       "size": 13
     },
     "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv": {
-      "sha256": "37da105136cf91de6231b8e3d619a45ebd0dfa27393fcbb3898e3b0fef518ea0",
-      "size": 852585
+      "sha256": "b7713a66484eed362e3f02f209a89d5202db80ff99e043b734a95fe0558813ef",
+      "size": 864757
     },
     "BepInEx/plugins/SP2Chinese/LICENSE-LGPL-2.1.txt": {
       "sha256": "f2ceca48af033d8adf337a8f9453e633cfad10a1f8c9fec2e5ae55a2d8ffe952",
       "size": 25338
     },
     "BepInEx/plugins/SP2Chinese/SP2Chinese.dll": {
-      "sha256": "fbe6541686fd32dc66b139469dd94d009b503d31af9f7d4625cbd99cca553777",
-      "size": 138240
+      "sha256": "238ec22b3045b92647337133af908b512a173b7ac61eb81f8c604b4803ae8010",
+      "size": 142848
     },
     "BepInEx/plugins/SP2Chinese/THIRD-PARTY-NOTICES.md": {
-      "sha256": "ba7d8f901e07b7faa4c8b971ac3082cef93002956496934b1a259da678c2654e",
-      "size": 3150
+      "sha256": "418e19ae211741dd51a8d4ac6b7d87cffe884e96c4ae4bffd5134eaa12cca5e1",
+      "size": 3100
     }
   },
   "update": {
@@ -96,10 +96,10 @@
     "release": "https://github.com/baiyangmuzz/SP2Chinese/releases/latest"
   },
   "setup": {
-    "version": "1.9.8",
-    "sha256": "c0ef8688be990cbcb59f6f19e150e2d13795c0b77efbe6e78ce7c194aab4f884",
-    "size": 1259008,
-    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.8/SP2Chinese-Setup-v1.9.8.exe",
-    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.8/SP2Chinese-Setup-v1.9.8.exe"
+    "version": "1.9.9",
+    "sha256": "4e87a2c2010911518d6d6b7224909acc43ea9c9349358bcf52093a0d48686493",
+    "size": 1273856,
+    "urlGitee": "https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.9/SP2Chinese-Setup-v1.9.9.exe",
+    "url": "https://github.com/baiyangmuzz/SP2Chinese/releases/download/v1.9.9/SP2Chinese-Setup-v1.9.9.exe"
   }
 }

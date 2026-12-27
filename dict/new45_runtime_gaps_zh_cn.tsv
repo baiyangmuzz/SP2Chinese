@@ -58,7 +58,7 @@ Cylinder	圆柱形
 Collar	领环
 Screws	螺钉
 Rolleron	滚转陀螺翼
-Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.\n\nYou can adjust your view by moving your hands close together and then holding the grab button on both controllers. Then move your hands to change your view.\n\nEnjoy your flight!\n	低头看你的双手即可查看飞行控制说明。若之后还想再次查看，可在弹出菜单的「设置」中找到「控制」按钮。\n\n将双手靠拢并同时按住两个手柄的抓取键，随后移动双手即可调整视角。\n\n祝你飞行愉快！\n
+Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.\n\nYou can adjust your view by moving your hands close together and then holding the grab button on both controllers. Then move your hands to change your view.\n\nEnjoy your flight!\n	低头看双手就能看到飞行操作提示。想再看一次，可在弹出菜单的「设置」中找到「控制」按钮。\n\n将双手靠拢，同时按住两个手柄的抓取键，再移动双手调整视角。\n\n祝你飞行愉快！\n
 Null> The vote kick for player '{*}' failed	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票未通过
 Null> The vote kick for player '{*}' passed	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票已通过
 Null> The vote kick for player '{*}' expired without enough votes	<color=#ffffff>系统></color> 踢出玩家「{*}」的投票因票数不足已过期
@@ -79,7 +79,7 @@ DISABLED weapon selected	武器选择已禁用
 Cannot advance weapon: No additional ordinance for AIR-TO-AIR available.	无法切换武器：没有更多可用的空对空弹药。
 Cannot advance weapon: No additional ordinance for AIR-TO-GND available.	无法切换武器：没有更多可用的空对地弹药。
 Part concealment set to: None	部件隐藏模式：无
-Part concealment set to: X-Ray (interactable)	部件隐藏模式：透视（可交互）
+Part concealment set to: X-Ray (interactable)	部件隐藏模式：X 光（可交互）
 Part concealment set to: Invisible (non-interactable)	部件隐藏模式：隐藏（不可交互）
 Camera Mode: Rotation	相机模式：旋转
 Camera Mode: Translation	相机模式：平移
@@ -107,3 +107,25 @@ Symmetry enabled for part {*} and {*} other parts.\nAutomatically linked {*} exi
 Enter a name for this new subassembly.\nYou will be able to access it from the part menu under the <i>Subassemblies</i> category.	请输入新子组件的名称。\n你可在部件菜单的<i>子组件</i>类别中访问它。
 Laser Target\nToo Far	激光目标\n过远
 default: {*}	默认：{*}
+A non-symmetric control surface has been attached to a symmetric wing.\nSymmetry has been disabled for these wings and attached control surfaces.	非对称操纵面已安装到对称机翼上。\n已为这些机翼及其操纵面关闭对称。
+A symmetric control surface has been attached to a non-symmetric wing.\nSymmetry has been disabled for the control surface that was just attached.	对称操纵面已安装到非对称机翼上。\n已为刚安装的操纵面关闭对称。
+The '{*}' part cannot be rotated at this time.	当前无法旋转部件「{*}」。
+The '{*}' part cannot be translated at this time.	当前无法平移部件「{*}」。
+Symmetry disabled for new parts.	已关闭新部件默认对称。
+Symmetry enabled for new parts.	已开启新部件默认对称。
+Could not find valid aircraft ID in your clipboard text.	剪贴板文本中未找到有效的载具 ID。
+Could not find valid aircraft ID from URL: {*}	无法从链接中识别有效的载具 ID：{*}
+Can't delete this keyframe — '{*}' needs at least one keyframe. Remove its other keyframes first, or unlink it from the network.	无法删除此关键帧——「{*}」至少需要保留一个关键帧。请先删除其余关键帧，或将其与网络断开。
+Confirm that you wish to delete the subassembly '{*}'.	确定要删除子组件「{*}」吗？
+Exported to: '{*}'	已导出至：「{*}」
+Design exported to desktop under folder: '{*}'	设计已导出到桌面文件夹：「{*}」
+Removed connection to '{0} (ID: {1})' and {2} other symmetric connection{3}	已移除与「{0}（ID：{1}）」的连接及另外 {2} 条对称连接{3}
+Damage Visualizer Enabled	已开启损伤可视化
+Damage Visualizer Disabled	已关闭损伤可视化
+Spawned aggressive '{*}'	已生成敌对「{*}」
+Spawned non aggressive '{*}'	已生成非敌对「{*}」
+{*}'s shields have been disabled	{*} 的护盾已关闭
+The host, {*}, has ended the '{*}' activity.	房主 {*} 已结束「{*}」活动。
+Failed to load craft for player '{*}' due to a server caching issue.	因服务器缓存问题，无法加载玩家「{*}」的载具。
+You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.	你修改了部分风险较高的属性，可能导致载具异常。\n请阅读以下警告，并确认是否继续应用更改。
+Are you sure you want to kick '{*}' from the game?  This will also kick any NPCs or aircraft spawned by their local client.	确定要将「{*}」踢出游戏吗？这也会一并踢出其本地客户端生成的所有 NPC 或载具。

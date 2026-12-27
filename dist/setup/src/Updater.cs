@@ -37,26 +37,6 @@ namespace SP2Chinese.Setup
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct BY_HANDLE_FILE_INFORMATION
-        {
-            public uint FileAttributes;
-            public System.Runtime.InteropServices.ComTypes.FILETIME CreationTime;
-            public System.Runtime.InteropServices.ComTypes.FILETIME LastAccessTime;
-            public System.Runtime.InteropServices.ComTypes.FILETIME LastWriteTime;
-            public uint VolumeSerialNumber;
-            public uint FileSizeHigh;
-            public uint FileSizeLow;
-            public uint NumberOfLinks;
-            public uint FileIndexHigh;
-            public uint FileIndexLow;
-        }
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool GetFileInformationByHandle(
-            Microsoft.Win32.SafeHandles.SafeFileHandle hFile,
-            out BY_HANDLE_FILE_INFORMATION lpFileInformation);
-
         private static void ShowSelfUpdateErrorDialog(string reason, string logPath)
         {
             try
@@ -69,7 +49,11 @@ namespace SP2Chinese.Setup
             catch { }
         }
 
+        private const int MaxManifestBytes = 256 * 1024;
+        private const int MaxSignatureBytes = 4 * 1024;
+        private const int MaxApiBytes = 1024 * 1024;
         private const int MaxBytes = 8 * 1024 * 1024;
+        private const int MaxRedirects = 5;
 
         internal sealed class DictionaryResult
         {
@@ -226,11 +210,10 @@ namespace SP2Chinese.Setup
                 string path = new Uri(url).LocalPath;
                 return File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null;
             }
-            using (HttpClient http = NewClient())
-            {
-                string text = await http.GetStringAsync(url).ConfigureAwait(false);
-                return (text ?? "").TrimEnd().EndsWith("}") ? text : null;
-            }
+            byte[] body = await FetchBytesAsync(url, MaxManifestBytes, allowReleaseAssetRedirect: false).ConfigureAwait(false);
+            if (body == null || body.Length == 0) return null;
+            string text = Encoding.UTF8.GetString(StripBom(body));
+            return text.TrimEnd().EndsWith("}") ? text : null;
         }
 
         private static RemoteVersion EvaluatePluginVersion(Manifest remote, string localVersion)
@@ -307,9 +290,9 @@ namespace SP2Chinese.Setup
             }
 
             // 明确存在 setup 段但缺哈希或地址不合法时保持 Online=true，阻止降级到无签名路径。
-            if (string.IsNullOrEmpty(remote.SetupSha256))
+            if (!IsValidSha256(remote.SetupSha256))
             {
-                r.Message = "新版 " + remote.SetupVersion + " 可用，但缺少校验哈希，请到 Releases 手动下载";
+                r.Message = "新版 " + remote.SetupVersion + " 可用，但校验哈希缺失或格式异常，请到 Releases 手动下载";
                 return r;
             }
 
@@ -348,7 +331,7 @@ namespace SP2Chinese.Setup
                         resp.StatusCode != HttpStatusCode.MovedPermanently) return null;
 
                     string loc = resp.Headers.Location?.ToString() ?? "";
-                    var m = Regex.Match(loc, @"releases/tag/v?(\d+\.\d+\.\d+)");
+                    var m = Regex.Match(loc, @"releases/tag/v?(\d+(?:\.\d+)+(?:-[0-9A-Za-z.-]+)?)");
                     if (!m.Success) return null;
 
                     string ver = m.Groups[1].Value;
@@ -387,7 +370,9 @@ namespace SP2Chinese.Setup
 
                 object tagObj;
                 if (!release.TryGet("tag_name", out tagObj)) { r.Message = "Releases 无 tag"; return r; }
-                string version = Convert.ToString(tagObj).TrimStart('v', 'V');
+                string rawTag = (Convert.ToString(tagObj, CultureInfo.InvariantCulture) ?? "").Trim();
+                string version = rawTag.Length > 0 && (rawTag[0] == 'v' || rawTag[0] == 'V')
+                    ? rawTag.Substring(1) : rawTag;
                 if (!IsValidVersion(version)) { r.Message = "Releases 版本号格式异常"; return r; }
                 r.Version = version;
 
@@ -397,23 +382,23 @@ namespace SP2Chinese.Setup
                     return r;
                 }
 
-                MiniJson assets = SubArray(release, "assets");
+                List<object> assets = Manifest.Arr(release, "assets");
                 if (assets == null) { r.Message = "Releases 无附件"; return r; }
                 bool foundAsset = false;
-                foreach (var kv in assets.Items)
+                foreach (object item in assets)
                 {
-                    MiniJson a = kv.Value as MiniJson;
+                    MiniJson a = item as MiniJson;
                     if (a == null) continue;
-                    string name = (Str2(a, "name") ?? "").ToLowerInvariant();
+                    string name = Manifest.Str(a, "name").ToLowerInvariant();
                     if (!name.StartsWith("sp2chinese-setup-") || !name.EndsWith(".exe")) continue;
 
                     foundAsset = true;
-                    string url = Str2(a, "browser_download_url") ?? "";
-                    string digest = Str2(a, "digest") ?? "";
+                    string url = Manifest.Str(a, "browser_download_url");
+                    string digest = Manifest.Str(a, "digest");
                     string sha256 = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)
                         ? digest.Substring(7)
                         : "";
-                    if (!IsAllowed(url) || string.IsNullOrEmpty(sha256))
+                    if (!IsAllowed(url) || !IsValidSha256(sha256))
                     {
                         r.Message = "新版 " + r.Version + " 可用（缺少校验哈希或下载地址无效，请到 Releases 手动下载）";
                         return r;
@@ -422,7 +407,7 @@ namespace SP2Chinese.Setup
                     r.Available = true;
                     r.DownloadUrl = url;
                     AddAllowedUrl(r.DownloadUrls, url);
-                    r.Size = Long2(a, "size");
+                    r.Size = Manifest.Long(a, "size");
                     r.Sha256 = sha256;
                     break;
                 }
@@ -438,10 +423,10 @@ namespace SP2Chinese.Setup
             }
         }
 
-        /// <summary>按 Gitee → GitHub 顺序下载新版安装器，校验大小与 SHA256 通过后写入临时目录。</summary>
+        /// <summary>按 Gitee → GitHub 顺序下载新版安装器，校验大小与 SHA256 通过后写入独立随机临时目录。</summary>
         internal static async Task<string> DownloadInstallerAsync(NewInstaller info)
         {
-            if (info == null || string.IsNullOrEmpty(info.Sha256) || !IsValidVersion(info.Version))
+            if (info == null || !IsValidSha256(info.Sha256) || !IsValidVersion(info.Version))
                 return null;
 
             var urls = new List<string>();
@@ -453,15 +438,15 @@ namespace SP2Chinese.Setup
             {
                 try
                 {
-                    byte[] body = await FetchBytesAsync(url).ConfigureAwait(false);
+                    byte[] body = await FetchBytesAsync(url, MaxBytes, allowReleaseAssetRedirect: true).ConfigureAwait(false);
                     if (body == null || body.Length == 0) continue;
                     if (info.Size > 0 && body.Length != info.Size) continue;
                     if (!string.Equals(Payload.Sha256OfBytes(body), info.Sha256, StringComparison.OrdinalIgnoreCase))
                         continue;
 
-                    string path = Path.Combine(Path.GetTempPath(),
-                        "SP2Chinese-Setup-" + info.Version + ".exe");
-                    File.WriteAllBytes(path, body);
+                    string path = PathSafety.CreateSecureTempFilePath(
+                        "sp2setup", "SP2Chinese-Setup-" + info.Version + ".exe");
+                    PathSafety.WriteNewFile(path, body);
                     return path;
                 }
                 catch { }
@@ -471,30 +456,21 @@ namespace SP2Chinese.Setup
 
         private static bool IsValidVersion(string version)
         {
-            return !string.IsNullOrEmpty(version) && Regex.IsMatch(version, @"^\d+(\.\d+)*$");
+            return !string.IsNullOrEmpty(version)
+                && version.IndexOf("..", StringComparison.Ordinal) < 0
+                && Regex.IsMatch(version, @"^\d+(?:\.\d+)+(?:-[0-9A-Za-z.-]+)?$");
         }
 
-        private static MiniJson SubArray(MiniJson node, string key)
+        private static bool IsValidSha256(string sha256)
         {
-            object v;
-            if (node == null || !node.TryGet(key, out v)) return null;
-            var arr = v as List<object>;
-            if (arr == null) return null;
-            var wrapper = new MiniJson();
-            for (int i = 0; i < arr.Count; i++) wrapper.Set("#" + i, arr[i]);
-            return wrapper;
-        }
-
-        private static string Str2(MiniJson node, string key)
-        {
-            object v;
-            if (node == null || !node.TryGet(key, out v) || v == null) return null;
-            return Convert.ToString(v, CultureInfo.InvariantCulture);
-        }
-
-        private static long Long2(MiniJson node, string key)
-        {
-            return long.TryParse(Str2(node, key) ?? "", out long l) ? l : 0;
+            if (string.IsNullOrEmpty(sha256) || sha256.Length != 64) return false;
+            for (int i = 0; i < 64; i++)
+            {
+                char c = sha256[i];
+                bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+                if (!hex) return false;
+            }
+            return true;
         }
 
         /// <summary>按 Windows CommandLineToArgvW 规则转义参数，正确处理含空格与末尾反斜杠的路径。</summary>
@@ -538,10 +514,16 @@ namespace SP2Chinese.Setup
             return sb.ToString();
         }
 
-        internal static void ScheduleSelfReplace(string newExePath, string newVersion)
+        internal static void ScheduleSelfReplace(string newExePath, string newVersion, string expectedSha256 = null)
         {
-            if (string.IsNullOrEmpty(newExePath) || !IsValidVersion(newVersion))
+            if (string.IsNullOrEmpty(newExePath) || !IsValidVersion(newVersion) || !IsSafeTempInstallerPath(newExePath))
                 throw new ArgumentException("无效的自更新参数");
+            if (!string.IsNullOrEmpty(expectedSha256))
+            {
+                string actual = Payload.Sha256OfFile(newExePath);
+                if (!string.Equals(actual, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("启动前复核安装包哈希失败，已中止自更新");
+            }
 
             string current = Process.GetCurrentProcess().MainModule.FileName;
             string[] args =
@@ -568,8 +550,12 @@ namespace SP2Chinese.Setup
                 string tempDir = Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\', '/') + "\\";
                 if (!full.StartsWith(tempDir, StringComparison.OrdinalIgnoreCase)) return false;
                 string fileName = Path.GetFileName(full);
-                return fileName.StartsWith("SP2Chinese-Setup-", StringComparison.OrdinalIgnoreCase)
-                    && fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+                if (!fileName.StartsWith("SP2Chinese-Setup-", StringComparison.OrdinalIgnoreCase)
+                    || !fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (PathSafety.HasReparsePoint(full)) return false;
+                if (File.Exists(full) && !PathSafety.HasSingleHardLink(full)) return false;
+                return true;
             }
             catch { return false; }
         }
@@ -595,40 +581,13 @@ namespace SP2Chinese.Setup
             return false;
         }
 
-        private static bool HasReparsePointInAncestors(string fullPath)
-        {
-            try
-            {
-                DirectoryInfo dir = new FileInfo(fullPath).Directory;
-                while (dir != null)
-                {
-                    if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
-                        return true;
-                    dir = dir.Parent;
-                }
-                return false;
-            }
-            catch { return true; }
-        }
-
         private static bool IsOwnInstallerBinary(string fullPath)
         {
             try
             {
                 if (!File.Exists(fullPath)) return false;
-                if ((File.GetAttributes(fullPath) & FileAttributes.ReparsePoint) != 0)
-                    return false;
-                if (HasReparsePointInAncestors(fullPath))
-                    return false;
-
-                using (var fs = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    if (!GetFileInformationByHandle(fs.SafeFileHandle, out BY_HANDLE_FILE_INFORMATION fi))
-                        return false;
-                    // 拒绝任何多硬链接文件，防止通过 NTFS 硬链接间接覆写其它路径。
-                    if (fi.NumberOfLinks != 1)
-                        return false;
-                }
+                if (PathSafety.HasReparsePoint(fullPath)) return false;
+                if (!PathSafety.HasSingleHardLink(fullPath)) return false;
 
                 FileVersionInfo info = FileVersionInfo.GetVersionInfo(fullPath);
                 if (!string.Equals(info.OriginalFilename, "SP2Chinese-Setup.exe", StringComparison.OrdinalIgnoreCase))
@@ -688,6 +647,7 @@ namespace SP2Chinese.Setup
         {
             string finalPath = null;
             string backupPath = null;
+            bool movedOldToBackup = false;
             string incomingPath = null;
             Mutex replaceMutex = null;
             bool ownsMutex = false;
@@ -769,21 +729,23 @@ namespace SP2Chinese.Setup
 
                 if (File.Exists(finalPath))
                 {
-                    backupPath = finalPath + ".bak-selfupdate";
-                    DeleteWithRetry(backupPath);
-                    MoveWithRetry(finalPath, backupPath);
+                    string candidateBackup = finalPath + ".bak-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+                    PathSafety.MoveFileWithRetry(finalPath, candidateBackup);
+                    backupPath = candidateBackup;
+                    movedOldToBackup = true;
                 }
 
-                MoveWithRetry(incomingPath, finalPath);
+                PathSafety.MoveFileWithRetry(incomingPath, finalPath);
                 incomingPath = null;
 
-                if (backupPath != null)
+                if (movedOldToBackup && backupPath != null)
                 {
-                    DeleteWithRetry(backupPath);
+                    PathSafety.DeleteFileWithRetry(backupPath);
                     backupPath = null;
+                    movedOldToBackup = false;
                 }
                 if (!samePath)
-                    DeleteWithRetry(normOldExe);
+                    PathSafety.DeleteFileWithRetry(normOldExe);
 
                 if (launchFinal)
                 {
@@ -804,13 +766,13 @@ namespace SP2Chinese.Setup
             catch (Exception ex)
             {
                 if (incomingPath != null)
-                    DeleteWithRetry(incomingPath);
-                if (backupPath != null && File.Exists(backupPath) && !string.IsNullOrEmpty(finalPath))
+                    PathSafety.DeleteFileWithRetry(incomingPath);
+                if (movedOldToBackup && backupPath != null && File.Exists(backupPath) && !string.IsNullOrEmpty(finalPath))
                 {
                     try
                     {
-                        DeleteWithRetry(finalPath);
-                        MoveWithRetry(backupPath, finalPath);
+                        PathSafety.DeleteFileWithRetry(finalPath);
+                        PathSafety.MoveFileWithRetry(backupPath, finalPath);
                     }
                     catch { }
                 }
@@ -841,41 +803,6 @@ namespace SP2Chinese.Setup
             }
         }
 
-        private static void MoveWithRetry(string src, string dst)
-        {
-            Exception last = null;
-            for (int i = 0; i < 12; i++)
-            {
-                try
-                {
-                    File.SetAttributes(src, FileAttributes.Normal);
-                    File.Move(src, dst);
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    last = ex;
-                    Thread.Sleep(200);
-                }
-            }
-            throw last ?? new IOException("无法移动文件：" + src);
-        }
-
-        private static void DeleteWithRetry(string path)
-        {
-            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
-            for (int i = 0; i < 12; i++)
-            {
-                try
-                {
-                    File.SetAttributes(path, FileAttributes.Normal);
-                    File.Delete(path);
-                    return;
-                }
-                catch { Thread.Sleep(200); }
-            }
-        }
-
         private static string ComputeRenamedPath(string exePath, string version)
         {
             try
@@ -885,7 +812,7 @@ namespace SP2Chinese.Setup
                 string name = Path.GetFileNameWithoutExtension(exePath);
                 string ext = Path.GetExtension(exePath);
 
-                var m = Regex.Match(name, @"v\d+(?:\.\d+)+", RegexOptions.IgnoreCase);
+                var m = Regex.Match(name, @"v\d+(?:\.\d+)+(?:-[0-9A-Za-z.-]+)?", RegexOptions.IgnoreCase);
                 if (!m.Success) return exePath;
 
                 string renamed = name.Substring(0, m.Index) + "v" + version
@@ -924,12 +851,18 @@ namespace SP2Chinese.Setup
                     return outcome;
                 }
 
+                long expectedSize = remote.Files.TryGetValue("BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv", out var dictMeta) ? dictMeta.Size : 0;
                 byte[] matched = null;
                 bool sawHashMismatch = false;
                 foreach (string url in candidates)
                 {
-                    byte[] body = await FetchBytesAsync(url).ConfigureAwait(false);
+                    byte[] body = await FetchBytesAsync(url, MaxBytes, allowReleaseAssetRedirect: false).ConfigureAwait(false);
                     if (body == null || body.Length == 0) continue;
+                    if (expectedSize > 0 && body.Length != expectedSize)
+                    {
+                        sawHashMismatch = true;
+                        continue;
+                    }
                     string actual = Payload.Sha256OfBytes(body);
                     if (string.Equals(actual, remote.DictSha256, StringComparison.OrdinalIgnoreCase))
                     {
@@ -983,27 +916,19 @@ namespace SP2Chinese.Setup
             return "https://" + cdnHost + "/gh/baiyangmuzz/SP2Chinese@main/" + rest;
         }
 
-        internal static bool IsAllowed(string url)
+        private static bool HasUnsafePathSegment(string value)
         {
-            if (string.IsNullOrWhiteSpace(url)) return false;
-            if (url.IndexOf("..", StringComparison.Ordinal) >= 0
-                || url.IndexOf("%2e", StringComparison.OrdinalIgnoreCase) >= 0
-                || url.IndexOf('\\') >= 0
-                || url.IndexOf("%5c", StringComparison.OrdinalIgnoreCase) >= 0)
-                return false;
+            return value.IndexOf("..", StringComparison.Ordinal) >= 0
+                || value.IndexOf("%2e", StringComparison.OrdinalIgnoreCase) >= 0
+                || value.IndexOf('\\') >= 0
+                || value.IndexOf("%5c", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
-            Uri u;
-            if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
-            if (u.Scheme != Uri.UriSchemeHttps) return false;
-            if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment))
-                return false;
-
-            string host = u.Host.ToLowerInvariant();
-            string path = u.AbsolutePath;
-
+        private static bool IsAllowedRepoHostAndPath(string host, string path, bool allowGiteeRawCdn)
+        {
             if (host == "raw.githubusercontent.com" || host == "github.com")
                 return path.StartsWith("/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase);
-            if (host == "gitee.com")
+            if (host == "gitee.com" || (allowGiteeRawCdn && host == "raw.giteeusercontent.com"))
                 return path.StartsWith("/baiyangmuzz/sp2-chinese/", StringComparison.OrdinalIgnoreCase);
             if (host == "cdn.jsdelivr.net" || host == "fastly.jsdelivr.net")
                 return path.StartsWith("/gh/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase)
@@ -1011,7 +936,55 @@ namespace SP2Chinese.Setup
             return false;
         }
 
-        private static HttpClient NewClient(bool allowRedirect = true)
+        internal static bool IsAllowed(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || HasUnsafePathSegment(url)) return false;
+
+            Uri u;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
+            if (u.Scheme != Uri.UriSchemeHttps || !u.IsDefaultPort) return false;
+            if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment))
+                return false;
+
+            return IsAllowedRepoHostAndPath(u.Host.ToLowerInvariant(), u.AbsolutePath, allowGiteeRawCdn: false);
+        }
+
+        internal static bool IsAllowedRedirect(Uri u, bool allowReleaseAssetRedirect)
+        {
+            if (u == null || !u.IsAbsoluteUri) return false;
+            if (u.Scheme != Uri.UriSchemeHttps || !u.IsDefaultPort) return false;
+            if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Fragment)) return false;
+            if (HasUnsafePathSegment(u.AbsolutePath)) return false;
+
+            string host = u.Host.ToLowerInvariant();
+            if (host == "raw.giteeusercontent.com")
+                return IsAllowedRepoHostAndPath(host, u.AbsolutePath, allowGiteeRawCdn: true);
+
+            if (allowReleaseAssetRedirect)
+            {
+                if (host == "release-assets.githubusercontent.com"
+                    || host == "objects.githubusercontent.com"
+                    || host == "github-releases.githubusercontent.com"
+                    || host == "foruda.gitee.com"
+                    || host == "release.gitee.com")
+                    return true;
+            }
+
+            if (!string.IsNullOrEmpty(u.Query)) return false;
+            return IsAllowedRepoHostAndPath(host, u.AbsolutePath, allowGiteeRawCdn: false);
+        }
+
+        private static bool IsAllowedApiUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url) || HasUnsafePathSegment(url)) return false;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri u)) return false;
+            return u.Scheme == Uri.UriSchemeHttps && u.IsDefaultPort
+                && string.IsNullOrEmpty(u.UserInfo) && string.IsNullOrEmpty(u.Fragment)
+                && string.Equals(u.Host, "api.github.com", StringComparison.OrdinalIgnoreCase)
+                && u.AbsolutePath.StartsWith("/repos/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static HttpClient NewClient(bool allowRedirect = false)
         {
             var handler = new HttpClientHandler
             {
@@ -1023,31 +996,32 @@ namespace SP2Chinese.Setup
             return http;
         }
 
+        private static byte[] StripBom(byte[] body)
+        {
+            if (body.Length >= 3 && body[0] == 0xEF && body[1] == 0xBB && body[2] == 0xBF)
+            {
+                byte[] stripped = new byte[body.Length - 3];
+                Array.Copy(body, 3, stripped, 0, stripped.Length);
+                return stripped;
+            }
+            return body;
+        }
+
         private static async Task<string> FetchManifestAsync(IEnumerable<string> urls)
         {
             foreach (string url in urls)
             {
                 try
                 {
-                    using (HttpClient http = NewClient())
-                    {
-                        byte[] body = await http.GetByteArrayAsync(url).ConfigureAwait(false);
-                        if (body == null || body.Length < 40) continue;
-                        string sig = null;
-                        try { sig = await http.GetStringAsync(url + ".sig").ConfigureAwait(false); }
-                        catch { }
-                        if (!ManifestSignature.Verify(body, sig)) continue;
+                    byte[] body = await FetchBytesAsync(url, MaxManifestBytes, allowReleaseAssetRedirect: false).ConfigureAwait(false);
+                    if (body == null || body.Length < 40) continue;
+                    byte[] sigBytes = await FetchBytesAsync(url + ".sig", MaxSignatureBytes, allowReleaseAssetRedirect: false).ConfigureAwait(false);
+                    string sig = sigBytes == null ? null : Encoding.UTF8.GetString(StripBom(sigBytes));
+                    if (!ManifestSignature.Verify(body, sig)) continue;
 
-                        if (body.Length >= 3 && body[0] == 0xEF && body[1] == 0xBB && body[2] == 0xBF)
-                        {
-                            byte[] stripped = new byte[body.Length - 3];
-                            Array.Copy(body, 3, stripped, 0, stripped.Length);
-                            body = stripped;
-                        }
-                        string text = Encoding.UTF8.GetString(body);
-                        if (!string.IsNullOrEmpty(text) && text.TrimEnd().EndsWith("}"))
-                            return text;
-                    }
+                    string text = Encoding.UTF8.GetString(StripBom(body));
+                    if (!string.IsNullOrEmpty(text) && text.TrimEnd().EndsWith("}"))
+                        return text;
                 }
                 catch { }
             }
@@ -1060,50 +1034,70 @@ namespace SP2Chinese.Setup
             {
                 try
                 {
-                    using (HttpClient http = NewClient())
-                    {
-                        string text = await http.GetStringAsync(url).ConfigureAwait(false);
-                        if (!string.IsNullOrEmpty(text))
-                        {
-                            string trimmed = text.Trim();
-                            if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
-                                return text;
-                        }
-                    }
+                    byte[] body = await FetchBytesAsync(url, MaxApiBytes, allowReleaseAssetRedirect: false, allowApiHost: true).ConfigureAwait(false);
+                    if (body == null || body.Length == 0) continue;
+                    string text = Encoding.UTF8.GetString(StripBom(body));
+                    string trimmed = text.Trim();
+                    if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
+                        return text;
                 }
                 catch { }
             }
             return null;
         }
 
-        private static async Task<byte[]> FetchBytesAsync(string url)
+        private static bool IsRedirectStatus(int code)
         {
+            return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
+        }
+
+        private static async Task<byte[]> FetchBytesAsync(
+            string url, int maxBytes, bool allowReleaseAssetRedirect, bool allowApiHost = false)
+        {
+            if (!(IsAllowed(url) || (allowApiHost && IsAllowedApiUrl(url)))) return null;
             try
             {
                 using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
-                using (HttpClient http = NewClient())
+                using (HttpClient http = NewClient(allowRedirect: false))
                 {
                     http.Timeout = Timeout.InfiniteTimeSpan;
-                    using (var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
+                    var current = new Uri(url, UriKind.Absolute);
+                    for (int hop = 0; hop <= MaxRedirects; hop++)
                     {
-                        if (!resp.IsSuccessStatusCode) return null;
-                        long? declared = resp.Content.Headers.ContentLength;
-                        if (declared.HasValue && declared.Value > MaxBytes) return null;
-
-                        using (Stream s = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                        using (cts.Token.Register(() => { try { s.Close(); } catch { } }))
-                        using (var ms = new MemoryStream())
+                        using (var resp = await http.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
                         {
-                            var buf = new byte[64 * 1024];
-                            int n;
-                            while ((n = await s.ReadAsync(buf, 0, buf.Length, cts.Token).ConfigureAwait(false)) > 0)
+                            int code = (int)resp.StatusCode;
+                            if (IsRedirectStatus(code))
                             {
-                                if (ms.Length + n > MaxBytes) return null;
-                                ms.Write(buf, 0, n);
+                                if (hop == MaxRedirects || resp.Headers.Location == null) return null;
+                                Uri next = resp.Headers.Location.IsAbsoluteUri
+                                    ? resp.Headers.Location
+                                    : new Uri(current, resp.Headers.Location);
+                                if (!IsAllowedRedirect(next, allowReleaseAssetRedirect)) return null;
+                                current = next;
+                                continue;
                             }
-                            return ms.ToArray();
+
+                            if (!resp.IsSuccessStatusCode) return null;
+                            long? declared = resp.Content.Headers.ContentLength;
+                            if (declared.HasValue && declared.Value > maxBytes) return null;
+
+                            using (Stream s = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (cts.Token.Register(() => { try { s.Close(); } catch { } }))
+                            using (var ms = new MemoryStream())
+                            {
+                                var buf = new byte[Math.Min(64 * 1024, maxBytes)];
+                                int n;
+                                while ((n = await s.ReadAsync(buf, 0, buf.Length, cts.Token).ConfigureAwait(false)) > 0)
+                                {
+                                    if (ms.Length + n > maxBytes) return null;
+                                    ms.Write(buf, 0, n);
+                                }
+                                return ms.ToArray();
+                            }
                         }
                     }
+                    return null;
                 }
             }
             catch { return null; }

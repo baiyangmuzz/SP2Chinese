@@ -180,9 +180,6 @@ Transparency
 True
 Vector3
 
-# 贴图/贴花分类名已由 TextWidget 原文 getter 补丁保护，可以正常翻译。
-# 游戏筛选时读的是原始英文，按钮显示走 TMP 翻译，两者不再互相影响。
-
 # 武器型号名：社区与 XML 里按英文代号引用，不翻译
 Boom 25
 Boom 50
@@ -191,5 +188,4 @@ Lazy 50
 Funky Trees
 Rick
 VTOL
-Vtol
 STOL

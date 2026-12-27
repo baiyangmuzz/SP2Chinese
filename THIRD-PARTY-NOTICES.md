@@ -11,7 +11,7 @@ SP2Chinese 的发行包（`SP2Chinese-Setup-v*.exe` 与 `SP2Chinese-v*.zip`）�
 
 | 组件 | 版本 | 包含文件 | 版权声明 | 协议 | 官方源码仓库 |
 | --- | --- | --- | --- | --- | --- |
-| **BepInEx** | 5.4.23.2 | `BepInEx/core/BepInEx.dll`, `BepInEx.Preloader.dll`, `BepInEx.Harmony.dll`, `HarmonyXInterop.dll` 及对应 `.xml` | Copyright (c) 2018 Bepis | LGPL-2.1 | https://github.com/BepInEx/BepInEx |
+| **BepInEx** | 5.4.23.2 | `BepInEx/core/BepInEx.dll`, `BepInEx.Preloader.dll`, `BepInEx.Harmony.dll`, `HarmonyXInterop.dll` | Copyright (c) 2018 Bepis | LGPL-2.1 | https://github.com/BepInEx/BepInEx |
 | **UnityDoorstop** | 4.3.0 | `winhttp.dll`, `.doorstop_version`, `doorstop_config.ini` | Copyright (c) NeighTools | LGPL-2.1 | https://github.com/NeighTools/UnityDoorstop |
 
 ## MIT 组件
@@ -20,8 +20,8 @@ SP2Chinese 的发行包（`SP2Chinese-Setup-v*.exe` 与 `SP2Chinese-v*.zip`）�
 
 | 组件 | 版本 | 包含文件 | 版权声明 | 协议 | 官方源码仓库 |
 | --- | --- | --- | --- | --- | --- |
-| **HarmonyX** | 2.9.0 | `BepInEx/core/0Harmony.dll`, `0Harmony20.dll`, `0Harmony.xml` | Copyright (c) 2022 BepInEx; Copyright (c) 2017 Andreas Pardeike | MIT | https://github.com/BepInEx/HarmonyX |
-| **MonoMod** | 22.01.29.01 | `BepInEx/core/MonoMod.RuntimeDetour.dll`, `MonoMod.Utils.dll` 及对应 `.xml` | Copyright (c) 2022 0x0ade | MIT | https://github.com/MonoMod/MonoMod |
+| **HarmonyX** | 2.9.0 | `BepInEx/core/0Harmony.dll`, `0Harmony20.dll` | Copyright (c) 2022 BepInEx; Copyright (c) 2017 Andreas Pardeike | MIT | https://github.com/BepInEx/HarmonyX |
+| **MonoMod** | 22.01.29.01 | `BepInEx/core/MonoMod.RuntimeDetour.dll`, `MonoMod.Utils.dll` | Copyright (c) 2022 0x0ade | MIT | https://github.com/MonoMod/MonoMod |
 | **Mono.Cecil** | 0.10.4.0 | `BepInEx/core/Mono.Cecil.dll`, `Mono.Cecil.Mdb.dll`, `Mono.Cecil.Pdb.dll`, `Mono.Cecil.Rocks.dll` | Copyright (c) 2008 - 2018 Jb Evain | MIT | https://github.com/jbevain/cecil |
 
 ### MIT License

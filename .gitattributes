@@ -1,3 +1,9 @@
+# 通用文本文件统一使用 LF，避免 Windows 跨平台行尾混杂与警告。
+* text=auto eol=lf
+
+# Windows 批处理要求 CRLF 换行。
+*.bat text eol=crlf
+
 # 词库以字节为单位发布，插件按 manifest 里的 SHA256 校验下载结果，
 # 禁止 Git 做换行转换，否则 raw 文件哈希会和 manifest 对不上。
 *.tsv -text

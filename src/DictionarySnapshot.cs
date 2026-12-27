@@ -172,12 +172,13 @@ namespace SP2Chinese
                     pattern.Append(Regex.Escape(key.Substring(pos, m.Index - pos)));
                     var slot = SlotId(m.Value);
                     int groupIndex;
-                    if (!slotGroup.TryGetValue(slot, out groupIndex))
+                    var isFirstOccurrence = !slotGroup.TryGetValue(slot, out groupIndex);
+                    if (isFirstOccurrence)
                     {
                         groupIndex = nextGroup;
                         slotGroup[slot] = groupIndex;
                     }
-                    if (m.Index > 0 && IsAsciiLetter(key[m.Index - 1]))
+                    if (isFirstOccurrence && m.Index > 0 && IsAsciiLetter(key[m.Index - 1]))
                         pluralGroups.Add(groupIndex);
 
                     var numeric = IsNumericFormatSpecifier(m.Value);
@@ -192,13 +193,14 @@ namespace SP2Chinese
                 }
                 pattern.Append(Regex.Escape(key.Substring(pos))).Append('$');
 
-                if (plain && pluralGroups.Count == 0) return;
+                // 纯 {0}/{1} 模板要求足够长的固定锚点，避免短键（如 "{0}HP"）进入正则回溯或误匹配自由文本。
+                if (plain && pluralGroups.Count == 0 && anchorChars < 16) return;
 
                 Regex rx;
                 try
                 {
-                    rx = new Regex(pattern.ToString(), RegexOptions.Compiled | RegexOptions.CultureInvariant,
-                        FormatRegexTimeout);
+                    // 长模板首次匹配时的即时编译可能耗尽匹配时限。
+                    rx = new Regex(pattern.ToString(), RegexOptions.CultureInvariant, FormatRegexTimeout);
                 }
                 catch (ArgumentException)
                 {

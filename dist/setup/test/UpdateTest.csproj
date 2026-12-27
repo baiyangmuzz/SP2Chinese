@@ -5,9 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../src/UpdatePolicy.cs" />
+    <Compile Include="../../../src/ManifestSignature.cs" />
     <Compile Include="UpdateTest.cs" />
+    <Compile Include="..\src\PathSafety.cs" />
     <Compile Include="..\src\Manifest.cs" />
-    <Compile Include="..\src\ManifestSignature.cs" />
     <Compile Include="..\src\Payload.cs" />
     <Compile Include="..\src\Updater.cs" />
     <Compile Include="..\src\GameLocator.cs" />

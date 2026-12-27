@@ -3,9 +3,9 @@ Show/hide the environment settings	显示/隐藏环境设置
 Random Weather	随机天气
 Wave Height	浪高
 Cloud Range	云层高度
-Thermals	热气流
+Thermals	热上升气流
 Turbulence	湍流
-Ridge Lift	山脊升力
+Ridge Lift	山脊上升气流
 Wind	风
 Altitude of the cloud base and top	云底与云顶高度
 Gusts and bumps that scale with wind speed	随风速增强的阵风与颠簸
@@ -13,15 +13,15 @@ Let the weather set the wind speed again	改由天气控制风速
 Let the weather set the wind heading again	改由天气控制风向
 Let the weather set the wave height again	改由天气控制浪高
 Let the weather drift on its own over time	让天气随时间自行演变
-These settings are controlled by the host.	这些设置由主机控制。
+These settings are controlled by the host.	这些设置由房主控制。
 Overall conditions, from clear skies to storms	整体天气状况，从晴空到暴风雨
 Wind speed. Follows the weather unless set here.	风速。除非在此指定，否则跟随天气。
 Direction the wind blows from. Follows the weather unless set here.	风的来向。除非在此指定，否则跟随天气。
 Height of the waves. Follows the weather unless set here.	浪高。除非在此指定，否则跟随天气。
 Real minutes per full day. Forever freezes the time of day.	设置游戏中一昼夜对应的现实分钟数。选择「永久」可让时间停在当前时刻。
 Current time of day	当前时刻
-Air rises where wind blows up a slope and sinks on the far side	风吹上坡处空气上升，背风侧则下沉
-Columns of rising air, strongest in clear weather and light wind	上升空气柱，晴天微风时最强
+Air rises where wind blows up a slope and sinks on the far side	风吹过山脊时，气流在迎风坡上升，在背风坡下沉
+Columns of rising air, strongest in clear weather and light wind	柱状上升气流，天气晴朗、风力较弱时最强
 Maximum number of cars on the roads	道路上的最大车辆数
 Set the angle increment (in degrees) for rotation snapping.	设置旋转吸附的角度增量（单位为度）。
 Open the game settings	打开游戏设置
@@ -40,7 +40,7 @@ Load at Spawn	在出生点载入
 Load the craft selected above at the spawn location	在出生点载入上方选中的载具
 Load the craft selected above at your current location	在当前位置载入上方选中的载具
 Reposition at Spawn	在出生点重新定位
-Repositions your craft at your starting position without reloading it.	把载具重新放回起点，无需重新载入。
+Repositions your craft at your starting position without reloading it.	将载具移回起始位置，无需重新加载。
 Spawn AI Craft	生成 AI 载具
 Landing Difficulty: Hard	着陆难度：困难
 Wishlist SimplePlanes 2 on Steam!	在 Steam 上把 SimplePlanes 2 加入愿望单！
@@ -49,7 +49,7 @@ When toggled, apply changes to the mirrored part as well (if there is one)	开�
 Choose the coordinate space for movement: local (part's orientation) or world.	选择移动所用的坐标系：局部（部件朝向）或世界。
 Choose the coordinate space for rotation: local (part's orientation) or world.	选择旋转所用的坐标系：局部（部件朝向）或世界。
 Disabled while under AI control.	AI 控制时禁用。
-This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.	这架载具被作者手工编辑过，使用了游戏本身并不直接支持的功能。许多进阶玩家会用 XML 改造来绕过游戏的限制，实现原本做不到的有趣功能。驾驶它完全安全，但你自己改动这架载具可能会重置它的特殊属性，或导致意外行为。
+This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.	作者手动编辑了载具文件，用上了游戏并未直接支持的功能。很多资深玩家都会修改 XML，突破游戏的限制，做出原本实现不了的有趣设计。你可以放心驾驶。不过，自己动手修改这台载具时，特殊属性可能会被重置，也可能出现意料之外的情况。
 2D Thrust Vectoring	二维推力矢量
 AoA Limiter	迎角限制器
 Alt Hold	高度保持
@@ -65,7 +65,7 @@ Disables Limits	禁用限制
 Cruise mode	巡航模式
 Cutting Type	切割方式
 DRS Manual Open	DRS 手动开启
-Fine/reduced Control	精细/减量操纵
+Fine/reduced Control	精细操纵（降低灵敏度）
 Flap Controls	襟翼操纵
 Flap Lever	襟翼手柄
 Flap lever	襟翼手柄
@@ -74,10 +74,10 @@ Gear Lever	起落架手柄
 Gear lever	起落架手柄
 Landing Gear Lever	起落架手柄
 Gear position indicator	起落架位置指示器
-Hook control	尾钩控制
+Hook control	吊钩控制
 Lock Slats	锁定缝翼
 Lower Hook	放下吊钩
-Lower/Raise Hook	放下/收起尾钩
+Lower/Raise Hook	放下/收起吊钩
 Main Power (INOP)	主电源（失效）
 Manual Mode	手动模式
 Master Arm	武器总开关
@@ -95,8 +95,8 @@ Steer assist	转向辅助
 Steering Assist	转向辅助
 Storage Switch	收纳开关
 Switch Targeting Mode	切换瞄准模式
-Tail hook	尾钩
-Tail hook lever	尾钩手柄
+Tail hook	拦阻钩
+Tail hook lever	拦阻钩手柄
 Tail Wheel	尾轮
 Target Tracker	目标跟踪器
 Taxi Mode Toggle	滑行模式开关
@@ -119,7 +119,7 @@ Wing Lights	机翼灯
 Wing Position Lever	机翼位置手柄
 Wing fold	机翼折叠
 Yaw-To-Target Mode	偏航指向目标模式
-More elevator authority	增大升降舵权限
+More elevator authority	增强升降舵效能
 More clearance!	提高离地间隙！
 Emergency Stop	紧急停止
 Emergency Jettison	紧急抛弃
@@ -127,7 +127,7 @@ Emergency Jettison Button	紧急抛弃按钮
 Emergency Escape Hatch	紧急逃生舱门
 Deploy Air Brakes	展开减速板
 Deploys The Engines	展开发动机
-Disarm	解除武装
+Disarm	给武器上保险
 Engine On/Off	发动机开/关
 Engine Switch	发动机开关
 Engine on	发动机开启
@@ -191,7 +191,7 @@ Cargo Ramp	货舱坡道
 Door Handle	舱门把手
 Door Gun	舱门机枪
 Arm Door Turret	武装舱门炮塔
-Arm Rear Gun	武装尾炮
+Arm Rear Gun	解除尾部机枪保险
 Front Doors	前门
 Rear Doors	后门
 Left Side Doors	左侧车门
@@ -199,10 +199,10 @@ Right Side Doors	右侧车门
 Driver Side Door	驾驶侧车门
 Passenger Side Door	副驾侧车门
 Hood Latch	引擎盖锁扣
-Fuel Probe	受油探管
-Refueling Probe	受油探管
+Fuel Probe	受油管
+Refueling Probe	受油管
 Drag Chute	减速伞
-Drogue Chute	阻力伞
+Drogue Chute	减速伞
 Drop Tanks	副油箱
 Next Weapons	下一组武器
 Prev Weapons	上一组武器

@@ -34,7 +34,7 @@ UpperRight	右上
 LowerLeft	左下
 LowerRight	右下
 FirstPerson	第一人称
-Chase	追尾视角
+Chase	追逐视角
 Orbit	环绕视角
 RadioControl	遥控视角
 FlyBy	掠飞视角
@@ -55,8 +55,8 @@ MilesPerHour	英里/小时
 {0}% Favor Torque	{0}% 优先扭矩
 {0}% Favor RPM	{0}% 优先转速
 {0}% Balanced	{0}% 平衡
-+{0}% More Fuel	+{0}% 更多燃料
-+{0}% More Warhead	+{0}% 更多装药
++{0}% More Fuel	燃料 +{0}%
++{0}% More Warhead	装药 +{0}%
 +{0}% Balanced	+{0}% 平衡
 Dimensions	尺寸
 Guidance	制导

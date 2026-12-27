@@ -86,7 +86,7 @@ namespace SP2Chinese.Setup
             {
                 @"C:\Program Files (x86)\Steam",
                 @"C:\Program Files\Steam",
-                @"D:\Steam", @"D:\steam", @"E:\Steam", @"E:\steam"
+                @"D:\Steam", @"E:\Steam"
             })
             {
                 if (Directory.Exists(guess)) AddLibrary(libs, guess);

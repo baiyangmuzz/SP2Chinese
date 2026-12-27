@@ -34,10 +34,33 @@ $PackRoot = $ScriptDir
 $Payload = Join-Path $PackRoot 'payload'
 
 # manifest.json 的签名公钥（RSA-2048 / SHA-256）。与 tools/manifest_sig.py、
-# dist/setup/src/ManifestSignature.cs、src/ManifestSignature.cs 保持一致。
+# src/ManifestSignature.cs 保持一致。
 $script:ManifestPublicKeyXml = '<RSAKeyValue><Modulus>reDvLDpv6ojen8LRfYBb1MvVhuzhVwB05r8m8BsZjrIs7dmsfdK2xhWe8fuy+xPvCkjFwPM98AOukYiDrSmjL9Kwbhp/oP9klJCtDGxqL7NtpG7Wnl7gGBYmVEHKRouXLTIKyGEBvcbloP5QE8fV1E2WduXleDLm8NyCeGvuP4pvprua3w2nI/pQNofxPQ18jHzmXFm9tg0iF0cWWK9MvZsOfv2vJKf2PootRzNnI77aQVB6FTRDZSJIWpUI7LYQJ0jrjeoTfIvu+48KgvxkkHDRfksyt4G2BZDs0ePL2qwJxZWZ+BOi3IXGzj7NOCmql6ZmWjW8rTgw7h7zs1rpnQ==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>'
 
-# 单实例互斥：两个安装器同时改同一个插件目录会互相覆盖备份。
+# 非诊断模式需要管理员权限写入 Program Files 下的游戏目录；
+# 在 PowerShell 侧用强类型参数重新提权，避免经由 cmd.exe 拼接原始参数引发转义注入。
+if (-not $TestUpdate) {
+    $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        $psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $relaunch = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path)
+        if ($GameDir)   { $relaunch += @('-GameDir', $GameDir) }
+        if ($Yes)       { $relaunch += '-Yes' }
+        if ($Silent)    { $relaunch += '-Silent' }
+        if ($Uninstall) { $relaunch += '-Uninstall' }
+        if ($NoGui)     { $relaunch += '-NoGui' }
+        try {
+            Start-Process -FilePath $psExe -ArgumentList $relaunch -Verb RunAs
+            exit 0
+        }
+        catch {
+            Write-Warning '请求管理员权限失败，请右键以管理员身份运行。'
+            exit 1
+        }
+    }
+}
+
+# 单实例互斥：与单文件 EXE 安装器共用同一互斥锁名称，防止双安装器并发改动同一游戏目录。
 $script:InstanceMutex = $null
 
 # 图形界面：WinForms 窗体（仅依赖系统自带 PowerShell 5.1 + .NET Framework）。
@@ -51,9 +74,12 @@ if ($UseGui -and -not (Test-Path (Join-Path $ScriptDir 'Gui.ps1'))) { $UseGui = 
 # GUI 模式下长等待期间泵一下消息循环，避免窗口变「未响应」。
 $script:PumpUi = $null
 
+$ownsMutex = $false
 try {
-    $script:InstanceMutex = New-Object System.Threading.Mutex($false, 'SP2Chinese-Installer')
-    if (-not $script:InstanceMutex.WaitOne(0)) {
+    $script:InstanceMutex = New-Object System.Threading.Mutex($false, 'Local\SP2Chinese.Setup.Instance')
+    try { $ownsMutex = $script:InstanceMutex.WaitOne(0) }
+    catch [System.Threading.AbandonedMutexException] { $ownsMutex = $true }
+    if (-not $ownsMutex) {
         $msg = '另一个汉化安装器正在运行，请先关掉它再试。'
         if ($UseGui) {
             Add-Type -AssemblyName System.Windows.Forms | Out-Null
@@ -65,7 +91,9 @@ try {
         exit 1
     }
 }
-catch { }
+catch {
+    Write-Warning ('创建单实例互斥锁失败：' + $_.Exception.Message)
+}
 
 
 function Wait-Key([string]$msg = '按回车关闭窗口') {
@@ -334,43 +362,41 @@ function Show-Status {
 }
 
 
-# 只信任项目自己的分发域名：GitHub raw 与 jsDelivr 官方节点。
-# 第三方 gh 前缀代理站（gh-proxy.com / gitmirror / moeyy / akams / llkk 等）已从清单移除：
-# manifest 没有签名，从不受控主机取「期望哈希」等于自证，任一被投毒即可下发任意词库。
-# 网络不通时静默降级到随包版本，这比信任来路不明的镜像安全。
+# 只信任项目自身的分发域名（Gitee、GitHub raw 与 jsDelivr 官方节点），并强制校验 RSA-2048 签名。
+# 网络不通时静默降级到随包版本，不信任第三方未受控镜像。
+function ConvertTo-SafeProxyUrl([string]$rawHostPort) {
+    if ([string]::IsNullOrWhiteSpace($rawHostPort)) { return $null }
+    $t = $rawHostPort.Trim()
+    if ($t -notmatch '^([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\]):(\d{1,5})$') { return $null }
+    $port = [int]$Matches[2]
+    if ($port -lt 1 -or $port -gt 65535) { return $null }
+    return ('http://' + $t)
+}
+
 function Get-SystemProxy {
-    # 读 Windows 的 IE/WinINET 代理设置。Watt Toolkit 切到「系统代理模式」后会写这里。
-    # 形如 "127.0.0.1:8080" 或 "http=127.0.0.1:8080;https=127.0.0.1:8080"
+    # 读 Windows 的 IE/WinINET 代理设置（如 "127.0.0.1:8080" 或 "http=...;https=..."），严格校验 host:port。
     try {
         $reg = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
         if ($reg.ProxyEnable -ne 1 -or -not $reg.ProxyServer) { return $null }
         $sv = [string]$reg.ProxyServer
-        if ($sv -match 'https=([^;]+)') { return ('http://' + $Matches[1]) }
-        if ($sv -match 'http=([^;]+)')  { return ('http://' + $Matches[1]) }
-        if ($sv -match '^[\d\.]+:\d+$') { return ('http://' + $sv) }
+        if ($sv -match '(?:^|;)https=([^;]+)') { return (ConvertTo-SafeProxyUrl $Matches[1]) }
+        if ($sv -match '(?:^|;)http=([^;]+)')  { return (ConvertTo-SafeProxyUrl $Matches[1]) }
+        return (ConvertTo-SafeProxyUrl $sv)
     } catch {}
     return $null
 }
 
 function Get-ManifestUrls {
-    # 注意：数组里每个元素都必须用括号包住。
-    # PowerShell 会把 @("a" + $b, "c") 中的 "a" + $b 拆成两个元素，
-    # 结果是数组长度翻倍、一半是无效值，所有请求都会失败。
-    # Gitee 放前面：国内经常连不上 raw.githubusercontent。清单必须验签，
-    # 所以「先回谁用谁」不再有投毒风险（签名不对直接换下一个源）。
     $jd = "gh/baiyangmuzz/SP2Chinese@main/manifest.json"
     return @(
         "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json",
         ("https://fastly.jsdelivr.net/" + $jd),
         ("https://cdn.jsdelivr.net/" + $jd),
-        "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/manifest.json",
-        ("https://gcore.jsdelivr.net/" + $jd),
-        ("https://testingcf.jsdelivr.net/" + $jd)
+        "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/manifest.json"
     )
 }
 
 function Get-DictionaryUrls {
-    # 优先走与 manifest 同源的 Gitee 镜像词库，失败时再回落 GitHub Raw 与 jsDelivr。
     $gitee = "https://gitee.com/baiyangmuzz/sp2-chinese/raw/master/dictionary_zh_cn.tsv"
     $raw = "https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/dictionary_zh_cn.tsv"
     $jd  = "gh/baiyangmuzz/SP2Chinese@main/dictionary_zh_cn.tsv"
@@ -378,16 +404,34 @@ function Get-DictionaryUrls {
         $gitee,
         $raw,
         ("https://fastly.jsdelivr.net/" + $jd),
-        ("https://cdn.jsdelivr.net/" + $jd),
-        ("https://gcore.jsdelivr.net/" + $jd),
-        ("https://testingcf.jsdelivr.net/" + $jd)
+        ("https://cdn.jsdelivr.net/" + $jd)
     )
 }
 
-# 统一 curl 调用：始终校验 TLS 证书（-s，绝不使用 -sk）。
+# 按 Windows CommandLineToArgvW 规则转义参数，正确处理空格、双引号与末尾反斜杠。
 function Quote-CurlArg([string]$a) {
-    if ($a -match '[\s"]') { return '"' + ($a -replace '"', '\"') + '"' }
-    return $a
+    if ($null -eq $a) { return '""' }
+    if ($a.Length -gt 0 -and $a -notmatch '[\s"]') { return $a }
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append('"')
+    $bs = 0
+    for ($i = 0; $i -lt $a.Length; $i++) {
+        $c = $a[$i]
+        if ($c -eq '\') {
+            $bs++
+        }
+        elseif ($c -eq '"') {
+            [void]$sb.Append('\', $bs * 2 + 1).Append('"')
+            $bs = 0
+        }
+        else {
+            if ($bs -gt 0) { [void]$sb.Append('\', $bs); $bs = 0 }
+            [void]$sb.Append($c)
+        }
+    }
+    if ($bs -gt 0) { [void]$sb.Append('\', $bs * 2) }
+    [void]$sb.Append('"')
+    return $sb.ToString()
 }
 
 function Test-AllowedDictUrl([string]$url) {
@@ -399,7 +443,7 @@ function Test-AllowedDictUrl([string]$url) {
             return $false
         }
         $u = [Uri]$url
-        if (-not $u.IsAbsoluteUri -or $u.Scheme -ne 'https') { return $false }
+        if (-not $u.IsAbsoluteUri -or $u.Scheme -ne 'https' -or -not $u.IsDefaultPort) { return $false }
         if (-not [string]::IsNullOrEmpty($u.UserInfo) -or
             -not [string]::IsNullOrEmpty($u.Query) -or
             -not [string]::IsNullOrEmpty($u.Fragment)) {
@@ -423,13 +467,15 @@ function Test-AllowedDictUrl([string]$url) {
 }
 
 function Invoke-Curl([string]$url, [string]$outFile, [int]$connectTimeout = 3, [int]$maxTime = 20, [string]$proxy = $null) {
+    $curlExe = Join-Path $env:SystemRoot 'System32\curl.exe'
+    if (-not (Test-Path -LiteralPath $curlExe)) { $curlExe = 'curl.exe' }
     $base = @('-s', '--connect-timeout', [string]$connectTimeout, '-m', [string]$maxTime)
     if ($proxy) { $base += @('-x', $proxy) }
     $argv = $base + @('-o', $outFile, '--', $url)
     if ($script:PumpUi) {
         # GUI 模式下不能直接 & curl 阻塞 UI 线程（下载最长 120 秒，窗口会变未响应）。
         $argLine = ($argv | ForEach-Object { Quote-CurlArg ([string]$_) }) -join ' '
-        $p = Start-Process -FilePath 'curl.exe' -ArgumentList $argLine -NoNewWindow -PassThru
+        $p = Start-Process -FilePath $curlExe -ArgumentList $argLine -NoNewWindow -PassThru
         while (-not $p.HasExited) {
             & $script:PumpUi
             Start-Sleep -Milliseconds 100
@@ -437,17 +483,20 @@ function Invoke-Curl([string]$url, [string]$outFile, [int]$connectTimeout = 3, [
         $code = $p.ExitCode
         return ($code -eq 0 -and (Test-Path $outFile) -and (Get-Item $outFile).Length -gt 0)
     }
-    & curl.exe @argv 2>$null
+    & $curlExe @argv 2>$null
     return ($LASTEXITCODE -eq 0 -and (Test-Path $outFile) -and (Get-Item $outFile).Length -gt 0)
 }
 
-# 字节下载：manifest / 签名文件都必须按原始字节校验，不能先解码再编码。
-function Get-BytesViaCurl([string]$url, [int]$connectTimeout = 2, [int]$maxTime = 6) {
+# 字节下载：manifest / 签名文件都必须按原始字节校验，并限制最大体积防 DoS。
+function Get-BytesViaCurl([string]$url, [int]$connectTimeout = 2, [int]$maxTime = 6, [int]$maxBytes = 262144) {
     $tmp = [IO.Path]::GetTempFileName()
     try {
         $proxy = Get-SystemProxy
         if (-not (Invoke-Curl -url $url -outFile $tmp -connectTimeout $connectTimeout -maxTime $maxTime -proxy $proxy)) { return $null }
-        if ((Test-Path $tmp) -and (Get-Item $tmp).Length -gt 0) { return [IO.File]::ReadAllBytes($tmp) }
+        if (Test-Path $tmp) {
+            $len = (Get-Item $tmp).Length
+            if ($len -gt 0 -and $len -le $maxBytes) { return [IO.File]::ReadAllBytes($tmp) }
+        }
         return $null
     }
     catch { return $null }
@@ -455,7 +504,7 @@ function Get-BytesViaCurl([string]$url, [int]$connectTimeout = 2, [int]$maxTime 
 }
 
 function Test-ManifestSignature([byte[]]$manifest, [byte[]]$sigFile) {
-    if ($null -eq $manifest -or $null -eq $sigFile -or $sigFile.Length -eq 0) { return $false }
+    if ($null -eq $manifest -or $null -eq $sigFile -or $sigFile.Length -eq 0 -or $sigFile.Length -gt 4096) { return $false }
     $rsa = $null
     try {
         $sig = [Convert]::FromBase64String([Text.Encoding]::ASCII.GetString($sigFile).Trim())
@@ -533,6 +582,53 @@ function Save-FileViaCurl([string]$url, [string]$outFile, [long]$expectedSize = 
     return $true
 }
 
+function Compare-SemVer([string]$a, [string]$b) {
+    function Parse-Ver([string]$raw) {
+        if ([string]::IsNullOrWhiteSpace($raw)) { return $null }
+        $s = $raw.Trim()
+        if ($s.Length -gt 0 -and ($s[0] -eq 'v' -or $s[0] -eq 'V')) { $s = $s.Substring(1) }
+        $plus = $s.IndexOf('+')
+        if ($plus -ge 0) { $s = $s.Substring(0, $plus) }
+        $pre = @()
+        $dash = $s.IndexOf('-')
+        if ($dash -ge 0) {
+            $prePart = $s.Substring($dash + 1)
+            if ([string]::IsNullOrEmpty($prePart)) { return $null }
+            $pre = $prePart.Split('.')
+            foreach ($p in $pre) { if ([string]::IsNullOrEmpty($p)) { return $null } }
+            $s = $s.Substring(0, $dash)
+        }
+        $nums = @()
+        foreach ($seg in $s.Split('.')) {
+            if ($seg -notmatch '^\d+$') { return $null }
+            $nums += [int]$seg
+        }
+        return @{ Nums = $nums; Pre = $pre }
+    }
+    $pa = Parse-Ver $a
+    $pb = Parse-Ver $b
+    if (-not $pa -or -not $pb) { return $null }
+    $len = [Math]::Max($pa.Nums.Count, $pb.Nums.Count)
+    for ($i = 0; $i -lt $len; $i++) {
+        $va = if ($i -lt $pa.Nums.Count) { $pa.Nums[$i] } else { 0 }
+        $vb = if ($i -lt $pb.Nums.Count) { $pb.Nums[$i] } else { 0 }
+        if ($va -ne $vb) { return $va.CompareTo($vb) }
+    }
+    if ($pa.Pre.Count -eq 0 -and $pb.Pre.Count -eq 0) { return 0 }
+    if ($pa.Pre.Count -eq 0) { return 1 }
+    if ($pb.Pre.Count -eq 0) { return -1 }
+    $minPre = [Math]::Min($pa.Pre.Count, $pb.Pre.Count)
+    for ($i = 0; $i -lt $minPre; $i++) {
+        if ($pa.Pre[$i] -ceq $pb.Pre[$i]) { continue }
+        $na = $pa.Pre[$i] -match '^\d+$'
+        $nb = $pb.Pre[$i] -match '^\d+$'
+        if ($na -and $nb) { return ([int]$pa.Pre[$i]).CompareTo([int]$pb.Pre[$i]) }
+        if ($na -ne $nb) { return $(if ($na) { -1 } else { 1 }) }
+        return [string]::CompareOrdinal($pa.Pre[$i], $pb.Pre[$i])
+    }
+    return $pa.Pre.Count.CompareTo($pb.Pre.Count)
+}
+
 function Invoke-UpdateCheck {
     # 依次尝试全部源；全部失败时静默降级到安装包内版本，绝不阻塞安装
     Write-Host '  正在检查更新……' -ForegroundColor Gray
@@ -605,7 +701,8 @@ function Invoke-UpdateCheck {
     # 不代表有新东西，误报会让用户以为自己的包过期了。
     $newer = $false
     if ($mf.modVersion -and $mf.modVersion -ne $localVer) {
-        try { $newer = ([version]$mf.modVersion -gt [version]$localVer) } catch { $newer = $false }
+        $cmp = Compare-SemVer ([string]$mf.modVersion) $localVer
+        $newer = ($null -ne $cmp -and $cmp -gt 0)
     }
     if ($newer) {
         Write-Warn2 ("  GitHub 上有插件新版本 v{0}（安装包内 v{1}）。" -f $mf.modVersion, $localVer)
@@ -671,7 +768,12 @@ function Prune-History([string]$dir) {
                     else { 'install' }
             $limits[$kind]--
             if ($limits[$kind] -lt 0) {
-                Remove-Item -LiteralPath $item.FullName -Recurse -Force
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    [IO.Directory]::Delete($item.FullName, $false)
+                }
+                else {
+                    Remove-Item -LiteralPath $item.FullName -Recurse -Force
+                }
             }
         }
     }
@@ -682,7 +784,7 @@ function Show-Rollback([string]$dir) {
     $hist = @(Get-PluginHistory $dir | Where-Object {
         [IO.File]::Exists((Join-Path $_.FullName 'SP2Chinese.dll')) -and
         [IO.File]::Exists((Join-Path $_.FullName 'dictionary_zh_cn.tsv'))
-    } | Select-Object -First 3)
+    })
     if (-not $hist -or $hist.Count -eq 0) {
         Write-Warn2 '没有可回滚的历史版本（每次安装都会自动记录一个）。'
         return
@@ -697,7 +799,7 @@ function Show-Rollback([string]$dir) {
     else {
         Write-Host '  当前：未安装' -ForegroundColor White
     }
-    Write-Host '  可回滚的历史版本（最近 3 个）：' -ForegroundColor White
+    Write-Host '  可回滚的历史版本：' -ForegroundColor White
     for ($i = 0; $i -lt $hist.Count; $i++) {
         $folder = $hist[$i].FullName
         $v = Read-LoadedVersion $folder

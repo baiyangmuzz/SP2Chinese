@@ -21,6 +21,7 @@ namespace SP2Chinese.Setup
         private string _gameDir;
         private bool _busy;
         private double _progress;
+        private DispatcherTimer _copyLogTimer;
 
         internal SetupWindow(Payload payload, Manifest manifest, bool hideVersion = false)
         {
@@ -32,6 +33,15 @@ namespace SP2Chinese.Setup
             VersionBadge.Text = "v" + _manifest.ModVersion;
             if (hideVersion && VersionBadgeBox != null)
                 VersionBadgeBox.Visibility = Visibility.Collapsed;
+
+            Closing += (s, e) =>
+            {
+                if (_busy)
+                {
+                    e.Cancel = true;
+                    AppendLog("操作进行中，请等待当前任务完成后再关闭窗口。");
+                }
+            };
 
             InstallButton.Click += async (s, e) => await DoInstallAsync();
             UpdateButton.Click += async (s, e) => await DoUpdateCheckAsync();
@@ -47,19 +57,26 @@ namespace SP2Chinese.Setup
         private void RefreshSubtitle()
         {
             DictInfoRun.Text = $"安装包 {_manifest.DictRows} 条 · Build {_manifest.DictBuild}";
-            if (string.IsNullOrEmpty(_gameDir)) return;
-            var path = Path.Combine(_gameDir, Installer.DictRel);
-            if (!File.Exists(path)) return;
-            try
+            string dir = _gameDir;
+            if (string.IsNullOrEmpty(dir)) return;
+            System.Threading.Tasks.Task.Run(() =>
             {
+                var path = Path.Combine(dir, Installer.DictRel);
+                if (!File.Exists(path)) return null;
                 long build = Installer.ReadBuildFile(Path.GetDirectoryName(path));
                 int rows = File.ReadLines(path).Count(line => line.IndexOf('\t') > 0);
-                DictInfoRun.Text = $"已安装 {rows} 条" + (build > 0 ? " · Build " + build : "");
-            }
-            catch (Exception ex)
+                return $"已安装 {rows} 条" + (build > 0 ? " · Build " + build : "");
+            }).ContinueWith(t =>
             {
-                AppendLog("读取本地词库统计失败：" + ex.Message);
-            }
+                if (t.IsFaulted)
+                {
+                    var ex = t.Exception?.InnerException ?? t.Exception;
+                    AppendLog("读取本地词库统计失败：" + (ex == null ? "未知错误" : ex.Message));
+                    return;
+                }
+                if (t.Result != null && string.Equals(_gameDir, dir, StringComparison.OrdinalIgnoreCase))
+                    DictInfoRun.Text = t.Result;
+            }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
         }
 
         protected override async void OnContentRendered(EventArgs e)
@@ -74,8 +91,15 @@ namespace SP2Chinese.Setup
         private async System.Threading.Tasks.Task LocateGameDirAsync()
         {
             SetBusy(true, "正在查找游戏目录…", "Muted");
-            string found = await System.Threading.Tasks.Task.Run(() => GameLocator.Find());
-            SetBusy(false);
+            string found;
+            try
+            {
+                found = await System.Threading.Tasks.Task.Run(() => GameLocator.Find());
+            }
+            finally
+            {
+                SetBusy(false);
+            }
 
             if (found != null) { ApplyGameDir(found); return; }
 
@@ -123,7 +147,7 @@ namespace SP2Chinese.Setup
         private static extern IntPtr SHBrowseForFolder(ref BROWSEINFO lpbi);
 
         [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-        private static extern bool SHGetPathFromIDList(IntPtr pidl, System.Text.StringBuilder pszPath);
+        private static extern bool SHGetPathFromIDListEx(IntPtr pidl, System.Text.StringBuilder pszPath, uint cchPath, uint uOpts);
 
         [System.Runtime.InteropServices.DllImport("ole32.dll")]
         private static extern void CoTaskMemFree(IntPtr pv);
@@ -156,8 +180,8 @@ namespace SP2Chinese.Setup
 
             try
             {
-                var sb = new System.Text.StringBuilder(260);
-                if (SHGetPathFromIDList(pidl, sb)) return sb.ToString();
+                var sb = new System.Text.StringBuilder(4096);
+                if (SHGetPathFromIDListEx(pidl, sb, (uint)sb.Capacity, 0)) return sb.ToString();
                 return null;
             }
             finally { CoTaskMemFree(pidl); }
@@ -213,25 +237,35 @@ namespace SP2Chinese.Setup
             AppendLog("");
             AppendLog("开始安装：" + _gameDir);
 
-            var installer = new Installer(_payload, _manifest,
-                (p, s) => Dispatcher.BeginInvoke(new Action(() => { SetProgress(p); if (s != null) StatusText.Text = s; })),
-                s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
+            Installer.Outcome outcome = null;
+            try
+            {
+                var installer = new Installer(_payload, _manifest,
+                    (p, s) => Dispatcher.BeginInvoke(new Action(() => { SetProgress(p); if (s != null) StatusText.Text = s; })),
+                    s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
 
-            string gameDir = _gameDir;
-            SetStatus("检查词库更新…", "Accent");
-            var update = await Updater.FetchDictionaryAsync(_manifest.ModVersion, _manifest.DictBuild, _manifest.DictVersion);
-            AppendLog(update.Message);
-            if (IsGameRunning())
+                string gameDir = _gameDir;
+                SetStatus("检查词库更新…", "Accent");
+                var update = await Updater.FetchDictionaryAsync(_manifest.ModVersion, _manifest.DictBuild, _manifest.DictVersion);
+                AppendLog(update.Message);
+                if (IsGameRunning())
+                {
+                    SetStatus("游戏已启动，已取消安装", "Warn");
+                    return;
+                }
+                outcome = await System.Threading.Tasks.Task.Run(
+                    () => installer.Install(gameDir, update.Update));
+            }
+            catch (Exception ex)
+            {
+                outcome = new Installer.Outcome { InstalledDir = _gameDir, Message = ex.Message };
+            }
+            finally
             {
                 SetBusy(false);
-                SetStatus("游戏已启动，已取消安装", "Warn");
-                return;
             }
-            Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(
-                () => installer.Install(gameDir, update.Update));
 
-            SetBusy(false);
-
+            if (outcome == null) return;
             if (outcome.Success)
             {
                 SetProgress(100);
@@ -273,17 +307,29 @@ namespace SP2Chinese.Setup
                 "确定要卸载汉化吗？\n\n插件目录会被移到 BepInEx\\_mod_backups，不会删除文件。\nBepInEx 本体和其它模组不受影响。",
                 "卸载汉化", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
+            if (!EnsureGameStopped("卸载")) return;
 
             SetBusy(true, "正在卸载…", "Warn");
             ResetProgress();
 
-            string gameDir = _gameDir;
-            var installer = new Installer(_payload, _manifest,
-                (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p))),
-                s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
+            Installer.Outcome outcome;
+            try
+            {
+                string gameDir = _gameDir;
+                var installer = new Installer(_payload, _manifest,
+                    (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p))),
+                    s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
 
-            Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(() => installer.Uninstall(gameDir));
-            SetBusy(false);
+                outcome = await System.Threading.Tasks.Task.Run(() => installer.Uninstall(gameDir));
+            }
+            catch (Exception ex)
+            {
+                outcome = new Installer.Outcome { InstalledDir = _gameDir, Message = ex.Message };
+            }
+            finally
+            {
+                SetBusy(false);
+            }
 
             if (outcome.Success) RefreshSubtitle();
             if (outcome.NothingToDo)
@@ -318,8 +364,24 @@ namespace SP2Chinese.Setup
             if (!EnsureGameStopped("回滚")) return;
 
             string gameDir = _gameDir;
-            string historyError;
-            var history = Installer.ListHistory(gameDir, out historyError);
+            SetBusy(true, "正在读取历史备份…", "Muted");
+            System.Collections.Generic.List<Installer.HistoryItem> history;
+            string historyError = null;
+            try
+            {
+                history = await System.Threading.Tasks.Task.Run(() =>
+                {
+                    string err;
+                    var list = Installer.ListHistory(gameDir, out err);
+                    historyError = err;
+                    return list;
+                });
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+
             if (!string.IsNullOrEmpty(historyError))
                 AppendLog("读取历史备份目录异常：" + historyError);
 
@@ -333,20 +395,32 @@ namespace SP2Chinese.Setup
                 "\n\n当前版本会先自动备份到 _mod_backups，随时可以再滚回来。",
                 "确认回滚", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
+            if (!EnsureGameStopped("回滚")) return;
 
             SetBusy(true, "正在回滚…", "Warn");
             ResetProgress();
             AppendLog("");
             AppendLog("回滚到：" + chosen);
 
-            var installer = new Installer(_payload, _manifest,
-                (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p))),
-                s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
+            Installer.Outcome outcome;
+            try
+            {
+                var installer = new Installer(_payload, _manifest,
+                    (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p))),
+                    s => Dispatcher.BeginInvoke(new Action(() => AppendLog(s))));
 
-            Installer.Outcome outcome = await System.Threading.Tasks.Task.Run(
-                () => installer.RollbackTo(gameDir, chosen));
+                outcome = await System.Threading.Tasks.Task.Run(
+                    () => installer.RollbackTo(gameDir, chosen));
+            }
+            catch (Exception ex)
+            {
+                outcome = new Installer.Outcome { InstalledDir = gameDir, Message = ex.Message };
+            }
+            finally
+            {
+                SetBusy(false);
+            }
 
-            SetBusy(false);
             if (outcome != null && outcome.Success)
             {
                 SetProgress(100);
@@ -372,124 +446,131 @@ namespace SP2Chinese.Setup
             AppendLog("");
             AppendLog("正在检查更新…");
 
-            string localVersion = _manifest.ModVersion;
-            long localBuild = _manifest.DictBuild;
-            string localSha = _manifest.DictVersion;
-
-            // 已定位到游戏目录且已装词库时，以本地真实 dict.build / 文件哈希为准，避免忽略游戏内热更新。
-            if (!string.IsNullOrEmpty(_gameDir))
-            {
-                string pluginDir = Path.Combine(_gameDir, "BepInEx", "plugins", Installer.PluginDirName);
-                string dictPath = Path.Combine(pluginDir, "dictionary_zh_cn.tsv");
-                long installedBuild = Installer.ReadBuildFile(pluginDir);
-                if (installedBuild > 0)
-                {
-                    localBuild = installedBuild;
-                    RefreshSubtitle();
-                }
-                if (File.Exists(dictPath))
-                {
-                    string fileSha = Payload.Sha256OfFile(dictPath);
-                    if (!string.IsNullOrEmpty(fileSha) && fileSha.Length >= 12)
-                        localSha = fileSha.Substring(0, 12);
-                }
-            }
-
-            Updater.CheckSummary summary;
             try
             {
+                string localVersion = _manifest.ModVersion;
+                long localBuild = _manifest.DictBuild;
+                string localSha = _manifest.DictVersion;
+                string gameDir = _gameDir;
+
+                // 已定位到游戏目录且已装词库时，在后台读取本地真实 dict.build / 文件哈希。
+                if (!string.IsNullOrEmpty(gameDir))
+                {
+                    var localInfo = await System.Threading.Tasks.Task.Run(() =>
+                    {
+                        string pluginDir = Path.Combine(gameDir, "BepInEx", "plugins", Installer.PluginDirName);
+                        string dictPath = Path.Combine(pluginDir, "dictionary_zh_cn.tsv");
+                        long b = Installer.ReadBuildFile(pluginDir);
+                        string sha = null;
+                        if (File.Exists(dictPath))
+                        {
+                            string fileSha = Payload.Sha256OfFile(dictPath);
+                            if (!string.IsNullOrEmpty(fileSha) && fileSha.Length >= 12)
+                                sha = fileSha.Substring(0, 12);
+                        }
+                        return Tuple.Create(b, sha);
+                    });
+                    if (localInfo.Item1 > 0)
+                    {
+                        localBuild = localInfo.Item1;
+                        RefreshSubtitle();
+                    }
+                    if (!string.IsNullOrEmpty(localInfo.Item2))
+                        localSha = localInfo.Item2;
+                }
+
                 SetProgress(25);
-                summary = await Updater.CheckAllAsync(localVersion, localBuild, localSha);
+                Updater.CheckSummary summary = await Updater.CheckAllAsync(localVersion, localBuild, localSha);
                 SetProgress(85);
+
+                var ver = summary.Plugin;
+                var dict = summary.Dict;
+                var instUpd = summary.Installer;
+
+                bool dictUpdate = dict != null && dict.HasUpdate;
+                bool pluginUpdate = ver != null && ver.Online && ver.HasUpdate;
+
+                if (ver != null && ver.Online)
+                {
+                    if (pluginUpdate)
+                        AppendLog("插件：" + ver.Message);
+                    else
+                        AppendLog("插件：已是 v" + localVersion + "（最新）");
+                }
+                else
+                {
+                    AppendLog("插件：无法连接更新服务器（" + (ver == null ? "未知原因" : ver.Message) + "）");
+                }
+
+                if (dict != null && !string.IsNullOrEmpty(dict.Message))
+                {
+                    AppendLog("词库：" + dict.Message);
+                    if (dictUpdate)
+                        AppendLog("      词库有更新，点「开始安装」会自动拉取最新词库（不会重装 BepInEx）");
+                }
+
+                string finalStatus = null;
+                string finalTone = "Warn";
+
+                if (instUpd != null && instUpd.Available)
+                {
+                    _installerUpdate = instUpd;
+                    SelfUpdateText.Text = "安装器有新版本 v" + instUpd.Version
+                        + "（当前 v" + localVersion + "，"
+                        + (instUpd.Size / 1024.0 / 1024.0).ToString("F2") + " MB）";
+                    SelfUpdateBar.Visibility = Visibility.Visible;
+                    AppendLog("安装器：" + instUpd.Message);
+                    AppendLog("      点「立即更新」会下载并自动替换重启。");
+                    finalStatus = "安装器有新版本 v" + instUpd.Version + "，点「立即更新」";
+                }
+                else if (instUpd != null && instUpd.Online
+                         && !string.IsNullOrEmpty(instUpd.Version)
+                         && UpdatePolicy.TryCompareVersions(instUpd.Version, localVersion, out int instCmp)
+                         && instCmp > 0)
+                {
+                    finalStatus = "发现新版本 v" + instUpd.Version + "，请到 Releases / QQ 群下载新版安装包";
+                    AppendLog("安装器：" + instUpd.Message);
+                    if (!string.IsNullOrEmpty(instUpd.DownloadUrl))
+                        AppendLog("      " + instUpd.DownloadUrl);
+                }
+                else
+                {
+                    if (instUpd != null && !string.IsNullOrEmpty(instUpd.Message))
+                        AppendLog("安装器：" + instUpd.Message);
+                }
+
+                SetProgress(100);
+                if (finalStatus != null)
+                {
+                    SetStatus(finalStatus, finalTone);
+                }
+                else if (pluginUpdate)
+                {
+                    SetStatus("发现新版本 v" + ver.ModVersion + "，请到 Releases / QQ 群下载新版安装包", "Warn");
+                    AppendLog("      当前安装包内嵌的是旧版插件，请下载 v" + ver.ModVersion + " 新安装包进行升级。");
+                }
+                else if (dictUpdate)
+                {
+                    SetStatus("发现新词库（build " + dict.Build + "），点「开始安装」即可更新", "Warn");
+                }
+                else if (ver != null && ver.Online)
+                {
+                    SetStatus("已是最新版本（v" + localVersion + "）", "Ok");
+                }
+                else
+                {
+                    SetStatus("无法连接更新服务器", "Err");
+                }
             }
             catch (Exception ex)
             {
                 SetStatus("检查更新失败", "Err");
                 AppendLog("!!! " + ex.Message);
+            }
+            finally
+            {
                 SetBusy(false);
-                return;
             }
-
-            var ver = summary.Plugin;
-            var dict = summary.Dict;
-            var instUpd = summary.Installer;
-
-            bool dictUpdate = dict != null && dict.HasUpdate;
-            bool pluginUpdate = ver != null && ver.Online && ver.HasUpdate;
-
-            if (ver != null && ver.Online)
-            {
-                if (pluginUpdate)
-                    AppendLog("插件：" + ver.Message);
-                else
-                    AppendLog("插件：已是 v" + localVersion + "（最新）");
-            }
-            else
-            {
-                AppendLog("插件：无法连接更新服务器（" + (ver == null ? "未知原因" : ver.Message) + "）");
-            }
-
-            if (dict != null && !string.IsNullOrEmpty(dict.Message))
-            {
-                AppendLog("词库：" + dict.Message);
-                if (dictUpdate)
-                    AppendLog("      词库有更新，点「开始安装」会自动拉取最新词库（不会重装 BepInEx）");
-            }
-
-            string finalStatus = null;
-            string finalTone = "Warn";
-
-            if (instUpd != null && instUpd.Available)
-            {
-                _installerUpdate = instUpd;
-                SelfUpdateText.Text = "安装器有新版本 v" + instUpd.Version
-                    + "（当前 v" + localVersion + "，"
-                    + (instUpd.Size / 1024.0 / 1024.0).ToString("F2") + " MB）";
-                SelfUpdateBar.Visibility = Visibility.Visible;
-                AppendLog("安装器：" + instUpd.Message);
-                AppendLog("      点「立即更新」会下载并自动替换重启。");
-                finalStatus = "安装器有新版本 v" + instUpd.Version + "，点「立即更新」";
-            }
-            else if (instUpd != null && instUpd.Online
-                     && !string.IsNullOrEmpty(instUpd.Version)
-                     && UpdatePolicy.TryCompareVersions(instUpd.Version, localVersion, out int instCmp)
-                     && instCmp > 0)
-            {
-                finalStatus = "发现新版本 v" + instUpd.Version + "，请到 Releases / QQ 群下载新版安装包";
-                AppendLog("安装器：" + instUpd.Message);
-                if (!string.IsNullOrEmpty(instUpd.DownloadUrl))
-                    AppendLog("      " + instUpd.DownloadUrl);
-            }
-            else
-            {
-                if (instUpd != null && !string.IsNullOrEmpty(instUpd.Message))
-                    AppendLog("安装器：" + instUpd.Message);
-            }
-
-            SetProgress(100);
-            if (finalStatus != null)
-            {
-                SetStatus(finalStatus, finalTone);
-            }
-            else if (pluginUpdate)
-            {
-                SetStatus("发现新版本 v" + ver.ModVersion + "，请到 Releases / QQ 群下载新版安装包", "Warn");
-                AppendLog("      当前安装包内嵌的是旧版插件，请下载 v" + ver.ModVersion + " 新安装包进行升级。");
-            }
-            else if (dictUpdate)
-            {
-                SetStatus("发现新词库（build " + dict.Build + "），点「开始安装」即可更新", "Warn");
-            }
-            else if (ver != null && ver.Online)
-            {
-                SetStatus("已是最新版本（v" + localVersion + "）", "Ok");
-            }
-            else
-            {
-                SetStatus("无法连接更新服务器", "Err");
-            }
-
-            SetBusy(false);
         }
 
         /// <summary>「立即更新」：下载新版安装器 → 校验 → 触发 --replace-self 自替换并退出。</summary>
@@ -502,33 +583,37 @@ namespace SP2Chinese.Setup
             AppendLog("");
             AppendLog("下载新版安装器 v" + _installerUpdate.Version + " …");
 
-            string path = await Updater.DownloadInstallerAsync(_installerUpdate);
-            if (path == null)
-            {
-                SetBusy(false);
-                SetStatus("下载失败，请稍后重试或到 Releases 手动下载", "Err");
-                AppendLog("!!! 下载失败：" + _installerUpdate.DownloadUrl);
-                return;
-            }
-
-            SetProgress(60);
-            AppendLog("已下载并校验通过：" + path);
-            AppendLog("即将退出并由新版本接管（自动替换、自动重启）……");
-
-            SetProgress(100);
+            bool shuttingDown = false;
             try
             {
-                Updater.ScheduleSelfReplace(path, _installerUpdate.Version);
+                string path = await Updater.DownloadInstallerAsync(_installerUpdate);
+                if (path == null)
+                {
+                    SetStatus("下载失败，请稍后重试或到 Releases 手动下载", "Err");
+                    AppendLog("!!! 下载失败：" + _installerUpdate.DownloadUrl);
+                    return;
+                }
+
+                SetProgress(60);
+                AppendLog("已下载并校验通过：" + path);
+                AppendLog("即将退出并由新版本接管（自动替换、自动重启）……");
+
+                SetProgress(100);
+                Updater.ScheduleSelfReplace(path, _installerUpdate.Version, _installerUpdate.Sha256);
+                shuttingDown = true;
+                await System.Threading.Tasks.Task.Delay(800);
+                _busy = false;
+                Application.Current.Shutdown();
             }
             catch (Exception ex)
             {
-                SetBusy(false);
                 SetStatus("启动新版安装器失败，请手动运行或到 Releases 下载", "Err");
                 AppendLog("!!! 启动自更新进程失败：" + ex.Message);
-                return;
             }
-            await System.Threading.Tasks.Task.Delay(800);
-            Application.Current.Shutdown();
+            finally
+            {
+                if (!shuttingDown) SetBusy(false);
+            }
         }
 
         // 视觉状态
@@ -750,13 +835,17 @@ namespace SP2Chinese.Setup
             {
                 Clipboard.SetText(text);
                 CopyLogButton.Content = "已复制";
-                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
-                timer.Tick += (s, e) =>
+                if (_copyLogTimer == null)
                 {
-                    timer.Stop();
-                    CopyLogButton.Content = "复制日志";
-                };
-                timer.Start();
+                    _copyLogTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+                    _copyLogTimer.Tick += (s, e) =>
+                    {
+                        _copyLogTimer.Stop();
+                        CopyLogButton.Content = "复制日志";
+                    };
+                }
+                _copyLogTimer.Stop();
+                _copyLogTimer.Start();
             }
             catch (Exception ex)
             {
@@ -782,8 +871,9 @@ namespace SP2Chinese.Setup
 
         private void OpenRepo()
         {
-            // 安装器以管理员权限运行；经由普通权限的 explorer.exe 打开链接，避免把 Edge 拉成管理员实例。
-            try { Process.Start(new ProcessStartInfo("explorer.exe", RepoUrl) { UseShellExecute = false }); }
+            // 安装器以管理员权限运行；经由普通权限的系统 explorer.exe 打开链接，避免把浏览器拉成管理员实例。
+            string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            try { Process.Start(new ProcessStartInfo(explorer, RepoUrl) { UseShellExecute = false }); }
             catch
             {
                 try { Process.Start(new ProcessStartInfo(RepoUrl) { UseShellExecute = true }); }
@@ -791,10 +881,40 @@ namespace SP2Chinese.Setup
             }
         }
 
+        private bool MatchesTargetGame(Process p)
+        {
+            if (string.IsNullOrEmpty(_gameDir)) return true;
+            try
+            {
+                string expected = Path.GetFullPath(Path.Combine(_gameDir, "SimplePlanes 2.exe"));
+                string actual = p.MainModule?.FileName;
+                if (string.IsNullOrEmpty(actual)) return true;
+                return string.Equals(Path.GetFullPath(actual), expected, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                // 无法读取模块路径时保守按运行中处理，避免写入冲突。
+                return true;
+            }
+        }
+
         private bool IsGameRunning()
         {
-            try { return Process.GetProcessesByName("SimplePlanes 2").Length > 0; }
-            catch { return false; }
+            try
+            {
+                foreach (var p in Process.GetProcessesByName("SimplePlanes 2"))
+                {
+                    using (p)
+                    {
+                        if (MatchesTargetGame(p)) return true;
+                    }
+                }
+                return false;
+            }
+            catch
+            {
+                return true;
+            }
         }
 
         private bool KillGame()
@@ -802,8 +922,23 @@ namespace SP2Chinese.Setup
             try
             {
                 foreach (var p in Process.GetProcessesByName("SimplePlanes 2"))
-                    try { p.Kill(); p.WaitForExit(5000); } catch { }
-                System.Threading.Thread.Sleep(1500);
+                {
+                    using (p)
+                    {
+                        if (!MatchesTargetGame(p)) continue;
+                        try
+                        {
+                            if (p.CloseMainWindow() && p.WaitForExit(3000)) continue;
+                            if (!p.HasExited)
+                            {
+                                p.Kill();
+                                p.WaitForExit(5000);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                System.Threading.Thread.Sleep(1000);
                 return !IsGameRunning();
             }
             catch { return false; }

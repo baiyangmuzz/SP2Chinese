@@ -92,7 +92,34 @@ internal static class SecurityTest
                 Directory.Exists(Path.Combine(game, "BepInEx", "plugins", "SP2Chinese")));
 
             Console.WriteLine();
-            Console.WriteLine("=== 3. 磁盘检查方法存在（无法在测试中真的塞满盘）===");
+            Console.WriteLine("=== 3. 目录联接（ReparsePoint）防护与安全删除 ===");
+            string outside = Path.Combine(tmp, "outside-secret");
+            Directory.CreateDirectory(outside);
+            string secretFile = Path.Combine(outside, "keep.txt");
+            File.WriteAllText(secretFile, "DO-NOT-DELETE");
+
+            string juncGame = Path.Combine(tmp, "junc-game");
+            Directory.CreateDirectory(Path.Combine(juncGame, "BepInEx", "plugins"));
+            string juncPlugin = Path.Combine(juncGame, "BepInEx", "plugins", "SP2Chinese");
+            var mk = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = "/c mklink /J \"" + juncPlugin + "\" \"" + outside + "\"",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+            mk.WaitForExit(5000);
+            if (Directory.Exists(juncPlugin))
+            {
+                var jOut = inst2.Install(juncGame);
+                Check("插件目录为目录联接时拒绝安装", !jOut.Success);
+                Check("目录联接目标文件完好无损", File.Exists(secretFile) && File.ReadAllText(secretFile) == "DO-NOT-DELETE");
+                PathSafety.SafeDeleteDirectory(juncGame);
+                Check("SafeDeleteDirectory 拆除联接但不删目标目录内容", File.Exists(secretFile) && File.ReadAllText(secretFile) == "DO-NOT-DELETE");
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("=== 4. 磁盘检查方法存在（无法在测试中真的塞满盘）===");
             var mi = typeof(Installer).GetMethod("EnsureFreeSpace",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             Check("EnsureFreeSpace 已实现", mi != null);

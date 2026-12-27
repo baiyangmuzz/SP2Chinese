@@ -17,6 +17,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dictlib
 import manifest_sig
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,11 +53,11 @@ def main():
         return 1
 
     sig = manifest_sig.sign(data, args.key)
-    with open(out, "w", encoding="ascii", newline="\n") as f:
-        f.write(base64.b64encode(sig).decode("ascii") + "\n")
-    if not manifest_sig.verify(data, open(out, encoding="ascii").read()):
-        print("签名自检失败")
+    sig_text = base64.b64encode(sig).decode("ascii") + "\n"
+    if not manifest_sig.verify(data, sig_text):
+        print("签名自检失败，未覆盖目标签名文件")
         return 1
+    dictlib.atomic_write(out, sig_text.encode("ascii"))
     print("已签名：%s（公钥 %s）" % (os.path.relpath(out, ROOT), fingerprint))
     return 0
 

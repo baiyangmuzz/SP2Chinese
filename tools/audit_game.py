@@ -6,16 +6,17 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
 from check_dict import BINDING, EXAMPLE, line_layout, unescape
-from dictlib import read_tsv
+from dictlib import load_do_not_translate, read_tsv
 
 ROOT = Path(__file__).resolve().parents[1]
 DICTIONARY = ROOT / "dictionary_zh_cn.tsv"
 RUNNER = ROOT / "test/bin/Release/trtest.dll"
-PROTECTED = set((ROOT / "dict/do-not-translate.txt").read_text(encoding="utf-8-sig").splitlines())
+PROTECTED = set(load_do_not_translate(str(ROOT / "dict")))
 SYMBOLS = {
     "Toggle": {"AS-200", "AS-400", "AS-600", "ATV", "KPH", "m/s", "MPH", "TC", "VTOL",
                "Roboto", "Tractor", "Tractor2"},
@@ -64,8 +65,12 @@ def xml_terms(game):
 
 
 def collect(game):
+    shell = shutil.which("pwsh") or shutil.which("powershell")
+    if not shell:
+        raise RuntimeError("未找到 pwsh 或 powershell 可执行文件")
     attributes = subprocess.check_output([
-        "pwsh", "-NoProfile", "-File", str(ROOT / "tools/read_game_attributes.ps1"), str(game)
+        shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        str(ROOT / "tools/read_game_attributes.ps1"), str(game)
     ])
     terms = {tuple(row) for row in json.loads(attributes)}
     terms.update(row for row in xml_terms(game) if row[2] and re.search("[a-zA-Z]", row[2]))

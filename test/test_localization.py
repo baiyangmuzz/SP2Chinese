@@ -1,12 +1,13 @@
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from audit_game import inspect_translation
-from check_dict import check_localization, line_layout
-from dictlib import next_build
+from check_dict import check_localization, is_balanced_cjk, line_layout
+from dictlib import next_build, read_tsv
 
 
 class LocalizationTests(unittest.TestCase):
@@ -43,6 +44,20 @@ class LocalizationTests(unittest.TestCase):
         self.assertFalse(check_localization({source: r"AG2: 起落架\nVTOL: -80% 悬停"}, origin))
         for target in (r"AG1: 起落架\nVTOL: -80% 悬停", r"AG2: 起落架\nVTOL: 80% 悬停"):
             self.assertTrue(check_localization({source: target}, origin))
+
+    def test_empty_key_rejected_and_cjk_brackets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.tsv"
+            bad.write_text("Valid\t有效\n\t孤立值\n", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                read_tsv(str(bad), strict=True)
+            rows, tabs = read_tsv(str(bad), strict=False)
+            self.assertEqual(rows, [("Valid", "有效")])
+            self.assertIn((2, -1), tabs)
+
+        self.assertTrue(is_balanced_cjk("区域（全球）「示例」【注意】"))
+        self.assertFalse(is_balanced_cjk("）反向（"))
+        self.assertFalse(is_balanced_cjk("（交叉「括号）」"))
 
 
 if __name__ == "__main__":

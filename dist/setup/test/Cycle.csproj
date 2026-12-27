@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Cycle.cs" />
+    <Compile Include="..\src\PathSafety.cs" />
     <Compile Include="..\src\Manifest.cs" />
     <Compile Include="..\src\Payload.cs" />
     <Compile Include="..\src\Installer.cs" />

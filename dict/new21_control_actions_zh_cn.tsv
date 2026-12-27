@@ -33,20 +33,20 @@ Reattach Selected Part	重新连接选中部件
 Toggle Transform Part Panel	切换部件变换面板
 Toggle Part Properties Panel	切换部件属性面板
 Toggle Paint Panel	切换喷漆面板
-Toggle Ghost View	切换幽灵视图
+Toggle Ghost View	切换 X 光视图
 Toggle Orthographic View	切换正交视图
 Toggle Blueprints Panel	切换蓝图面板
 Toggle Decal Visibility	切换贴花可见性
-Toggle Cutting Visibility	切换剖切可见性
+Toggle Cutting Visibility	切换开孔轮廓
 Conceal Part	隐藏部件
 Invert Concealed Parts	反转隐藏部件
 Cycle Concealment Type	循环隐藏类型
 Manipulate Part Positive	正向操作部件
 Manipulate Part Negative	反向操作部件
-Select Move Tool	选择移动工具
+Select Move Tool	选择移动部件工具
 Select Rotate Tool	选择旋转工具
 Select Translate Tool	选择平移工具
-Select View Tool	选择查看工具
+Select View Tool	选择视图工具
 Rotate Left/Right	左右旋转
 Rotate Right	右旋
 Rotate Left	左旋
@@ -103,8 +103,8 @@ VTOL Up	VTOL 向上
 VTOL Down	VTOL 向下
 Trim Up	向上配平
 Trim Down	向下配平
-Brake Increase	增加刹车
-Brake Decrease	减小刹车
+Brake Increase	增大制动力
+Brake Decrease	减小制动力
 Toggle Autopilot	切换自动驾驶
 Toggle Parking Brake	切换驻车制动
 Toggle Mouse Joystick	切换鼠标摇杆
@@ -114,7 +114,7 @@ Flaps Up	收起襟翼
 Flaps Down	放下襟翼
 Flaps Reset	重置襟翼
 Previous View	上一个视角
-Flyby View	掠过视角
+Flyby View	掠飞视角
 Custom Camera 1	自定义视角 1
 Custom Camera 2	自定义视角 2
 Custom Camera 3	自定义视角 3
@@ -123,8 +123,8 @@ Activate Camera Look	启用视角控制
 Launch Countermeasures	投放干扰弹
 Slew Right	瞄准吊舱右转
 Slew Left	瞄准吊舱左转
-Slew Up	瞄准吊舱上转
-Slew Down	瞄准吊舱下转
+Slew Up	瞄准吊舱上仰
+Slew Down	瞄准吊舱下俯
 Zoom Targeting Pod	缩放瞄准吊舱
 Activation Groups	激活组
 Toggle Panel	切换面板
@@ -140,8 +140,8 @@ Self Destruct	自毁
 Search Actions	搜索动作
 Multiple Parts	多个部件
 Mirroring disabled for part {*}	已为部件 {*} 关闭镜像
-Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.	低头看自己的双手即可看到飞行操作提示。如果想再次查看，可以在设置里的弹出菜单中找到操作提示按钮。
-You can rotate the view around by clicking and dragging. Go ahead and try, just try not to click on any parts.	按住鼠标拖动可以旋转视角。来试试吧，只是尽量别点到部件上。
+Look at your hands to see the controls for flying. If you ever want to see them again, you can find the controls button in the pop-up menu under settings.	低头看双手就能看到飞行操作提示。想再看一次，可在弹出菜单的「设置」中找到「控制」按钮。
+You can rotate the view around by clicking and dragging. Go ahead and try, just try not to click on any parts.	按住鼠标拖动就能旋转视角。试试看，别点到部件就好。
 {0}d ago	{0} 天前
 {0}m ago	{0} 分钟前
 {0}h ago	{0} 小时前

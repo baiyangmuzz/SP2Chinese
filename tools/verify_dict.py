@@ -1,10 +1,6 @@
 # -*- coding: utf-8 -*-
 """Verify that dict/ can rebuild the live dictionary byte-for-byte.
 
-Why this exists: on 2026-10-21 the live dictionary held 9475 rows while dict/ only covered
-1024 of them - 6673 real translations had no recorded source, so a lost dictionary could not
-be rebuilt. That drift went unnoticed for weeks because nothing ever compared the two sides.
-
 Usage:
     python tools/verify_dict.py [--live <path to dictionary_zh_cn.tsv>]
 
@@ -56,19 +52,28 @@ def main():
         print("live dictionary not found: " + live_path)
         return 2
 
-    live = dict(read_rows(live_path))
+    live_rows = read_rows(live_path)
+    live = {}
+    live_dups = []
+    for k, v in live_rows:
+        if k in live:
+            live_dups.append(k)
+        live[k] = v
     merged, origin, conflicts = load_batches()
 
     missing = [k for k in live if k not in merged]
     extra = [k for k in merged if k not in live]
     differ = [k for k in live if k in merged and merged[k] != live[k]]
 
-    print("live rows      : %d" % len(live))
+    print("live rows      : %d" % len(live_rows))
     print("batch merge    : %d" % len(merged))
+    print("live duplicates: %d" % len(live_dups))
     print("missing in dict: %d" % len(missing))
     print("extra in dict  : %d" % len(extra))
     print("value mismatch : %d" % len(differ))
     print("batch conflicts: %d" % len(conflicts))
+    for k in live_dups[:5]:
+        print("  LIVE_DUP %r" % (k[:70],))
     for k, a, b, old_v, new_v in conflicts[:5]:
         print("  CONFLICT %r (%s -> %s)" % (k[:70], a, b))
         print("           %r -> %r" % (old_v[:40], new_v[:40]))
@@ -80,7 +85,7 @@ def main():
                 print("          live : %s" % live[k][:60])
                 print("          batch: %s" % merged[k][:60])
 
-    if missing or extra or differ or conflicts:
+    if live_dups or missing or extra or differ or conflicts:
         print("\nRESULT: dict/ CANNOT rebuild the live dictionary.")
         if extra:
             # 最常见的场景：贡献者新建了批次但没重建运行时字典。

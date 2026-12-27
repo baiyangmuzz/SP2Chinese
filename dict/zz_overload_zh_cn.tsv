@@ -52,7 +52,7 @@
 @ctx:overloadpanel::bounciness	bounciness（弹性）
 @ctx:overloadpanel::inletSlant	inletSlant（进气口倾角）
 @ctx:overloadpanel::inletThicknessFront	inletThicknessFront（进气口厚度）
-@ctx:overloadpanel::inletTrimSize	inletTrimSize（进气口饰边）
+@ctx:overloadpanel::inletTrimSize	inletTrimSize（进气口饰边尺寸）
 @ctx:overloadpanel::topWidth	topWidth（顶宽）
 @ctx:overloadpanel::bottomWidth	bottomWidth（底宽）
 @ctx:overloadpanel::topOffset	topOffset（顶部偏移）
@@ -209,13 +209,13 @@
 @ctx:overloadpanel::hideRims	hideRims（隐藏轮毂）
 @ctx:overloadpanel::rimOffset	rimOffset（轮毂偏移）
 @ctx:overloadpanel::wheelOffset	wheelOffset（车轮偏移）
-@ctx:overloadpanel::wheelAssemblyStyle	wheelAssemblyStyle（车轮样式）
+@ctx:overloadpanel::wheelAssemblyStyle	wheelAssemblyStyle（机轮总成样式）
 @ctx:overloadpanel::frictionPreset	frictionPreset（摩擦预设）
 @ctx:overloadpanel::pacejka	pacejka（轮胎抓地力模型）
 @ctx:overloadpanel::tractionForward	tractionForward（纵向抓地力）
 @ctx:overloadpanel::tractionSideways	tractionSideways（侧向抓地力）
 @ctx:overloadpanel::turningAngle	turningAngle（转向角）
-@ctx:overloadpanel::turningAngleDampening	turningAngleDampening（转向阻尼）
+@ctx:overloadpanel::turningAngleDampening	turningAngleDampening（转向角阻尼）
 @ctx:overloadpanel::sensitivity	sensitivity（转向灵敏度）
 @ctx:overloadpanel::brakeTorque	brakeTorque（制动扭矩）
 @ctx:overloadpanel::brakeTorquePercentage	brakeTorquePercentage（制动扭矩比）
@@ -228,9 +228,9 @@
 @ctx:overloadpanel::suspensionDistance	suspensionDistance（悬架距离）
 @ctx:overloadpanel::extension	extension（伸出量）
 @ctx:overloadpanel::rideHeight	rideHeight（离地高度）
-@ctx:overloadpanel::shockPosition	shockPosition（减震位置）
+@ctx:overloadpanel::shockPosition	shockPosition（减震器位置）
 @ctx:overloadpanel::gearLegStyle	gearLegStyle（起落架样式）
-@ctx:overloadpanel::minExtensionForWheelPhysics	minExtensionForWheelPhysics（机轮物理最小伸出）
+@ctx:overloadpanel::minExtensionForWheelPhysics	minExtensionForWheelPhysics（机轮物理模拟展开阈值）
 @ctx:overloadpanel::catapultNoseCompression	catapultNoseCompression（弹射压缩量）
 @ctx:overloadpanel::torqueLinkLength	torqueLinkLength（防扭臂长度）
 @ctx:overloadpanel::doorThickness	doorThickness（舱门厚度）
@@ -446,7 +446,7 @@
 @ctx:overloadpanel::reverseBladeDirection	reverseBladeDirection（桨叶反向）
 @ctx:overloadpanel::reverseRotation	reverseRotation（反转方向）
 @ctx:overloadpanel::defaultDiameter	defaultDiameter（默认直径）
-@ctx:overloadpanel::chordRadiusRatio	chordRadiusRatio（弦径比）
+@ctx:overloadpanel::chordRadiusRatio	chordRadiusRatio（弦长与半径之比）
 @ctx:overloadpanel::hubHeadScale	hubHeadScale（桨毂头缩放）
 @ctx:overloadpanel::propellerCount	propellerCount（螺旋桨数量）
 @ctx:overloadpanel::propellerPitch	propellerPitch（桨距）
@@ -482,7 +482,7 @@
 @ctx:overloadpanel::cyclicMotorDragTorque	cyclicMotorDragTorque（周期变距电机阻力矩）
 @ctx:overloadpanel::cyclicPitchInputExpo	cyclicPitchInputExpo（纵向周期变距指数）
 @ctx:overloadpanel::cyclicRollInputExpo	cyclicRollInputExpo（横向周期变距指数）
-@ctx:overloadpanel::cyclicRpmFalloffExpo	cyclicRpmFalloffExpo（周期转速衰减）
+@ctx:overloadpanel::cyclicRpmFalloffExpo	cyclicRpmFalloffExpo（周期变距转速衰减指数）
 @ctx:overloadpanel::gyroscopicLag	gyroscopicLag（陀螺滞后）
 @ctx:overloadpanel::gyroscopicStabilization	gyroscopicStabilization（陀螺稳定性）
 @ctx:overloadpanel::linkageSpeed	linkageSpeed（联动速度）
@@ -490,7 +490,7 @@
 @ctx:overloadpanel::pidGainsRate	pidGainsRate（角速率 PID）
 @ctx:overloadpanel::relativeWindPassiveLift	relativeWindPassiveLift（相对风升力）
 @ctx:overloadpanel::relativeWindPassiveTorque	relativeWindPassiveTorque（相对风扭矩）
-@ctx:overloadpanel::relativeWindPeakSpeed	relativeWindPeakSpeed（相对风峰值速）
+@ctx:overloadpanel::relativeWindPeakSpeed	relativeWindPeakSpeed（相对风峰值速度）
 @ctx:overloadpanel::rotorTensor	rotorTensor（旋翼惯量张量）
 @ctx:overloadpanel::trimScale	trimScale（配平比例）
 @ctx:overloadpanel::centerOfMassOffset	centerOfMassOffset（质心偏移）
@@ -598,8 +598,8 @@
 @ctx:overloadpanel::decalRotation	decalRotation（贴花旋转）
 @ctx:overloadpanel::partIds	partIds（部件编号列表）
 @ctx:overloadpanel::penetration	penetration（投射穿透）
-@ctx:overloadpanel::angleCutoff	angleCutoff（截断角度）
-@ctx:overloadpanel::angleFadeStart	angleFadeStart（衰减起始角）
+@ctx:overloadpanel::angleCutoff	angleCutoff（截止角度）
+@ctx:overloadpanel::angleFadeStart	angleFadeStart（淡出起始角度）
 @ctx:overloadpanel::target	target（目标）
 @ctx:overloadpanel::path	path（路径）
 @ctx:overloadpanel::aspectRatio	aspectRatio（宽高比）
@@ -672,7 +672,7 @@
 @ctx:overloadpanel::Torpedo	Torpedo（鱼雷）
 @ctx:overloadpanel::CounterMeasureDispenser	CounterMeasureDispenser（干扰弹投放器）
 @ctx:overloadpanel::TargetingPod	TargetingPod（瞄准吊舱）
-@ctx:overloadpanel::PartTargeting	PartTargeting（部件指向）
+@ctx:overloadpanel::PartTargeting	PartTargeting（目标部件设置）
 @ctx:overloadpanel::LandingGear	LandingGear（起落架）
 @ctx:overloadpanel::RetractableLandingGear	RetractableLandingGear（可收放起落架）
 @ctx:overloadpanel::WingLandingGear	WingLandingGear（机翼起落架）
@@ -681,7 +681,7 @@
 @ctx:overloadpanel::BaseWheel	BaseWheel（车轮基类）
 @ctx:overloadpanel::Wheel	Wheel（机轮）
 @ctx:overloadpanel::JWheel	JWheel（车轮）
-@ctx:overloadpanel::JWheelAssembly	JWheelAssembly（车轮总成）
+@ctx:overloadpanel::JWheelAssembly	JWheelAssembly（机轮总成）
 @ctx:overloadpanel::WheelAssemblyStyle	WheelAssemblyStyle（机轮总成样式）
 @ctx:overloadpanel::JWheelSuspension	JWheelSuspension（车轮悬架）
 @ctx:overloadpanel::ResizableWheel	ResizableWheel（可调车轮）
@@ -721,7 +721,7 @@
 @ctx:overloadpanel::Winch	Winch（绞盘）
 @ctx:overloadpanel::Magnet	Magnet（磁铁）
 @ctx:overloadpanel::RefuelDrogue	RefuelDrogue（空中加油锥套）
-@ctx:overloadpanel::RefuelProbe	RefuelProbe（受油探管）
+@ctx:overloadpanel::RefuelProbe	RefuelProbe（受油管）
 @ctx:overloadpanel::FloatingPart	FloatingPart（浮力部件）
 @ctx:overloadpanel::Animator	Animator（动画器）
 @ctx:overloadpanel::Keyframe	Keyframe（关键帧）
@@ -777,7 +777,7 @@
 @ctx:overloadpanel::ThrottleIndicator	ThrottleIndicator（节流阀指示器）
 @ctx:overloadpanel::TrimIndicator	TrimIndicator（配平指示器）
 @ctx:overloadpanel::TurnCoordinatorIndicator	TurnCoordinatorIndicator（转弯协调仪）
-@ctx:overloadpanel::VerticalSpeedIndicator	VerticalSpeedIndicator（爬升率表）
+@ctx:overloadpanel::VerticalSpeedIndicator	VerticalSpeedIndicator（垂直速度表）
 @ctx:overloadpanel::VTOLIndicator	VTOLIndicator（垂直起降指示器）
 @ctx:overloadpanel::RotorRPM	RotorRPM（旋翼转速）
 @ctx:overloadpanel::Basic1	Basic1（基础样式 1）
@@ -807,7 +807,7 @@
 @ctx:overloadpanel::MultipleParts	MultipleParts（多个部件）
 @ctx:overloadpanel::HeadingHold	HeadingHold（航向保持）
 @ctx:overloadpanel::FirstPerson	FirstPerson（第一人称）
-@ctx:overloadpanel::Chase	Chase（追尾视角）
+@ctx:overloadpanel::Chase	Chase（追逐视角）
 @ctx:overloadpanel::Orbit	Orbit（环绕视角）
 @ctx:overloadpanel::RadioControl	RadioControl（遥控视角）
 @ctx:overloadpanel::FlyBy	FlyBy（掠飞视角）

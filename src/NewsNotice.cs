@@ -24,6 +24,8 @@ namespace SP2Chinese
 
         private const string MainMenuScene = "MainMenu";
         private const string UnseenClass = "news-button-unseen";
+        private const string NoticePrefix = "【汉化更新】";
+        private const int MaxEnsureAttempts = 5;
 
         // 一次性缓存的反射句柄，避免 Tick/回调路径重复查找类型与成员。
         private static Type _newsType;
@@ -51,6 +53,8 @@ namespace SP2Chinese
         private static bool _userOpenedNews;
         private static bool _appliedInScene;
         private static bool _markedInScene;
+        private static int _ensureAttempts;
+        private static float _nextEnsureRt;
 
         internal static void Install()
         {
@@ -160,6 +164,8 @@ namespace SP2Chinese
             _activeNewsButton = null;
             _appliedInScene = false;
             _markedInScene = false;
+            _ensureAttempts = 0;
+            _nextEnsureRt = 0f;
             if (sceneName == MainMenuScene && !string.IsNullOrEmpty(_notice))
                 TryEnsureInMainMenu();
         }
@@ -171,12 +177,14 @@ namespace SP2Chinese
             if (remoteVersion == _noticeRemote && !string.IsNullOrEmpty(_notice)) return;
 
             _noticeRemote = remoteVersion;
-            _notice = "【汉化更新】v" + remoteVersion + " 可用（当前 v" + localVersion + "）。\n" +
+            _notice = NoticePrefix + "v" + remoteVersion + " 可用（当前 v" + localVersion + "）。\n" +
                       "可以重新运行安装器，点「检查更新」自动升级；\n" +
                       "也可以到 GitHub Releases 或项目主页下载最新版。\n" +
                       "词库会继续自动更新，本提示只涉及插件本体。";
             _appliedInScene = false;
             _markedInScene = false;
+            _ensureAttempts = 0;
+            _nextEnsureRt = 0f;
             Log.LogInfo("[SP2Chinese] news notice set: remote " + remoteVersion);
 
             if (SceneManager.GetActiveScene().name == MainMenuScene)
@@ -190,8 +198,13 @@ namespace SP2Chinese
         {
             if (string.IsNullOrEmpty(_notice)) return;
             if (_dialogShown && _appliedInScene && (_markedInScene || _userOpenedNews)) return;
+            if (_ensureAttempts >= MaxEnsureAttempts) return;
+            var nowRt = Time.realtimeSinceStartup;
+            if (nowRt < _nextEnsureRt) return;
             if (SceneManager.GetActiveScene().name != MainMenuScene) return;
 
+            _ensureAttempts++;
+            _nextEnsureRt = nowRt + (_ensureAttempts * 2f);
             TryEnsureInMainMenu();
         }
 
@@ -209,11 +222,8 @@ namespace SP2Chinese
             if (!_appliedInScene)
             {
                 object widget = GetLiveNewsTextWidget();
-                if (widget != null)
-                {
-                    ApplyIfNeeded(widget);
+                if (widget != null && ApplyIfNeeded(widget))
                     _appliedInScene = true;
-                }
             }
         }
 
@@ -276,11 +286,8 @@ namespace SP2Chinese
                 _activeNewsScript = __instance;
                 if (string.IsNullOrEmpty(_notice)) return;
                 object textWidget = _newsTextField == null ? null : _newsTextField.GetValue(__instance);
-                if (textWidget != null)
-                {
-                    ApplyIfNeeded(textWidget);
+                if (textWidget != null && ApplyIfNeeded(textWidget))
                     _appliedInScene = true;
-                }
             }
             catch (Exception e)
             {
@@ -329,19 +336,29 @@ namespace SP2Chinese
             }
         }
 
-        private static void ApplyIfNeeded(object widget)
+        private static bool ApplyIfNeeded(object widget)
         {
-            if (widget == null || string.IsNullOrEmpty(_notice)) return;
+            if (widget == null || string.IsNullOrEmpty(_notice)) return false;
 
             string current = GetText(widget);
-            if (current != null && current.Contains(_notice)) return;
+            if (current != null && current.Contains(_notice)) return true;
 
-            // 保护游戏原新闻：优先用 _baseText，其次从 NewsScript._cachedWhatsNewText 或当前控件文本兜底。
+            // 保护游戏原新闻：优先用 _baseText，其次从 NewsScript._cachedWhatsNewText 或剥离旧提示后的当前文本兜底。
             string baseText = ResolveBaseText(current);
-            SetText(widget, string.IsNullOrEmpty(baseText)
+            if (!SetText(widget, string.IsNullOrEmpty(baseText)
                 ? _notice
-                : _notice + "\n\n" + baseText);
+                : _notice + "\n\n" + baseText))
+                return false;
             Log.LogInfo("[SP2Chinese] news notice applied to widget");
+            return true;
+        }
+
+        private static string StripExistingNotice(string text)
+        {
+            if (string.IsNullOrEmpty(text) || !text.StartsWith(NoticePrefix, StringComparison.Ordinal))
+                return text;
+            var sep = text.IndexOf("\n\n", StringComparison.Ordinal);
+            return sep >= 0 ? text.Substring(sep + 2) : "";
         }
 
         private static string ResolveBaseText(string current)
@@ -352,8 +369,8 @@ namespace SP2Chinese
             {
                 try
                 {
-                    var cached = _cachedWhatsNewField.GetValue(null) as string;
-                    if (!string.IsNullOrEmpty(cached) && !cached.Contains(_notice))
+                    var cached = StripExistingNotice(_cachedWhatsNewField.GetValue(null) as string);
+                    if (!string.IsNullOrEmpty(cached))
                     {
                         _baseText = cached;
                         return _baseText;
@@ -362,9 +379,10 @@ namespace SP2Chinese
                 catch { }
             }
 
-            if (!string.IsNullOrEmpty(current) && !current.Contains(_notice))
+            var cleaned = StripExistingNotice(current);
+            if (!string.IsNullOrEmpty(cleaned))
             {
-                _baseText = current;
+                _baseText = cleaned;
                 return _baseText;
             }
 
@@ -473,16 +491,19 @@ namespace SP2Chinese
             catch { return null; }
         }
 
-        private static void SetText(object widget, string text)
+        private static bool SetText(object widget, string text)
         {
             try
             {
                 PropertyInfo prop = _textProp ?? widget.GetType().GetProperty("Text");
-                if (prop != null) prop.SetValue(widget, text);
+                if (prop == null) return false;
+                prop.SetValue(widget, text);
+                return true;
             }
             catch (Exception e)
             {
                 Log.LogWarning("[SP2Chinese] set news text failed: " + e.Message);
+                return false;
             }
         }
     }

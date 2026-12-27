@@ -8,8 +8,7 @@ namespace SP2Chinese
 {
     /// <summary>
     /// 1024px 动态多图集中文字体加载器。
-    /// 启动时一次性预热 ASCII、常用标点及词库实际用到的全部汉字（约 1,800 字，耗时低于 0.6 秒），
-    /// 兼顾快速启动与全界面零补字顿挫；联机聊天或热更新产生的新字符由 EnsureText 动态补入。
+    /// 启动时预热 ASCII、常用标点及词库中的非 ASCII 字符；联机聊天或热更新产生的新字符由 EnsureText 动态补入。
     /// </summary>
     public static class FontLoader
     {
@@ -28,15 +27,15 @@ namespace SP2Chinese
         private static TMPro.TMP_FontAsset _primary;
         private static readonly HashSet<int> KnownChars = new HashSet<int>();
 
-        private static readonly string[] Files =
+        private static readonly string[] FontFileNames =
         {
-            @"C:\Windows\Fonts\msyhbd.ttc",
-            @"C:\Windows\Fonts\msyh.ttc",
-            @"C:\Windows\Fonts\simhei.ttf",
-            @"C:\Windows\Fonts\Deng.ttf",
-            @"C:\Windows\Fonts\msyhl.ttc",
-            @"C:\Windows\Fonts\simkai.ttf",
-            @"C:\Windows\Fonts\STSONG.TTF"
+            "msyhbd.ttc",
+            "msyh.ttc",
+            "simhei.ttf",
+            "Deng.ttf",
+            "msyhl.ttc",
+            "simkai.ttf",
+            "STSONG.TTF"
         };
 
         public static void Setup()
@@ -46,22 +45,16 @@ namespace SP2Chinese
 
         public static void Setup(IEnumerable<int> preloadChars)
         {
-            var old = new HashSet<TMPro.TMP_FontAsset>(Assets);
-            Assets.Clear();
-            _primary = null;
-            KnownChars.Clear();
-            TotalGlyphs = 0;
-
             var path = PickFont();
             var asset = Make(path);
-            if (asset == null)
-            {
-                Register(old);
-                return;
-            }
+            if (asset == null) return;
 
+            var old = new HashSet<TMPro.TMP_FontAsset>(Assets);
+            Assets.Clear();
             _primary = asset;
             Assets.Add(asset);
+            KnownChars.Clear();
+            TotalGlyphs = 0;
 
             var warmup = new List<int>(2048);
             for (var c = 0x20; c <= 0x7E; c++)
@@ -84,7 +77,15 @@ namespace SP2Chinese
             TotalGlyphs += Populate(asset, warmup);
 
             Register(old);
-            if (old.Count > 0) Repoint(old, asset);
+            if (old.Count > 0)
+            {
+                Repoint(old, asset);
+                foreach (var oldAsset in old)
+                {
+                    if (oldAsset != null && oldAsset != asset)
+                        UnityEngine.Object.Destroy(oldAsset);
+                }
+            }
         }
 
         public static void Ensure()
@@ -112,7 +113,19 @@ namespace SP2Chinese
             if (string.IsNullOrEmpty(text) || _primary == null) return;
             List<int> missing = null;
             for (var i = 0; i < text.Length; i++)
-                CollectMissingChar(text[i], ref missing);
+            {
+                int cp = text[i];
+                if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                {
+                    cp = char.ConvertToUtf32(text[i], text[i + 1]);
+                    i++;
+                }
+                else if (char.IsSurrogate(text[i]))
+                {
+                    continue;
+                }
+                CollectMissingChar(cp, ref missing);
+            }
             if (missing != null) TotalGlyphs += Populate(_primary, missing);
         }
 
@@ -121,7 +134,20 @@ namespace SP2Chinese
             if (sb == null || sb.Length == 0 || _primary == null) return;
             List<int> missing = null;
             for (var i = 0; i < sb.Length; i++)
-                CollectMissingChar(sb[i], ref missing);
+            {
+                var ch = sb[i];
+                int cp = ch;
+                if (char.IsHighSurrogate(ch) && i + 1 < sb.Length && char.IsLowSurrogate(sb[i + 1]))
+                {
+                    cp = char.ConvertToUtf32(ch, sb[i + 1]);
+                    i++;
+                }
+                else if (char.IsSurrogate(ch))
+                {
+                    continue;
+                }
+                CollectMissingChar(cp, ref missing);
+            }
             if (missing != null) TotalGlyphs += Populate(_primary, missing);
         }
 
@@ -138,14 +164,11 @@ namespace SP2Chinese
             if (!string.IsNullOrEmpty(custom) && File.Exists(custom)) return custom;
 
             var windir = Environment.GetEnvironmentVariable("WINDIR");
-            foreach (var f in Files)
+            var fontsDir = Path.Combine(string.IsNullOrEmpty(windir) ? @"C:\Windows" : windir, "Fonts");
+            foreach (var name in FontFileNames)
             {
-                if (File.Exists(f)) return f;
-                if (!string.IsNullOrEmpty(windir))
-                {
-                    var alt = Path.Combine(windir, "Fonts", Path.GetFileName(f));
-                    if (File.Exists(alt)) return alt;
-                }
+                var candidate = Path.Combine(fontsDir, name);
+                if (File.Exists(candidate)) return candidate;
             }
             return null;
         }

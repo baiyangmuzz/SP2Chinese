@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace SP2Chinese
 {
-    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.8")]
+    [BepInPlugin("sp2.zh", "SimplePlanes 2 \u7b80\u4f53\u4e2d\u6587 by \u767d\u6768\u6728", "1.9.9")]
     public class Plugin : BaseUnityPlugin
     {
         private string _dictPath;
@@ -25,6 +25,8 @@ namespace SP2Chinese
         private const int MaxUpdateAttempts = 3;
 
         private int _lastUpdateSeq;
+        private DictionaryUpdater.Download _deferredDownload;
+        private bool _loggedMissingDict;
         private ConfigEntry<bool> _autoUpdate;
         private ConfigEntry<bool> _logUntranslated;
         private string _lastRemoteMod;
@@ -130,9 +132,9 @@ namespace SP2Chinese
             foreach (var type in types)
             {
                 if (type == null || !type.IsClass) continue;
-                if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0) continue;
                 try
                 {
+                    if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0) continue;
                     harmony.CreateClassProcessor(type).Patch();
                     applied++;
                 }
@@ -181,17 +183,14 @@ namespace SP2Chinese
                 bool retry = DictionaryUpdater.LastErrorRetryable;
                 if (pending != null)
                 {
-                    try
+                    if (!TryInstallDownload(pending))
                     {
-                        Translator.I.Install(_dictPath, pending);
-                        _mtime = File.GetLastWriteTimeUtc(_dictPath);
-                        RefreshTranslations();
-                        Logger.LogInfo("词库更新完成，构建号 " + pending.Build);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogWarning("词库更新失败：" + ex.Message);
+                        _deferredDownload = pending;
                         retry = true;
+                    }
+                    else
+                    {
+                        _deferredDownload = null;
                     }
                 }
 
@@ -203,7 +202,42 @@ namespace SP2Chinese
             {
                 _nextRetry = 0f;
                 _updateAttempts++;
+                if (_deferredDownload != null)
+                {
+                    if (TryInstallDownload(_deferredDownload))
+                    {
+                        _deferredDownload = null;
+                        _updateAttempts = 0;
+                    }
+                    else if (_updateAttempts < MaxUpdateAttempts)
+                    {
+                        _nextRetry = nowRt + RetryInterval;
+                    }
+                    else
+                    {
+                        _deferredDownload = null;
+                    }
+                    return;
+                }
                 DictionaryUpdater.Retry(_dictPath, Info.Metadata.Version.ToString());
+            }
+        }
+
+        private bool TryInstallDownload(DictionaryUpdater.Download download)
+        {
+            try
+            {
+                Translator.I.Install(_dictPath, download);
+                _mtime = File.GetLastWriteTimeUtc(_dictPath);
+                _loggedMissingDict = false;
+                RefreshTranslations();
+                Logger.LogInfo("词库更新完成，构建号 " + download.Build);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning("词库更新失败：" + ex.Message);
+                return false;
             }
         }
 
@@ -213,6 +247,17 @@ namespace SP2Chinese
         {
             try
             {
+                if (!File.Exists(_dictPath))
+                {
+                    if (!_loggedMissingDict)
+                    {
+                        _loggedMissingDict = true;
+                        Logger.LogWarning("未找到本地词库文件：" + _dictPath);
+                    }
+                    _nextLocalAttempt = DateTime.UtcNow.AddSeconds(5);
+                    return false;
+                }
+                _loggedMissingDict = false;
                 var modified = File.GetLastWriteTimeUtc(_dictPath);
                 if (modified == _mtime) return false;
                 Translator.I.Load(_dictPath);

@@ -172,10 +172,18 @@ internal static class Program
         if (probe == null)
         {
             int bad = 0, translated = 0, identity = 0, contexts = 0;
-            foreach (var line in File.ReadLines(dict))
+            var lineNo = 0;
+            foreach (var rawLine in File.ReadLines(dict))
             {
+                lineNo++;
+                var line = lineNo == 1 ? rawLine.TrimStart('\uFEFF') : rawLine;
                 if (line.Length == 0) continue;
                 var tab = line.IndexOf('\t');
+                if (tab <= 0 || tab == line.Length - 1 || tab != line.LastIndexOf('\t'))
+                {
+                    if (bad++ < 40) Console.WriteLine($"FAIL line {lineNo}: invalid TSV row");
+                    continue;
+                }
                 var key = Translator.Unescape(line.Substring(0, tab));
                 var expected = Translator.Unescape(line.Substring(tab + 1));
                 string scope = null;
@@ -227,8 +235,10 @@ internal static class Program
             if (j < 0) continue;
             var inner = s.Substring(i + 1, j - i - 1);
             var colon = inner.IndexOf(':');
-            var name = colon >= 0 ? inner.Substring(0, colon) : inner;
-            res.Add(name);
+            var comma = inner.IndexOf(',');
+            var cut = colon >= 0 && comma >= 0 ? Math.Min(colon, comma)
+                    : (colon >= 0 ? colon : (comma >= 0 ? comma : inner.Length));
+            res.Add(inner.Substring(0, cut));
             i = j;
         }
         return res;
@@ -312,8 +322,8 @@ internal static class Program
         // 再由插件匹配。中文没有复数词尾，这些 "s" 必须被丢掉，否则会出现「机甲s」。
         var pluralCases = new[]
         {
-            new[] { "3 Mechs Remaining", "剩余 3 机甲" },
-            new[] { "1 Mech Remaining", "剩余 1 机甲" },
+            new[] { "3 Mechs Remaining", "剩余 3 台机甲" },
+            new[] { "1 Mech Remaining", "剩余 1 台机甲" },
             new[] { "Player scored 3 points", "获得 3 分" },
             new[] { "Player scored 1 point", "获得 1 分" },
             new[] { "(3 frames)", "（3 帧）" },
@@ -363,7 +373,17 @@ internal static class Program
             new[] { "Fast Forward Disabled", "已关闭快进" },
             new[] { "Slow Motion Disabled", "已关闭慢动作" },
             new[] { "AIR-TO-AIR weapon selected", "已选择空对空武器" },
-            new[] { "Part concealment set to: X-Ray (interactable)", "部件隐藏模式：透视（可交互）" },
+            new[] { "Part concealment set to: X-Ray (interactable)", "部件隐藏模式：X 光（可交互）" },
+            new[] { "Joe stole an orb from Ann!", "Joe 从 Ann 处偷走了一颗光球！" },
+            new[] { "Joe stole 3 orbs from Ann!", "Joe 偷走了 3 颗光球，失主是 Ann！" },
+            new[] { "You grabbed another orb! You have 3 orbs now!", "你又抓到了一颗光球！现在共有 3 颗！" },
+            new[] { "You are too damaged to grab any more orbs", "载具受损严重，无法再抓取光球" },
+            new[] { "The position of the shock. Purely cosmetic.", "减震器的安装位置。仅影响外观。" },
+            new[] { "Disarm", "给武器上保险" },
+            new[] { "More elevator authority", "增强升降舵效能" },
+            new[] { "Pitch Angle", "俯仰角" },
+            new[] { "PitchAngle", "桨距角" },
+            new[] { "Selected Part Cost", "所选部件性能开销" },
             new[] { "Camera Mode: Rotation", "相机模式：旋转" },
             new[] { "Symmetry mode set to Radial3x", "对称模式已设为：径向 3 倍" },
             new[] { "Part Manipulation Mode: Rotation X-Axis", "部件操作模式：绕 X 轴旋转" },
@@ -382,6 +402,7 @@ internal static class Program
             new[] { "Laser Target\n<color=red>5.2</color>km", "激光目标\n<color=red>5.2</color> km" },
             new[] { "Laser Target\n<b><color=orange>5.2</color></b>km", "激光目标\n<b><color=orange>5.2</color></b> km" },
             new[] { "<b>738</b> drag points", "<b>738</b> 阻力点" },
+            new[] { "<b>738</b> drag points<br>", "<b>738</b> 阻力点" },
             new[] { "Laser Target\n15%km", "Laser Target\n15%km" },
             new[] { "Laser Target\n12km extra", "Laser Target\n12km extra" },
             new[] { "Laser Target\r\n765m", "激光目标\n765 m" },
@@ -447,7 +468,79 @@ internal static class Program
             new[]
             {
                 "You can also zoom in and out with the mouse wheel. Go ahead and try it out.",
-                "也可以滚动鼠标滚轮来缩放视图，试试看。"
+                "滚动鼠标滚轮就能缩放视角。试试看吧。"
+            },
+            new[]
+            {
+                "You can also pan the view around by right clicking and dragging or by using J and K. Go ahead and give it a try.",
+                "按住鼠标右键拖动，或用 J 和 K 平移视角。试试看吧。"
+            },
+            new[]
+            {
+                "An error occurred with the tutorial. Select the back of the fuselage to continue.",
+                "教程出错了。请选择机身后段再继续。"
+            },
+            new[]
+            {
+                "Select the 'Wings' category in the part list flyout on the left to expand its parts list.",
+                "在左侧部件列表中展开「机翼」。"
+            },
+            new[]
+            {
+                "Change the value of the 'Turning Angle' property to '30'.",
+                "把「转向角」设为「30」。"
+            },
+            new[] { "Disabled Powertrain View", "已关闭动力系统视图" },
+            new[] { "Enabled Powertrain View", "已开启动力系统视图" },
+            new[] { "Group 1 Activated", "激活组 1 已开启" },
+            new[] { "Group 1 De-activated", "激活组 1 已关闭" },
+            new[] { "Auto flip in 2.5s...", "2.5 秒后自动翻转……" },
+            new[] { "Titan's shields have been disabled", "Titan 的护盾已关闭" },
+            new[] { "Now press a button or move an axis to assign it to Pitch.", "请按下按钮或移动控制轴，将其绑定到 Pitch。" },
+            new[] { "Move an axis to assign it to Pitch.", "请移动控制轴，将其绑定到 Pitch。" },
+            new[] { "Center or zero Pitch and press any button or wait for the timer to finish.", "将 Pitch 回中或归零，然后按任意按钮或等待计时器结束。" },
+            new[] { "Removed connection to 'Fuselage (ID: 8)'", "已移除与“Fuselage（ID：8）”的连接" },
+            new[] { "Removed connection to 'Fuselage (ID: 8)' and 2 other symmetric connections", "已移除与「Fuselage（ID：8）」的连接及另外 2 条对称连接" },
+            new[]
+            {
+                "A non-symmetric control surface has been attached to a symmetric wing.\r\nSymmetry has been disabled for these wings and attached control surfaces.",
+                "非对称操纵面已安装到对称机翼上。\r\n已为这些机翼及其操纵面关闭对称。"
+            },
+            new[] { "The 'Cockpit' part cannot be rotated at this time.", "当前无法旋转部件「Cockpit」。" },
+            new[] { "Confirm that you wish to delete the subassembly 'LandingGear'.", "确定要删除子组件「LandingGear」吗？" },
+            new[] { "Damage Visualizer Enabled", "已开启损伤可视化" },
+            new[] { "The host, Alice, has ended the 'Mech Invasion' activity.", "房主 Alice 已结束「Mech Invasion」活动。" },
+            new[]
+            {
+                "You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.\n\n<color=#ffae00>Warning line 1</color>",
+                "你修改了部分风险较高的属性，可能导致载具异常。\n请阅读以下警告，并确认是否继续应用更改。\n\n<color=#ffae00>Warning line 1</color>"
+            },
+            new[]
+            {
+                "There are warnings for some settings you changed:\n\nSome warning\nDo you still wish to apply settings?",
+                "你更改的部分设置有警告：\n\nSome warning\n仍要应用设置吗？"
+            },
+            new[]
+            {
+                "Leaf Spring Axle\nA solid axle on old-school leaf springs. Simple, sturdy, and right at home under trucks and trailers.",
+                "钢板弹簧整体桥\n采用传统钢板弹簧的整体桥。结构简单坚固，非常适合卡车与拖车。"
+            },
+            new[]
+            {
+                "Solid Axle\nA solid axle on coilovers with a built-in differential.",
+                "整体桥\n配有螺旋弹簧减震器的整体桥，内置差速器。"
+            },
+            new[] { "Spawning Hostile on team '1':Fighter", "正在队伍「1」生成敌对 AI：Fighter" },
+            new[] { "Spawning on team '0':Fighter", "正在队伍「0」生成 AI：Fighter" },
+            new[]
+            {
+                "Press any button or move an axis on the controller you would like to use. \n \n5.00",
+                "请按下想使用的控制器上的任意按钮，或移动控制轴。\n \n5.00"
+            },
+            new[]
+            {
+                "Are you sure you want to kick 'Troll' from the game?  This will also kick any NPCs or aircraft spawned by their local client.\n\nKicked players will not be able to rejoin the game or any other multiplayer game you host for the duration of your game session. Banned players are permanently banned from multiplayer games you host. Banned and temp-banned players can be unbanned in the multiplayer settings flyout.",
+                "确定要将「Troll」踢出游戏吗？这也会一并踢出其本地客户端生成的所有 NPC 或载具。\n\n被踢出的玩家在你的游戏会话期间无法重新加入游戏或你创建的任何多人游戏。被封禁的玩家将被永久禁止加入你创建的多人游戏。被封禁和临时封禁的玩家可在多人游戏设置弹出面板中解除封禁。"
             },
             new[]
             {

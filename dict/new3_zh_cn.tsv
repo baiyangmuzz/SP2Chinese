@@ -4,7 +4,7 @@ CANCEL	取消
 DISABLE	禁用
 ENABLE	启用
 FILTERS	筛选
-HOST	主机
+HOST	房主
 LOCKED	已锁定
 MODS	模组
 OFFLINE	离线
@@ -43,7 +43,7 @@ Propellers	螺旋桨
 Cockpit Sound	驾驶舱音效
 Procedural Bay	程序化弹舱
 Procedural Window	程序化窗户
-Part Targeting	部件瞄准
+Part Targeting	目标部件设置
 Legacy	旧版
 Surfaces	操纵面
 Tip: Left click on a part in the part list to show detailed information about it.	提示：左键单击部件列表中的部件，可查看其详细信息。

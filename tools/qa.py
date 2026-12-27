@@ -54,13 +54,17 @@ def launch(game, files):
     target.parent.mkdir(exist_ok=True)
     shutil.copy2(files["SP2Chinese.QA/SP2Chinese.QA.dll"], target)
     marker = root / "request"
+    if marker.exists() and (time.time() - marker.stat().st_mtime) > 600:
+        marker.unlink()
     with marker.open("x", encoding="ascii") as stream:
         stream.write(run.name)
     print("QA", run, flush=True)
     try:
-        subprocess.Popen([game / "SimplePlanes 2.exe"], cwd=game)
+        proc = subprocess.Popen([game / "SimplePlanes 2.exe"], cwd=game)
         until = time.monotonic() + 600
         while not (run / "result.txt").exists():
+            if proc.poll() is not None:
+                raise RuntimeError(f"游戏进程提前退出（exit={proc.returncode}），未生成 QA 结果")
             if time.monotonic() > until:
                 raise TimeoutError("未收到完成标记")
             time.sleep(1)
@@ -108,7 +112,7 @@ def report(run, output, result):
     if not categories:
         missing.append("parts-*")
     missing.extend(sorted(p.stem for p in run.glob("*-scroll*.json") if p.stem not in coverage))
-    status = (run / "result.txt").read_text("utf8") if (run / "result.txt").exists() else "incomplete"
+    status = (run / "result.txt").read_text("utf8").strip() if (run / "result.txt").exists() else "incomplete"
     counts = Counter(item["kind"] for flags in issues.values() for item in flags)
     log = run / "runtime-errors.txt"
     diagnostics = log.read_text("utf8") if log.is_file() else ""

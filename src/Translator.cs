@@ -28,6 +28,7 @@ namespace SP2Chinese
         private static readonly Regex NameOf = new Regex("^<\\s*/?\\s*([a-zA-Z0-9-]+)", RegexOptions.Compiled);
         private static readonly char[] Digits = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
         private static readonly string[] WildcardSep = { Wildcard };
+        private static readonly Regex BlankLineSep = new Regex(@"\n[ \t]*\n", RegexOptions.Compiled);
 
         // 游戏样式表 PartNameFormat 输出 "<部件名>  <color=#...><size=...>#<编号>"（可选附带 " - <子项>"）。
         private static readonly Regex PartNumberHeading = new Regex(
@@ -42,7 +43,8 @@ namespace SP2Chinese
         private static readonly Regex FormatToken = new Regex(
             @"\{(?:\d+(?:,-?\d+)?(?::[^}]*)?|[A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.Compiled);
 
-        private static readonly TimeSpan FormatRegexTimeout = TimeSpan.FromMilliseconds(250);
+        private static readonly TimeSpan FormatRegexTimeout = TimeSpan.FromMilliseconds(50);
+        private const int MaxFormatTimeoutsPerCall = 2;
         private const int MaxFormatInputLength = 2048;
         private const int MaxShortTemplateInputLength = 512;
 
@@ -87,7 +89,7 @@ namespace SP2Chinese
 
         private const int CacheLimit = 8192;
 
-        private DictionarySnapshot _snapshot;
+        private volatile DictionarySnapshot _snapshot;
 
         private Translator(string logPath, DictionarySnapshot snapshot)
         {
@@ -117,8 +119,9 @@ namespace SP2Chinese
         {
             get
             {
+                var snapshot = _snapshot;
                 var seen = new HashSet<FormatEntry>();
-                foreach (var kv in _snapshot.Formats)
+                foreach (var kv in snapshot.Formats)
                     foreach (var e in kv.Value) seen.Add(e);
                 return seen.Count;
             }
@@ -126,33 +129,44 @@ namespace SP2Chinese
 
         public List<int> CollectNonAsciiValueChars()
         {
+            var snapshot = _snapshot;
             var seen = new HashSet<int>();
             var list = new List<int>(2048);
-            foreach (var kv in _snapshot.Map)
+            foreach (var kv in snapshot.Map)
             {
                 var val = kv.Value;
                 if (string.IsNullOrEmpty(val) || val == kv.Key) continue;
-                for (var i = 0; i < val.Length; i++)
-                {
-                    int c = val[i];
-                    if (c > 127 && seen.Add(c)) list.Add(c);
-                }
+                CollectNonAsciiCodePoints(val, seen, list);
             }
-            foreach (var kv in _snapshot.ContextRules)
+            foreach (var kv in snapshot.ContextRules)
             {
                 var rules = kv.Value;
                 for (var r = 0; r < rules.Count; r++)
                 {
                     var val = rules[r].Value;
-                    if (string.IsNullOrEmpty(val)) continue;
-                    for (var i = 0; i < val.Length; i++)
-                    {
-                        int c = val[i];
-                        if (c > 127 && seen.Add(c)) list.Add(c);
-                    }
+                    if (!string.IsNullOrEmpty(val))
+                        CollectNonAsciiCodePoints(val, seen, list);
                 }
             }
             return list;
+        }
+
+        private static void CollectNonAsciiCodePoints(string val, HashSet<int> seen, List<int> list)
+        {
+            for (var i = 0; i < val.Length; i++)
+            {
+                int cp = val[i];
+                if (char.IsHighSurrogate(val[i]) && i + 1 < val.Length && char.IsLowSurrogate(val[i + 1]))
+                {
+                    cp = char.ConvertToUtf32(val[i], val[i + 1]);
+                    i++;
+                }
+                else if (char.IsSurrogate(val[i]))
+                {
+                    continue;
+                }
+                if (cp > 127 && seen.Add(cp)) list.Add(cp);
+            }
         }
 
         private static int FixedLength(SegmentEntry e)
@@ -208,23 +222,28 @@ namespace SP2Chinese
             return id.Substring(0, cut);
         }
 
-        private string TryFormat(string s)
+        private string TryFormat(DictionarySnapshot snapshot, string s)
         {
             var own = BucketOf(s);
+            var timeouts = 0;
             for (var pass = 0; pass < 2; pass++)
             {
                 var key = pass == 0 ? own : '\0';
                 if (pass == 1 && key == own) break;
 
                 List<FormatEntry> list;
-                if (!_snapshot.Formats.TryGetValue(key, out list)) continue;
+                if (!snapshot.Formats.TryGetValue(key, out list)) continue;
                 for (var i = 0; i < list.Count; i++)
                 {
                     var e = list[i];
                     if (e.AnchorChars < 2) continue;
                     Match m;
                     try { m = e.Pattern.Match(s); }
-                    catch (RegexMatchTimeoutException) { continue; }
+                    catch (RegexMatchTimeoutException)
+                    {
+                        if (++timeouts >= MaxFormatTimeoutsPerCall) return null;
+                        continue;
+                    }
                     if (!m.Success) continue;
                     var sb = new StringBuilder();
                     for (var p = 0; p < e.ValueGroups.Length; p++)
@@ -297,11 +316,24 @@ namespace SP2Chinese
                    (c >= '\u3000' && c <= '\u303f');
         }
 
+        private static bool TryGetContextRules(DictionarySnapshot snapshot, string text,
+            out List<ContextRule> rules, out string indent)
+        {
+            rules = null;
+            indent = null;
+            if (snapshot.ContextRules.Count == 0 || string.IsNullOrEmpty(text)) return false;
+            if (snapshot.ContextRules.TryGetValue(text, out rules)) return true;
+            if (text[0] != ' ') return false;
+            var trimmed = text.TrimStart(' ');
+            if (trimmed.Length == 0 || !snapshot.ContextRules.TryGetValue(trimmed, out rules))
+                return false;
+            indent = text.Substring(0, text.Length - trimmed.Length);
+            return true;
+        }
+
         public bool HasContextOverride(string text)
         {
-            if (_snapshot.ContextRules.Count == 0 || string.IsNullOrEmpty(text)) return false;
-            if (_snapshot.ContextRules.ContainsKey(text)) return true;
-            return text[0] == ' ' && _snapshot.ContextRules.ContainsKey(text.TrimStart(' '));
+            return TryGetContextRules(_snapshot, text, out _, out _);
         }
 
         public string Apply(string text)
@@ -326,22 +358,12 @@ namespace SP2Chinese
             return false;
         }
 
-        private bool TryApplyContext(string text, Func<string> contextProvider, out string translated)
+        private static bool TryApplyContext(DictionarySnapshot snapshot, string text,
+            Func<string> contextProvider, out string translated)
         {
             translated = text;
-            if (_snapshot.ContextRules.Count == 0 || contextProvider == null || string.IsNullOrEmpty(text))
+            if (contextProvider == null || !TryGetContextRules(snapshot, text, out var rules, out var indent))
                 return false;
-
-            string indent = null;
-            List<ContextRule> rules;
-            if (!_snapshot.ContextRules.TryGetValue(text, out rules))
-            {
-                if (text[0] != ' ') return false;
-                var trimmed = text.TrimStart(' ');
-                if (trimmed.Length == 0 || !_snapshot.ContextRules.TryGetValue(trimmed, out rules))
-                    return false;
-                indent = text.Substring(0, text.Length - trimmed.Length);
-            }
 
             var ctx = contextProvider();
             if (string.IsNullOrEmpty(ctx)) return false;
@@ -358,27 +380,26 @@ namespace SP2Chinese
 
         public string ApplyContextOnly(string text, Func<string> contextProvider)
         {
-            string translated;
-            return TryApplyContext(text, contextProvider, out translated) ? translated : text;
+            return TryApplyContext(_snapshot, text, contextProvider, out var translated) ? translated : text;
         }
 
         public string Apply(string text, Func<string> contextProvider)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            if (!HasTranslatableSignal(text) && !_snapshot.Map.ContainsKey(text)) return text;
+            var snapshot = _snapshot;
+            if (!HasTranslatableSignal(text) && !snapshot.Map.ContainsKey(text)) return text;
 
-            string ctxTranslated;
-            if (TryApplyContext(text, contextProvider, out ctxTranslated))
+            if (TryApplyContext(snapshot, text, contextProvider, out var ctxTranslated))
                 return ctxTranslated;
 
             // 中英混排（如中文玩家名拼入英文击杀播报）继续走模板匹配，但不写入缓存也不记 Miss。
             var hasCjk = ContainsCjk(text);
-            if (hasCjk && !HasAsciiLetter(text) && !_snapshot.Map.ContainsKey(text)) return text;
+            if (hasCjk && !HasAsciiLetter(text) && !snapshot.Map.ContainsKey(text)) return text;
 
             if (!hasCjk)
             {
                 string cached;
-                if (_snapshot.Cache.TryGetValue(text, out cached))
+                if (snapshot.Cache.TryGetValue(text, out cached))
                 {
                     _cacheHits++;
                     return cached;
@@ -386,23 +407,23 @@ namespace SP2Chinese
             }
 
             _cacheMisses++;
-            var result = ApplyUncached(text);
+            var result = ApplyUncached(snapshot, text);
 
             if (!hasCjk)
             {
-                if (_snapshot.Cache.Count >= CacheLimit) _snapshot.Cache.Clear();
-                _snapshot.Cache[text] = result;
+                if (snapshot.Cache.Count >= CacheLimit) snapshot.Cache.Clear();
+                snapshot.Cache[text] = result;
             }
             return result;
         }
 
-        private string ApplyUncached(string text)
+        private string ApplyUncached(DictionarySnapshot snapshot, string text)
         {
             string translated;
-            if (TryTranslateAtomic(text, out translated))
+            if (TryTranslateAtomic(snapshot, text, out translated))
                 return translated;
 
-            var viaAligned = TryTranslateAlignedCard(text);
+            var viaAligned = TryTranslateAlignedCard(snapshot, text);
             if (viaAligned != null) return viaAligned;
 
             var parts = Unwrap(text);
@@ -410,13 +431,16 @@ namespace SP2Chinese
             var core = parts.Item2;
             var suffix = parts.Item3;
 
-            var viaHeading = TryTranslatePartHeading(core);
+            var viaHeading = TryTranslatePartHeading(snapshot, core);
             if (viaHeading != null) return string.Concat(prefix, viaHeading, suffix);
 
-            var viaParagraphs = TryTranslateParagraphs(core);
+            var viaParagraphs = TryTranslateParagraphs(snapshot, core);
             if (viaParagraphs != null) return string.Concat(prefix, viaParagraphs, suffix);
 
-            var viaMeta = TryTranslateMetadataBlock(core);
+            var viaCard = TryTranslatePartCard(snapshot, core);
+            if (viaCard != null) return string.Concat(prefix, viaCard, suffix);
+
+            var viaMeta = TryTranslateMetadataBlock(snapshot, core);
             if (viaMeta != null) return string.Concat(prefix, viaMeta, suffix);
 
             if (!ContainsCjk(text)) Miss(text);
@@ -435,12 +459,12 @@ namespace SP2Chinese
         private static string BlockSignature(string[] lines) =>
             ColorTag.Replace(string.Join("\n", lines), "<color=#>");
 
-        private bool TryTranslateBlock(string text, out string result)
+        private static bool TryTranslateBlock(DictionarySnapshot snapshot, string text, out string result)
         {
             result = null;
             if (!IsBlock(text) || text.Length > 16384) return false;
             var signature = BlockSignature(BlockLines(text));
-            if (!_snapshot.Blocks.TryGetValue(signature, out var translated) || translated == null)
+            if (!snapshot.Blocks.TryGetValue(signature, out var translated) || translated == null)
                 return false;
 
             var lines = text.Split('\n');
@@ -462,13 +486,13 @@ namespace SP2Chinese
             return true;
         }
 
-        private bool TryTranslateAtomic(string text, out string result)
+        private bool TryTranslateAtomic(DictionarySnapshot snapshot, string text, out string result)
         {
             string direct;
-            if (TryDirect(text, out direct)) { result = direct; return true; }
+            if (TryDirect(snapshot, text, out direct)) { result = direct; return true; }
 
             string identity;
-            if (_snapshot.Map.TryGetValue(text, out identity) && identity == text)
+            if (snapshot.Map.TryGetValue(text, out identity) && identity == text)
             {
                 result = text;
                 return true;
@@ -479,37 +503,45 @@ namespace SP2Chinese
             var core = parts.Item2;
             var suffix = parts.Item3;
 
-            if (core != text && TryDirect(core, out direct))
+            if (core != text && TryDirect(snapshot, core, out direct))
             {
                 result = string.Concat(prefix, direct, suffix);
                 return true;
             }
-            if (core != text && _snapshot.Map.TryGetValue(core, out identity) && identity == core)
+            if (core != text && snapshot.Map.TryGetValue(core, out identity) && identity == core)
             {
                 result = text;
                 return true;
             }
 
             var normalized = core.Replace("\r\n", "\n");
-            if (TryTranslateBlock(core, out direct) || (normalized != core && TryDirect(normalized, out direct)))
+            if (TryTranslateBlock(snapshot, core, out direct) ||
+                (normalized != core && TryDirect(snapshot, normalized, out direct)))
             {
                 result = string.Concat(prefix, direct, suffix);
                 return true;
             }
-            var rendered = TranslateTemplate(normalized);
+            var rendered = TranslateTemplate(snapshot, normalized);
             if (rendered == null && normalized.IndexOf('<') >= 0)
-                rendered = TranslateStyledTemplate(normalized);
+                rendered = TranslateStyledTemplate(snapshot, normalized);
             result = rendered == null ? null : string.Concat(prefix, rendered, suffix);
             return result != null;
         }
 
-        private string TranslateStyledTemplate(string source)
+        private static bool IsSelfClosingTag(string tagText)
+        {
+            if (tagText.EndsWith("/>", StringComparison.Ordinal)) return true;
+            var m = NameOf.Match(tagText);
+            return m.Success && SelfClose.Contains(m.Groups[1].Value);
+        }
+
+        private string TranslateStyledTemplate(DictionarySnapshot snapshot, string source)
         {
             var lines = source.Split('\n');
             var plain = Array.ConvertAll(lines, line => Tag.Replace(line, ""));
             var stripped = string.Join("\n", plain);
             if (stripped == source) return null;
-            var rendered = TranslateTemplate(stripped);
+            var rendered = TranslateTemplate(snapshot, stripped);
             if (rendered == null) return null;
             var target = rendered.Split('\n');
             if (lines.Length != target.Length) return null;
@@ -529,6 +561,7 @@ namespace SP2Chinese
                 var output = new StringBuilder(before);
                 for (var j = 0; j < tags.Count;)
                 {
+                    if (IsSelfClosingTag(tags[j].Value)) { j++; continue; }
                     var start = tags[j].Index;
                     var depth = 0;
                     var end = start;
@@ -536,7 +569,8 @@ namespace SP2Chinese
                     {
                         if (j >= tags.Count) return null;
                         var tag = tags[j++];
-                        depth += tag.Value[1] == '/' ? -1 : 1;
+                        if (!IsSelfClosingTag(tag.Value))
+                            depth += tag.Value[1] == '/' ? -1 : 1;
                         if (depth < 0) return null;
                         end = tag.Index + tag.Length;
                     } while (depth != 0);
@@ -555,30 +589,32 @@ namespace SP2Chinese
             return string.Join("\n", target);
         }
 
-        private string TranslateTemplate(string text)
+        private string TranslateTemplate(DictionarySnapshot snapshot, string text)
         {
             var trimmed = text.Trim();
             if (trimmed.Length > 0 && trimmed.Length != text.Length)
             {
                 string trimmedHit;
-                if (_snapshot.Trimmed.TryGetValue(trimmed, out trimmedHit))
+                if (snapshot.Trimmed.TryGetValue(trimmed, out trimmedHit))
                     return trimmedHit;
             }
 
             if (text.Length <= MaxFormatInputLength)
             {
-                var formatted = TryFormatMaskedNumbers(text) ?? TryFormat(text);
+                var formatted = TryFormatMaskedNumbers(snapshot, text) ?? TryFormat(snapshot, text);
                 if (formatted != null) return formatted;
             }
-            return text.Length <= MaxShortTemplateInputLength ? TryShortcut(text) ?? TrySegment(text) : null;
+            return text.Length <= MaxShortTemplateInputLength
+                ? TryShortcut(snapshot, text) ?? TrySegment(snapshot, text)
+                : null;
         }
 
-        private string TryFormatMaskedNumbers(string stripped)
+        private static string TryFormatMaskedNumbers(DictionarySnapshot snapshot, string stripped)
         {
             var masked = MaskNumbers(stripped);
             if (masked.Item1 == stripped) return null;
             string template;
-            if (!_snapshot.Map.TryGetValue(masked.Item1, out template) || template == masked.Item1)
+            if (!snapshot.Map.TryGetValue(masked.Item1, out template) || template == masked.Item1)
                 return null;
 
             try
@@ -601,7 +637,7 @@ namespace SP2Chinese
             }
         }
 
-        private string TryTranslatePartHeading(string core)
+        private static string TryTranslatePartHeading(DictionarySnapshot snapshot, string core)
         {
             if (core.IndexOf('#') < 0 || core.IndexOf("  <color=", StringComparison.Ordinal) < 0)
                 return null;
@@ -613,7 +649,7 @@ namespace SP2Chinese
             {
                 var sub = m.Groups[3].Value;
                 string translatedSub;
-                if (TryDirect(sub, out translatedSub))
+                if (TryDirect(snapshot, sub, out translatedSub))
                 {
                     var tail = m.Groups[2].Value;
                     var cut = tail.Length - sub.Length;
@@ -624,7 +660,7 @@ namespace SP2Chinese
             return core;
         }
 
-        private string TryTranslateAlignedCard(string core)
+        private static string TryTranslateAlignedCard(DictionarySnapshot snapshot, string core)
         {
             if (core.IndexOf('\n') < 0) return null;
             if (!core.StartsWith("<line-height=", StringComparison.OrdinalIgnoreCase) &&
@@ -646,7 +682,7 @@ namespace SP2Chinese
                 }
 
                 string hit;
-                if (TryDirect(body, out hit))
+                if (TryDirect(snapshot, body, out hit))
                 {
                     lines[i] = string.Concat(parts.Item1, hit, parts.Item3);
                     changed = true;
@@ -659,7 +695,26 @@ namespace SP2Chinese
             return changed ? string.Join("\n", lines) : null;
         }
 
-        private string TryTranslateMetadataBlock(string block)
+        /// <summary>
+        /// 部件悬浮提示按 "part.Name\npart.Description" 拼接；缺少整卡键但两行分别已在词库中时自动组合，
+        /// 避免新部件因漏合双份键而整卡回退英文（第一行允许刻意保留英文的部件名）。
+        /// </summary>
+        private static string TryTranslatePartCard(DictionarySnapshot snapshot, string core)
+        {
+            var nl = core.IndexOf('\n');
+            if (nl <= 0 || nl == core.Length - 1 || core.IndexOf('\n', nl + 1) >= 0) return null;
+            var title = core.Substring(0, nl).TrimEnd('\r');
+            var desc = core.Substring(nl + 1).TrimEnd('\r');
+            if (title.Length == 0 || desc.Length == 0 || title.Length > 48 ||
+                title.IndexOf('.') >= 0 || title.IndexOf(':') >= 0)
+                return null;
+            string translatedTitle, translatedDesc;
+            if (!snapshot.Map.TryGetValue(title, out translatedTitle)) return null;
+            if (!TryDirect(snapshot, desc, out translatedDesc)) return null;
+            return string.Concat(translatedTitle, "\n", translatedDesc);
+        }
+
+        private string TryTranslateMetadataBlock(DictionarySnapshot snapshot, string block)
         {
             if (block.IndexOf('\n') < 0 || block.IndexOf(':') < 0) return null;
             var normalized = block.IndexOf('\r') >= 0 ? block.Replace("\r\n", "\n") : block;
@@ -673,7 +728,7 @@ namespace SP2Chinese
                 if (line.IndexOf(':') <= 0) return null;
 
                 string hit;
-                if (!TryTranslateAtomic(line, out hit)) return null;
+                if (!TryTranslateAtomic(snapshot, line, out hit)) return null;
                 if (hit != line)
                 {
                     lines[i] = hit;
@@ -683,34 +738,58 @@ namespace SP2Chinese
             return changed ? string.Join("\n", lines) : null;
         }
 
-        private string TryTranslateParagraphs(string core)
+        private string TryTranslateParagraphs(DictionarySnapshot snapshot, string core)
         {
             if (string.IsNullOrEmpty(core)) return null;
             var normalized = core.IndexOf('\r') >= 0 ? core.Replace("\r\n", "\n") : core;
-            if (normalized.IndexOf("\n\n", StringComparison.Ordinal) < 0) return null;
+            var matches = BlankLineSep.Matches(normalized);
+            if (matches.Count == 0) return null;
 
-            var paragraphs = normalized.Split(new[] { "\n\n" }, StringSplitOptions.None);
+            var paragraphs = new string[matches.Count + 1];
+            var separators = new string[matches.Count];
+            var pos = 0;
+            for (var i = 0; i < matches.Count; i++)
+            {
+                var m = matches[i];
+                paragraphs[i] = normalized.Substring(pos, m.Index - pos);
+                separators[i] = m.Value;
+                pos = m.Index + m.Length;
+            }
+            paragraphs[matches.Count] = normalized.Substring(pos);
+
             var changed = false;
-            var leadingMetadataTranslated = false;
+            var sawNonEmpty = false;
+            var keepUnmatchedTail = false;
 
             for (var i = 0; i < paragraphs.Length; i++)
             {
                 var p = paragraphs[i];
                 if (string.IsNullOrWhiteSpace(p) || !HasAsciiLetter(p)) continue;
+                var isFirstNonEmpty = !sawNonEmpty;
+                sawNonEmpty = true;
 
-                string translated = TranslateSingleParagraph(p);
+                string translated = TranslateSingleParagraph(snapshot, p);
                 if (translated == null)
                 {
-                    var meta = TryTranslateMetadataBlock(p);
+                    var meta = TryTranslateMetadataBlock(snapshot, p);
                     if (meta != null)
                     {
                         paragraphs[i] = meta;
                         changed = true;
-                        if (i == 0) leadingMetadataTranslated = true;
+                        if (isFirstNonEmpty) keepUnmatchedTail = true;
                         continue;
                     }
-                    // 房间详情页等场景中，首段为标准元数据头、后续为房主自由简介，保留后续原文不回滚首段。
-                    if (leadingMetadataTranslated) continue;
+                    // 首段已命中元数据头或完整提示句时（如房间简介、警告弹窗），保留后续动态段落不回滚首段。
+                    if (keepUnmatchedTail)
+                    {
+                        var partial = TranslateTrailingLines(snapshot, p);
+                        if (partial != null)
+                        {
+                            paragraphs[i] = partial;
+                            changed = true;
+                        }
+                        continue;
+                    }
                     return null;
                 }
 
@@ -718,29 +797,52 @@ namespace SP2Chinese
                 {
                     paragraphs[i] = translated;
                     changed = true;
+                    if (isFirstNonEmpty && p.Trim().Length >= 24) keepUnmatchedTail = true;
                 }
             }
-            return changed ? string.Join("\n\n", paragraphs) : null;
+            if (!changed) return null;
+            var sb = new StringBuilder(normalized.Length + 32);
+            sb.Append(paragraphs[0]);
+            for (var i = 0; i < separators.Length; i++)
+                sb.Append(separators[i]).Append(paragraphs[i + 1]);
+            return sb.ToString();
         }
 
-        private string TranslateSingleParagraph(string p)
+        private static string TranslateTrailingLines(DictionarySnapshot snapshot, string p)
+        {
+            if (p.IndexOf('\n') < 0) return null;
+            var lines = p.Split('\n');
+            var changed = false;
+            for (var i = lines.Length - 1; i >= 0; i--)
+            {
+                var line = lines[i];
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                string hit;
+                if (!TryDirect(snapshot, line.Trim(), out hit)) break;
+                lines[i] = hit;
+                changed = true;
+            }
+            return changed ? string.Join("\n", lines) : null;
+        }
+
+        private string TranslateSingleParagraph(DictionarySnapshot snapshot, string p)
         {
             string hit;
-            if (TryTranslateAtomic(p, out hit)) return hit;
+            if (TryTranslateAtomic(snapshot, p, out hit)) return hit;
 
             var parts = Unwrap(p);
             var trimmed = parts.Item2.Trim();
             if (trimmed.Length > 0 && trimmed.Length != parts.Item2.Length)
             {
-                if (TryDirect(trimmed, out hit))
+                if (TryDirect(snapshot, trimmed, out hit))
                     return string.Concat(parts.Item1, hit, parts.Item3);
-                if (_snapshot.Trimmed.TryGetValue(trimmed, out hit))
+                if (snapshot.Trimmed.TryGetValue(trimmed, out hit))
                     return string.Concat(parts.Item1, hit, parts.Item3);
             }
             return null;
         }
 
-        private string TryShortcut(string s)
+        private static string TryShortcut(DictionarySnapshot snapshot, string s)
         {
             var own = BucketOf(s);
             for (var pass = 0; pass < 2; pass++)
@@ -749,7 +851,7 @@ namespace SP2Chinese
                 if (pass == 1 && key == own) break;
 
                 List<ShortcutEntry> list;
-                if (!_snapshot.Shortcuts.TryGetValue(key, out list)) continue;
+                if (!snapshot.Shortcuts.TryGetValue(key, out list)) continue;
                 for (var i = 0; i < list.Count; i++)
                 {
                     var e = list[i];
@@ -764,7 +866,7 @@ namespace SP2Chinese
             return null;
         }
 
-        private string TrySegment(string s)
+        private static string TrySegment(DictionarySnapshot snapshot, string s)
         {
             var own = BucketOf(s);
             for (var pass = 0; pass < 2; pass++)
@@ -773,32 +875,31 @@ namespace SP2Chinese
                 if (pass == 1 && key == own) break;
 
                 List<SegmentEntry> list;
-                if (!_snapshot.Segments.TryGetValue(key, out list)) continue;
+                if (!snapshot.Segments.TryGetValue(key, out list)) continue;
                 for (var i = 0; i < list.Count; i++)
                 {
                     var e = list[i];
                     // 单行 {*} 模板不得跨行吞并多行文本，避免 "Game Version: {*}" 吃掉后续段落。
                     if (!e.AllowNewline && s.IndexOf('\n') >= 0) continue;
                     var segs = e.Parts;
+                    var tail = segs[segs.Length - 1];
                     if (!s.StartsWith(segs[0], StringComparison.Ordinal)) continue;
-
+                    if (!s.EndsWith(tail, StringComparison.Ordinal)) continue;
+                    var tailStart = s.Length - tail.Length;
                     var pos = segs[0].Length;
+                    if (tailStart < pos) continue;
+
                     var caps = new List<string>(segs.Length - 1);
                     var matched = true;
 
                     for (var p = 1; p < segs.Length - 1; p++)
                     {
                         var at = s.IndexOf(segs[p], pos, StringComparison.Ordinal);
-                        if (at < 0) { matched = false; break; }
+                        if (at < 0 || at > tailStart) { matched = false; break; }
                         caps.Add(s.Substring(pos, at - pos));
                         pos = at + segs[p].Length;
                     }
                     if (!matched) continue;
-
-                    var tail = segs[segs.Length - 1];
-                    if (!s.EndsWith(tail, StringComparison.Ordinal)) continue;
-                    var tailStart = s.Length - tail.Length;
-                    if (tailStart < pos) continue;
                     caps.Add(s.Substring(pos, tailStart - pos));
 
                     // 按译文分段直接拼装，避免捕获值本身包含字面量 "{*}" 时被后续替换错位注入。
@@ -821,9 +922,9 @@ namespace SP2Chinese
             return string.IsNullOrEmpty(s) ? '\0' : char.ToLowerInvariant(s[0]);
         }
 
-        private bool TryDirect(string key, out string value)
+        private static bool TryDirect(DictionarySnapshot snapshot, string key, out string value)
         {
-            if (_snapshot.Map.TryGetValue(key, out value) && value != key) return true;
+            if (snapshot.Map.TryGetValue(key, out value) && value != key) return true;
             value = null;
             return false;
         }
@@ -889,7 +990,8 @@ namespace SP2Chinese
                     string.Compare(s, innerStart, tagName, 0, tagName.Length, StringComparison.OrdinalIgnoreCase) == 0)
                 {
                     var nextIdx = innerStart + tagName.Length;
-                    var boundary = nextIdx == gt || s[nextIdx] == '=' || s[nextIdx] == ' ' || s[nextIdx] == '/';
+                    var boundary = nextIdx == gt || s[nextIdx] == '=' || s[nextIdx] == ' ' ||
+                                   s[nextIdx] == '/' || s[nextIdx] == '\t' || s[nextIdx] == '\n';
                     if (boundary)
                     {
                         if (isClose)

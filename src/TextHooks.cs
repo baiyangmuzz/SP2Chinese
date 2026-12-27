@@ -157,6 +157,7 @@ namespace SP2Chinese
         private static PropertyInfo _widgetIdProp;
         private static Type _widgetScriptType;
         private static Type _partScriptType;
+        private static Type _creditsScrollType;
 
         private static void EnsureInit()
         {
@@ -167,6 +168,7 @@ namespace SP2Chinese
             _widgetScriptType = AccessTools.TypeByName("Jundroo.Juicy.WidgetScript");
             _partScriptType = AccessTools.TypeByName("Assets.Scripts.Craft.Parts.PartScript")
                 ?? AccessTools.TypeByName("PartScript");
+            _creditsScrollType = AccessTools.TypeByName("Assets.Scripts.Menu.MainMenu.AutoScrollCreditsScript");
         }
 
         private static bool IsGameAssembly(Assembly asm)
@@ -200,9 +202,11 @@ namespace SP2Chinese
                 {
                     if (_widgetScriptType != null)
                     {
-                        var ws = go.GetComponent(_widgetScriptType);
-                        if (ws != null)
+                        var scripts = go.GetComponents(_widgetScriptType);
+                        for (var i = 0; i < scripts.Length; i++)
                         {
+                            var ws = scripts[i];
+                            if (ws == null) continue;
                             if (!IsGameAssembly(ws.GetType().Assembly))
                                 return WidgetKind.ExternalOrWorld;
                             if (matched == WidgetKind.Normal && sawPlainName &&
@@ -210,6 +214,9 @@ namespace SP2Chinese
                                 matched = WidgetKind.GameProtected;
                         }
                     }
+                    if (matched == WidgetKind.Normal && _creditsScrollType != null &&
+                        go.GetComponent(_creditsScrollType) != null)
+                        matched = WidgetKind.GameProtected;
                     if (matched == WidgetKind.Normal)
                     {
                         var w = go.GetComponent(_widgetType);
@@ -313,13 +320,28 @@ namespace SP2Chinese
             {
                 result = string.Concat(text, "（", result, "）");
             }
-            if (result != text && c != null)
+            if (c != null)
             {
-                var rec = SourceTable.GetOrCreateValue(c);
-                rec.Original = text;
-                rec.Translated = result;
+                if (result != text)
+                {
+                    var rec = SourceTable.GetOrCreateValue(c);
+                    rec.Original = text;
+                    rec.Translated = result;
+                }
+                else if (SourceTable.TryGetValue(c, out var oldRec))
+                {
+                    oldRec.Original = null;
+                    oldRec.Translated = null;
+                }
             }
             return result;
+        }
+
+        internal static void TranslateSetText(TMPro.TMP_Text target, ref string sourceText)
+        {
+            if (!ToggleKey.Enabled || Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
+            if (MachineText.Skip(sourceText, target)) return;
+            sourceText = TranslateFor(target, sourceText);
         }
 
         internal static void SetTextNoRetranslate(TMPro.TMP_Text t, string text)
@@ -327,6 +349,23 @@ namespace SP2Chinese
             var prev = _replaying;
             _replaying = true;
             try { t.SetText(text); }
+            finally { _replaying = prev; }
+        }
+
+        internal static void SetTextPropertyNoRetranslate(TMPro.TMP_Text t, string text)
+        {
+            var prev = _replaying;
+            _replaying = true;
+            try { t.text = text; }
+            finally { _replaying = prev; }
+            ApplyFontAfterSet(t, text);
+        }
+
+        internal static void SetUiTextNoRetranslate(Text t, string text)
+        {
+            var prev = _replaying;
+            _replaying = true;
+            try { t.text = text; }
             finally { _replaying = prev; }
         }
 
@@ -442,7 +481,7 @@ namespace SP2Chinese
                 if (translated != current)
                 {
                     if (fromSource && translated == orig) RestoreOriginalFont(t, rec);
-                    t.text = translated;
+                    SetTextPropertyNoRetranslate(t, translated);
                 }
             }
 
@@ -460,7 +499,7 @@ namespace SP2Chinese
                 if (MachineText.Skip(orig, t)) continue;
 
                 var translated = TranslateFor(t, orig);
-                if (translated != current) t.text = translated;
+                if (translated != current) SetUiTextNoRetranslate(t, translated);
             }
         }
     }
@@ -473,13 +512,13 @@ namespace SP2Chinese
             if (Translator.I == null || __instance == null) return;
             var s = __instance.text;
             if (string.IsNullOrEmpty(s)) return;
-            if (MachineText.Skip(s, __instance))
+            if (!ToggleKey.Enabled || MachineText.Skip(s, __instance))
             {
                 TmpHook.ApplyFontAfterSet(__instance, s);
                 return;
             }
             var r = TmpHook.TranslateFor(__instance, s);
-            if (r != s) __instance.text = r;
+            if (r != s) TmpHook.SetTextPropertyNoRetranslate(__instance, r);
             else TmpHook.ApplyFontAfterSet(__instance, s);
         }
     }
@@ -490,11 +529,11 @@ namespace SP2Chinese
     {
         private static void Postfix(Text __instance)
         {
-            if (__instance == null || Translator.I == null) return;
+            if (!ToggleKey.Enabled || __instance == null || Translator.I == null) return;
             var s = __instance.text;
             if (string.IsNullOrEmpty(s) || MachineText.Skip(s, __instance)) return;
             var r = TmpHook.TranslateFor(__instance, s);
-            if (r != s) __instance.text = r;
+            if (r != s) TmpHook.SetUiTextNoRetranslate(__instance, r);
         }
     }
 
@@ -503,9 +542,7 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string value)
         {
-            if (Translator.I == null || string.IsNullOrEmpty(value)) return;
-            if (MachineText.Skip(value, __instance)) return;
-            value = TmpHook.TranslateFor(__instance, value);
+            TmpHook.TranslateSetText(__instance, ref value);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string value)
@@ -519,9 +556,7 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance)) return;
-            sourceText = TmpHook.TranslateFor(__instance, sourceText);
+            TmpHook.TranslateSetText(__instance, ref sourceText);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
@@ -535,9 +570,7 @@ namespace SP2Chinese
     {
         private static void Prefix(TMPro.TMP_Text __instance, ref string sourceText)
         {
-            if (Translator.I == null || string.IsNullOrEmpty(sourceText)) return;
-            if (MachineText.Skip(sourceText, __instance)) return;
-            sourceText = TmpHook.TranslateFor(__instance, sourceText);
+            TmpHook.TranslateSetText(__instance, ref sourceText);
         }
 
         private static void Postfix(TMPro.TMP_Text __instance, string sourceText)
@@ -551,7 +584,7 @@ namespace SP2Chinese
     {
         private static bool Prefix(TMPro.TMP_Text __instance, StringBuilder sourceText)
         {
-            if (Translator.I == null || sourceText == null || sourceText.Length == 0) return true;
+            if (!ToggleKey.Enabled || Translator.I == null || sourceText == null || sourceText.Length == 0) return true;
             var before = sourceText.ToString();
             if (MachineText.Skip(before, __instance)) return true;
             var after = TmpHook.TranslateFor(__instance, before);
@@ -560,8 +593,9 @@ namespace SP2Chinese
             return false;
         }
 
-        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText)
+        private static void Postfix(TMPro.TMP_Text __instance, StringBuilder sourceText, bool __runOriginal)
         {
+            if (!__runOriginal) return;
             TmpHook.ApplyFontAfterSet(__instance, sourceText);
         }
     }
@@ -571,7 +605,7 @@ namespace SP2Chinese
     {
         private static void Prefix(Text __instance, ref string value)
         {
-            if (Translator.I == null || string.IsNullOrEmpty(value)) return;
+            if (!ToggleKey.Enabled || Translator.I == null || string.IsNullOrEmpty(value)) return;
             if (MachineText.Skip(value, __instance)) return;
             value = TmpHook.TranslateFor(__instance, value);
         }
@@ -584,19 +618,20 @@ namespace SP2Chinese
     [HarmonyPatch]
     internal static class TextWidgetSourceTextPatch
     {
+        private static Type _textWidgetType;
         private static AccessTools.FieldRef<object, string> _source;
 
         private static bool Prepare()
         {
-            var type = AccessTools.TypeByName("Jundroo.Juicy.Widgets.TextWidget");
-            if (type == null)
+            _textWidgetType = AccessTools.TypeByName("Jundroo.Juicy.Widgets.TextWidget");
+            if (_textWidgetType == null)
             {
                 Debug.LogWarning("[SP2Chinese] TextWidget type not found; UI logic text stays translated");
                 return false;
             }
             try
             {
-                _source = AccessTools.FieldRefAccess<string>(type, "_text");
+                _source = AccessTools.FieldRefAccess<string>(_textWidgetType, "_text");
             }
             catch (Exception e)
             {
@@ -609,8 +644,7 @@ namespace SP2Chinese
 
         private static MethodBase TargetMethod()
         {
-            var type = AccessTools.TypeByName("Jundroo.Juicy.Widgets.TextWidget");
-            return type == null ? null : AccessTools.PropertyGetter(type, "Text");
+            return _textWidgetType == null ? null : AccessTools.PropertyGetter(_textWidgetType, "Text");
         }
 
         private static bool Prefix(object __instance, ref string __result)

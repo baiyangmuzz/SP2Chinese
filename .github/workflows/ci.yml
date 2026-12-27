@@ -38,12 +38,19 @@ jobs:
           else
             python tools/check_dict.py
           fi
-      - name: 当前词库统计与官网副本
-        if: github.event_name != 'pull_request'
-        run: python tools/sync_dictionary_stats.py --check
+      - name: 工具脚本 Python 语法检查
+        run: python -m py_compile tools/*.py dist/build_dist.py dist/build_setup.py
+      - name: 当前词库统计与官网副本一致性
+        run: |
+          python tools/sync_dictionary_stats.py --check
+          python tools/sync_site.py --check
       - name: manifest 签名、公钥、版本与根字典一致性
-        if: github.event_name != 'pull_request'
-        run: python tools/check_dist.py --manifest-only
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python tools/check_dist.py --manifest-only --no-sig
+          else
+            python tools/check_dist.py --manifest-only
+          fi
 
   offline-tests:
     name: 离线翻译引擎测试
@@ -77,6 +84,19 @@ jobs:
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --bench
       - name: '上下文作用域覆盖回归（@ctx: 多义词分流）'
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --context
+      - name: '核心术语作用域回归（qa/terms.tsv）'
+        run: |
+          python -c "
+          import json, subprocess, sys
+          rules = [r.split('\t') for r in open('qa/terms.tsv', encoding='utf-8').read().splitlines() if r.strip()]
+          reqs = [[s, t] for s, t, _ in rules]
+          out = json.loads(subprocess.check_output(['dotnet', 'test/bin/Release/trtest.dll', 'dictionary_zh_cn.tsv', '--batch'], input=json.dumps(reqs).encode()))
+          bad = [(s, t, exp, got) for (s, t, exp), got in zip(rules, out, strict=True) if exp != got]
+          if bad:
+              for item in bad: print('TERM FAIL:', item)
+              sys.exit(1)
+          print(f'RESULT: {len(rules)} QA term rules OK')
+          "
       - name: manifest 解析回归（dictBuild 为 JSON 数字，必须被正确读出）
         run: dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
       - name: manifest 签名回归（有效签名通过 / 篡改与缺失被拒绝）
@@ -119,7 +139,7 @@ jobs:
         shell: powershell
         run: |
           $bad = 0
-          foreach ($f in @('dist/install.ps1', 'dist/Gui.ps1')) {
+          foreach ($f in @('dist/install.ps1', 'dist/Gui.ps1', 'tools/read_game_attributes.ps1')) {
             $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile(
               (Resolve-Path $f).Path, [ref]$null, [ref]$errors)
@@ -165,9 +185,13 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          MOD_VER="$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8-sig"))["modVersion"])')"
           TAG="$RELEASE_TAG"
           if [ -z "$TAG" ]; then
-            TAG="v$(python -c 'import json; print(json.load(open("manifest.json", encoding="utf-8-sig"))["modVersion"])')"
+            TAG="v$MOD_VER"
+          elif [ "$TAG" != "v$MOD_VER" ]; then
+            echo "Release tag ($TAG) != manifest modVersion (v$MOD_VER)"
+            exit 1
           fi
           mkdir -p _release_assets
           gh release download "$TAG" --dir _release_assets

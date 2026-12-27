@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimplePlanes 2（简单飞机2）简体中文汉化 · SP2Chinese</title>
-<meta name="description" content="SimplePlanes 2（简单飞机2）社区简体中文汉化补丁下载官网。11,145 条精选词库，单文件一键安装器，支持数字签名校验、自动回滚、游戏内热更新，免费开源。">
+<meta name="description" content="SimplePlanes 2（简单飞机2）社区简体中文汉化补丁下载官网。11,201 条精选词库，单文件一键安装器，支持数字签名校验、自动回滚、游戏内热更新，免费开源。">
 <link rel="canonical" href="https://sp2chinese-10j3b3qz.maozi.io/">
 <meta name="msvalidate.01" content="53D415C8DA2E69065AF777E29D11968F">
 <meta name="theme-color" content="#111112">
@@ -18,8 +18,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sp2chinese-10j3b3qz.maozi.io/">
 <meta property="og:title" content="SimplePlanes 2（简单飞机2）简体中文汉化">
-<meta property="og:description" content="11,145 条精选词条，单文件安装器，支持签名校验、自动回滚与词库热更新。">
-<meta property="og:image" content="assets/og.png">
+<meta property="og:description" content="11,201 条精选词条，单文件安装器，支持签名校验、自动回滚与词库热更新。">
+<meta property="og:image" content="https://sp2chinese-10j3b3qz.maozi.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (function(){
@@ -117,7 +117,7 @@ p{margin:0}
 .tbtn{
   height:32px;padding:0 10px;border-radius:6px;
   border:1px solid var(--line);background:transparent;color:var(--mut);
-  font:13px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;line-height:1;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
 }
 .tbtn:hover{background:var(--card);border-color:var(--line2);color:var(--ink);text-decoration:none}
 
@@ -130,7 +130,7 @@ p{margin:0}
 /* ── 按钮：与安装器 AccentButton / GhostButton 同款 ── */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;
-  font:500 14.5px/1 inherit;padding:12px 20px;border-radius:8px;
+  font-weight:500;font-size:14.5px;line-height:1;padding:12px 20px;border-radius:8px;
   background:var(--ac);color:#fff;border:1px solid var(--ac);
   cursor:pointer;font-family:inherit;white-space:nowrap;
   transition:background .12s,border-color .12s,color .12s;
@@ -269,6 +269,12 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
 }
 .lb.open{display:flex}
 .lb img{max-width:min(1200px,96vw);max-height:90vh;border-radius:14px;border:1px solid var(--line2)}
+.lb-close{
+  position:fixed;top:18px;right:20px;height:34px;padding:0 12px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(17,17,18,.82);color:#f4f4f5;
+  font-size:13px;line-height:1;font-family:inherit;cursor:pointer;
+}
+.lb-close:hover{background:rgba(39,39,42,.95)}
 
 @media(max-width:860px){
   .top nav{display:none}
@@ -298,7 +304,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
 <header class="top">
   <div class="w">
     <a class="brand" href="#"><img src="assets/icon-64.png" alt="">SP2Chinese</a>
-    <span class="ver-badge">v1.9.8</span>
+    <span class="ver-badge">v1.9.9</span>
     <nav aria-label="主导航">
       <a href="#features">特性</a>
       <a href="#install">安装</a>
@@ -308,7 +314,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
     </nav>
     <div class="top-act">
       <button class="tbtn" type="button" id="theme-toggle" aria-label="切换浅色或深色主题">浅色</button>
-      <a class="tbtn" href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
+      <a class="tbtn" href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </div>
   <div class="mnav" aria-label="快捷导航">
@@ -326,20 +332,20 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
 <main>
 <div class="w hero">
   <h1>SimplePlanes 2 简体中文汉化</h1>
-  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面，随游戏更新与玩家反馈持续校对。词库共 11,145 条精选词条，开源免费，一个单文件安装器即可完成。</p>
+  <p class="lead">为 SimplePlanes 2 提供完整的简体中文界面，随游戏更新与玩家反馈持续校对。词库共 11,201 条精选词条，开源免费，一个单文件安装器即可完成。</p>
   <div class="cta">
-    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.8/SP2Chinese-Setup-v1.9.8.exe" download="SP2Chinese-Setup-v1.9.8.exe">下载安装器 v1.9.8</a>
-    <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+    <a class="btn" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.9/SP2Chinese-Setup-v1.9.9.exe">下载安装器 v1.9.9</a>
+    <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
   </div>
   <div class="meta">
     <span class="dot" aria-hidden="true"></span>
     <span>Windows 10 / 11</span>
     <span>·</span>
-    <span>1.20 MB</span>
+    <span>1.21 MB</span>
     <span>·</span>
-    <span>Build 202612241057</span>
+    <span>Build 202612270629</span>
     <span>·</span>
-    <span>2026-12-24</span>
+    <span>2026-12-27</span>
   </div>
 
   <div class="shot">
@@ -347,16 +353,16 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
       <img src="assets/screenshot.png" alt="安装器界面：左侧为状态与操作按钮，右侧为控制台日志" width="1750" height="1120">
     </button>
     <div class="shot-cap">
-      <span>SP2Chinese-Setup-v1.9.8.exe</span>
+      <span>SP2Chinese-Setup-v1.9.9.exe</span>
       <span>点击截图查看大图</span>
     </div>
   </div>
 
   <div class="stats">
-    <div><b>11,145</b><span>词库总条目</span></div>
-    <div><b>9,466</b><span>已翻译</span></div>
+    <div><b>11,201</b><span>词库总条目</span></div>
+    <div><b>9,522</b><span>已翻译</span></div>
     <div><b>1,679</b><span>刻意保留英文</span></div>
-    <div><b>1.20 MB</b><span>安装包大小</span></div>
+    <div><b>1.21 MB</b><span>安装包大小</span></div>
   </div>
 </div>
 
@@ -399,7 +405,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
     <p class="sub">安装前请先退出游戏，覆盖旧版无需先卸载。</p>
     <div class="cols">
       <ol class="steps">
-        <li><b>下载安装器。</b>获取 <code>SP2Chinese-Setup-v1.9.8.exe</code>。在 Release 页面不要下 Source code（那是源码包）。</li>
+        <li><b>下载安装器。</b>获取 <code>SP2Chinese-Setup-v1.9.9.exe</code>。在 Release 页面不要下 Source code（那是源码包）。</li>
         <li><b>运行并授权。</b>双击运行，在管理员授权提示中选「是」。</li>
         <li><b>开始安装。</b>确认自动识别到的游戏目录后点「开始安装」，提示「安装完成」即可进游戏。</li>
         <li><b>回滚或卸载。</b>再次打开安装器，可点「回滚版本」恢复备份，或点「卸载汉化」安全移除。</li>
@@ -426,25 +432,25 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
         <tbody>
           <tr>
             <td>Gitee<span class="note-tag">国内直连</span></td>
-            <td><code>SP2Chinese-Setup-v1.9.8.exe</code></td>
-            <td>1.20 MB</td>
-            <td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.8/SP2Chinese-Setup-v1.9.8.exe" download="SP2Chinese-Setup-v1.9.8.exe">下载</a></td>
+            <td><code>SP2Chinese-Setup-v1.9.9.exe</code></td>
+            <td>1.21 MB</td>
+            <td><a class="btn s" href="https://gitee.com/baiyangmuzz/sp2-chinese/releases/download/v1.9.9/SP2Chinese-Setup-v1.9.9.exe">下载</a></td>
           </tr>
           <tr>
             <td>GitHub</td>
-            <td><code>SP2Chinese-Setup-v1.9.8.exe</code></td>
-            <td>1.20 MB</td>
-            <td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener">前往</a></td>
+            <td><code>SP2Chinese-Setup-v1.9.9.exe</code></td>
+            <td>1.21 MB</td>
+            <td><a class="btn o s" href="https://github.com/baiyangmuzz/SP2Chinese/releases/latest" target="_blank" rel="noopener noreferrer">前往</a></td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="hash-bar">
       <span>SHA256</span>
-      <code id="sha-val">c0ef8688be990cbcb59f6f19e150e2d13795c0b77efbe6e78ce7c194aab4f884</code>
+      <code id="sha-val">4e87a2c2010911518d6d6b7224909acc43ea9c9349358bcf52093a0d48686493</code>
       <button class="tbtn" type="button" id="copy-sha">复制</button>
     </div>
-    <p class="fine">脚本或 CI 批量部署请使用 Release 中的 <code>SP2Chinese-v1.9.8-20261224.zip</code>。</p>
+    <p class="fine">脚本或 CI 批量部署请使用 Release 中的 <code>SP2Chinese-v1.9.9-20261227.zip</code>。</p>
   </div>
 </section>
 
@@ -452,6 +458,14 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
   <div class="w">
     <h2>更新日志</h2>
     <div class="rel">
+      <div>
+        <h3>v1.9.9<small>2026-12-27</small></h3>
+        <ul>
+          <li><b>新增与词库</b>：补全 34 条新手教程步骤及多处动态界面提示，将 VR 生成提示拆分为敌对与普通两条具体模板，精校部件说明、挑战简介、官方载具说明与联机坠毁/击毁播报，并将涡桨部件名与教程步骤统一为中文；词库更新至 11,201 条（9,522 译文 + 1,679 保留英文）。</li>
+          <li><b>翻译引擎与修复</b>：支持纯文字占位符与多段警告弹窗保留动态内容翻译，双行部件悬浮说明卡支持自动组合（如整体桥、钢板弹簧整体桥）；修复自闭合标签模板漏译、对象池旧译文残留、更新提示叠加等问题，跳过制作人员名单滚屏采样。</li>
+          <li><b>安装器与安全</b>：统一路径重解析点与硬链接检查，修复自替换回滚边界，收紧受控 HTTPS 重定向白名单与响应大小上限，后台化界面读取并同步加固脚本安装器；修复官网资源路径与样式细节。</li>
+        </ul>
+      </div>
       <div>
         <h3>v1.9.8<small>2026-12-24</small></h3>
         <ul>
@@ -467,15 +481,8 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
           <li><b>更新与安装</b>：词库更新失败时保留当前译文并重试；安装与回滚改为事务化提交，重写脚本安装器并完善自动校验。</li>
         </ul>
       </div>
-      <div>
-        <h3>v1.9.6<small>2026-12-21</small></h3>
-        <ul>
-          <li><b>修复</b>：不再对 <code>PartNameFormat</code>（<code>&lt;名称&gt;  #&lt;编号&gt;</code>）的零件实例名查通用词库，搜索部件、连接、对称、Overload、动画编辑器与属性面板均保留玩家自定义的零件原名（仅翻译属性面板可选的 <code> - &lt;子项&gt;</code> 后缀）。</li>
-          <li><b>词库</b>：汇总随 0.7.11.104 发布的词库更新（机翼开孔、整体桥/钢板弹簧车桥、动态枚举中文句子与命名占位符），共 10,910 条（9,233 译文 + 1,677 保留英文）。</li>
-        </ul>
-      </div>
     </div>
-    <p class="fine"><a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">查看全部版本</a></p>
+    <p class="fine"><a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener noreferrer">查看全部版本</a></p>
   </div>
 </section>
 
@@ -507,7 +514,7 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
     <p class="sub">遇到问题请提交 Issue，并附上 <code>BepInEx\LogOutput.log</code>。也欢迎加入 QQ 群交流或参与词条校对。</p>
     <div class="join">
       <button class="btn" type="button" id="qq">QQ 群 1128992783 · 点击复制</button>
-      <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">提交 Issue</a>
+      <a class="btn o" href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener noreferrer">提交 Issue</a>
     </div>
   </div>
 </section>
@@ -517,18 +524,19 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
   <div class="w">
     <div><h4>SP2Chinese</h4><p>SimplePlanes 2 简体中文汉化。作者：白杨木。</p></div>
     <div><h4>项目</h4>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://gitee.com/baiyangmuzz/sp2-chinese" target="_blank" rel="noopener">Gitee</a>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener">发行版</a></div>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://gitee.com/baiyangmuzz/sp2-chinese" target="_blank" rel="noopener noreferrer">Gitee</a>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/releases" target="_blank" rel="noopener noreferrer">发行版</a></div>
     <div><h4>帮助</h4>
       <a href="#install">安装指南</a>
       <a href="#faq">常见问题</a>
-      <a href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener">问题反馈</a></div>
+      <a href="https://github.com/baiyangmuzz/SP2Chinese/issues" target="_blank" rel="noopener noreferrer">问题反馈</a></div>
     <p class="cp">词库与代码分离授权，详见仓库 LICENSE。本项目为社区作品，与游戏开发商无隶属关系。</p>
   </div>
 </footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="安装器截图大图预览">
+  <button class="lb-close" type="button" id="lb-close" aria-label="关闭大图预览">关闭</button>
   <img src="assets/screenshot.png" alt="安装器界面大图">
 </div>
 
@@ -565,9 +573,14 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
     });
   });
 
-  var tBtn=document.getElementById("theme-toggle");
+  var tBtn=document.getElementById("theme-toggle"),themeMeta=document.querySelector('meta[name="theme-color"]');
   function isLight(){return document.documentElement.getAttribute("data-theme")==="light"}
-  function syncThemeBtn(){tBtn.textContent=isLight()?"深色":"浅色"}
+  function syncThemeBtn(){
+    var light=isLight();
+    tBtn.textContent=light?"深色":"浅色";
+    tBtn.setAttribute("aria-label",light?"切换为深色主题":"切换为浅色主题");
+    if(themeMeta)themeMeta.setAttribute("content",light?"#fafafa":"#111112");
+  }
   syncThemeBtn();
   tBtn.addEventListener("click",function(){
     var next=isLight()?"dark":"light";
@@ -576,10 +589,20 @@ footer .cp{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;fo
     syncThemeBtn();
   });
 
-  var lb=document.getElementById("lb");
-  document.getElementById("shot-open").addEventListener("click",function(){lb.classList.add("open")});
-  lb.addEventListener("click",function(){lb.classList.remove("open")});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")lb.classList.remove("open")});
+  var lb=document.getElementById("lb"),shotOpen=document.getElementById("shot-open"),lbClose=document.getElementById("lb-close");
+  function closeLb(){
+    if(!lb.classList.contains("open"))return;
+    lb.classList.remove("open");
+    shotOpen.focus();
+  }
+  shotOpen.addEventListener("click",function(){lb.classList.add("open");lbClose.focus()});
+  lbClose.addEventListener("click",function(e){e.stopPropagation();closeLb()});
+  lb.addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){
+    if(!lb.classList.contains("open"))return;
+    if(e.key==="Escape")closeLb();
+    else if(e.key==="Tab"){e.preventDefault();lbClose.focus()}
+  });
 })();
 </script>
 </body>

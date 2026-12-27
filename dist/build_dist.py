@@ -33,45 +33,61 @@ BEP_SRC = os.path.join(GAME, "BepInEx")
 PLUG_SRC = os.path.join(BEP_SRC, "plugins", "SP2Chinese")
 ROOT_DICT = os.path.join(DIST_ROOT, "dictionary_zh_cn.tsv")
 
+# 随包分发的 BepInEx 5.4.23.2 / UnityDoorstop 4.3.0 运行时锁定哈希，
+# 防止构建机游戏目录内的运行时缺失或被第三方 Mod 篡改后静默打包。
+BEPINEX_SHA256 = {
+    ".doorstop_version": "2744735fee2ee237e29f592f88ab669dc8d478fca31e6da4caf9a4a1b3abb7f1",
+    "doorstop_config.ini": "4d5c6dfa0f771c6a5b1b0c559aca0bd0ece7d08b08fff894708dc3b73ce73cfc",
+    "winhttp.dll": "d3b62f4c9c3e2196ef82603c52d6b98c043a0d6c125c081fd33d7ca3798b41b8",
+    "BepInEx/core/0Harmony.dll": "1a21cc03424fc82c3dd1346905d16494536b9595ae4162228d99fb7c285c1031",
+    "BepInEx/core/0Harmony20.dll": "d256c5373692a184018f171144712460ced1a6f01562fde26e742b077b36cbd6",
+    "BepInEx/core/BepInEx.dll": "c65b42034bc8ffb9f0b336e416dc3884e3f99fc5a5a89eb1f2ff7868412322cd",
+    "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+    "BepInEx/core/BepInEx.Preloader.dll": "116f8b879b1b87566f5ce30106fc5d5718da69d3870315d184a4460379a765c7",
+    "BepInEx/core/HarmonyXInterop.dll": "4d6175fa6dfee743423380f62fb5cc7f1811b469748538bd1b974ded34f3f907",
+    "BepInEx/core/Mono.Cecil.dll": "7ae470288fff4a402899c254d0a76cefef55877f5c54f96e83c797cc5bb6e2f6",
+    "BepInEx/core/Mono.Cecil.Mdb.dll": "5896d1898f616701fff18f3b2c71e6b844d2390ef9f41e1c5fccce8cb27c698e",
+    "BepInEx/core/Mono.Cecil.Pdb.dll": "174db44a067f58561510af746f3caeb032037762c57a31c8d9ee32db25174984",
+    "BepInEx/core/Mono.Cecil.Rocks.dll": "54ac539fb5ddc8b44c0e9acd0fcb7324f89d1a072edf8ebc1b06dd691e3d3927",
+    "BepInEx/core/MonoMod.RuntimeDetour.dll": "40e49bb314391cd7bddc2644f8553eeba92c194b940836b103df16955c464e0c",
+    "BepInEx/core/MonoMod.Utils.dll": "9d1495f147ac93c4f81f84538c1a326e8f8a6aefc78d6289d798f3ce1162c5e9",
+}
+
 
 def read_version():
-    src = open(os.path.join(DIST_ROOT, "src", "Plugin.cs"), encoding="utf-8").read()
-    m = re.search(r'\[BepInPlugin\("sp2\.zh",\s*"[^"]*",\s*"([\d.]+)"\)\]', src)
-    if not m:
-        raise SystemExit("cannot read plugin version from Plugin.cs")
-    return m.group(1)
+    return dictlib.read_plugin_version(DIST_ROOT)
 
 
 def merged_dictionary():
-    """Rebuild the runtime dictionary from dict/ batches (sorted + last-wins), using the
-    shared parser/merger in tools/dictlib.py. The root dictionary_zh_cn.tsv is the single
-    source of truth: writing it first means payload / stage / zip / manifest all derive
-    from the same bytes."""
+    """Rebuild the runtime dictionary bytes in memory from dict/ batches."""
     merged, _origin, conflicts = dictlib.merge_batches(os.path.join(DIST_ROOT, "dict"))
     if conflicts:
         raise SystemExit("cross-batch key conflict(s): " +
                          ", ".join("%r (%s -> %s)" % (c[0], c[1], c[2])
                                    for c in conflicts[:5]))
     data = ("\n".join(k + "\t" + v for k, v in merged.items()) + "\n").encode("utf-8")
-    with open(ROOT_DICT, "wb") as f:
-        f.write(data)
     return data, len(merged)
 
 
-def load_payload(dict_data):
+def load_payload(dict_data, version):
     if os.path.isdir(PAYLOAD):
         shutil.rmtree(PAYLOAD)
     os.makedirs(PAYLOAD)
 
-    # --- BepInEx runtime (only if the target machine lacks it) ---
-    for f in ("winhttp.dll", "doorstop_config.ini", ".doorstop_version"):
-        src = os.path.join(GAME, f)
-        if os.path.isfile(src):
-            shutil.copy2(src, os.path.join(PAYLOAD, f))
-
-    core_dst = os.path.join(PAYLOAD, "BepInEx", "core")
-    shutil.copytree(os.path.join(BEP_SRC, "core"), core_dst,
-                    ignore=shutil.ignore_patterns("*.xml"))
+    # --- BepInEx runtime（按固定清单拷贝并核对 SHA256，防缺文件或被污染）---
+    for rel, expected_sha in BEPINEX_SHA256.items():
+        src = os.path.join(GAME, rel.replace("/", os.sep))
+        if not os.path.isfile(src):
+            raise SystemExit("missing required BepInEx runtime file: " + src)
+        actual_sha = sha256_of(src)
+        if actual_sha != expected_sha:
+            raise SystemExit(
+                "BepInEx runtime hash mismatch for %s (%s != %s)"
+                % (rel, actual_sha[:12], expected_sha[:12])
+            )
+        dst = os.path.join(PAYLOAD, rel.replace("/", os.sep))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
 
     # --- the mod itself ---
     plug_dst = os.path.join(PAYLOAD, "BepInEx", "plugins", "SP2Chinese")
@@ -85,7 +101,7 @@ def load_payload(dict_data):
     print("dll          : bin/Release (%s)" %
           datetime.fromtimestamp(os.path.getmtime(built_dll)).strftime("%Y-%m-%d %H:%M"))
 
-    # 字典与根文件同源：直接用 merged_dictionary() 写出的字节，不从游戏目录拷。
+    # 字典与根文件同源：直接用 merged_dictionary() 的字节，不从游戏目录拷。
     with open(os.path.join(plug_dst, "dictionary_zh_cn.tsv"), "wb") as f:
         f.write(dict_data)
     print("dictionary   : %d bytes (from dict/ batches)" % len(dict_data))
@@ -97,7 +113,7 @@ def load_payload(dict_data):
         shutil.copy2(src_notice, plug_dst)
 
     with open(os.path.join(PAYLOAD, "VERSION.txt"), "w", encoding="ascii", newline="\n") as f:
-        f.write(read_version() + "\n")
+        f.write(version + "\n")
 
     return plug_dst
 
@@ -256,12 +272,20 @@ def main():
     version = read_version()
     manifest_path = os.path.join(DIST_ROOT, "manifest.json")
     previous = None
+    prev_sha = None
     if os.path.isfile(manifest_path):
         with open(manifest_path, encoding="utf-8-sig") as stream:
-            previous = json.load(stream)["dictBuild"]
-    build = dictlib.next_build(previous)
+            prev_mf = json.load(stream)
+            previous = prev_mf.get("dictBuild")
+            prev_sha = prev_mf.get("dictSha256")
     dict_data, rows = merged_dictionary()
-    plug_dst = load_payload(dict_data)
+    dict_sha = hashlib.sha256(dict_data).hexdigest()
+    # 词库字节未变化时复用上次 dictBuild，避免纯代码发版触发线上客户端重复下载相同词库。
+    if previous is not None and prev_sha == dict_sha:
+        build = previous
+    else:
+        build = dictlib.next_build(previous)
+    plug_dst = load_payload(dict_data, version)
 
     dict_path = os.path.join(plug_dst, "dictionary_zh_cn.tsv")
     chars = set()
@@ -278,9 +302,7 @@ def main():
         shutil.rmtree(os.path.dirname(stage))
     os.makedirs(stage)
 
-    # scripts + readme (forced to UTF-8 with BOM so PowerShell 5.1 / Notepad read them right).
-    # PowerShell 5.1 把无 BOM 的 UTF-8 当 ANSI 读，中文会乱码并导致解析失败，
-    # 所以所有 .ps1 无论源文件带不带 BOM，落到 stage 时统一强制加 BOM。
+    # PowerShell 5.1 需要 UTF-8 BOM 才能正确识别中文；只校验源文件并按 CRLF+BOM 写入 stage，不原地改写源码。
     for f in ("SP2汉化.bat",):
         shutil.copy2(os.path.join(SRC, f), stage)
     for f in ("THIRD-PARTY-NOTICES.md", "LICENSE-LGPL-2.1.txt"):
@@ -289,13 +311,13 @@ def main():
         src_ps = os.path.join(SRC, f)
         if not os.path.isfile(src_ps):
             raise SystemExit("missing GUI script: " + src_ps)
+        raw_ps = open(src_ps, "rb").read()
+        if not raw_ps.startswith(b"\xef\xbb\xbf"):
+            raise SystemExit("source script missing UTF-8 BOM: " + src_ps)
+        text = raw_ps.decode("utf-8-sig")
         dst = os.path.join(stage, f)
-        text = open(src_ps, encoding="utf-8-sig").read()
         with open(dst, "w", encoding="utf-8-sig", newline="\r\n") as out:
             out.write(text)
-        # 同步修正源目录里的 BOM：开发者编辑后可能丢失，避免下次直接跑 dist/ 时出错。
-        with open(src_ps, "wb") as out:
-            out.write(b"\xef\xbb\xbf" + text.encode("utf-8"))
     with open(os.path.join(stage, "安装说明.txt"), "w",
               encoding="utf-8-sig", newline="\r\n") as out:
         out.write(readme_text(version, rows))
@@ -309,29 +331,20 @@ def main():
     manifest = build_manifest(version, rows, build)
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
-    # 同一份 manifest 写到三处：stage 包内、dist/ 源目录（供直接跑 install.ps1）、仓库根
-    # （供 raw.githubusercontent.com 发布）。字典也由 merged_dictionary() 统一写到仓库根，
-    # 不再从游戏目录回拷，保证七处产物同源。
+    # 全部暂存校验就绪后再原子落盘根词库与三处 manifest，避免半途失败留下撕裂状态。
+    dictlib.atomic_write(ROOT_DICT, dict_data)
     for target in (
         os.path.join(stage, "manifest.json"),
         os.path.join(SRC, "manifest.json"),
         os.path.join(DIST_ROOT, "manifest.json"),
     ):
-        with open(target, "wb") as f:
-            f.write(manifest_bytes)
+        dictlib.atomic_write(target, manifest_bytes)
 
     zip_path = os.path.join(DIST_ROOT, name + ".zip")
-    # "w" truncates an existing archive; deleting first only invites file-lock failures
-    # when the previous build is still open in a viewer.
     try:
         write_zip(zip_path, stage)
-    except PermissionError:
-        # The previous archive is still held open by a preview/archiver process.
-        # Write alongside it instead of failing the whole build.
-        zip_path = os.path.join(DIST_ROOT, name + "_" +
-                                datetime.now().strftime("%H%M") + ".zip")
-        write_zip(zip_path, stage)
-        print("note         : previous archive was locked, wrote a new file instead")
+    except PermissionError as exc:
+        raise SystemExit("无法写入 %s（文件被占用，请关闭占用进程后重试）：%s" % (zip_path, exc))
 
     size = os.path.getsize(zip_path) / 1024 / 1024
     print("version      : %s" % version)

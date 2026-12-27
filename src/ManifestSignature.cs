@@ -6,11 +6,11 @@ namespace SP2Chinese
     /// <summary>
     /// manifest.json 的 detached 签名校验（RSA-2048 / SHA-256 / PKCS#1 v1.5）。
     /// 签名文件为 manifest.json.sig（base64），覆盖 manifest 的原始字节。
-    /// 公钥与 tools/manifest_sig.py、dist/setup/src/ManifestSignature.cs、
-    /// dist/install.ps1 内嵌的公钥必须一致。
+    /// 由插件与安装器共享编译，公钥与 tools/manifest_sig.py、dist/install.ps1 必须一致。
     /// </summary>
     internal static class ManifestSignature
     {
+        private const int MaxSignatureBase64Length = 1024;
         private const string ModulusBase64 =
             "reDvLDpv6ojen8LRfYBb1MvVhuzhVwB05r8m8BsZjrIs7dmsfdK2xhWe8fuy+xPvCkjFwPM98AOu" +
             "kYiDrSmjL9Kwbhp/oP9klJCtDGxqL7NtpG7Wnl7gGBYmVEHKRouXLTIKyGEBvcbloP5QE8fV1E2" +
@@ -23,6 +23,7 @@ namespace SP2Chinese
         internal static bool Verify(byte[] data, string signatureBase64)
         {
             if (data == null || data.Length == 0 || string.IsNullOrEmpty(signatureBase64)) return false;
+            if (signatureBase64.Length > MaxSignatureBase64Length) return false;
             try
             {
                 var signature = Convert.FromBase64String(signatureBase64.Trim());

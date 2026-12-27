@@ -40,6 +40,7 @@ python tools/check_dict.py
 python dist/build_dist.py          # 合并 dict/ 批次、生成 payload、zip 与 manifest.json
 python dist/build_setup.py         # 打包内嵌资源、编译 exe、跑 --selftest、回写 setup 段并签名
 python tools/sync_dictionary_stats.py  # 同步当前词库统计和官网副本
+python tools/sync_site.py          # 将 site/ 静态资源同步到 docs/（加 --push-branch 可推 origin/site）
 python tools/check_dist.py         # 发布前总核验：产物、版本、公钥与 manifest 完全一致
 ```
 
@@ -80,7 +81,7 @@ dotnet test/bin/Release/trtest.dll dictionary_zh_cn.tsv --manifest manifest.json
 
 ```bash
 # 1. 新建或修改批次文件（UTF-8 无 BOM，LF 换行，英文<TAB>中文）
-#    例如新增：dict/new44_你的主题_zh_cn.tsv
+#    例如新增：dict/new50_你的主题_zh_cn.tsv
 
 # 2. 重建运行时词库
 python tools/rebuild_dict.py --no-manifest
@@ -97,11 +98,12 @@ python tools/check_dict.py --no-manifest
 完整版本按上面的打包流程构建。独立词库更新保留当前安装器、ZIP 及其发布记录，只更新根词库与线上清单。构建号使用当前 UTC 分钟和上次构建号的下一分钟两者中较晚的一项。`$base` 应指向上次实际发布词库的提交或标签。
 
 ```powershell
-$base = 'v1.9.6'
+$base = 'v1.9.9'
 python tools/rebuild_dict.py --next-build
 python tools/verify_dict.py
 python tools/check_dict.py
 python tools/sync_dictionary_stats.py
+python tools/sync_site.py
 ```
 
 运行上面的 `trtest` 全部检查。通过后由维护者签名并验证。
@@ -115,6 +117,7 @@ python tools/check_dist.py --dictionary-only $base
 
 ### 词条格式规范
 
+- **格式约定**：TSV 不支持 `#` 注释行，所有非空行均视为词条（以 `#` 开头的游戏原词条会正常参与匹配）；每行必须恰好含一个 TAB 且 key 非空。
 - **术语统一**：`Aircraft` 统一译「载具」，`Part` 统一译「部件」，保持简洁避免 UI 截断。
 - **禁译清单**：`dict/do-not-translate.txt` 中的官方载具名、挑战名、品牌、XML 属性名不得翻译；若作为独立 key 出现，必须写成恒等行（`key<TAB>key`），CI 会强制检查。
 - **可变数字与格式模板**：简单数字用 `{0}`；游戏内的非零索引、对齐说明符或命名槽位（如 `Lap {Lap}/{NumLaps}`）原样保留槽位，走格式模板正则路径。

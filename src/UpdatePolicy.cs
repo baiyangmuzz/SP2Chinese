@@ -62,7 +62,8 @@ namespace SP2Chinese
             prerelease = null;
             if (string.IsNullOrWhiteSpace(raw)) return false;
 
-            string s = raw.Trim().TrimStart('v', 'V');
+            string s = raw.Trim();
+            if (s.Length > 0 && (s[0] == 'v' || s[0] == 'V')) s = s.Substring(1);
             int plus = s.IndexOf('+');
             if (plus >= 0) s = s.Substring(0, plus);
 

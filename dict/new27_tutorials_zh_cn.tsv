@@ -1,65 +1,65 @@
 Click the indicated button to open the tool list.	点击指示的按钮打开工具列表。
-Click the indicated button to activate the view tool.	点击指示的按钮启用查看工具。
+Click the indicated button to activate the view tool.	点击图示按钮，启用视图工具。
 Click the indicated button to activate the move part tool.	点击指示的按钮启用移动部件工具。
 Click the indicated button to activate the rotate tool.	点击指示的按钮启用旋转工具。
 Click the indicated button to activate the translate tool.	点击指示的按钮启用平移工具。
 Click here to\nde-select part	点击此处\n取消选择部件
 Click the 'Add Parts' button to open the parts list.	点击「添加部件」按钮打开部件列表。
 Select the 'Structure' category in the part list flyout on the left.	在左侧部件列表中选择「结构」分类。
-Click and drag the 'Fuselage' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「机身」部件，放到载具上标出的位置。
+Click and drag the 'Fuselage' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「机身」，放到载具上标出的位置。
 Click the 'Part Properties' button to open the part property options for this part.	点击「部件属性」按钮打开该部件的属性选项。
-Change the value of the 'Height' property to '1.1'.	把「高度」属性的值改为「1.1」。
+Change the value of the 'Height' property to '1.1'.	把「高度」设为「1.1」。
 Click the 'Add Section' button to add a new section to the end of this fuselage	点击「添加分段」，在机身末端增加一段。
-Adjust the length of the fuselage to match the indicated shape by clicking and dragging the blue arrow at the front of the fuselage.	拖动机身前端的蓝色箭头，调整机身长度以匹配指示形状。
-Adjust the front width to match the indicated shape by clicking and dragging the red arrow at the front of the fuselage.	拖动机身前端的红色箭头，调整前端宽度以匹配指示形状。
-Adjust the length of the fuselage to match the indicated shape by clicking and dragging the blue arrow at the back of the fuselage.	拖动机身后端的蓝色箭头，调整机身长度以匹配指示形状。
-Adjust the back width to match the indicated shape by clicking and dragging the red arrow at the back of the fuselage.	拖动机身后端的红色箭头，调整后端宽度以匹配指示形状。
+Adjust the length of the fuselage to match the indicated shape by clicking and dragging the blue arrow at the front of the fuselage.	拖动机身前端的蓝色箭头，将机身长度调到图示大小。
+Adjust the front width to match the indicated shape by clicking and dragging the red arrow at the front of the fuselage.	拖动机身前端的红色箭头，将前端宽度调到图示大小。
+Adjust the length of the fuselage to match the indicated shape by clicking and dragging the blue arrow at the back of the fuselage.	拖动机身后端的蓝色箭头，将机身长度调到图示大小。
+Adjust the back width to match the indicated shape by clicking and dragging the red arrow at the back of the fuselage.	拖动机身后端的红色箭头，将后端宽度调到图示大小。
 Slope the top down.	让顶部向下倾斜。
-Adjust the back height to match the indicated shape by clicking and dragging the green arrow at the back of the fuselage.	拖动机身后端的绿色箭头，调整后端高度以匹配指示形状。
+Adjust the back height to match the indicated shape by clicking and dragging the green arrow at the back of the fuselage.	拖动机身后端的绿色箭头，将后端高度调到图示大小。
 Click the back button in the part list header to go back to the part categories, then select the 'Interiors' category.	点击部件列表顶部的返回按钮，再选择「内饰」分类。
 Select the 'Interiors' category in the part list flyout on the left.	在左侧部件列表中选择「内饰」分类。
-Click and drag the 'Basic Seat' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「基础座椅」部件，放到载具上标出的位置。
+Click and drag the 'Basic Seat' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「基础座椅」，放到载具上标出的位置。
 Click the back button in the part list header to go back to the part categories, then select the 'Structure' category.	点击部件列表顶部的返回按钮，再选择「结构」分类。
-Click and drag the 'Bay' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「舱」部件，放到载具上标出的位置。
+Click and drag the 'Bay' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「舱」，放到载具上标出的位置。
 Change the Bottom cutting parameter to 50% using the indicated slider.	用指示的滑块把底部切割参数改为 50%。
-Change the value of the 'Hollow' property to 'Yes'.	把「中空」属性的值改为「是」。
-Change the value of the 'Width' property to '0.7'.	把「宽度」属性的值改为「0.7」。
+Change the value of the 'Hollow' property to 'Yes'.	把「中空」设为「是」。
+Change the value of the 'Width' property to '0.7'.	把「宽度」设为「0.7」。
 Click the back button in the part list header to go back to the part categories, then select the 'Wings' category.	点击部件列表顶部的返回按钮，再选择「机翼」分类。
 Select the 'Wings' category in the part list flyout on the left.	在左侧部件列表中选择「机翼」分类。
-Click and drag the 'Primary Wing' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「主机翼」部件，放到载具上标出的位置。
-Open the wing shape tool. This can be done by double clicking the part or it can be accessed via its part properties.	打开机翼形状工具。可以双击该部件，也可以通过它的部件属性进入。
-Change the value of the 'Fuel' property to '15%'.	把「燃料」属性的值改为「15%」。
-Click and drag the 'Horizontal Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「水平安定面」部件，放到载具上标出的位置。
-Click and drag the 'Vertical Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「垂直安定面」部件，放到载具上标出的位置。
+Click and drag the 'Primary Wing' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「主机翼」，放到载具上标出的位置。
+Open the wing shape tool. This can be done by double clicking the part or it can be accessed via its part properties.	双击机翼部件，或在「部件属性」中点击「编辑外形」，打开机翼外形工具。
+Change the value of the 'Fuel' property to '15%'.	把「燃料」设为「15%」。
+Click and drag the 'Horizontal Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「水平安定面」，放到载具上标出的位置。
+Click and drag the 'Vertical Stabilizer' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「垂直安定面」，放到载具上标出的位置。
 Click empty space to deselect your part so we can toggle symmetry.	点击空白处取消选择部件，这样才能切换对称。
 Click the back button in the part list header to go back to the part categories, then select the 'Aircraft Propulsion' category.	点击部件列表顶部的返回按钮，再选择「航空推进」分类。
 Select the 'Aircraft Propulsion' category in the part list flyout on the left.	在左侧部件列表中选择「航空推进」分类。
-Click and drag the 'Small Prop' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「小型螺旋桨发动机」部件，放到载具上标出的位置。
-Change the value of the 'Cylinders' property to '6'.	把「气缸数」属性的值改为「6」。
+Click and drag the 'Small Prop' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「小型螺旋桨发动机」，放到载具上标出的位置。
+Change the value of the 'Cylinders' property to '6'.	把「气缸数」设为「6」。
 Add the landing gear here.	在这里添加起落架。
-Click the back button in the part list header to go back to the part categories, then select the 'Wheels' category.	点击部件列表顶部的返回按钮，再选择「车轮」分类。
+Click the back button in the part list header to go back to the part categories, then select the 'Wheels' category.	点击部件列表顶部的返回按钮，再选「车轮」分类。
 Select the 'Wheels' category in the part list flyout on the left.	在左侧部件列表中选择「车轮」分类。
-Click and drag the 'Wing Gear' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「翼式起落架」部件，放到载具上标出的位置。
+Click and drag the 'Wing Gear' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「翼式起落架」，放到载具上标出的位置。
 Add a tiny wheel in the back to keep the tail out of the dirt.	在尾部加一个小轮子，免得机尾拖地。
-Click and drag the 'Fixed Gear' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「固定起落架」部件，放到载具上标出的位置。
-Change the value of the 'Turnable' property to 'Yes'.	把「可转向」属性的值改为「是」。
-Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, click the indicated button to open the view panel.	为避免开孔轮廓遮挡视线，需要暂时隐藏轮廓。先点击指示的按钮打开视图面板。
+Click and drag the 'Fixed Gear' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「固定起落架」，放到载具上标出的位置。
+Change the value of the 'Turnable' property to 'Yes'.	把「可转向」设为「是」。
+Our hole cutting parts may be in our way for this step. Let's disable their outlines for now. First, click the indicated button to open the view panel.	这一步，开孔部件的轮廓可能会挡住视线。我们先把它们藏起来吧。点击图示按钮，打开视图面板。
 Select the main section of the fuselage by clicking the 'Backwards' button. Alternatively, you can click on the middle of the part directly.	点击「向后」按钮选择机身主段。也可以直接点击部件中部。
 Select the main section of the fuselage by clicking the 'Forwards' button. Alternatively, you can click on the middle of the part directly.	点击「向前」按钮选择机身主段。也可以直接点击部件中部。
 Select the front of the fuselage by clicking the 'Forwards' button. Alternatively, you can click on the front of the part directly.	点击「向前」按钮选择机身前段。也可以直接点击部件前部。
-Open the fuselage shape tool. This can be done by double clicking the part or it can be accessed via its part properties.	打开机身形状工具。可以双击该部件，也可以通过它的部件属性进入。
+Open the fuselage shape tool. This can be done by double clicking the part or it can be accessed via its part properties.	双击机身部件，或在「部件属性」中点击「编辑机身外形」，打开机身外形工具。
 Select the back of the fuselage by clicking the 'Backwards' button. Alternatively, you can click on the back of the part directly.	点击「向后」按钮选择机身后段。也可以直接点击部件后部。
 We need to enable powertrain view for this step. First, click the indicated button to open the view panel.	这一步需要开启动力系统视图。首先，点击指示的按钮打开视图面板。
 Enable powertrain view by clicking the indicated button.	点击指示的按钮开启动力系统视图。
 Click the back button in the part list header to go back to the part categories, then select the 'Engines' category.	点击部件列表顶部的返回按钮，再选择「发动机」分类。
 Select the 'Engines' category in the part list flyout on the left.	在左侧部件列表中选择「发动机」分类。
-Click and drag the 'Drive Shaft' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「传动轴」部件，放到载具上标出的位置。
-Click and drag the 'Transmission' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「变速箱」部件，放到载具上标出的位置。
-Change the value of the 'Number of Gears' property to '3'.	把「挡位数」属性的值改为「3」。
-Click and drag the 'Differential' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「差速器」部件，放到载具上标出的位置。
-Click and drag the 'Street Wheel' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「公路车轮」部件，放到载具上标出的位置。
-Click and drag the 'Double Wishbone' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「双叉臂悬架」部件，放到载具上标出的位置。
-Change the value of the 'Turning Angle' property to '20'.	把「转向角」属性的值改为「20」。
+Click and drag the 'Drive Shaft' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「传动轴」，放到标出的位置。
+Click and drag the 'Transmission' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「变速箱」，放到载具上标出的位置。
+Change the value of the 'Number of Gears' property to '3'.	把「挡位数」设为「3」。
+Click and drag the 'Differential' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「差速器」，放到标出的位置。
+Click and drag the 'Street Wheel' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「公路车轮」，放到车上标出的位置。
+Click and drag the 'Double Wishbone' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「双叉臂悬架」，放到车上标出的位置。
+Change the value of the 'Turning Angle' property to '20'.	把「转向角」设为「20」。
 We don't want this part mirrored. Click the symmetry button to turn it off. Shortcut: '{*}'	点击「对称」按钮，关闭部件镜像。快捷键：「{*}」
 We don't want this part mirrored. Click the symmetry button to turn it off.	点击「对称」按钮，关闭部件镜像。
 We want this part mirrored. Click the symmetry button to turn it on. Shortcut: '{*}'	点击「对称」按钮，开启部件镜像。快捷键：「{*}」
@@ -70,14 +70,14 @@ Enable the hole cutting outlines by clicking the indicated button. You can also 
 Enable the hole cutting outlines by clicking the indicated button.	点击指示的按钮开启开孔轮廓。
 We want to be able to see the outlines of our hole cutting parts for this step. Let's enable their outlines for now. First, click the indicated button to open the view panel.	这一步需要显示开孔轮廓。先点击指示的按钮打开视图面板。
 It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it. You can also select the part and hit the '{*}' key.	看起来选错了部件。可以把它拖到右上角的垃圾桶删除，也可以选中该部件后按「{*}」键。
-The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right or hit the '{*}' key to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但未开启对称。点击右侧的对称按钮或按「{*}」键开启对称，系统会自动创建并关联对称部件。
-The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right to enable symmetry and automatically create and/or link the symmetric part.	部件位置正确，但未开启对称。点击右侧的对称按钮开启对称，系统会自动创建并关联对称部件。
+The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right or hit the '{*}' key to enable symmetry and automatically create and/or link the symmetric part.	部件放对了，但还没开启对称。点击右侧的「对称」按钮或按「{*}」键，系统会自动关联已有的对称部件，必要时会新建一个。
+The part is in the correct position, but it has symmetry disabled. Click the symmetry button on the right to enable symmetry and automatically create and/or link the symmetric part.	部件放对了，但还没开启对称。点击右侧的「对称」按钮，系统会自动关联已有的对称部件，必要时会新建一个。
 You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right or hit the '{*}' key to enable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮或按「{*}」键为此部件开启对称。
 You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right to enable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮为此部件开启对称。
 You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right or hit the '{*}' key to disable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮或按「{*}」键为此部件关闭对称。
 You have the correct part, but its symmetry mode is not correct. Click the symmetry button on the right to disable symmetry for this part.	部件正确，但对称模式不对。点击右侧的对称按钮为此部件关闭对称。
 Pro tip 2: Hold '{*}' while moving or cloning to affect only the selected part. It also toggles Selected/Connected mode for the Rotate and Translate tools.	进阶技巧 2：移动或复制时按住「{*}」可仅影响当前选中的部件；在旋转和平移工具下也能切换「单选 / 连接」模式。
-Adjust the front height to match the indicated shape by clicking and dragging the green arrow at the front of the fuselage.	拖动机身前端的绿色箭头，调整前端高度以匹配指示形状。
+Adjust the front height to match the indicated shape by clicking and dragging the green arrow at the front of the fuselage.	拖动机身前端的绿色箭头，将前端高度调到图示大小。
 We need to activate the rotate tool. Click the indicated button to open the tool list.	需要启用旋转工具。点击指示的按钮打开工具列表。
 We need to activate the translate tool. Click the indicated button to open the tool list.	需要启用平移工具。点击指示的按钮打开工具列表。
 We want to move all connected parts. Click the indicated button to enable connected mode.	需要移动所有相连部件。点击指示的按钮开启连接模式。
@@ -95,3 +95,37 @@ We need to enable {*} view for this step. First, click the indicated button to o
 We need to disable {*} view for this step. First, click the indicated button to open the view panel.	这一步需要关闭 {*} 视图。首先，点击指示的按钮打开视图面板。
 Click and drag the '{*}' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「{*}」部件，放到载具上标出的位置。
 Click the back button in the part list header to go back to the part categories, then select the '{*}' category.	点击部件列表顶部的返回按钮，再选择「{*}」分类。
+An error occurred with the tutorial. Select the front of the fuselage to continue.	教程出错了。请选择机身前段再继续。
+An error occurred with the tutorial. Select the back of the fuselage to continue.	教程出错了。请选择机身后段再继续。
+You can rotate the view around by clicking and dragging or by using {*} and {*}. Go ahead and try. Just try not to click on any parts.	按住鼠标拖动，或用 {*} 和 {*} 旋转视角。试试看，别点到部件就好。
+You can also pan the view around by right clicking and dragging or by using {*} and {*}. Go ahead and give it a try.	按住鼠标右键拖动，或用 {*} 和 {*} 平移视角。试试看吧。
+You can also zoom in and out with the mouse wheel or by using {*}. Go ahead and try it out.	滚动鼠标滚轮，或用 {*} 缩放视角。试试看吧。
+Select the 'Procedural' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「程序化」。
+Select the 'Prototype' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「原型」。
+Select the 'Wings' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「机翼」。
+Select the 'Aircraft Propulsion' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「航空推进」。
+Select the 'Powertrain' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「动力总成」。
+Select the 'Engines' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「发动机」。
+Select the 'Wheels' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「车轮」。
+Select the 'Suspensions' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「悬架」。
+Select the 'General Landing Gear' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「通用起落架」。
+Select the 'Seats' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「座椅」。
+Click and drag the 'Wing' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「机翼」，放到载具上标出的位置。
+Click and drag the 'Wheel Assembly' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「机轮总成」，放到载具上标出的位置。
+Click and drag the 'Hole' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「开孔」，放到载具上标出的位置。
+Expand the 'Wheel' section to show the property we are looking for.	展开「车轮」分组，找到要调整的属性。
+Expand the 'Transmission' section to show the property we are looking for.	展开「变速箱」分组，找到要调整的属性。
+Expand the 'Wing' section to show the property we are looking for.	展开「机翼」分组，找到要调整的属性。
+Expand the 'Engine' section to show the property we are looking for.	展开「发动机」分组，找到要调整的属性。
+Expand the 'Fuselage' section to show the property we are looking for.	展开「机身」分组，找到要调整的属性。
+Expand the 'Wheel Assembly' section to show the property we are looking for.	展开「机轮总成」分组，找到要调整的属性。
+Expand the 'Procedural Window' section to show the property we are looking for.	展开「程序化窗户」分组，找到要调整的属性。
+Change the value of the 'Turning Angle' property to '30'.	把「转向角」设为「30」。
+Change the value of the 'Top Width' property to '0.7'.	把「顶宽」设为「0.7」。
+Change the value of the 'Bottom Width' property to '0.7'.	把「底宽」设为「0.7」。
+Enable x-ray view by clicking the indicated button.	点击指示的按钮开启 X 光视图。
+We need to enable x-ray view for this step. First, click the indicated button to open the view panel.	这一步需要开启 X 光视图。先点击指示的按钮，打开视图面板。
+Disable x-ray view by clicking the indicated button.	点击指示的按钮关闭 X 光视图。
+We need to disable x-ray view for this step. First, click the indicated button to open the view panel.	这一步需要关闭 X 光视图。先点击指示的按钮，打开视图面板。
+Disable powertrain view by clicking the indicated button.	点击指示的按钮关闭动力系统视图。
+We need to disable powertrain view for this step. First, click the indicated button to open the view panel.	这一步需要关闭动力系统视图。先点击指示的按钮，打开视图面板。

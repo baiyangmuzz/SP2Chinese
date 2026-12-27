@@ -10,6 +10,7 @@ namespace SP2Chinese.Setup
     internal sealed class Payload
     {
         private const string ResourceName = "SP2Chinese.Setup.payload.zip";
+        private const int MaxEntryBytes = 64 * 1024 * 1024;
 
         internal sealed class Entry
         {
@@ -92,10 +93,20 @@ namespace SP2Chinese.Setup
             {
                 ZipArchiveEntry e = _entries.TryGetValue(key, out var entry) ? zip.GetEntry(entry.ArchiveName) : null;
                 if (e == null) throw new FileNotFoundException("payload 缺少文件：" + key);
+                if (e.Length < 0 || e.Length > MaxEntryBytes)
+                    throw new InvalidDataException("payload 条目体积超出允许范围：" + key);
+                int initialCapacity = (int)Math.Min(e.Length, 1024 * 1024);
                 using (Stream es = e.Open())
-                using (var ms = new MemoryStream((int)e.Length))
+                using (var ms = new MemoryStream(initialCapacity))
                 {
-                    es.CopyTo(ms);
+                    var buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = es.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        if (ms.Length + n > MaxEntryBytes)
+                            throw new InvalidDataException("payload 解压体积超出允许范围：" + key);
+                        ms.Write(buf, 0, n);
+                    }
                     return ms.ToArray();
                 }
             }
@@ -124,7 +135,8 @@ namespace SP2Chinese.Setup
         internal static string Sha256OfFile(string path)
         {
             using (var sha = SHA256.Create())
-            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read,
+                FileShare.Read | FileShare.Delete))
                 return ToHex(sha.ComputeHash(fs));
         }
 

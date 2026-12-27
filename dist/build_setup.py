@@ -22,9 +22,12 @@ import sys
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = os.environ.get("SP2_REPO") or os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import dictlib
 
 # 可覆盖来源，用于构建「旧版本测试包」：
+#   SP2_REPO         仓库根目录（默认 dist/ 的上一级）
 #   SP2_PAYLOAD_SRC  替换 payload 目录（默认 dist/payload）
 #   SP2_MANIFEST_SRC 替换 manifest（默认 dist/manifest.json）
 #   SP2_VERSION      强制版本号（默认从 Plugin.cs 读取）
@@ -39,11 +42,7 @@ def read_version():
     forced = os.environ.get("SP2_VERSION")
     if forced:
         return forced
-    with open(os.path.join(REPO, "src", "Plugin.cs"), encoding="utf-8") as f:
-        m = re.search(r'\[BepInPlugin\("sp2\.zh",\s*"[^"]*",\s*"([\d.]+)"\)\]', f.read())
-    if not m:
-        raise SystemExit("无法从 Plugin.cs 读取版本号")
-    return m.group(1)
+    return dictlib.read_plugin_version(REPO)
 
 
 def sha256(path):
@@ -80,16 +79,18 @@ def prepare_resources():
     embedded = os.path.join(RESOURCES, "manifest.json")
     shutil.copy2(mf_src, embedded)
 
-    # 给内嵌 manifest 附一份签名：exe 的 --selftest 会用它验证 C# 验签实现。
-    # 构建机没有私钥时写空文件，selftest 跳过这一项（正式发布必须带签名）。
+    # 给内嵌载荷清单附一份签名：exe 的 --selftest 会用它验证 C# 验签实现
+    # （注意：内嵌清单为不含自身 setup 段的载荷清单；正式发布清单在 exe 构建完成后再次写入 setup 段并签名）。
     sig_out = os.path.join(RESOURCES, "manifest.json.sig")
     key = os.environ.get("SP2_SIGN_KEY") or os.path.join(REPO, "_keys", "manifest_private.pem")
     if os.path.isfile(key):
-        sys.path.insert(0, os.path.join(REPO, "tools"))
         import manifest_sig
-        signature = manifest_sig.sign(open(embedded, "rb").read(), key)
-        with open(sig_out, "w", encoding="ascii", newline="\n") as f:
-            f.write(base64.b64encode(signature).decode("ascii") + "\n")
+        embedded_bytes = open(embedded, "rb").read()
+        signature = manifest_sig.sign(embedded_bytes, key)
+        sig_text = base64.b64encode(signature).decode("ascii") + "\n"
+        if not manifest_sig.verify(embedded_bytes, sig_text):
+            raise SystemExit("内嵌 manifest 签名自检失败")
+        dictlib.atomic_write(sig_out, sig_text.encode("ascii"))
     else:
         open(sig_out, "w").close()
         print("签名         : 未找到私钥，内嵌 manifest 不签名（selftest 将跳过验签项）")
@@ -102,22 +103,13 @@ def prepare_resources():
     return zip_path
 
 
-def sync_manifest_toc():
-    """把 manifest 里的字典元数据同步到安装器源码里的常量之外（供界面显示）。"""
-    with open(os.path.join(HERE, "manifest.json"), encoding="utf-8-sig") as f:
-        mf = json.load(f)
-    return mf
+def load_source_manifest():
+    with open(MANIFEST_SRC, encoding="utf-8-sig") as f:
+        return json.load(f)
 
 
 def write_setup_block(final, version):
-    """把安装器自身的版本/哈希/下载地址写进发布用的 manifest。
-
-    为什么需要：api.github.com 在国内常被墙，安装器更新检查只能靠 manifest
-    （raw.githubusercontent / jsDelivr 可达）拿到「带 sha256 的下载地址」。
-    没有 setup 段时，旧版安装器只能提示「去 Releases 手动下载」而无法自动更新。
-
-    注意：只写正式包。SP2_MANIFEST_SRC 覆盖（旧版测试包）时不写，避免污染发布清单。
-    """
+    """把安装器自身的版本/哈希/下载地址写进发布用的 manifest。"""
     if os.environ.get("SP2_MANIFEST_SRC") or os.environ.get("SP2_OUT_SUFFIX"):
         print("setup 段      : 测试构建，跳过（不写发布 manifest）")
         return None
@@ -135,52 +127,60 @@ def write_setup_block(final, version):
 
     for path in (os.path.join(REPO, "manifest.json"),
                  os.path.join(HERE, "manifest.json")):
-        try:
-            with open(path, encoding="utf-8-sig") as f:
-                mf = json.load(f)
-        except Exception as e:
-            print("  ! 读取 %s 失败：%s" % (path, e))
-            continue
+        with open(path, encoding="utf-8-sig") as f:
+            mf = json.load(f)
         mf["setup"] = info
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(mf, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+        body = (json.dumps(mf, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        dictlib.atomic_write(path, body)
         print("setup 段      : 已写入 %s" % os.path.relpath(path, REPO))
     return info
 
 
-def refresh_zip_manifest(version):
-    """把根 manifest（已带 setup 段）同步进同版本的 zip。
-
-    构建顺序决定的：build_dist.py 先打 zip（那时还没有 setup 段），
-    build_setup.py 之后才算得出 exe 的哈希并写 setup。不同步的话
-    check_dist.py 会报「zip manifest 与根 manifest 不一致」。
-    """
+def refresh_zip_manifest(version, expected_build):
+    """把根 manifest（已带 setup 段）同步进匹配当前构建号的同版本 zip。"""
     import glob
     zips = sorted(glob.glob(os.path.join(REPO, "SP2Chinese-v%s-*.zip" % version)))
-    if not zips:
+    matches = []
+    for zpath in zips:
+        with zipfile.ZipFile(zpath) as zin:
+            names = [n for n in zin.namelist() if n == "manifest.json" or n.endswith("/manifest.json")]
+            if not names:
+                continue
+            zmf = json.loads(zin.read(names[0]))
+            if str(zmf.get("dictBuild")) == str(expected_build):
+                matches.append(zpath)
+    if not matches:
         return
-    zpath = zips[-1]
+    if len(matches) > 1:
+        raise SystemExit("存在多个匹配当前构建号的同版本 zip，请先清理冗余包："
+                         + ", ".join(os.path.basename(m) for m in matches))
+    zpath = matches[0]
     with open(os.path.join(REPO, "manifest.json"), "rb") as f:
         root_manifest = f.read()
 
     tmp = zpath + ".tmp"
-    with zipfile.ZipFile(zpath) as zin, \
-         zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zout:
-        for item in zin.infolist():
-            data = zin.read(item.filename)
-            # 条目名带包内根目录前缀（如 SP2Chinese-v1.7.0-…/manifest.json）
-            if item.filename == "manifest.json" or item.filename.endswith("/manifest.json"):
-                data = root_manifest
-            zout.writestr(item, data)
-    os.replace(tmp, zpath)
+    try:
+        with zipfile.ZipFile(zpath) as zin, \
+             zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zout:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename == "manifest.json" or item.filename.endswith("/manifest.json"):
+                    data = root_manifest
+                zout.writestr(item, data)
+        os.replace(tmp, zpath)
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
     print("zip 同步      : %s" % os.path.basename(zpath))
 
 
 def build():
     version = read_version()
     prepare_resources()
-    mf = sync_manifest_toc()
+    mf = load_source_manifest()
     print("版本         : %s（词库 %s 条, build %s）"
           % (version, mf.get("dictRows"), mf.get("dictBuild")))
 
@@ -191,7 +191,6 @@ def build():
     r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
-        # 只打印错误行，避免刷屏
         for line in (r.stdout + r.stderr).splitlines():
             if "error" in line.lower():
                 print("  " + line.strip())
@@ -207,13 +206,11 @@ def build():
 
     suffix = os.environ.get("SP2_OUT_SUFFIX", "")
     final = os.path.join(REPO, "SP2Chinese-Setup-v%s%s.exe" % (version, suffix))
-    # 上一版可能被杀软扫描锁住，写不进去就换个名字
     if os.path.exists(final):
         try:
             os.remove(final)
-        except OSError:
-            final = os.path.join(REPO, "SP2Chinese-Setup-v%s-new.exe" % version)
-            print("上一版被占用，输出到新文件名")
+        except OSError as exc:
+            raise SystemExit("目标安装包被占用，请关闭占用进程后重试：%s (%s)" % (final, exc))
     shutil.copy2(built, final)
 
     size = os.path.getsize(final)
@@ -231,7 +228,7 @@ def build():
         return 0
 
     write_setup_block(final, version)
-    refresh_zip_manifest(version)
+    refresh_zip_manifest(version, mf.get("dictBuild"))
     sign_release()
     print()
     print("单个 exe 即完整安装包：原生实现，不释放脚本、不调用 PowerShell。")

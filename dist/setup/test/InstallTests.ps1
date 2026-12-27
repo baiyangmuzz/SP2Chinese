@@ -98,6 +98,13 @@ try {
     $rejected = $false
     try { [void](Install-Payload $blocked $null) } catch { $rejected = $true }
     Assert-Test ($rejected -and @(Get-ChildItem -LiteralPath $blocked -Recurse -File -Force).Count -eq 1) 'PS rollback on fresh install'
+    Assert-Test ((ConvertTo-SafeProxyUrl '127.0.0.1:7890') -eq 'http://127.0.0.1:7890') 'PS proxy valid host:port'
+    Assert-Test ($null -eq (ConvertTo-SafeProxyUrl '127.0.0.1:7890 -K evil')) 'PS proxy rejects flag injection'
+    Assert-Test ($null -eq (ConvertTo-SafeProxyUrl '127.0.0.1:99999')) 'PS proxy rejects out-of-range port'
+    Assert-Test ((Quote-CurlArg 'D:\Steam Library\SP2\') -eq '"D:\Steam Library\SP2\\"') 'PS Quote-CurlArg trailing backslash'
+    Assert-Test (-not (Test-AllowedDictUrl 'https://gitee.com:8443/baiyangmuzz/sp2-chinese/raw/master/manifest.json')) 'PS URL rejects non-default port'
+    Assert-Test ((Compare-SemVer '1.9.8' '1.9.8-beta.1') -gt 0) 'PS SemVer release beats prerelease'
+    Assert-Test ((Compare-SemVer '1.9.8-beta.10' '1.9.8-beta.2') -gt 0) 'PS SemVer numeric prerelease order'
 }
 finally {
     if ([IO.Directory]::Exists($PackRoot)) { [IO.Directory]::Delete($PackRoot, $true) }

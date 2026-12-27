@@ -9,10 +9,10 @@ Deleted {*} and mirrored part {*}.	已删除 {*} 及镜像部件 {*}
 Deleted {*} and {*} other parts ({*} selected/{*} mirrored).	已删除 {*} 及另外 {*} 个部件（选中 {*} / 镜像 {*}）
 {*} changed their name to {*}	{*} 将名称更改为 {*}
 {*} is now known as {*}	{*} 现已改名为 {*}
-{*} stole {*} orbs from {*}!	{*} 从 {*} 偷走了 {*} 颗光球！
+{*} stole {*} orbs from {*}!	{*} 偷走了 {*} 颗光球，失主是 {*}！
 {*} has been destroyed!	{*} 已损毁！
 {*} has been destroyed due to impact damage.	{*} 已因撞击损伤而损毁。
-{*} is already in use by:\n{*}	{*} 已被以下内容占用：\n{*}
+{*} is already in use by:\n{*}	{*} 已用于以下操作：\n{*}
 {0} second ago	{0} 秒前
 {0} seconds ago	{0} 秒前
 {0} minute ago	{0} 分钟前

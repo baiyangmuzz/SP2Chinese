@@ -33,7 +33,7 @@ IDENTIFIERS_CS = os.path.join(ROOT, "src", "Identifiers.cs")
 
 ARG = re.compile(r"\{(?:\d+(?:,-?\d+)?(?::[^}]*)?|[A-Za-z_][A-Za-z0-9_]*)\}")
 WILDCARD = "{*}"
-BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\]")
+BINDING = re.compile(r"\[[A-Za-z][A-Za-z0-9]*\]")
 UNEXPANDED_INPUT_TAG = re.compile(r"\[(?:clicking|click|Click|keyboard|keybind|mobile|steamdeck):")
 AT_TEMPLATE_VAR = re.compile(r"(?<![A-Za-z0-9._%+-])@[A-Za-z][A-Za-z0-9_]*")
 SINGLE_ASCII_WORD = re.compile(r"^[A-Za-z]{2,15}$")
@@ -85,7 +85,12 @@ def check_localization(rows, origin):
                 if name != WILDCARD and (not label or label not in value):
                     errors.append(f"教程引用与界面不一致：{name!r} ({label!r}) -> {value!r}")
         if batch.startswith("new22_"):
-            for source, target in zip(unescape(key).split("\n"), unescape(value).split("\n")):
+            src_lines = unescape(key).split("\n")
+            dst_lines = unescape(value).split("\n")
+            if len(src_lines) != len(dst_lines):
+                errors.append(f"载具说明行数不匹配：{key[:22]!r} ({len(src_lines)} != {len(dst_lines)})")
+                continue
+            for source, target in zip(src_lines, dst_lines, strict=True):
                 if bool(source.strip()) != bool(target.strip()):
                     errors.append(f"载具说明行错位：{key[:22]!r} {source[:40]!r}")
                 if ACTIVATION.findall(source) != ACTIVATION.findall(target):
@@ -108,7 +113,7 @@ def check_localization(rows, origin):
 
 def load_machine_identifiers():
     if not os.path.isfile(IDENTIFIERS_CS):
-        return set()
+        raise SystemExit("missing required file: " + IDENTIFIERS_CS)
     src = open(IDENTIFIERS_CS, encoding="utf-8-sig").read()
     ids = set()
     for chunk in re.findall(r'"([^"]+)"', src):
@@ -117,7 +122,22 @@ def load_machine_identifiers():
                 t = tok.strip()
                 if t:
                     ids.add(t)
+    if not ids:
+        raise SystemExit("failed to extract machine identifiers from " + IDENTIFIERS_CS)
     return ids
+
+
+def is_balanced_cjk(text):
+    pairs = {"（": "）", "「": "」", "【": "】"}
+    closers = set(pairs.values())
+    stack = []
+    for ch in text:
+        if ch in pairs:
+            stack.append(pairs[ch])
+        elif ch in closers:
+            if not stack or stack.pop() != ch:
+                return False
+    return not stack
 
 
 def unescape(s):
@@ -169,7 +189,9 @@ def main():
             continue
         batch_rows, batch_tabs = dictlib.read_tsv(os.path.join(dict_dir, name), strict=False)
         for n, c in batch_tabs:
-            if c != 1:
+            if c == -1:
+                problems.append("%s:%d has empty key" % (name, n))
+            elif c != 1:
                 problems.append("%s:%d has %d TABs (need exactly 1)" % (name, n, c))
         seen_in_file = set()
         for k, v in batch_rows:
@@ -184,15 +206,23 @@ def main():
             merged[k] = v
             origin.setdefault(k, name)
 
-    live_map = dict(rows)
+    live_map = {}
+    live_dups = []
+    for k, v in rows:
+        if k in live_map:
+            live_dups.append(k)
+        live_map[k] = v
+    if live_dups:
+        problems.append("%d duplicate key(s) within live dictionary, e.g. %r"
+                        % (len(live_dups), live_dups[0][:60]))
     if set(merged) != set(live_map):
         problems.append("batch/dict key sets differ: missing=%d extra=%d" % (
             len(set(live_map) - set(merged)), len(set(merged) - set(live_map))))
     else:
-        for k in live_map:
-            if merged[k] != live_map[k]:
-                problems.append("batch value mismatch for key: " + repr(k[:70]))
-                break
+        mismatches = [k for k in live_map if merged[k] != live_map[k]]
+        if mismatches:
+            sample = ", ".join(repr(k[:50]) for k in mismatches[:5])
+            problems.append("%d batch value mismatch(es): %s" % (len(mismatches), sample))
     if conflicts:
         problems.append("%d cross-batch key conflict(s) with different values, e.g. %r (%s -> %s)"
                         % (len(conflicts), conflicts[0][0][:60], conflicts[0][1], conflicts[0][2]))
@@ -223,7 +253,9 @@ def main():
     ctx_count = 0
 
     for n, c in tab_counts:
-        if c != 1:
+        if c == -1:
+            problems.append("live line %d has empty key" % n)
+        elif c != 1:
             problems.append("live line %d has %d TABs (need exactly 1)" % (n, c))
     for k, v in rows:
         if not v:
@@ -253,7 +285,7 @@ def main():
                 single_punct.append((k, v))
         if k != v and AT_TEMPLATE_VAR.search(k):
             at_var_residue.append((k, v))
-        if v.count("（") != v.count("）") or v.count("「") != v.count("」") or v.count("【") != v.count("】"):
+        if not is_balanced_cjk(v):
             unbalanced_cjk.append((k, v))
         if k != v and line_layout(k) != line_layout(v):
             newline_mismatch.append((k, v))
@@ -319,14 +351,8 @@ def main():
             if len({live_map[g] for g in present}) != len(present):
                 problems.append("paired options must have distinct labels: %s" % (group,))
 
-    dnt = os.path.join(dict_dir, "do-not-translate.txt")
-    if os.path.isfile(dnt):
-        banned = []
-        with open(dnt, encoding="utf-8-sig") as f:
-            for line in f:
-                line = line.rstrip("\r\n").strip()
-                if line and not line.startswith("#"):
-                    banned.append(line)
+    banned = dictlib.load_do_not_translate(dict_dir)
+    if banned:
         translated = [(b, live_map[b]) for b in banned if b in live_map and live_map[b] != b]
         if translated:
             problems.append("%d do-not-translate entry/entries were translated, e.g. %r -> %r" % (
@@ -356,8 +382,8 @@ def main():
                 problems.append("manifest.files dictionary sha256 mismatch")
             if entry.get("size") != len(data):
                 problems.append("manifest.files dictionary size mismatch")
-        if not str(mf.get("dictBuild") or "").isdigit():
-            problems.append("manifest.dictBuild is not a plain integer: %r" % (mf.get("dictBuild"),))
+        if type(mf.get("dictBuild")) is not int or mf["dictBuild"] <= 0:
+            problems.append("manifest.dictBuild is not a plain positive integer: %r" % (mf.get("dictBuild"),))
 
     print("rows          : %d" % len(rows))
     print("translated    : %d (identity rows excluded)" % (len(rows) - identity))

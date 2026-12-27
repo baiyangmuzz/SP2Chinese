@@ -4,14 +4,14 @@
 \n**Curved Fuselages**	\n**弯曲机身**
 \nA new three-slice fuselage style with a middle section that lets you shape smooth, curved bodies and fairings without stacking parts. Bay doors and cutting tools work on it just like a standard fuselage.	\n全新的三段式机身样式，中段可塑造平滑弯曲的机体与整流罩，无需堆叠部件。舱门与切割工具在它上面的用法和标准机身完全相同。
 \n<color=#6AAFE6><b><size=115%>Multiplayer</size></b></color>	\n<color=#6AAFE6><b><size=115%>多人游戏</size></b></color>
-\n•<indent=5%>Updated the player list in multiplayer to show steam avatar images. Clicking on an image opens the steam overlay browser to that player's Steam profile</indent>	\n•<indent=5%>更新了多人游戏玩家列表，现可显示 Steam 头像；点击头像会打开 Steam 悬浮浏览器并跳转到该玩家的 Steam 个人资料</indent>
-\n•<indent=5%>Added a ban list flyout accessible from the server's multiplayer settings flyout where the server can view the list of banned and temp-banned steam players and unban them if desired.</indent>	\n•<indent=5%>在服务器的多人游戏设置浮出面板中新增封禁列表页，服主可查看被永久封禁和临时封禁的 Steam 玩家并按需解封。</indent>
+\n•<indent=5%>Updated the player list in multiplayer to show steam avatar images. Clicking on an image opens the steam overlay browser to that player's Steam profile</indent>	\n•<indent=5%>多人游戏的玩家列表现在会显示 Steam 头像。点击头像即可在 Steam 叠加界面的浏览器中查看该玩家的个人资料。</indent>
+\n•<indent=5%>Added a ban list flyout accessible from the server's multiplayer settings flyout where the server can view the list of banned and temp-banned steam players and unban them if desired.</indent>	\n•<indent=5%>服务器的多人游戏设置中新增了封禁列表。管理员可以查看受到永久或临时封禁的 Steam 玩家，并按需解除封禁。</indent>
 \n•<indent=5%>Fixed players getting permanently stuck in a multiplayer level, unable to exit.</indent>	\n•<indent=5%>修复了玩家永久卡在多人游戏关卡中无法退出的问题。</indent>
 \n•<indent=5%>Fixed newlines not displaying correctly on labels when downloading another player's craft.</indent>	\n•<indent=5%>修复了下载其他玩家的载具时标签上换行符无法正确显示的问题。</indent>
 \n•<indent=5%>Fixed the dev console opening when pressing the backtick key in chat.</indent>	\n•<indent=5%>修复了在聊天时按反引号键会打开开发者控制台的问题。</indent>
 \n•<indent=5%>Teleport Up/Down now defaults to ON when starting a server.</indent>	\n•<indent=5%>启动服务器时，向上/向下传送现在默认为开启。</indent>
-\n•<indent=5%>Added a server setting for changing the max bullets per second each craft can produce.</indent>	\n•<indent=5%>新增服务器设置，可更改每架载具每秒可产生的最大子弹数。</indent>
-\n•<indent=5%>Capped the number of active bullets from remote craft to prevent lag.</indent>	\n•<indent=5%>限制了远程载具的有效子弹数量，以防卡顿。</indent>
+\n•<indent=5%>Added a server setting for changing the max bullets per second each craft can produce.</indent>	\n•<indent=5%>新增服务器设置，可限制每台载具每秒发射的子弹数量。</indent>
+\n•<indent=5%>Capped the number of active bullets from remote craft to prevent lag.</indent>	\n•<indent=5%>为减少卡顿，限制了场上同时存在的子弹数量。此限制只针对其他玩家的载具。</indent>
 \n•<indent=5%>Capped the maximum size of bullets.</indent>	\n•<indent=5%>限制了子弹的最大尺寸。</indent>
 \n<color=#6AAFE6><b><size=115%>Flight</size></b></color>	\n<color=#6AAFE6><b><size=115%>飞行</size></b></color>
 \n•<indent=5%>Fixed countermeasure spam permanently blocking future missile locks.</indent>	\n•<indent=5%>修复了连续投放干扰弹会永久阻止后续导弹锁定的问题。</indent>
@@ -24,21 +24,21 @@
 \n•<indent=5%>Fixed rendering issues when using the last few materials of a theme with a maxed-out material set.</indent>	\n•<indent=5%>修复了材质集已满时使用某主题最后几种材质会出现的渲染问题。</indent>
 \n•<indent=5%>Fixed craft tag duplication and stray leading or trailing whitespace.</indent>	\n•<indent=5%>修复了载具标签重复以及首尾出现多余空白字符的问题。</indent>
 \n•<indent=5%>Gave New Yoke's tunnels colliders.</indent>	\n•<indent=5%>为新约克（New Yoke）的隧道添加了碰撞体。</indent>
-\n•<indent=5%>Fixed procedural missiles not being able to be fired via a detacher.</indent>	\n•<indent=5%>修复了程序化导弹无法通过分离器发射的问题。</indent>
-\n•<indent=5%>Added auto feather option to propeller assembly</indent>	\n•<indent=5%>为螺旋桨总成添加了自动顺桨选项</indent>
-\n•<indent=5%>Fixed bug where wheels would lose their magic engine reference when used in a subassembly</indent>	\n•<indent=5%>修复了机轮在子组件中使用时会丢失其魔法发动机引用的问题</indent>
+\n•<indent=5%>Fixed procedural missiles not being able to be fired via a detacher.</indent>	\n•<indent=5%>修复了无法通过分离器发射自定义导弹的问题。</indent>
+\n•<indent=5%>Added auto feather option to propeller assembly</indent>	\n•<indent=5%>为螺旋桨总成添加了自动顺桨选项。</indent>
+\n•<indent=5%>Fixed bug where wheels would lose their magic engine reference when used in a subassembly</indent>	\n•<indent=5%>修复了车轮用在子组件中时会丢失「魔法引擎」关联的问题。</indent>
 \n<color=#6AAFE6><b><size=115%>Designer</size></b></color>	\n<color=#6AAFE6><b><size=115%>设计器</size></b></color>
 \n•<indent=5%>Added a designer setting and keybinding for toggling the selected part outline.</indent>	\n•<indent=5%>添加了用于切换选中部件轮廓显示的设计器设置和按键绑定。</indent>
 \n•<indent=5%>Fixed upright wings randomly inverting their airfoil on connection.</indent>	\n•<indent=5%>修复了直立机翼连接时会随机反转翼型的问题。</indent>
 \n•<indent=5%>Fixed some parts randomly disconnecting from the craft after saving.</indent>	\n•<indent=5%>修复了保存后某些部件会随机从载具上断开的问题。</indent>
 \n•<indent=5%>Fixed changing a part's angle via Transform Part breaking the Translate tool.</indent>	\n•<indent=5%>修复了通过“变换部件”更改部件角度会导致平移工具失效的问题。</indent>
 \n•<indent=5%>Fixed Overload on a mirrored part moving the mirror to the wrong position.</indent>	\n•<indent=5%>修复了对镜像部件使用 Overload 会使镜像移到错误位置的问题。</indent>
-\n•<indent=5%>Fixed Overload filling in fuselage windows and holes.</indent>	\n•<indent=5%>修复了 Overload 会填死机身窗户和孔洞的问题。</indent>
-\n•<indent=5%>Fixed mirrored animators inheriting the original's parent animator instead of its mirror.</indent>	\n•<indent=5%>修复了镜像动画器会继承原件的父动画器而非其镜像对应物的问题。</indent>
+\n•<indent=5%>Fixed Overload filling in fuselage windows and holes.</indent>	\n•<indent=5%>修复了使用 Overload 后机身上的舷窗和开孔被填平的问题。</indent>
+\n•<indent=5%>Fixed mirrored animators inheriting the original's parent animator instead of its mirror.</indent>	\n•<indent=5%>修复了镜像动画器仍关联原父级的问题。现在会关联到父动画器的镜像。</indent>
 \n•<indent=5%>Fixed fuselage tools not checking both parts of a selection for the sync adjacent flag.</indent>	\n•<indent=5%>修复了机身工具不会检查选区中两个部件的“同步相邻”标志的问题。</indent>
 \n•<indent=5%>Fixed errors and lingering meshes when mesh modifiers are sized to zero.</indent>	\n•<indent=5%>修复了网格修改器尺寸被调整为零时出现报错和残留网格的问题。</indent>
 \n•<indent=5%>Fixed microscopic mesh slivers throwing off bay door generation.</indent>	\n•<indent=5%>修复了微小网格碎片会干扰舱门生成的问题。</indent>
-\n•<indent=5%>Fixed decimals that start with a non-zero digit not being enterable in window dimensions.</indent>	\n•<indent=5%>修复了窗户尺寸中无法输入以非零数字开头的小数的问题。</indent>
+\n•<indent=5%>Fixed decimals that start with a non-zero digit not being enterable in window dimensions.</indent>	\n•<indent=5%>设置舷窗尺寸时，现在可以输入首位数字不为零的小数了。</indent>
 \n•<indent=5%>Fixed the control surface counter in the properties menu.</indent>	\n•<indent=5%>修复了属性菜单中操纵面计数器的问题。</indent>
 \n•<indent=5%>Fixed Label offset not working for labels on buttons.</indent>	\n•<indent=5%>修复了按钮上标签的偏移不生效的问题。</indent>
 \n•<indent=5%>Visibility of decals and cutting volumes can now be toggled while manually adding a part connection.</indent>	\n•<indent=5%>手动添加部件连接时，现在可以切换贴花和切割体积的可见性。</indent>
@@ -49,6 +49,6 @@
 \n<color=#6AAFE6><b><size=115%>Misc</size></b></color>	\n<color=#6AAFE6><b><size=115%>其他</size></b></color>
 \n•<indent=5%>Fix screen turning black after a resolution change on macOS</indent>	\n•<indent=5%>修复了 macOS 上更改分辨率后屏幕变黑的问题</indent>
 \n•<indent=5%>Added an auto feather option to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了自动顺桨选项。</indent>
-\n•<indent=5%>Added PitchAngle (degrees), Thrust (N), Torque (Nm), and RPM output variables to the propeller assembly.</indent>	\n•<indent=5%>为螺旋桨总成添加了桨距角（度）、推力（牛）、扭矩（牛·米）和 RPM 输出变量。</indent>
-\n•<indent=5%>Added a `minExtensionForWheelPhysics` to Gear Legs so you can choose when wheel physics turns off during retraction. Default value is 0.4</indent>	\n•<indent=5%>为起落架支柱添加了 `minExtensionForWheelPhysics`，可选择收轮过程中机轮物理在何时关闭，默认值为 0.4</indent>
-\nYou can view these release notes in your browser <color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">here</link></color>.	\n可以在浏览器中<color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">此处</link></color>查看这些更新说明。
+\n•<indent=5%>Added PitchAngle (degrees), Thrust (N), Torque (Nm), and RPM output variables to the propeller assembly.</indent>	\n•<indent=5%>螺旋桨总成新增输出变量 PitchAngle（桨距角，度）、Thrust（推力，N）、Torque（扭矩，N·m）和 RPM（转速，转/分）。</indent>
+\n•<indent=5%>Added a `minExtensionForWheelPhysics` to Gear Legs so you can choose when wheel physics turns off during retraction. Default value is 0.4</indent>	\n•<indent=5%>起落架支柱新增 `minExtensionForWheelPhysics` 属性，可设置收起起落架时停止机轮物理模拟的展开阈值。默认值为 0.4。</indent>
+\nYou can view these release notes in your browser <color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">here</link></color>.	\n点击<color=#306BBE><link="https://www.simpleplanes.com/Releases/View/2268777">查看更新说明</link></color>，即可在浏览器中阅读。

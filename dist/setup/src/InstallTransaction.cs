@@ -16,16 +16,35 @@ namespace SP2Chinese.Setup
 
         internal InstallTransaction(string gameDir, Action<string> log)
         {
-            _log = log;
+            _log = log ?? (_ => { });
+            PathSafety.EnsureNoReparsePoint(gameDir, "游戏目录");
             _history = Path.Combine(gameDir, "BepInEx", "_mod_backups");
-            _stage = Path.Combine(_history, ".install-" + Guid.NewGuid().ToString("N"));
             PluginDir = Path.Combine(gameDir, "BepInEx", "plugins", Installer.PluginDirName);
+            PathSafety.EnsureNoReparsePoint(_history, "备份目录");
+            PathSafety.EnsureNoReparsePoint(PluginDir, "插件目录");
+            CleanupStaleStages();
+            _stage = Path.Combine(_history, ".install-" + Guid.NewGuid().ToString("N"));
             StagedPlugin = Path.Combine(_stage, Installer.PluginDirName);
             Directory.CreateDirectory(StagedPlugin);
         }
 
+        private void CleanupStaleStages()
+        {
+            try
+            {
+                if (!Directory.Exists(_history)) return;
+                foreach (string stale in Directory.GetDirectories(_history, ".install-*"))
+                {
+                    try { PathSafety.SafeDeleteDirectory(stale); }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
         internal void StageRuntime(string target, byte[] bytes, string hash)
         {
+            PathSafety.EnsureNoReparsePoint(target, "运行环境");
             string source = Path.Combine(_stage, _runtime.Count.ToString());
             File.WriteAllBytes(source, bytes);
             if (!string.Equals(Payload.Sha256OfFile(source), hash, StringComparison.OrdinalIgnoreCase))
@@ -42,22 +61,27 @@ namespace SP2Chinese.Setup
                 foreach (var item in _runtime)
                 {
                     string target = item.Value;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.Move(item.Key, target);
-                    undo.Push(() => File.Delete(target));
+                    string parent = Path.GetDirectoryName(target);
+                    PathSafety.EnsureNoReparsePoint(parent, "运行环境");
+                    Directory.CreateDirectory(parent);
+                    PathSafety.MoveFileWithRetry(item.Key, target);
+                    undo.Push(() => PathSafety.DeleteFileWithRetry(target));
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(PluginDir));
+                string pluginsRoot = Path.GetDirectoryName(PluginDir);
+                PathSafety.EnsureNoReparsePoint(pluginsRoot, "插件目录");
+                Directory.CreateDirectory(pluginsRoot);
                 if (Directory.Exists(PluginDir))
                 {
+                    PathSafety.EnsureNoReparsePoint(PluginDir, "插件目录");
                     backup = Installer.UniqueDir(_history, prefix + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-                    Directory.Move(PluginDir, backup);
-                    undo.Push(() => Directory.Move(backup, PluginDir));
+                    PathSafety.MoveDirectoryWithRetry(PluginDir, backup);
+                    undo.Push(() => PathSafety.MoveDirectoryWithRetry(backup, PluginDir));
                     Directory.SetLastWriteTimeUtc(backup, DateTime.UtcNow);
                 }
 
-                Directory.Move(StagedPlugin, PluginDir);
-                undo.Push(() => Directory.Move(PluginDir, StagedPlugin));
+                PathSafety.MoveDirectoryWithRetry(StagedPlugin, PluginDir);
+                undo.Push(() => PathSafety.MoveDirectoryWithRetry(PluginDir, StagedPlugin));
                 reportProgress();
                 if (!File.Exists(Path.Combine(PluginDir, "SP2Chinese.dll")) ||
                     !File.Exists(Path.Combine(PluginDir, "dictionary_zh_cn.tsv")))
@@ -81,7 +105,7 @@ namespace SP2Chinese.Setup
 
         public void Dispose()
         {
-            try { Directory.Delete(_stage, true); }
+            try { PathSafety.SafeDeleteDirectory(_stage); }
             catch (Exception ex) { _log("暂存目录清理失败：" + ex.Message); }
         }
     }

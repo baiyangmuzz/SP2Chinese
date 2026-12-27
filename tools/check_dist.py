@@ -27,6 +27,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import dictlib
 import manifest_sig
 
 MANIFEST = os.path.join(ROOT, "manifest.json")
@@ -36,6 +37,7 @@ PAYLOAD = os.path.join(ROOT, "dist", "payload")
 BUILD_REL = "BepInEx/plugins/SP2Chinese/dict.build"
 DICT_REL = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 PLUGIN_CS = os.path.join(ROOT, "src", "Plugin.cs")
+PLUGIN_CSPROJ = os.path.join(ROOT, "SP2Chinese.csproj")
 README = os.path.join(ROOT, "README.md")
 SETUP_CSPROJ = os.path.join(ROOT, "dist", "setup", "SP2Chinese.Setup.csproj")
 SETUP_APP_MANIFEST = os.path.join(ROOT, "dist", "setup", "app.manifest")
@@ -93,7 +95,7 @@ def csharp_strings(block):
 
 
 def check_public_keys(problems):
-    """三端内嵌公钥必须与 tools/manifest_sig.py 一致。"""
+    """三端内嵌公钥必须与 tools/manifest_sig.py 一致（插件与安装器共享 src/ManifestSignature.cs）。"""
     expected = manifest_sig.public_key_xml()
 
     ps_path = os.path.join(ROOT, "dist", "install.ps1")
@@ -107,16 +109,12 @@ def check_public_keys(problems):
     except OSError:
         problems.append("cannot read dist/install.ps1")
 
-    cs_path = os.path.join(ROOT, "dist", "setup", "src", "ManifestSignature.cs")
     try:
-        cs = open(cs_path, encoding="utf-8-sig").read()
-        m = re.search(r"PublicKeyXml\s*=\s*(.*?);", cs, re.S)
-        if not m:
-            problems.append("setup ManifestSignature.cs 找不到 PublicKeyXml")
-        elif csharp_strings(m.group(1)) != expected:
-            problems.append("setup ManifestSignature.cs 公钥与 tools/manifest_sig.py 不一致")
+        setup_csproj = open(SETUP_CSPROJ, encoding="utf-8-sig").read()
+        if "../../src/ManifestSignature.cs" not in setup_csproj and r"..\..\src\ManifestSignature.cs" not in setup_csproj:
+            problems.append("SP2Chinese.Setup.csproj 未共享编译 src/ManifestSignature.cs")
     except OSError:
-        problems.append("cannot read dist/setup/src/ManifestSignature.cs")
+        problems.append("cannot read dist/setup/SP2Chinese.Setup.csproj")
 
     plugin_path = os.path.join(ROOT, "src", "ManifestSignature.cs")
     try:
@@ -124,27 +122,36 @@ def check_public_keys(problems):
         mb = re.search(r"ModulusBase64\s*=\s*(.*?);", src, re.S)
         eb = re.search(r"ExponentBase64\s*=\s*(.*?);", src, re.S)
         if not mb or not eb:
-            problems.append("插件 ManifestSignature.cs 找不到公钥常量")
+            problems.append("src/ManifestSignature.cs 找不到公钥常量")
         else:
             xml = ("<RSAKeyValue><Modulus>%s</Modulus><Exponent>%s</Exponent></RSAKeyValue>"
                    % (csharp_strings(mb.group(1)), csharp_strings(eb.group(1))))
             if xml != expected:
-                problems.append("插件 ManifestSignature.cs 公钥与 tools/manifest_sig.py 不一致")
+                problems.append("src/ManifestSignature.cs 公钥与 tools/manifest_sig.py 不一致")
     except OSError:
         problems.append("cannot read src/ManifestSignature.cs")
 
 
 def check_versions(problems, mf):
     """版本号以 src/Plugin.cs 为唯一事实来源，README / csproj / manifest 必须一致。"""
-    m = re.search(r'\[BepInPlugin\("sp2\.zh",\s*"[^"]*",\s*"([\d.]+)"\)\]',
-                  open(PLUGIN_CS, encoding="utf-8").read())
-    if not m:
+    try:
+        version = dictlib.read_plugin_version(ROOT)
+    except SystemExit:
         problems.append("cannot read version from src/Plugin.cs")
         return None
-    version = m.group(1)
 
     if mf.get("modVersion") != version:
         problems.append("manifest.modVersion=%s != Plugin.cs %s" % (mf.get("modVersion"), version))
+
+    try:
+        plugin_csproj = open(PLUGIN_CSPROJ, encoding="utf-8-sig").read()
+        m = re.search(r"<Version>([\d.]+)</Version>", plugin_csproj)
+        if not m:
+            problems.append("SP2Chinese.csproj 缺少 <Version>")
+        elif m.group(1) != version:
+            problems.append("SP2Chinese.csproj Version=%s != Plugin.cs %s" % (m.group(1), version))
+    except OSError:
+        problems.append("cannot read SP2Chinese.csproj")
 
     try:
         readme = open(README, encoding="utf-8").read()
@@ -256,9 +263,8 @@ def verify_local_payload(problems, mf):
 
 
 def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
-    zips = sorted(glob.glob(os.path.join(search_dir, "SP2Chinese-v*.zip"))) \
-        + sorted(glob.glob(os.path.join(search_dir, "SP2汉化_v*.zip")))
-    matched = None
+    zips = sorted(glob.glob(os.path.join(search_dir, "SP2Chinese-v*.zip")))
+    matches = []
     stale = []
     for z in zips:
         try:
@@ -269,7 +275,7 @@ def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
                     continue
                 zmf = json.loads(zf.read(names[0]))
             if str(zmf.get("dictBuild")) == str(mf.get("dictBuild")):
-                matched = (z, zmf)
+                matches.append((z, zmf))
             else:
                 stale.append(os.path.basename(z))
         except (OSError, ValueError, zipfile.BadZipFile):
@@ -278,12 +284,16 @@ def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
     if stale:
         print("older zips    : %d (ignored: %s)" % (len(stale), ", ".join(stale[:3])))
 
-    if not matched:
+    if not matches:
         problems.append("no zip in %s matches manifest.dictBuild=%s"
                         % (search_dir, mf.get("dictBuild")))
         return 0
+    if len(matches) > 1:
+        problems.append("multiple zips match manifest.dictBuild=%s: %s"
+                        % (mf.get("dictBuild"), ", ".join(os.path.basename(m[0]) for m in matches)))
+        return 0
 
-    z, zmf = matched
+    z, zmf = matches[0]
     zip_name = os.path.basename(z)
     print("current zip   : %s" % zip_name)
     payload_count = 0
@@ -314,11 +324,10 @@ def verify_zip_artifacts(problems, mf, search_dir, inspect_payload):
                 for info in zf.infolist():
                     if info.is_dir():
                         continue
-                    marker = "/payload/"
-                    idx = info.filename.find(marker)
-                    if idx < 0:
+                    parts = info.filename.split("/", 2)
+                    if len(parts) != 3 or parts[1] != "payload" or not parts[2]:
                         continue
-                    rel = info.filename[idx + len(marker):]
+                    rel = parts[2]
                     data = zf.read(info.filename)
                     entries[rel] = (sha256_bytes(data), len(data))
                     if rel == BUILD_REL:
@@ -378,7 +387,11 @@ def main():
                        help="校验从 Release 下载到 DIR 的 setup exe 与发布 zip（含 zip 内全量 payload）")
     group.add_argument("--dictionary-only", metavar="REF",
                        help="与 Git 中上次发布的签名清单核对，仅允许词库更新")
+    ap.add_argument("--no-sig", action="store_true",
+                    help="跳过 manifest.json.sig 验签与词库哈希一致性（供无私钥 PR CI 校验静态配置）")
     args = ap.parse_args()
+    if args.no_sig and not args.manifest_only:
+        ap.error("--no-sig 仅可与 --manifest-only 搭配使用")
 
     problems = []
     if not os.path.isfile(MANIFEST):
@@ -386,7 +399,9 @@ def main():
         return 1
     raw = open(MANIFEST, "rb").read()
     sig_ok = False
-    if not os.path.isfile(SIG):
+    if args.no_sig:
+        sig_ok = True
+    elif not os.path.isfile(SIG):
         problems.append("manifest.json.sig missing（运行 tools/sign_manifest.py）")
     else:
         try:
@@ -408,13 +423,14 @@ def main():
     if os.path.isfile(DICT):
         data = open(DICT, "rb").read()
         h = sha256_bytes(data)
-        rows = sum(1 for l in data.decode("utf-8-sig").splitlines() if "\t" in l)
-        if mf.get("dictSha256") != h:
-            problems.append("dictSha256=%s != actual %s" % (str(mf.get("dictSha256"))[:12], h[:12]))
-        if mf.get("dictVersion") != h[:12]:
-            problems.append("dictVersion != sha256[:12] of root dictionary")
-        if mf.get("dictRows") != rows:
-            problems.append("dictRows=%s != %d" % (mf.get("dictRows"), rows))
+        rows = len(dictlib.read_tsv(DICT, strict=True)[0])
+        if not args.no_sig:
+            if mf.get("dictSha256") != h:
+                problems.append("dictSha256=%s != actual %s" % (str(mf.get("dictSha256"))[:12], h[:12]))
+            if mf.get("dictVersion") != h[:12]:
+                problems.append("dictVersion != sha256[:12] of root dictionary")
+            if mf.get("dictRows") != rows:
+                problems.append("dictRows=%s != %d" % (mf.get("dictRows"), rows))
     else:
         problems.append("root dictionary_zh_cn.tsv missing")
 
@@ -422,22 +438,21 @@ def main():
     if not is_allowed_repo_url(url, "dict"):
         problems.append("update.dictionary not in allowed repo path: " + url)
     url_gitee = str((mf.get("update") or {}).get("dictionaryGitee") or "")
-    if url_gitee:
-        if not is_allowed_repo_url(url_gitee, "gitee"):
-            problems.append("update.dictionaryGitee not under allowed Gitee repo: " + url_gitee)
-        try:
-            ps_txt = open(INSTALL_PS1, encoding="utf-8-sig").read()
-            if "dictionaryGitee" not in ps_txt:
-                problems.append("dist/install.ps1 未接入 manifest.update.dictionaryGitee（与插件/安装器不一致）")
-            if ".EndsWith('.jsdelivr.net'" in ps_txt:
-                problems.append("dist/install.ps1 仍使用宽松 *.jsdelivr.net 白名单（应与 C# 对齐）")
-        except OSError:
-            problems.append("cannot read dist/install.ps1")
+    if url_gitee and not is_allowed_repo_url(url_gitee, "gitee"):
+        problems.append("update.dictionaryGitee not under allowed Gitee repo: " + url_gitee)
+    try:
+        ps_txt = open(INSTALL_PS1, encoding="utf-8-sig").read()
+        if "dictionaryGitee" not in ps_txt:
+            problems.append("dist/install.ps1 未接入 manifest.update.dictionaryGitee（与插件/安装器不一致）")
+        if ".EndsWith('.jsdelivr.net'" in ps_txt:
+            problems.append("dist/install.ps1 仍使用宽松 *.jsdelivr.net 白名单（应与 C# 对齐）")
+    except OSError:
+        problems.append("cannot read dist/install.ps1")
     if type(mf.get("dictBuild")) is not int or mf["dictBuild"] <= 0:
         problems.append("dictBuild is not a plain integer: " + str(mf.get("dictBuild")))
 
     files = mf.get("files") or {}
-    if os.path.isfile(DICT):
+    if os.path.isfile(DICT) and not args.no_sig:
         for rel, body in ((DICT_REL, data), (BUILD_REL, f"{mf.get('dictBuild')}\n".encode("utf-8"))):
             entry = files.get(rel, {})
             if entry.get("size") != len(body) or entry.get("sha256") != sha256_bytes(body):

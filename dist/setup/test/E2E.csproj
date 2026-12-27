@@ -7,9 +7,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../src/UpdatePolicy.cs" />
+    <Compile Include="../../../src/ManifestSignature.cs" />
     <Compile Include="E2E.cs"/>
+    <Compile Include="..\src\PathSafety.cs"/>
     <Compile Include="..\src\Manifest.cs"/>
-    <Compile Include="..\src\ManifestSignature.cs"/>
     <Compile Include="..\src\Payload.cs"/>
     <Compile Include="..\src\Updater.cs"/>
     <Compile Include="..\src\Installer.cs"/>

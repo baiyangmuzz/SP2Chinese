@@ -6,15 +6,14 @@
 
  设计：install.ps1 的全部安装逻辑保持不变，本模块做三件事：
    1. 覆盖 Write-Host，把文字按颜色送进窗体的日志框（含 \r 进度条处理）
-   2. 覆盖 Read-Host / Wait-Key，用 InputBox / MessageBox 代替控制台输入
-   3. 提供 3 个按钮（安装 / 卸载 / 回滚），点击后在后台线程跑原有函数
+   2. 覆盖 Read-Host / Wait-Key，在 GUI 模式下无阻塞返回默认取消值
+   3. 提供 3 个按钮（安装 / 卸载 / 回滚），执行网络下载时通过消息泵保持窗口响应
  无人值守开关（-Silent / -Yes / -Uninstall / -TestUpdate）不加载本模块，
  行为与旧版完全一致，CI 与脚本调用不受影响。
 #>
 
 $script:GuiForm = $null
 $script:GuiLog = $null
-$script:GuiBar = $null
 $script:GuiButtons = @{}
 $script:GuiBusy = $false
 $script:GuiPendingLine = ''

@@ -2,7 +2,7 @@ Friends Only	仅好友
 OG PLAYTESTERS	元老测试员
 Huge thank you to our original playtesters!	衷心感谢我们的元老测试员！
 Propeller, Fighter, World War II	螺旋桨、战斗机、二战
-Selected Part Cost	选中部件造价
+Selected Part Cost	所选部件性能开销
 Per Corner	每个角
 Per Edge	每条边
 Cropped Bevel	切角斜边
@@ -74,16 +74,16 @@ Snap Points To Road	吸附点到路面
 Building Style	建筑样式
 Select Part By ID	按 ID 选择部件
 Foam Simulation Rate	泡沫模拟频率
-Toggle Wind Settings	切换风设置
+Toggle Wind Settings	切换风力设置
 Save Aircraft	保存载具
 Allow players to copy your craft	允许玩家复制你的载具
 SERVER SETTINGS	服务器设置
 Server Settings	服务器设置
 Scattered Clouds	稀疏云
-Broken Clouds	碎云
+Broken Clouds	多云
 Light Fog	轻雾
-Heavy Fog	重雾
+Heavy Fog	浓雾
 No targeting pods available.	没有可用的瞄准吊舱。
 Select a target for the Right Knee.	为右膝选择一个目标。
 Autopilot disabled. 	自动驾驶已关闭。 
-Autopilot enabled. Wing Leveling Mode	自动驾驶已开启。机翼自平模式
+Autopilot enabled. Wing Leveling Mode	自动驾驶已开启。机翼调平模式

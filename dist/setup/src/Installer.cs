@@ -203,6 +203,7 @@ namespace SP2Chinese.Setup
                 && !string.Equals(full, root, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(what + " 越出游戏目录：" + rel);
 
+            PathSafety.EnsureNoReparsePoint(full, what);
             return full;
         }
 
@@ -245,9 +246,12 @@ namespace SP2Chinese.Setup
                         Build = ReadBuildFile(d.FullName)
                     };
 
-                    if (d.Name.Contains("-uninstalled-")) item.Kind = "卸载备份";
-                    else if (d.Name.Contains("-pre-rollback-")) item.Kind = "回滚前备份";
-                    else item.Kind = "安装备份";
+                    if (d.Name.StartsWith("SP2Chinese-uninstalled-", StringComparison.OrdinalIgnoreCase))
+                        item.Kind = "卸载备份";
+                    else if (d.Name.StartsWith("SP2Chinese-pre-rollback-", StringComparison.OrdinalIgnoreCase))
+                        item.Kind = "回滚前备份";
+                    else
+                        item.Kind = "安装备份";
 
                     // 版本信息优先从 loaded-build.txt 第一列读
                     string lb = Path.Combine(d.FullName, "loaded-build.txt");
@@ -303,9 +307,12 @@ namespace SP2Chinese.Setup
 
         private static void CopyDirectory(string src, string dst)
         {
+            PathSafety.EnsureNoReparsePoint(src, "历史备份");
             Directory.CreateDirectory(dst);
             foreach (string file in Directory.GetFiles(src))
             {
+                if (PathSafety.IsReparsePoint(file))
+                    throw new IOException("历史备份包含符号链接文件，已拒绝回滚：" + Path.GetFileName(file));
                 string name = Path.GetFileName(file);
                 // 诊断日志不跟着回滚（那是当时那次运行产生的，不是版本内容）
                 if (name == "untranslated.txt" || name == "font_missing.txt") continue;
@@ -313,7 +320,11 @@ namespace SP2Chinese.Setup
                 File.Copy(file, dest);
             }
             foreach (string dir in Directory.GetDirectories(src))
+            {
+                if (PathSafety.IsReparsePoint(dir))
+                    throw new IOException("历史备份包含目录联接，已拒绝回滚：" + Path.GetFileName(dir));
                 CopyDirectory(dir, Path.Combine(dst, Path.GetFileName(dir)));
+            }
         }
 
         internal Outcome Uninstall(string gameDir)
@@ -322,6 +333,7 @@ namespace SP2Chinese.Setup
             string pluginDir = Path.Combine(gameDir, "BepInEx", "plugins", PluginDirName);
             try
             {
+                PathSafety.EnsureNoReparsePoint(gameDir, "游戏目录");
                 if (!Directory.Exists(pluginDir))
                 {
                     // 「本来就没装」是正常状态，不是失败
@@ -331,12 +343,14 @@ namespace SP2Chinese.Setup
                     return outcome;
                 }
 
+                PathSafety.EnsureNoReparsePoint(pluginDir, "插件目录");
                 _progress(30, "移动插件目录…");
                 string backupRoot = Path.Combine(gameDir, "BepInEx", "_mod_backups");
+                PathSafety.EnsureNoReparsePoint(backupRoot, "备份目录");
                 Directory.CreateDirectory(backupRoot);
                 string dest = UniqueDir(backupRoot,
                     "SP2Chinese-uninstalled-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-                Directory.Move(pluginDir, dest);
+                PathSafety.MoveDirectoryWithRetry(pluginDir, dest);
                 try { Directory.SetLastWriteTimeUtc(dest, DateTime.UtcNow); }
                 catch (Exception ex) { _log("备份时间记录失败：" + ex.Message); }
 
@@ -362,7 +376,7 @@ namespace SP2Chinese.Setup
             try
             {
                 var root = new DirectoryInfo(Path.Combine(gameDir, "BepInEx", "_mod_backups"));
-                if (!root.Exists) return;
+                if (!root.Exists || PathSafety.HasReparsePoint(root.FullName)) return;
                 // 用户手动保存的目录不参与自动轮换。
                 var names = new System.Text.RegularExpressions.Regex(
                     @"^SP2Chinese-(uninstalled-|pre-rollback-)?\d{8}-\d{6}(-\d+)?$");
@@ -373,7 +387,7 @@ namespace SP2Chinese.Setup
                 {
                     int keep = group.Key == "pre-rollback-" ? 2 : 3;
                     foreach (var dir in group.OrderByDescending(d => d.LastWriteTimeUtc).Skip(keep))
-                        dir.Delete(true);
+                        PathSafety.SafeDeleteDirectory(dir.FullName);
                 }
             }
             catch (Exception ex) { _log("清理历史备份失败：" + ex.Message); }
@@ -400,7 +414,8 @@ namespace SP2Chinese.Setup
                 string p = Path.Combine(pluginDir, "dict.build");
                 if (!File.Exists(p)) return 0;
                 long v;
-                return long.TryParse(File.ReadAllText(p).Trim(), out v) ? v : 0;
+                return long.TryParse(File.ReadAllText(p).Trim(), System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out v) ? v : 0;
             }
             catch { return 0; }
         }

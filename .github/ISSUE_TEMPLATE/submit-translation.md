@@ -32,8 +32,8 @@ assignees: ''
 改动很小的话提 PR 更快：
 
 1. 在 `dict/` 下新建 `dict/new<编号>_<主题>_zh_cn.tsv`（不要改已有批次）
-2. 运行 `python tools/rebuild_dict.py`
-3. 运行 `python tools/verify_dict.py` 与 `python tools/check_dict.py`
+2. 运行 `python tools/rebuild_dict.py --no-manifest`
+3. 运行 `python tools/verify_dict.py` 与 `python tools/check_dict.py --no-manifest`
 4. 提交并发起 PR
 
 详细规则见 [CONTRIBUTING.md](../../blob/main/CONTRIBUTING.md)。

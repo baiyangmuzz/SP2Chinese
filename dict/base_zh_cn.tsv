@@ -2,7 +2,7 @@
       Id: {0}, Name: {1}, Value: {2}	      ID：{0}，名称：{1}，值：{2}
       Skipped Checkpoints Penalty: +{SkippedCheckpointsPenalty}s	      跳过检查点罚时：+{SkippedCheckpointsPenalty}秒
     Id: {0}, Name: {1}, Value: {2}	      ID：{0}，名称：{1}，值：{2}
-    Mod Name: {0},  Author: {1},  Version: {2},  Version Date: {3:yyyy-MM-dd HH:mm:ss}	    Mod名称：{0}，作者：{1}，版本：{2}，版本日期：{3:yyyy-MM-dd HH:mm:ss}
+    Mod Name: {0},  Author: {1},  Version: {2},  Version Date: {3:yyyy-MM-dd HH:mm:ss}	    模组名称：{0}，作者：{1}，版本：{2}，版本日期：{3:yyyy-MM-dd HH:mm:ss}
     Player: 	    玩家：
    MS Default	   MS 默认
    MS Lite	   MS 精简
@@ -10,7 +10,7 @@
    Unity Lit	   Unity 简单光照
    {0,8:P1}{1}    Diff: {2,6:0.000}	   {0,8:P1}{1}    差值：{2,6:0.000}
   (bytes left before the OS terminates the process)	  （操作系统终止进程前的剩余字节数）
-  *If you have a dedicated graphics card, Windows may be running this game on integrated graphics by mistake. You can force 'High Performance' in Windows Display Graphics Settings.	  *如果你有独立显卡，Windows 可能误将游戏运行在核芯显卡上。可在 Windows 显示图形设置中强制选择“高性能”。
+  *If you have a dedicated graphics card, Windows may be running this game on integrated graphics by mistake. You can force 'High Performance' in Windows Display Graphics Settings.	  *如果电脑有独立显卡，Windows 可能误用了集成显卡来运行游戏。你可以在 Windows 显示设置的「图形」中为游戏指定「高性能」。
   ... and {0} more	  ……以及另外 {0} 项
   ... and {0} more types	  ……以及另外 {0} 种类型
   All objects:{0}	  全部对象：{0}
@@ -23,14 +23,14 @@
   Mono used:        	Mono 已用：
   OS headroom now:  	  当前系统余量：
   Peak allocated:   	  峰值已分配：
-  Peak reserved:    	  峰值已保留：
-  Player Scores:	  玩家成绩：
+  Peak reserved:    	  峰值预留：
+  Player Scores:	  玩家得分：
   Shaders:    {0}	  着色器：{0}
-  Team Scores:	  队伍成绩：
+  Team Scores:	  队伍得分：
   Total allocated:  	  总已分配：
-  Total reserved:   	  总已保留：
-  Unused reserved:  	  未使用保留：
-  pitch: {0:n1} deg, featherTarget: {1:n1} deg, zeroLiftAlpha: {2:n2} deg, feathering: {3}	  俯仰：{0:n1}度，顺桨目标：{1:n1}度，零升力迎角：{2:n2}度，顺桨：{3}
+  Total reserved:   	  总预留：
+  Unused reserved:  	  未使用预留：
+  pitch: {0:n1} deg, featherTarget: {1:n1} deg, zeroLiftAlpha: {2:n2} deg, feathering: {3}	  桨距角：{0:n1} 度，顺桨目标：{1:n1} 度，零升力迎角：{2:n2} 度，顺桨：{3}
   transform.up: {0}, forward: {1}, betForward: {2}	  transform.up：{0}，forward：{1}，betForward：{2}
   velAxial(dot betForward): {0:n2}, dot(vel, transform.up): {1:n2}, 	  轴向速度（点乘 betForward）：{0:n2}，点乘（速度，transform.up）：{1:n2}，
   {0,12}  (reserved but not tracked above: managed heap, native allocations, buffers...)	  {0,12}  （已保留但未计入上方统计：托管堆、原生分配、缓冲区……）
@@ -67,7 +67,7 @@
  and part 	 以及部件
  and {0} other parts	 以及另外 {0} 个部件
  and {0} other part{1}	 以及另外 {0} 个部件{1}
- and {0} other symmetric connection{1}	 以及另外 {0} 个对称连接{1}
+ and {0} other symmetric connection{1}	 以及另外 {0} 条对称连接{1}
  and {0} {1} part{2}	 以及 {0} {1} 个部件{2}
  at index {0}	 位于索引 {0}
  because it has already completed.	 因为它已经完成。
@@ -92,7 +92,7 @@
  has left the server	 已离开服务器
  has the state 	 的状态为
  hours ago	 小时前
- is already in use by:	 已被以下对象占用：
+ is already in use by:	 已用于以下操作：
  is currently bound to 	 当前绑定到
  is invalid: Names can contain letters, numbers and underscores but must not start with a number.	 无效：名称可包含字母、数字和下划线，但不能以数字开头。
  is not a valid display name for type: 	 不是类型的有效显示名称：
@@ -103,7 +103,7 @@
  months ago	 个月前
  must implement ITexturePropertyHandler	 必须实现 ITexturePropertyHandler
  not supported	 不支持
- of the fuselage to continue.	 的机身部分才能继续。
+ of the fuselage to continue.	再继续。
  on map 	 ，位于地图
  pitch angle between {2:F0} and {3:F0} degrees.	 俯仰角在 {2:F0} 到 {3:F0} 度之间。
  player from the server.	 玩家移出服务器。
@@ -141,7 +141,6 @@
 &deviceType=	&deviceType=
 &revision={0}	&revision={0}
 &tags=	&tags=
-'s shields have been disabled	“的护盾已被禁用
 '{0} (Id: {1})'	“{0}（ID：{1}）”
 '{0}' Road Length: {1:n1}km	“{0}”道路长度：{1:n1}公里
 (Activity is Dead)	（活动已结束）
@@ -213,12 +212,12 @@
 14-Segment	14 段
 19th Century	19 世纪
 1m1682	1m1682
-2 more blocks. 	还有 2 个区块。
+2 more blocks. 	再添加 2 个方块。
 2) The airplane uses a 'mod' and you'll need to contact the airplane designer to find out more.	2) 该飞机使用了“mod”，需要联系飞机设计者以了解更多信息。
 2D Graphics	2D 图形
-3 more blocks. 	还有 3 个区块。
-4 more blocks. 	还有 4 个区块。
-5 more blocks. 	还有 5 个区块。
+3 more blocks. 	再添加 3 个方块。
+4 more blocks. 	再添加 4 个方块。
+5 more blocks. 	再添加 5 个方块。
 60Hz is generally not recommended on a mobile device as it can greatly impact battery life.	通常不建议在移动设备上使用 60Hz，因为这会大幅缩短电池续航。
 9P965i	9P965i
 : Attempted to initialized a network flight object that was already initialized.	：尝试初始化一个已经初始化的网络飞行对象。
@@ -292,7 +291,7 @@ A crash was detected from the last game session.	检测到上次游戏会话发�
 A dead aircraft was found in the list of player aircraft audio sources.	在玩家飞机音频源列表中发现了一架已失效的飞机。
 A dead network flight object spawner was found when attempting to register a spawner with id '{0}'.	尝试注册 ID 为“{0}”的生成器时，发现一个已失效的网络飞行对象生成器。
 A location with that name already exists. Do you wish to overwrite it?	已存在同名地点。是否覆盖？
-A network flight object is being registered with the manager when an 	一个网络飞行对象正被注册到管理器，此时“
+A network flight object is being registered with the manager when an 	一个网络飞行对象正被注册到管理器，此时已存在相同 ID
 A new local player has joined and become the primary local player but the list of local players != 1	一名新的本地玩家加入并成为主要本地玩家，但本地玩家列表数量不为 1
 A new version of SimplePlanes 2 is now available. Please update to get the latest features and bug fixes.	SimplePlanes 2 新版本已发布。请更新以获取最新功能和漏洞修复。
 A non-symmetric control surface has been attached to a symmetric wing.	一个非对称操纵面被安装到了对称机翼上。
@@ -363,16 +362,16 @@ Add SimplePlanes 2 to your Steam Wishlist	将 SimplePlanes 2 加入你的 Steam 
 Add Tag	添加标签
 Add Variable	添加变量
 Add Wing Section	添加机翼分段
-Add a differential here. It splits the power coming from the main drive shaft so it can reach multiple wheels at once.	在此处添加一个差速器。它将主传动轴传来的动力分流，使其能同时输送到多个车轮。
+Add a differential here. It splits the power coming from the main drive shaft so it can reach multiple wheels at once.	在这里装上「差速器」，把主传动轴送来的动力分给两侧车轮。
 Add a new tag using the input field on the left	使用左侧的输入框添加新标签
 Add a seat for our pilot, Major Chad.	为我们的飞行员查德少校添加一个座椅。
 Add a small wheel in the back to keep the tail out of the dirt.	在尾部添加一个小轮子，以免机尾蹭到地面。
-Add a transmission so the car can shift gears.	添加变速箱，这样汽车才能换挡。
+Add a transmission so the car can shift gears.	装上「变速箱」，让汽车能换挡。
 Add a vertical stabilizer so we don't spin out like a frisbee.	添加垂直安定面，这样我们才不会像飞盘一样打转。
-Add another drive shaft here to carry the engine power from the differential to the rear wheel.	在这里再加一根传动轴，将发动机动力从差速器传递到后轮。
+Add another drive shaft here to carry the engine power from the differential to the rear wheel.	再装一根「传动轴」，把动力从差速器传到后轮。
 Add another fuselage using the 'Add Section' button.	点击「添加分段」，再添加一段机身。
 Add one last section for the tip of the nose.	添加最后一段，构成机头尖端。
-Add the horizontal stabilizer. These allow the aircraft to pitch up and down.	添加水平安定面，它使飞机能够上下俯仰。
+Add the horizontal stabilizer. These allow the aircraft to pitch up and down.	装上水平安定面，飞机就能抬头和低头了。
 Add the wing landing gear here.	在此处添加机翼起落架。
 Add this item to your favorites	将此项添加到收藏
 Added	已添加
@@ -386,12 +385,12 @@ Adjusts the color contrast of the game.	调整画面对比度。
 Adjusts the color saturation of the game.	调整画面色彩饱和度。
 Adjusts the density of the trees. Higher settings mean more trees being rendered on screen, which can reduce performance.	调整树木密度。设置越高，画面中渲染的树木越多，可能降低性能。
 Adjusts the quality and view distance of shadows. Shadow quality can have a performance impact on both CPU and GPU performance.	调整阴影质量和可视距离。阴影质量对 CPU 和 GPU 性能均有影响。
-Adjusts the quality of the physics simulation. Lower quality levels can improve performance in CPU limited situations. At lower quality levels some craft may become unstable, resulting in vibrations, oscillations, bouncing, exploding, and other forms of chaos.	调整物理模拟质量。在 CPU 性能受限的情况下，较低质量可提升性能。低质量下部分载具可能变得不稳定，出现振动、振荡、弹跳、爆炸等各种混乱状况。
+Adjusts the quality of the physics simulation. Lower quality levels can improve performance in CPU limited situations. At lower quality levels some craft may become unstable, resulting in vibrations, oscillations, bouncing, exploding, and other forms of chaos.	调节物理模拟精度。若瓶颈在 CPU，降低精度可让游戏更流畅。部分载具可能出现振动、摇摆、弹跳、爆炸，以及其他尚未归类的混乱现象。
 Adjusts the quality of the water. This can impact visual effects as well as some physics effects.	调整水面质量。这会影响视觉效果以及部分物理效果。
 Adjusts the rendering distance for trees. A greater rendering distance means more trees being rendered on screen, which can reduce performance.	调整树木渲染距离。渲染距离越远，画面中渲染的树木越多，可能降低性能。
-Adjusts the sensitivity of the first-person camera when outside the craft.	调整第一人称相机在载具外时的灵敏度。
-Adjusts the smoothing of the first-person camera when outside the craft.	调整第一人称相机在载具外时的平滑度。
-Adjusts the strength of the ambient occlusion (AO) effect. This effect darkens areas where surfaces are close together, like creases, holes, and intersections, to simulate how ambient light is blocked or occluded, making the scene appear more realistic.	调整环境光遮蔽（AO）效果强度。该效果使折痕、孔洞和交叠处等靠近的表面变暗，模拟环境光被遮挡的效果，让场景更真实。
+Adjusts the sensitivity of the first-person camera when outside the craft.	调节角色在载具外使用第一人称视角时的镜头灵敏度。
+Adjusts the smoothing of the first-person camera when outside the craft.	调节角色在载具外使用第一人称视角时的镜头平滑度。
+Adjusts the strength of the ambient occlusion (AO) effect. This effect darkens areas where surfaces are close together, like creases, holes, and intersections, to simulate how ambient light is blocked or occluded, making the scene appear more realistic.	调节环境光遮蔽（AO）的强度。它会让表面相互靠近的区域变暗，例如折痕、孔洞和交界处，模拟环境光受到遮挡的效果，让场景更逼真。
 Adjusts the strength of the bloom effect. This effect makes bright areas of the game appear to glow.	调整泛光效果强度。该效果使游戏中的明亮区域产生发光感。
 Adjusts the visual quality of the clouds, sky, and fog. Higher settings are very GPU heavy. Lowering this setting can have big performance gains for GPU limited situations.	调整云、天空和雾的视觉质量。设置越高，GPU 负担越重。在 GPU 性能受限时降低此项可大幅提升性能。
 Adjusts the visual quality of the terrain's surface. Higher settings are very GPU heavy. Lowering this setting can have big performance gains for GPU limited situations.	调整地形表面的视觉质量。设置越高，GPU 负担越重。在 GPU 性能受限时降低此项可大幅提升性能。
@@ -458,7 +457,7 @@ Ambient Occlusion	环境光遮蔽
 Ambient Occlusion Intensity	环境光遮蔽强度
 Amphibious	水陆两栖
 Amplitude	振幅
-An angled block behind the cockpit would make the plane look nicer. 	驾驶舱后方加一个斜切块会让飞机更好看。
+An angled block behind the cockpit would make the plane look nicer. 	在驾驶舱后面加一个「斜角方块」，飞机会更好看。
 An attempt was made to create symmetric part selections with the 'single part' flag set while the source part selection contains '{0}' parts.	尝试在设置“单个部件”标志的情况下创建对称部件选择，但源部件选择包含“{0}”个部件。
 An error occurred attempting load mod '{0} - {1}' located at '{2}'. {3}	加载位于“{2}”的 mod“{0} - {1}”时出错。{3}
 An error occurred attempting to change the local player's state: 	尝试更改本地玩家状态时出错：
@@ -467,7 +466,7 @@ An error occurred attempting to read mod file '{0}'. {1}	尝试读取 mod 文件
 An error occurred determining the symmetric slice to which part '{0}' and part '{1}' belong	确定部件“{0}”和部件“{1}”所属对称切片时出错
 An error occurred determining the symmetric slice to which part '{0}' belongs (relative to part '{1}')	确定部件“{0}”所属对称切片（相对于部件“{1}”）时出错
 An error occurred dragging wing part '{0}' with symmetric parts. The WingScript modifier could not be found on symmetric part '{1}'	拖动带对称部件的机翼部件“{0}”时出错。在对称部件“{1}”上找不到 WingScript 修改器
-An error occurred in the tutorial. Please select the correct end of the fuselage to continue. Restart or skip this step if you continue to experience issues.	教程出现错误。请选择机身正确的一端以继续。如果问题仍然存在，请重启或跳过此步骤。
+An error occurred in the tutorial. Please select the correct end of the fuselage to continue. Restart or skip this step if you continue to experience issues.	教程出错了。请选对机身的一端再继续。如果仍有问题，请重新开始或跳过这一步。
 An error occurred initializing the craft update manager	初始化载具更新管理器时出错
 An error occurred initializing the network game manager	初始化网络游戏管理器时出错
 An error occurred initializing the networked activity manager	初始化联网活动管理器时出错
@@ -497,8 +496,8 @@ An error occurred updating the highlight material for material '{0}'	更新材�
 An error occurred while loading the craft details. The craft will be downloaded without details. Error: 	加载载具详情时出错。载具将不带详情下载。错误：
 An error occurred while processing a vote kick initiation request from player '{0}' against player '{1}': {2}	处理玩家“{0}”对玩家“{1}”发起的投票踢出请求时出错：{2}
 An error occurred while processing the craft download failure result ({0}): {1}	处理载具下载失败结果（{0}）时出错：{1}
-An error occurred with the tutorial. Select the 	教程出现错误。选择“
-An error occurred with the tutorial. Select the main section of the fuselage to continue.	教程出现错误。选择机身的主体段以继续。
+An error occurred with the tutorial. Select the 	教程出错了。请选择机身的
+An error occurred with the tutorial. Select the main section of the fuselage to continue.	教程出错了。请选择机身主段再继续。
 An existing flight scene client RPC subscription was overwritten by a new subscription. RPC: {0}	一个已有的飞行场景客户端 RPC 订阅被新订阅覆盖。RPC：{0}
 An existing flight scene server RPC subscription was overwritten by a new subscription. RPC: {0}	一个已有的飞行场景服务器 RPC 订阅被新订阅覆盖。RPC：{0}
 An input property is defined for '{0}' but no action by that name could be found.	为“{0}”定义了输入属性，但找不到该名称的动作。
@@ -518,7 +517,7 @@ Animated Waves:	动画波浪：
 Animation Duration	动画持续时间
 Animator	动画器
 Another Occlusion Manager already exists in the scene. Multiple Occlusion Managers in the same scene are not currently supported.	场景中已存在另一个遮挡管理器。当前不支持同一场景中存在多个遮挡管理器。
-Another Street Wheel here.	此处再装一个公路轮胎。
+Another Street Wheel here.	这里再装一个「公路车轮」。对圆度的要求同前。
 Another craft was selected before this one finished loading: 	在此载具完成加载前选择了另一个载具：
 Anti-Aliasing	抗锯齿
 Anti-aliasing helps smooth pixelated edges.	抗锯齿用于平滑像素化的边缘。
@@ -555,8 +554,8 @@ Artillery	火炮
 AspectRatio: {0}	宽高比：{0}
 Assemblies	程序集
 Assembly	程序集
-Assembly already contains part with ID of {0}	程序集已包含 ID 为 {0} 的部件
-Assembly does not contain part: {0} ({1})	程序集不包含部件：{0}（{1}）
+Assembly already contains part with ID of {0}	该装配体已包含 ID 为 {0} 的部件
+Assembly does not contain part: {0} ({1})	该装配体不包含部件「{0}」（{1}）
 Assembly.IdProvider.	Assembly.IdProvider.
 Assembly/Parts/Part/Wing.State	Assembly/Parts/Part/Wing.State
 Asset	资源
@@ -564,8 +563,8 @@ Asset sizes below are computed from asset dimensions and formats, so they are	�
 Assets.Scripts.Game, Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null	Assets.Scripts.Game, Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
 Assist Strength	辅助强度
 At least {0}	至少 {0}
-At values higher than 1, the game will be rendered at a higher resolution than the game screen and then downscaled. This is a trade-off of increased graphical quality (particularly a reduction in aliasing) at the cost of performance.	该值高于 1 时，游戏将以高于画面的分辨率渲染再缩小。这是以性能为代价提升画面质量（尤其减少锯齿）。
-At values lower than 1, the game will be rendered at a lower resolution than the game screen and then upscaled. This is a trade-off of reduced graphical quality for performance gains. 	该值低于 1 时，游戏将以低于画面的分辨率渲染再放大。这是以牺牲画面质量为代价换取性能提升。
+At values higher than 1, the game will be rendered at a higher resolution than the game screen and then downscaled. This is a trade-off of increased graphical quality (particularly a reduction in aliasing) at the cost of performance.	高于 1 时，游戏先以高于屏幕的分辨率渲染，再缩小画面。这样能提升画质，尤其能减少锯齿，但会降低性能。
+At values lower than 1, the game will be rendered at a lower resolution than the game screen and then upscaled. This is a trade-off of reduced graphical quality for performance gains. 	低于 1 时，游戏先以低于屏幕的分辨率渲染，再放大画面。这样能提升性能，但会降低画质。
 Atan2Degrees	Atan2Degrees
 Attach Point Layer 1	挂载点层 1
 Attach Point Layer 2	挂载点层 2
@@ -577,7 +576,7 @@ Attempted to add a renderer to a decal target but the renderer has already been 
 Attempted to assign a decal to a decal target but the decal is already assigned with the target	尝试将贴花分配给贴花目标，但该贴花已分配给目标
 Attempted to call ComponentUtility.MoveComponentDown but unable to do so because the code is not executing in the Unity editor.	尝试调用 ComponentUtility.MoveComponentDown，但无法执行，因为代码未在 Unity 编辑器中运行。
 Attempted to call ComponentUtility.MoveComponentUp but unable to do so because the code is not executing in the Unity editor.	尝试调用 ComponentUtility.MoveComponentUp，但无法执行，因为代码未在 Unity 编辑器中运行。
-Attempted to complete the async registration of a networked area item with 	尝试完成联网区域项的异步注册，该项为“
+Attempted to complete the async registration of a networked area item with 	尝试完成联网区域项的异步注册，该项 ID 为 
 Attempted to create an interpolated slice out of current range	尝试在当前范围外创建插值切片
 Attempted to delete directory outside of persistent data path: 	尝试删除持久化数据路径之外的目录：
 Attempted to load map '{0}' from mod '{1}' but the map could not be found at path '{2}' in the mod's assets.	尝试从 mod“{1}”加载地图“{0}”，但在该 mod 资源的路径“{2}”中找不到该地图。
@@ -611,7 +610,7 @@ AuthenticatedConnectionInfo not found.	未找到 AuthenticatedConnectionInfo。
 Author	作者
 Auto	自动
 Auto Recenter	自动重新居中
-Auto flip in {0:n1}s...	{0:n1}秒后自动翻转……
+Auto flip in {0:n1}s...	{0:n1} 秒后自动翻转……
 Auto-Reconnect	自动重连
 AutoScrollCredits: ScrollRect component not found or assigned!	自动滚动制作人员表：未找到或未指定 ScrollRect 组件！
 AutoUprightScript requires an AircraftScript	AutoUprightScript 需要一个 AircraftScript
@@ -667,7 +666,7 @@ Bind Input	绑定输入
 Biplane	双翼机
 Blade	桨叶
 Blade Count	桨叶数量
-Blade Radius: {0}, segment width: {1}, maxChord: {2}	桨叶半径：{0}，段宽：{1}，最大弦长：{2}
+Blade Radius: {0}, segment width: {1}, maxChord: {2}	桨叶半径：{0}，叶素宽度：{1}，最大弦长：{2}
 Blade T1000	Blade T1000
 Blade chord	桨叶弦长
 Blade count	桨叶数量
@@ -728,7 +727,7 @@ Build Your First Plane	建造你的第一架飞机
 Build a Simple Car	造一辆简单的汽车
 Building	建筑
 Building Extension	建筑扩展
-Building drag recalculation report...	建筑阻力重算报告……
+Building drag recalculation report...	正在生成阻力重新计算报告……
 BuildingScript.GenerateBuilding	BuildingScript.GenerateBuilding
 Bullet Added	已添加子弹
 Bullet Count	子弹数量
@@ -773,7 +772,7 @@ Calculate Drag	计算阻力
 CalculateDragInDesigner should only be called from the designer.	CalculateDragInDesigner 只应在设计器中调用。
 Calibrate	校准
 Calibrate Controller	校准控制器
-Calibrate Mouse as Joystick	将鼠标校准为摇杆
+Calibrate Mouse as Joystick	校准鼠标摇杆
 Calibrate Range	校准量程
 Calibrate Zero	校准零点
 Calibration	校准
@@ -967,8 +966,8 @@ Conceal Mode	隐藏模式
 Cone	锥体
 Config	配置
 Confirm Upload	确认上传
-Congrats! You built a functional car. Click the Play button in the bottom right to take it for a spin!	恭喜！你造出了一辆能跑的汽车。点击右下角的播放按钮去兜兜风吧！
-Congrats! You built an airplane! You can take it for a test flight by clicking the Play button in the bottom right.	恭喜！你造出了一架飞机！点击右下角的播放按钮即可进行试飞。
+Congrats! You built a functional car. Click the Play button in the bottom right to take it for a spin!	恭喜，雪橇正式升级为汽车！点击右下角的开始按钮，开出去兜一圈吧。
+Congrats! You built an airplane! You can take it for a test flight by clicking the Play button in the bottom right.	恭喜，你造出了一架飞机！点击右下角的开始按钮，试飞一下吧！
 Connect aircraft to catapult	将飞机连接到弹射器
 Connected	已连接
 Connected Parts	已连接部件
@@ -1057,7 +1056,7 @@ Could not find part '{0}' with drag {1}	找不到阻力为 {1} 的部件“{0}�
 Could not find part ID: 	找不到部件 ID：
 Could not find part type: 	找不到部件类型：
 Could not find part with ID {0}	找不到 ID 为 {0} 的部件
-Could not find part with ID {0} in the aircraft assembly.	在飞机程序集中找不到 ID 为 {0} 的部件。
+Could not find part with ID {0} in the aircraft assembly.	在飞机装配体中找不到 ID 为 {0} 的部件。
 Could not find part with ID=	找不到 ID 为……的部件：
 Could not find pedal-#{0} pivot: {1}	找不到踏板 #{0} 的枢轴：{1}
 Could not find player for network character with owner {0}	找不到所有者为 {0} 的网络角色对应的玩家
@@ -1068,7 +1067,7 @@ Could not find sound constant for UI sound '{0}'	找不到 UI 音效“{0}”的
 Could not find sound constant: 	找不到音效常量：
 Could not find suitable WorldSpace canvas for VRDialogScript	找不到适合 VRDialogScript 的世界空间画布
 Could not find target AP	找不到目标挂载点
-Could not find target destination attach points.	找不到目标目的地挂载点。
+Could not find target destination attach points.	找不到目标位置的挂载点。
 Could not find texture in resources at 	在资源中找不到纹理：
 Could not find the AI craft for AI player '{0}' (ID: {1}) to kick.	找不到要踢出的 AI 玩家“{0}”（ID：{1}）对应的 AI 载具。
 Could not find the EnviroManager '_instance' field.	找不到 EnviroManager 的 _instance 字段。
@@ -1090,7 +1089,7 @@ Could not initialize Steam Multiplayer.	无法初始化 Steam 多人游戏。
 Could not instantiate the prefab '{0}' for proximity loaded object while attempting to preload it.	尝试预载邻近加载对象时，无法实例化其预制体“{0}”。
 Could not instantiate the prefab '{0}' for proximity loaded object.	无法实例化邻近加载对象的预制体“{0}”。
 Could not instantiate vehicle prefab '{0}' for convoy.	无法为车队实例化载具预制体“{0}”。
-Could not load '{0}' assemblies from mod '{1}' 	无法从 mod“{1}”加载“{0}”程序集
+Could not load '{0}' assemblies from mod '{1}' 	无法从模组「{1}」加载 {0} 个程序集
 Could not load URL: 	无法加载 URL：
 Could not load bytes from {0} at {1}	无法在 {1} 从 {0} 加载字节
 Could not load character suit for {0}({1}) because default hasn't loaded or wasn't correctly initialized.	无法为 {0}（{1}）加载角色飞行服，因为默认项未加载或未正确初始化。
@@ -1207,7 +1206,7 @@ Cutting failed to apply to visual mesh: {0}	切割未能应用于视觉网格：
 Cutting is another way to modify fuselage parts, allowing for unique shapes.	切割是修改机身部件的另一种方式，可实现独特的形状。
 Cycle Targeting Mode	循环切换瞄准模式
 Cycle hidden parts view mode\nShortcut: [CycleConcealmentType]	循环切换部件隐藏视图模式\n快捷键：[CycleConcealmentType]
-Cylinders	气缸
+Cylinders	气缸数
 DESIGNER TUTORIALS	设计器教程
 DRAG VISUALIZER	阻力可视化器
 Damage Receiver: 	损伤接收器：
@@ -1230,19 +1229,19 @@ Debug recenter requested	已请求调试重新居中
 Debug resources not found. Assets->Create->SimplePlanes 2->PerformanceDebugResources	未找到调试资源。Assets->Create->SimplePlanes 2->PerformanceDebugResources
 Debug target created	调试目标已创建
 DebugScript: ShowUnderwaterPercent can only be used for an object on or a child of a part	DebugScript：ShowUnderwaterPercent 只能用于部件或部件的子对象
-Decade-1900s	年代-1900年代
-Decade-1910s	年代-1910年代
-Decade-1920s	年代-1920年代
-Decade-1930s	年代-1930年代
-Decade-1940s	年代-1940年代
-Decade-1950s	年代-1950年代
-Decade-1960s	年代-1960年代
-Decade-1970s	年代-1970年代
-Decade-1980s	年代-1980年代
-Decade-1990s	年代-1990年代
-Decade-2000s	年代-2000年代
-Decade-2010s	年代-2010年代
-Decade-2020s	年代-2020年代
+Decade-1900s	1900 年代
+Decade-1910s	1910 年代
+Decade-1920s	1920 年代
+Decade-1930s	1930 年代
+Decade-1940s	1940 年代
+Decade-1950s	1950 年代
+Decade-1960s	1960 年代
+Decade-1970s	1970 年代
+Decade-1980s	1980 年代
+Decade-1990s	1990 年代
+Decade-2000s	2000 年代
+Decade-2010s	2010 年代
+Decade-2020s	2020 年代
 Decal modifier is attempting to create a script outside of the designer.	贴花修改器正尝试在设计器外创建脚本。
 Decal target IDs have been exhausted. Craft decals may fail to render correctly. This is likely caused by a decal target ID leak. Please submit a bug report to the developers.	贴花目标 ID 已耗尽。载具贴花可能无法正确渲染。这可能由贴花目标 ID 泄漏导致。请向开发者提交漏洞报告。
 Decal type of '{0}' is not yet supported	尚不支持贴花类型“{0}”
@@ -1281,7 +1280,7 @@ Deployed	已展开
 Depth:	深度：
 Depth: {0:0.00}	深度：{0:0.00}
 Derailment	脱轨
-Descend to an altitude of less than {0}.	下降到低于 {0} 的高度。
+Descend to an altitude of less than {0}.	降低飞行高度，直到低于 {0}。
 Description	描述
 Deselect part	取消选择部件
 Designer	设计器
@@ -1311,8 +1310,8 @@ Detected Mobile Resolution: {0}x{1}	检测到移动设备分辨率：{0}x{1}
 Detected Tablet Screen: {0}" x {1}" and DPI is {2}	检测到平板屏幕：{0}" x {1}"，DPI 为 {2}
 Detected old gauge on part-{0}, upgrading.	检测到部件 {0} 上有旧仪表，正在升级。
 Detected using water avoidance while flying to a static target...the target must be too low to avoid water...raising it up to {0}m	检测到飞向静态目标时启用了避水，目标肯定太低无法避水，正在将其升高到 {0}米
-Determines whether ambient occlusion (AO) is enabled. This effect darkens areas where surfaces are close together, like creases, holes, and intersections, to simulate how ambient light is blocked or occluded, making the scene appear more realistic. Disabling ambient occlusion can improve performance in GPU limited situations.	决定是否启用环境光遮蔽（AO）。该效果使折痕、孔洞和交叠处等靠近的表面变暗，模拟环境光被遮挡的效果，让场景更真实。在 GPU 性能受限时禁用环境光遮蔽可提升性能。
-Determines whether shadows are enabled in the designer. Disabling shadows can improve performance in the designer. Some players may also find it useful to disable shadows in the designer so that they don't obstruct the view when building craft.	决定是否在设计器中启用阴影。在设计器中禁用阴影可提升性能。部分玩家也会在设计器中禁用阴影，以免建造载具时遮挡视线。
+Determines whether ambient occlusion (AO) is enabled. This effect darkens areas where surfaces are close together, like creases, holes, and intersections, to simulate how ambient light is blocked or occluded, making the scene appear more realistic. Disabling ambient occlusion can improve performance in GPU limited situations.	开关环境光遮蔽（AO）。它会让表面相互靠近的区域变暗，例如折痕、孔洞和交界处，模拟环境光受到遮挡的效果，让场景更逼真。如果性能瓶颈在 GPU，关闭此项能让游戏更流畅。
+Determines whether shadows are enabled in the designer. Disabling shadows can improve performance in the designer. Some players may also find it useful to disable shadows in the designer so that they don't obstruct the view when building craft.	控制设计器中是否显示阴影。关闭阴影可以提升性能，建造载具时也更容易看清部件。
 Determines whether trees cast shadows. Disabling shadows cast by trees can help improve performance on some devices.	决定树木是否投射阴影。禁用树木阴影有助于在部分设备上提升性能。
 Dev console	开发者控制台
 Developer Console Help: Click this entry to view help regarding the developer console. {0}Start typing to view a popup of available commands matching containing your command text. {0}Custom commands can be registered via the mod tools API (Jundroo.SimplePlanes.ModTools.DevConsole.IDevConsole). {0}Command arguments should be separated with a space between them. {0}For command arguments that include spaces, wrap the argument in quotes. {0}The following commands can be used to inspect and interact with the game object hierarchy. {0} /   - Find root game objects or immediate child game objects of the preceding selection. {0} //  - Find all game objects or all child game objects of the preceding selection. {0} >   - Find root components or all components of the preceding game object selection. {0} >> - Find all components or all child components of the preceding game object selection. {0} .   - Find all public methods, fields, and properties on the preceding game object or component selection. {0} ..  - Find all public and private methods, fields, and properties on the preceding game object or component selection. {0}	开发者控制台帮助：点击此条目查看开发者控制台相关帮助。{0}直接输入即可弹出与所输命令匹配的可用命令。{0}自定义命令可通过 mod 工具 API（Jundroo.SimplePlanes.ModTools.DevConsole.IDevConsole）注册。{0}命令参数之间应以空格分隔。{0}对于含空格的参数，请用引号将其括起。{0}以下命令可用于检查游戏对象层级并与之交互。{0} /   ——查找上一选择的根游戏对象或直接子游戏对象。{0} //  ——查找上一选择的全部游戏对象或全部子游戏对象。{0} >   ——查找上一游戏对象选择的根组件或全部组件。{0} >> ——查找上一游戏对象选择的全部组件或全部子组件。{0} .   ——查找上一游戏对象或组件选择上的全部公共方法、字段和属性。{0} ..  ——查找上一游戏对象或组件选择上的全部公共及私有方法、字段和属性。{0}
@@ -1343,11 +1342,11 @@ Disable all chat with other players.	禁用与其他玩家的所有聊天。
 Disabled	已禁用
 Disabled Body {0}	已禁用主体 {0}
 Disabled During Tutorial	教程期间禁用
-Disabled Ghost View	已禁用幽灵视图
+Disabled Ghost View	已关闭 X 光视图
 Disabled Part Group {0}	已禁用部件组 {0}
-Disabled Powertrain View	已禁用动力系统视图
-Disables the multiplayer chat window. This will prevent you from seeing chat messages and sending chat messages to other players.	禁用多人游戏聊天窗口。这将使你无法查看聊天消息，也无法向其他玩家发送消息。
-Disabling this will turn off all rivers and waves. Leaving it enabled is recommended. Consider disabling it for devices below minimum requirements that need to squeeze some extra performance out of the game.	禁用此项将关闭所有河流和波浪。建议保持启用。对于低于最低要求、需要挤出额外性能的设备可考虑禁用。
+Disabled Powertrain View	已关闭动力系统视图
+Disables the multiplayer chat window. This will prevent you from seeing chat messages and sending chat messages to other players.	关闭多人游戏聊天窗口。关闭后，你无法查看聊天消息，也无法向其他玩家发送消息。
+Disabling this will turn off all rivers and waves. Leaving it enabled is recommended. Consider disabling it for devices below minimum requirements that need to squeeze some extra performance out of the game.	关闭此项会停用所有河流和波浪。建议保持开启。如果设备达不到最低配置要求，可以考虑关闭以提升性能。
 Discard	放弃
 Discard XML changes.	放弃 XML 更改。
 Disconnect All	全部断开
@@ -1365,8 +1364,8 @@ Do Not Kick	不要踢出
 Do not access AiManager from OnDestroy while LevelBase.CurrentLevel.ApplicationQuitting.	当 LevelBase.CurrentLevel.ApplicationQuitting 时，不要在 OnDestroy 中访问 AiManager。
 Do you still wish to apply settings?	仍要应用设置吗？
 Do you want to continue?	要继续吗？
-Do you want to replace it? You may also choose to add the assignment to this action as well.	要替换它吗？也可以选择将该分配添加到此动作。
-Doing great. Keep adding more blocks. 	做得好。继续添加更多区块。
+Do you want to replace it? You may also choose to add the assignment to this action as well.	要替换原有绑定吗？也可以保留原有绑定，同时将它绑定到此操作。
+Doing great. Keep adding more blocks. 	做得很好，继续添加更多方块。
 Don't Show Again	不再显示
 Don't have an account?	还没有账号？
 Don't move, you're in danger!	别动，你有危险！
@@ -1397,7 +1396,7 @@ Drag Scale	阻力缩放
 Drag Type	阻力类型
 Drag force is NaN	阻力为非数值
 Drag scale did not pass validation: 	阻力缩放未通过验证：
-Drag the end of the drive shaft to where the arrow is indicating.	将传动轴末端拖到箭头指示的位置。
+Drag the end of the drive shaft to where the arrow is indicating.	把「传动轴」的末端拖到箭头所指的位置。
 Drag the playhead to preview the animation	拖动播放头预览动画
 Drag the playhead to scrub the animation	拖动播放头浏览动画
 DragCalculatorScript.ClearDrag	DragCalculatorScript.ClearDrag
@@ -1447,7 +1446,7 @@ Education	教育
 Effective	生效
 Electric	电动
 Electronic Warfare	电子战
-Emergency response coming through!	应急救援来了！
+Emergency response coming through!	紧急救援，借过借过！
 Emission Day	日间发光
 Emission Night	夜间发光
 Emit: 	发射：
@@ -1455,10 +1454,10 @@ Empty Weight	空重
 Enable	启用
 Enable chat with other players.	启用与其他玩家的聊天。
 Enable real-time reflections in the surface of the water.	启用水面实时反射。
-Enable turning on the rear wheel to make it a little easier to get around on the runway.	启用后轮转向，以便在跑道上移动更轻松。
+Enable turning on the rear wheel to make it a little easier to get around on the runway.	让尾轮也能转向，这样在跑道上滑行就轻松多了。
 Enabled	已启用
-Enabled Ghost View	已启用幽灵视图
-Enabled Powertrain View	已启用动力系统视图
+Enabled Ghost View	已开启 X 光视图
+Enabled Powertrain View	已开启动力系统视图
 Enabled:	已启用：
 Enables or disables support for toggling the mouse as joystick control scheme during flight. (Bound to right mouse click by default)	启用或禁用飞行期间切换鼠标摇杆控制方案的支持。（默认绑定到鼠标右键）
 Encountered duplicate paint texture with id '{0}' for paint style '{1}'.	遇到重复的涂装纹理，涂装样式“{1}”的 ID 为“{0}”
@@ -1508,7 +1507,7 @@ Error while executing initialization delegate {0} on fuselage {1}	在机身 {1} 
 Error while parsing control surface: {0}	解析操纵面时出错：{0}
 Error: 	 错误：
 Evaluate	计算
-Excellent! You have built your first plane! You can now click the play button on the right side of the screen to try it out.	太棒了！你造出了第一架飞机！现在可以点击屏幕右侧的播放按钮进行试飞。
+Excellent! You have built your first plane! You can now click the play button on the right side of the screen to try it out.	太棒了！你的第一架飞机造好了！点击屏幕右侧的开始按钮，试飞一下吧！
 Exclude crafts with this tag from the list	将带有此标签的载具从列表中排除
 Executable: {0}	可执行文件：{0}
 Exhaust	排气管
@@ -1691,7 +1690,7 @@ Floor	地板
 Floppy	软翼
 Flow:	流量：
 Fly safe, have fun, and thanks for being part of this journey with us.	安全飞行，尽情享受，感谢你与我们一同走过这段旅程。
-Fly-By View	飞越视角
+Fly-By View	掠飞视角
 Flying wing	飞翼
 Foam	泡沫
 Foam:	泡沫：
@@ -1719,7 +1718,7 @@ Front Door	前门
 Front View\nAlign the camera to view the craft from the front.	前视图\n将相机对准载具正面。
 Fuel	燃料
 Fuel tank did not pass validation.	燃料箱未通过验证。
-Fuel typically goes in the wings. Let's add some now so we don't forget. But not too much, fuel is heavy!	燃料通常装在机翼里。我们现在就加一些，以免忘记。但别加太多，燃料很重！
+Fuel typically goes in the wings. Let's add some now so we don't forget. But not too much, fuel is heavy!	燃油通常装在机翼里。趁还记得，咱们先加一点。别加太多，燃油可重了！
 FuelTank.State	FuelTank.State
 Full Res	全分辨率
 Full Screen: 	全屏：
@@ -1770,7 +1769,7 @@ Gator 2	短吻鳄 2
 Gauge	仪表
 Gear Ratio: {0}	传动比：{0}
 Gearbox 1	变速箱 1
-Gearbox-{0}	变速箱-{0}
+Gearbox-{0}	齿轮箱-{0}
 General	通用
 General Aviation	通用航空
 General explosion core component configuration not found	未找到通用爆炸核心组件配置
@@ -1820,16 +1819,16 @@ GraphicsMemorySize: 	显存大小：
 GraphicsMultiThreaded: 	图形多线程：
 GraphicsShaderLevel: 	图形着色器级别：
 Great! Now click the 'Done' button at the top left.	很好！现在点击左上角的“完成”按钮。
-Great, now let's build the plane's body (also called the fuselage). 	很好，现在来搭建飞机的机身。
-Great, now let's give this plane some power. 	很好，现在给这架飞机一些动力。
+Great, now let's build the plane's body (also called the fuselage). 	很好，接下来搭建飞机的主体，也就是机身。
+Great, now let's give this plane some power. 	很好，接下来给飞机装上动力装置。
 Green	绿色
 Grip	抓地力
 Grip Pressed	已按下握把
 Ground	地面
 Ground Traffic Enabled	已启用地面交通
 Grounded	已接地
-Group {0} Activated	组 {0} 已激活
-Group {0} De-activated	组 {0} 已取消激活
+Group {0} Activated	激活组 {0} 已开启
+Group {0} De-activated	激活组 {0} 已关闭
 Group:	组：
 Guard Rail	护栏
 Guide	指南
@@ -1882,13 +1881,13 @@ Hinge	铰链
 Hit ESC to exit VR	按 ESC 退出 VR
 Hit points for this part. Defaults to the part type's base health.	此部件的生命值。默认为部件类型的基础生命值。
 Hit the brakes!	踩刹车！
-Hold Shift or Alt while dragging a gizmo to change how it behaves.	拖动辅助图标时按住 Shift 或 Alt 可改变其行为方式。
+Hold Shift or Alt while dragging a gizmo to change how it behaves.	拖动操作手柄时，按住 Shift 或 Alt 可以改变调节方式。
 Hold on, I see smoke!	等等，我看到烟了！
 Hold still, so I can douse your flames!	别动，好让我扑灭你身上的火！
 Hole	开孔
 Hole cutting only works with new fuselages. Use the Upgrade button in the fuselage's part properties to upgrade it first.	开孔切割仅适用于新式机身。请先使用机身部件属性中的升级按钮进行升级。
 Hollow	中空
-Hollow out the nose section so we can show off our engine to the world.	把机头部分掏空，好向世界展示我们的发动机。
+Hollow out the nose section so we can show off our engine to the world.	把机头掏空，让大家都能瞧见咱们的发动机。
 Hook	挂钩
 Horizontal Stabilizer	水平安定面
 Horizontal Stabilizer Flap Left	水平安定面左襟翼
@@ -1897,9 +1896,9 @@ Horizontal Stabilizer Right	右水平安定面
 Host your own adventure! Invite friends or go public.	自己创建房间！邀请好友或设为公开。
 Hostile 	敌方
 Hover Preview	悬停预览
-How far this gear must be extended before the connected wheel simulates its suspension. Below this the wheel falls back to a plain collider. Set to 0 to keep the wheel simulating at every extension.	起落架需展开到何种程度，连接的机轮才会模拟悬架。低于此值时机轮退化为普通碰撞体。设为 0 则机轮在任何展开程度下都进行模拟。
+How far this gear must be extended before the connected wheel simulates its suspension. Below this the wheel falls back to a plain collider. Set to 0 to keep the wheel simulating at every extension.	起落架展开到这个程度，机轮才开始模拟悬架。低于此值时，机轮只作为普通碰撞体。设为 0 时，无论起落架展开多少，机轮都会参与模拟。
 How sensitive the character camera will be to roll, higher values will make it more snappy.	角色相机对滚转的敏感程度，值越高反应越迅速。
-Hub	轮毂
+Hub	桨毂
 Hue	色相
 Huge thank you to these amazing people!	非常感谢这些了不起的人！
 Hungary	匈牙利
@@ -1908,7 +1907,7 @@ I Connector	I 型连接件
 I Understand	我明白
 I'll have what they're having	他们玩什么我就玩什么
 I'll put out those invisible flames!	我来扑灭那些看不见的火！
-I'm no hero! Well, maybe a little.	我不是什么英雄！嗯，也许有一点。
+I'm no hero! Well, maybe a little.	我可算不上英雄！好吧，也许算那么一点点。
 ID {0} is already registered.	ID {0} 已注册。
 ID {0} is not registered.	ID {0} 未注册。
 IKSeat	IKSeat
@@ -1933,8 +1932,8 @@ In Designer	在设计器中
 In this Open Playtest, the designer is locked down, but you can still load and paint crafts to make them your own.	在本次公开测试中，设计器处于锁定状态，但你仍可加载载具并为其上色，打造属于自己的载具。
 Inactive	未激活
 Inbound	进场
-Incoming water rescue!	水上救援来了！
-Increase the turning angle. Unless your daily commute is a perfectly straight line, you're going to want to steer.	增大转向角度。除非你每天的通勤路线是一条完美的直线，否则总会需要转向。
+Incoming water rescue!	救援来了，当心水柱！
+Increase the turning angle. Unless your daily commute is a perfectly straight line, you're going to want to steer.	把「转向角」调大些。除非从家到公司是条直路，而且你打算倒着回家。
 Increases or decreases the size of the user interface.	增大或减小用户界面的尺寸。
 Index	索引
 Index Controller OpenXR	Index 控制器 OpenXR
@@ -2042,7 +2041,7 @@ IsPanningFocusACameraTarget is true, but CameraTarget is null	IsPanningFocusACam
 Israel	以色列
 It looks like the game crashed during your last session, and outdated graphics drivers might be the cause.	看起来游戏在上次运行期间崩溃了，过时的显卡驱动可能是原因。
 It looks like the game crashed during your last session.	看起来游戏在上次运行期间崩溃了。
-It looks like we may have a problem. You can restart this step by clicking 'Restart Step' to the left, or you can skip this step by clicking the 'Skip Step' to the right.	看起来我们可能遇到了问题。可以点击左侧的“重启步骤”重新开始此步骤，也可以点击右侧的“跳过步骤”跳过。
+It looks like we may have a problem. You can restart this step by clicking 'Restart Step' to the left, or you can skip this step by clicking the 'Skip Step' to the right.	好像出了点问题。点击左侧的「重新开始当前步骤」再试一次，或点击右侧的「跳过此步骤」继续。
 It looks like you have not verified the code yet on your mobile device or computer.	看起来你尚未在移动设备或电脑上验证代码。
 It looks like you have the wrong part. You can drag it up to the trash in the top right to delete it.	看起来你拿错了部件。可以把它拖到右上角的垃圾桶删除。
 It's in the right place, now it just needs to be rotated.	位置正确了，现在只需将它旋转。
@@ -2086,8 +2085,8 @@ JoinCrossSectionArrays: wrong array length	JoinCrossSectionArrays：数组长度
 Joined	已加入
 JointRotator Range ({0}) was beyond the max allowable in Unity5, capping at {1}	JointRotator 范围（{0}）超过 Unity5 允许的最大值，已限制为 {1}
 Joystick	摇杆
-Just doing my duty!	只是尽我的职责！
-Just doing my job, citizen!	只是做我该做的，市民！
+Just doing my duty!	职责所在嘛！
+Just doing my job, citizen!	市民朋友，这是我分内的事！
 KO'd	被击倒
 Keep it going. 	继续。
 Key	按键
@@ -2148,13 +2147,13 @@ Let's keep building the fuselage. 	我们继续搭建机身。
 Let's keep building this section. 	我们继续搭建这段。
 Let's make this engine a little more powerful.	我们把这台发动机调得更强劲一些。
 Let's not forget the rear landing gear. 	别忘了后部起落架。
-Let's put a nose cone on the front to help reduce the plane's drag. 	我们在机头加一个整流锥，帮助减小飞机阻力。
+Let's put a nose cone on the front to help reduce the plane's drag. 	在机头装上「鼻锥」，减小飞机的飞行阻力。
 Let's reset the view now. Click the button with the eye icon.	我们现在重置视角。点击眼睛图标的按钮。
 Let's start with the body of the aircraft, also known as its fuselage.	我们从飞机的机身开始。
 Level	关卡
 Level Mods	关卡模组
-Level out the pitch angle of the craft	将载具俯仰角改平
-Level out the roll angle of the craft	将载具滚转角改平
+Level out the pitch angle of the craft	将机头调至水平
+Level out the roll angle of the craft	消除左右倾斜，恢复水平姿态
 LevelLoader on LevelBase is null	LevelBase 上的 LevelLoader 为空
 LevelMenuVR - Cannot disable GameObject b/c reference is null...did the object get deleted/renamed?	LevelMenuVR——无法禁用游戏对象，因为引用为空，对象是否被删除/重命名？
 LevelMenuVR.SelectedLevel	LevelMenuVR.SelectedLevel
@@ -2391,7 +2390,7 @@ Modified Legacy Wing	改装旧版机翼
 Modified shape	修改后的形状
 Modified wing shape	修改后的机翼形状
 Modifier '{0}' defined in mod '{1}' could not be loaded because the modifier type '{2}' could not be found.	无法加载模组“{1}”中定义的修改器“{0}”，因为找不到修改器类型“{2}”。
-Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	也可使用修饰键。要单独分配修饰键，请按住 1 秒。
+Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	也可以使用修饰键。若要单独绑定某个修饰键，请按住该键 1 秒。
 Modifier part failed to build manifold [{0}]: {1} on part #{2}	修改器部件构建流形失败 [{0}]：{1}，部件 #{2}
 Modifier part returned null manifold [{0}] on part #{1}	修改器部件在部件 #{1} 上返回空流形 [{0}]
 ModifierBay-1	ModifierBay-1
@@ -2429,7 +2428,7 @@ Move Keyframe	移动关键帧
 Move Part Tool\nSelect, move, and attach parts to build your craft.\nShortcut: [MoveTool]	移动部件工具\n选择、移动并连接部件以建造载具。\n快捷键：[MoveTool]
 Move your hands close together.	将双手靠近。
 Move your hands while holding down the 	按住……的同时移动双手
-Move {0} through it's entire range then press any button or wait for the timer to finish.	将 {0} 移动经过其整个行程，然后按任意按钮或等待计时器结束。
+Move {0} through it's entire range then press any button or wait for the timer to finish.	让 {0} 走完整个行程，然后按任意按钮或等待倒计时结束。
 MovePartTool.ConnectPartToAttachPoint	MovePartTool.ConnectPartToAttachPoint
 MovePartTool.DetectAttachPointConnectionsAndConnect	MovePartTool.DetectAttachPointConnectionsAndConnect
 MovePartTool.DragPart	MovePartTool.DragPart
@@ -2616,11 +2615,11 @@ Notification	通知
 Notification Failed: 	通知失败：
 Notifications	通知
 Nova	新星
-Now a drive shaft to carry all that torque from the engine.	现在加一根传动轴，把发动机的扭矩传递出去。
-Now add a wheel. Nothing fancy, a Street Wheel will do just fine here.	现在添加一个车轮。这里选用「公路车轮」即可。
+Now a drive shaft to carry all that torque from the engine.	装一根「传动轴」。发动机的扭矩总得有个去处。
+Now add a wheel. Nothing fancy, a Street Wheel will do just fine here.	装上「公路车轮」就行。现阶段，我们只要求车轮是圆的。
 Now click the View Side button.	现在点击侧视图按钮。
 Now click the wing properties button on the right so we can customize this wing section.	现在点击右侧的机翼属性按钮，来自定义这段机翼。
-Now connect the other end of the drive shaft to the wheel.	将传动轴的另一端连接到车轮。
+Now connect the other end of the drive shaft to the wheel.	把「传动轴」的另一端接到后轮上。
 Now drag and drop this part on to the craft at the indicated position.	现在将此部件拖放到载具上指示的位置。
 Now drag this part to the aircraft where I'm indicating.	现在把此部件拖到飞机上我指示的位置。
 Now for the nose. Add a section up front.	现在做机头。在前面加一段。
@@ -2628,10 +2627,10 @@ Now let go of the grip buttons to complete the adjustment.	现在松开握把按
 Now let's add some on the front. 	现在我们在前面加一些。
 Now let's attach some landing gear. 	现在我们安装一些起落架。
 Now let's bolt on a propeller engine.	现在我们装上一台螺旋桨发动机。
-Now let's build a section on this wing where we can attach landing gear and an engine. 	现在我们在这段机翼上搭建一段，以便安装起落架和发动机。
-Now let's put the horizontal stabilizers in the back. They provide stability and allow the plane to pitch up and down. 	现在我们把水平安定面装在后部。它们提供稳定性，并使飞机能够上下俯仰。
-Now press a button or move an axis to assign it to	现在按按钮或移动轴，将其分配给
-Now we can attach the primary wings. They provide the main lift and allow the plane to roll left and right. 	现在我们可以安装主机翼了。它们提供主要升力，并使飞机能够左右滚转。
+Now let's build a section on this wing where we can attach landing gear and an engine. 	接下来，在这段机翼上搭个安装起落架和发动机的地方。
+Now let's put the horizontal stabilizers in the back. They provide stability and allow the plane to pitch up and down. 	接下来，在机尾装上水平安定面。它能提高飞行稳定性，并帮助控制飞机的俯仰。
+Now press a button or move an axis to assign it to	请按下按钮或移动控制轴，将其绑定到
+Now we can attach the primary wings. They provide the main lift and allow the plane to roll left and right. 	现在可以装上主机翼了。它提供飞机所需的大部分升力，还能让飞机向左右滚转。
 NpotSupport: 	NPOT 支持：
 Nudge Amount	微调量
 Nudge Distance	微调距离
@@ -2675,8 +2674,8 @@ On Tutorial Started	教程已开始
 On-Screen Flight Controls	屏幕飞行操控
 OnPostTickOwner running on a destroyed network flight object	OnPostTickOwner 正在已销毁的网络飞行对象上运行
 OnPostTickServer running on a destroyed network flight object	OnPostTickServer 正在已销毁的网络飞行对象上运行
-One more block at the front. 	前部再加一个区块。
-One more block. 	再加一个区块。
+One more block at the front. 	在前面再加一个方块。
+One more block. 	再加一个方块。
 One or more level load validation errors occurred: {0}{1}	发生了一个或多个关卡加载验证错误：{0}{1}
 One or more subassemblies could not be loaded.	一个或多个子组件无法加载。
 Only 1 input action may be tied to a GameInput. The previous input action will be overridden. Game input: 	一个游戏输入只能绑定一个输入动作。之前的输入动作将被覆盖。游戏输入：
@@ -2893,10 +2892,10 @@ Ping	延迟
 Ping: {0}ms, 	延迟：{0}毫秒，
 Piston	活塞
 Pitch	俯仰
-Pitch downward at an angle greater than {0:F0} degrees.	以大于 {0:F0} 度的角度下俯。
-Pitch downward at an angle less than {0:F0} degrees.	以小于 {0:F0} 度的角度下俯。
-Pitch upward at an angle greater than {0:F0} degrees.	以大于 {0:F0} 度的角度上仰。
-Pitch upward at an angle less than {0:F0} degrees.	以小于 {0:F0} 度的角度上仰。
+Pitch downward at an angle greater than {0:F0} degrees.	压低机头，使下俯角大于 {0:F0} 度。
+Pitch downward at an angle less than {0:F0} degrees.	压低机头，使下俯角小于 {0:F0} 度。
+Pitch upward at an angle greater than {0:F0} degrees.	抬起机头，使上仰角大于 {0:F0} 度。
+Pitch upward at an angle less than {0:F0} degrees.	抬起机头，使上仰角小于 {0:F0} 度。
 Pivot	枢轴
 Pixel Error:	像素误差：
 Platform	平台
@@ -2943,7 +2942,7 @@ Please confirm that you are ready to upload.	请确认已准备好上传。
 Please confirm that you wish to discard your changes.	请确认要放弃更改。
 Please confirm that you wish to exit.	请确认要退出。
 Please confirm that you would like to report this server's name as offensive.	请确认要举报此服务器名称具有冒犯性。
-Please enjoy our hand-crafted, organic, interactive tutorials.	请享受我们精心制作、自然流畅的互动教程。
+Please enjoy our hand-crafted, organic, interactive tutorials.	本批互动教程纯手工制作，天然有机。请慢用。
 Please leave your current activity before joining a new one	加入新活动前请先离开当前活动
 Please provide a more detailed description. More context helps us understand the bug, and including steps to reproduce it is especially useful.	请提供更详细的描述。更多背景有助于我们理解漏洞，附上复现步骤尤其有用。
 Please read the warnings below and confirm whether you want to make these changes.	请阅读下方警告，并确认是否要进行这些更改。
@@ -2976,10 +2975,10 @@ Preset	预设
 Preset '{0}' is not available for settings category '{1}'. Defaulting to  '{2}'.	预设“{0}”不适用于设置类别“{1}”。正在使用“{2}”。
 Presets	预设
 Presets: 	预设：
-Press [Escape] to open the menu. There's a lot of stuff you can do in this game. Here are some key features, that's why they're at the top!	按 [Escape] 打开菜单。这款游戏有很多可做的事。以下是一些核心功能，所以放在最上方！
-Press [T] to toggle the Activation Panel. From there you can enable weapon systems by clicking on [AIR-TO-AIR] or [AIR-TO-GND]. Press [Spacebar] to fire guns and [Left Alt] to fire a missile after acquiring a lock on your target.	按 [T] 切换激活面板。在那里可以点击 [AIR-TO-AIR]（空对空）或 [AIR-TO-GND]（空对地）启用武器系统。锁定目标后，按 [Spacebar]（空格）机枪开火，按 [Left Alt]（左 Alt）发射导弹。
-Press a key to assign it to	按一个键，将其分配给
-Press any button or move an axis on the controller you would like to use. 	在要使用的控制器上按任意按钮或移动一个轴。
+Press [Escape] to open the menu. There's a lot of stuff you can do in this game. Here are some key features, that's why they're at the top!	按 [Escape] 打开菜单。游戏里能玩的可多了！下面这几项最重要，所以我们把它们放在了最上面。
+Press [T] to toggle the Activation Panel. From there you can enable weapon systems by clicking on [AIR-TO-AIR] or [AIR-TO-GND]. Press [Spacebar] to fire guns and [Left Alt] to fire a missile after acquiring a lock on your target.	按 [T] 打开或收起激活面板。点击 [AIR-TO-AIR]（空对空）或 [AIR-TO-GND]（空对地）即可启用武器系统。按 [Spacebar]（空格键）用机枪开火。锁定目标后，按 [Left Alt]（左 Alt）发射导弹。
+Press a key to assign it to	请按一个键，将其绑定到
+Press any button or move an axis on the controller you would like to use. 	请按下想使用的控制器上的任意按钮，或移动控制轴。
 Press the grip button on both controllers 	在两个控制器上按下握把按钮
 Prevent players from crashing your party with a huge craft.	防止玩家用巨型载具挤垮你的房间。
 Preview the selected paint when hovering over parts in your craft	悬停在载具部件上时预览所选涂装
@@ -2994,7 +2993,7 @@ Primary Wing Aileron Left	主机翼左副翼
 Primary Wing Aileron Right	主机翼右副翼
 Primary Wing Right	右主机翼
 Primary2DAxis	Primary2DAxis
-Pro tip: You can right-click and drag a part to clone it. It's a big time saver!	专业提示：可以右键拖动部件来克隆它。非常省时！
+Pro tip: You can right-click and drag a part to clone it. It's a big time saver!	进阶技巧：按住鼠标右键拖动部件就能复制它，省时又省力！
 ProceduralBay.State	ProceduralBay.State
 ProceduralWindow.State	ProceduralWindow.State
 Processed 	已处理
@@ -3063,8 +3062,8 @@ Quest1	Quest1
 Quest2	Quest2
 Quick Blink	快速闪烁
 Quick Start Guide	快速入门指南
-Quick intro to cars and working with the new powertrain system	汽车与新动力系统使用快速入门
-Quick walkthrough on how to build a working prop plane	如何建造可飞行螺旋桨飞机的快速教程
+Quick intro to cars and working with the new powertrain system	汽车建造与新动力系统快速入门
+Quick walkthrough on how to build a working prop plane	快速上手：造一架能飞的螺旋桨飞机
 Quicksave	快速保存
 Quicksave Count	快速保存数
 Quit Tutorial	退出教程
@@ -3077,7 +3076,7 @@ RGBA({0}, {1}, {2}, {3})	RGBA({0}, {1}, {2}, {3})
 RGBA({0}, {1}, {2}, {3}), 	RGBA({0}, {1}, {2}, {3}), 
 RIGHT MOUSE BUTTON	鼠标右键
 RPM is invalid: {0}	转速无效：{0}
-RPM: {0:n0}, Omega: {1:n2}, velAxial: {2:n2}, basePitch: {3}, density: {4:n3}	转速：{0:n0}，角速度：{1:n2}，轴向速度：{2:n2}，基础桨距：{3}，密度：{4:n3}
+RPM: {0:n0}, Omega: {1:n2}, velAxial: {2:n2}, basePitch: {3}, density: {4:n3}	转速：{0:n0}，角速度：{1:n2}，轴向速度：{2:n2}，基准桨距角：{3}，空气密度：{4:n3}
 RUNTIME TYPE BREAKDOWN (exact profiler sizes): {0} types, {1}	运行时类型明细（精确分析大小）：{0} 个类型，{1}
 RUNTIME TYPE BREAKDOWN: unavailable (requires the editor or a development build).	运行时类型明细：不可用（需要编辑器或开发版本）。
 Race	竞速
@@ -3097,14 +3096,14 @@ Range	行程
 Range and Direction cannot be changed while a part is connected to the moving end of the piston.	当有部件连接到活塞活动端时，无法更改行程和方向。
 Rated	额定
 Re-doing step...	正在重做步骤……
-Reach a speed of at least {0}.	达到至少 {0} 的速度。
-Reach an altitude of at least {0}.	达到至少 {0} 的高度。
+Reach a speed of at least {0}.	速度至少达到 {0}。
+Reach an altitude of at least {0}.	高度至少达到 {0}。
 Reached MaxSteps({0}) while tryinig to depenetrate the collider: {1}	尝试为碰撞体解除穿透时达到最大步数（{0}）：{1}
 Ready for catapult launch!	已准备好弹射起飞！
-Ready or not, here comes the hose!	不管准没准备好，水管来了！
+Ready or not, here comes the hose!	准备好了没？我要开水枪啦！
 Ready!	准备就绪！
 Rear	后部
-Rebuilding joint to craft for orb '{0}' and player '{1}'	正在为光球“{0}”和玩家“{1}”重建与载具的关节
+Rebuilding joint to craft for orb '{0}' and player '{1}'	正在重建光球“{0}”与玩家“{1}”的载具之间的物理连接
 Recalculating Drag	正在重新计算阻力
 Recalculating drag took longer than '{0}' seconds. Report timed out.	重新计算阻力耗时超过“{0}”秒。报告已超时。
 Received Steam Networking test message from {0}: {1}	收到来自 {0} 的 Steam 网络测试消息：{1}
@@ -3128,7 +3127,7 @@ Recreational Vehicle	休闲车
 Red	红色
 Redo complete	重做完成
 Redo\nRe-apply the last action that was undone.\nShortcut: [Redo]	重做\n重新应用上次撤销的操作。\n快捷键：[Redo]
-Reduce the number of gears on this transmission to make it smaller and lighter.	减少此变速箱的挡位数，使其更小更轻。
+Reduce the number of gears on this transmission to make it smaller and lighter.	把「挡位数」调低些，让变速箱更小、更轻。
 Reducing the resolution can improve performance and battery life, but at the cost of reduced visual quality.	降低分辨率可提升性能和电池续航，但会降低视觉质量。
 Reflection Intensity	反射强度
 Reflections	反射
@@ -3199,7 +3198,7 @@ Restart Craft Here	在此重启载具
 Restart Here	在此重启
 Restart Your Craft	重启载具
 Restart canceled because the player is currently loading a craft	重启已取消，因为玩家正在加载载具
-Restart the current step	重启当前步骤
+Restart the current step	重新开始当前步骤
 Restart this activity	重启此活动
 Restore Default Settings	恢复默认设置
 Restore Defaults	恢复默认
@@ -3253,17 +3252,17 @@ Rocket explosion sound component object not found	未找到火箭爆炸音效组
 Rocket explosive force compontent configuration not found	未找到火箭爆炸冲击力组件配置
 Rocket explosive force compontent object not found	未找到火箭爆炸冲击力组件对象
 Roll	滚转
-Roll to the left at an angle less than {0:F0} degrees.	以小于 {0:F0} 度的角度向左滚转。
-Roll to the left at an angle of at least {0:F0} degrees.	以至少 {0:F0} 度的角度向左滚转。
-Roll to the right at an angle less than {0:F0} degrees.	以小于 {0:F0} 度的角度向右滚转。
-Roll to the right at an angle of at least {0:F0} degrees.	以至少 {0:F0} 度的角度向右滚转。
+Roll to the left at an angle less than {0:F0} degrees.	向左滚转，角度小于 {0:F0} 度。
+Roll to the left at an angle of at least {0:F0} degrees.	向左滚转至少 {0:F0} 度。
+Roll to the right at an angle less than {0:F0} degrees.	向右滚转，角度小于 {0:F0} 度。
+Roll to the right at an angle of at least {0:F0} degrees.	向右滚转至少 {0:F0} 度。
 Root	根
 Root part cannot be null.	根部件不能为空。
 Rotate Amount	旋转量
 Rotate Part 90° around X-axis\nShortcut: [RotatePositiveX]	绕 X 轴将部件旋转 90°\n快捷键：[RotatePositiveX]
 Rotate Part 90° around Y-axis\nShortcut: [RotatePositiveY]	绕 Y 轴将部件旋转 90°\n快捷键：[RotatePositiveY]
 Rotate Part 90° around Z-axis\nShortcut: [RotatePositiveZ]	绕 Z 轴将部件旋转 90°\n快捷键：[RotatePositiveZ]
-Rotate Tool\nPrecisely rotate parts using gizmos without altering part connections.\nShortcut: [RotateTool]	旋转工具\n使用辅助图标精确旋转部件，不改变部件连接。\n快捷键：[RotateTool]
+Rotate Tool\nPrecisely rotate parts using gizmos without altering part connections.\nShortcut: [RotateTool]	旋转工具\n拖动操作手柄精确旋转部件，保留已有连接。\n快捷键：[RotateTool]
 Rotated	已旋转
 Rotating craft parts is not available in the demo version of the game.	游戏试玩版不支持旋转载具部件。
 Rotation	旋转
@@ -3408,32 +3407,32 @@ Session peaks (the transient peak is what the OS memory limit is checked against
 Set breakpoint here	在此设置断点
 Set position as this keyframe\nRight-click to clear	将位置设置为此关键帧\n右键清除
 Set rotation at this keyframe\nRight-click to clear	将旋转设置为此关键帧\n右键清除
-Set the VTOL angle below {2:F0} degrees or above {3:F0} degrees.	将VTOL 角度设为低于 {2:F0} 度或高于 {3:F0} 度。
-Set the VTOL angle to at least {2:F0} degrees.	将VTOL 角度设为至少 {2:F0} 度。
-Set the VTOL angle to less than {3:F0} degrees.	将VTOL 角度设为小于 {3:F0} 度。
-Set the VTOL angle to more than {2:F0} degrees.	将VTOL 角度设为大于 {2:F0} 度。
-Set the VTOL angle to no more than {3:F0} degrees.	将VTOL 角度设为不超过 {3:F0} 度。
-Set the VTOL angle to {0:F0} degrees.	将VTOL 角度设为 {0:F0} 度。
+Set the VTOL angle below {2:F0} degrees or above {3:F0} degrees.	将 VTOL 角度调至低于 {2:F0} 度或高于 {3:F0} 度。
+Set the VTOL angle to at least {2:F0} degrees.	VTOL 角度至少要达到 {2:F0} 度。
+Set the VTOL angle to less than {3:F0} degrees.	VTOL 角度应小于 {3:F0} 度。
+Set the VTOL angle to more than {2:F0} degrees.	VTOL 角度应大于 {2:F0} 度。
+Set the VTOL angle to no more than {3:F0} degrees.	VTOL 角度不得超过 {3:F0} 度。
+Set the VTOL angle to {0:F0} degrees.	将 VTOL 角度调至 {0:F0} 度。
 Set the angle snap to {0} degrees.	将角度吸附设为 {0} 度。
-Set the brake below {2} or above {3}.	将刹车设为低于 {2} 或高于 {3}。
-Set the brake to at least {2:P0}.	将刹车设为至少 {2:P0}。
-Set the brake to less than {3:P0}.	将刹车设为小于 {3:P0}。
-Set the brake to more than {2:P0}.	将刹车设为大于 {2:P0}。
-Set the brake to no more than {3:P0}.	将刹车设为不超过 {3:P0}。
-Set the brake to {0:P0}.	将刹车设为 {0:P0}。
+Set the brake below {2} or above {3}.	将刹车力度调至低于 {2} 或高于 {3}。
+Set the brake to at least {2:P0}.	刹车力度至少要达到 {2:P0}。
+Set the brake to less than {3:P0}.	刹车力度应低于 {3:P0}。
+Set the brake to more than {2:P0}.	刹车力度应高于 {2:P0}。
+Set the brake to no more than {3:P0}.	刹车力度不得超过 {3:P0}。
+Set the brake to {0:P0}.	将刹车力度调至 {0:P0}。
 Set the grid size for movement snapping.	设置移动吸附的网格大小。
-Set the throttle below {2} or above {3}.	将油门设为低于 {2} 或高于 {3}。
-Set the throttle to at least {2:P0}.	将油门设为至少 {2:P0}。
-Set the throttle to less than {3:P0}.	将油门设为小于 {3:P0}。
-Set the throttle to more than {2:P0}.	将油门设为大于 {2:P0}。
-Set the throttle to no more than {3:P0}.	将油门设为不超过 {3:P0}。
-Set the throttle to {0:P0}.	将油门设为 {0:P0}。
-Set the trim below {2} or above {3}.	将配平设为低于 {2} 或高于 {3}。
-Set the trim to at least {2:P0}.	将配平设为至少 {2:P0}。
-Set the trim to less than {3:P0}.	将配平设为小于 {3:P0}。
-Set the trim to more than {2:P0}.	将配平设为大于 {2:P0}。
-Set the trim to no more than {3:P0}.	将配平设为不超过 {3:P0}。
-Set the trim to {0:P0}.	将配平设为 {0:P0}。
+Set the throttle below {2} or above {3}.	将油门调至低于 {2} 或高于 {3}。
+Set the throttle to at least {2:P0}.	油门至少要达到 {2:P0}。
+Set the throttle to less than {3:P0}.	油门应低于 {3:P0}。
+Set the throttle to more than {2:P0}.	油门应高于 {2:P0}。
+Set the throttle to no more than {3:P0}.	油门不得超过 {3:P0}。
+Set the throttle to {0:P0}.	将油门调至 {0:P0}。
+Set the trim below {2} or above {3}.	将配平值调至低于 {2} 或高于 {3}。
+Set the trim to at least {2:P0}.	配平值至少要达到 {2:P0}。
+Set the trim to less than {3:P0}.	配平值应低于 {3:P0}。
+Set the trim to more than {2:P0}.	配平值应高于 {2:P0}。
+Set the trim to no more than {3:P0}.	配平值不得超过 {3:P0}。
+Set the trim to {0:P0}.	将配平值调至 {0:P0}。
 SetParentBody null ref encountered on body '{0}' Active state: {1}, SyncData: {2}, Aircraft: {3}	在主体“{0}”上遇到 SetParentBody 空引用，活动状态：{1}，同步数据：{2}，飞机：{3}
 SetXrActive({0}) was called after HMD unexpectdly disconnected	HMD 意外断开后调用了 SetXrActive({0})
 Setter	设置器
@@ -3480,7 +3479,7 @@ Show/hide default locations	显示/隐藏默认地点
 Show/hide discovered locations	显示/隐藏已发现地点
 Show/hide flight gizmos for wings, propellers, etc	显示/隐藏机翼、螺旋桨等的飞行辅助图标
 Show/hide part in the designer\nShortcut: [ConcealPart]	在设计器中显示/隐藏部件\n快捷键：[ConcealPart]
-Show/hide the Wind Settings panel.	显示/隐藏风设置面板。
+Show/hide the Wind Settings panel.	显示或隐藏风力设置面板。
 Showing cutting volumes	正在显示切割体
 Showing selected part outlines	正在显示所选部件轮廓
 Showing the collider volume is not currently functional. RigidBody.SetDensity has been deprecated an no longer functions. This functionality needs a re-write.	显示碰撞体体积功能当前不可用。RigidBody.SetDensity 已弃用且不再起作用。此功能需要重写。
@@ -3517,7 +3516,7 @@ Skipping notification check.	正在跳过通知检查。
 Sky	天空
 Sky Color	天空颜色
 Sky Park City	天空公园城
-Slap a wishbone suspension on the front.	在车架前部安装双叉臂悬架。
+Slap a wishbone suspension on the front.	先在车头装上「双叉臂悬架」。
 Slap some wings on this tube so it can actually fly.	给这根管子装上机翼，好让它真的能飞。
 Slat	缝翼
 Slice Aero:	切片气动：
@@ -3529,7 +3528,7 @@ Slow Blink	慢速闪烁
 Slow Motion	慢动作
 Slow Motion Enabled	已启用慢动作
 Slow Motion {State}	慢动作：{State}
-Slow down to a speed of less than {0}.	减速到低于 {0} 的速度。
+Slow down to a speed of less than {0}.	减速，直到速度低于 {0}。
 Slow motion	慢动作
 Slow motion disabled in multiplayer.	多人游戏中已禁用慢动作。
 Small Prop	小型螺旋桨发动机
@@ -3572,7 +3571,8 @@ Spawned 	已生成
 Spawning / Despawning	生成/取消生成
 Spawning Refueling Tanker	正在生成空中加油机
 Spawning mechs can only be done on the server.	只能在服务器上生成机甲。
-Spawning {0}on team '{1}':{2}	正在队伍“{1}”生成 {0}：{2}
+Spawning Hostile on team '{0}':{1}	正在队伍「{0}」生成敌对 AI：{1}
+Spawning on team '{0}':{1}	正在队伍「{0}」生成 AI：{1}
 Specifications	规格
 Spectator	旁观者
 Speed	速度
@@ -3610,8 +3610,8 @@ State Sync (State Update)	状态同步（状态更新）
 State Sync (SyncTypes)	状态同步（类型同步）
 Static	静态
 Status	状态
-Stay put, fire hazard!	待着别动，火灾隐患！
-Stay still, fire isn't a joke!	别动，火灾不是玩笑！
+Stay put, fire hazard!	站住，你这个移动火灾隐患！
+Stay still, fire isn't a joke!	别乱动，着火可不是闹着玩的！
 Steady	常亮
 Stealth	隐身
 Steam	Steam
@@ -3627,17 +3627,17 @@ Stick X	摇杆 X
 Stick Y	摇杆 Y
 Stock	官方
 Stock Craft	官方载具
-Stop resisting my assistance!	别抗拒我的帮助！
+Stop resisting my assistance!	别挣扎啦，我在救你呢！
 Stop, drop, and roll, baby!	停下、卧倒、翻滚，宝贝！
 Stopping water avoidance: {0}	正在停止避水：{0}
 Stormy	暴风雨
 Street	街道
 Street Wheel	公路车轮
-Stretch it out. Even virtual pilots appreciate decent legroom.	把它拉长。即使是虚拟飞行员也会感激充足的腿部空间。
+Stretch it out. Even virtual pilots appreciate decent legroom.	再拉长点。虚拟飞行员也想舒舒服服地伸伸腿嘛。
 Stretch out the length.	把长度拉长。
 Structural Wing	结构机翼
 Structure	结构
-Stubby noses are in this season. Shorten it up.	短机头正当季。把它缩短。
+Stubby noses are in this season. Shorten it up.	这季流行短机头。把它缩短点吧。
 Style	样式
 Style not found: 	找不到样式：
 Style: {0}, 	样式：{0}，
@@ -3658,7 +3658,7 @@ Suit data does not have the correct number of items. Has {0}, should have {1}	Su
 Suit data item {0} does not have the correct number of colors. Has {1}, should have {2}	Suit 数据项 {0} 的颜色数不正确。有 {1} 个，应有 {2} 个
 Suit element present without a name!	Suit 元素存在但没有名称！
 Sunset	日落
-Super quick tutorial that teaches the basics of working in the designer	教授设计器基础操作的超简教程
+Super quick tutorial that teaches the basics of working in the designer	设计器基础操作速成
 Support Strut	支撑柱
 Support Strut 	支撑柱
 Support Unknown Gamepads On Android	在 Android 上支持未知手柄
@@ -3774,7 +3774,7 @@ Tail Rotor	尾桨
 Take your current craft design for a flight	驾驶当前设计的载具飞行
 Tank	坦克
 Tap	轻点
-Taper the width down. We want it sleek, not chunky.	把宽度逐渐收窄。要流畅的外形，而不是臃肿。
+Taper the width down. We want it sleek, not chunky.	把这里逐渐收窄，线条要流畅，可别做得太臃肿。
 Taping	缠胶带
 Target Framerate: 	目标帧率：
 Target aircraft has detected missile lock acquisition.	目标飞机已检测到导弹锁定。
@@ -3826,7 +3826,7 @@ Texture info capture time: {0}ms	纹理信息捕获耗时：{0}毫秒
 TextureDecal-1	TextureDecal-1
 TextureDecal.State	TextureDecal.State
 Thanks for playing our game!	感谢游玩我们的游戏！
-That's it for the designer basics! We recommend trying the Build Your First Plane tutorial next.	设计器基础就到这里！建议接下来尝试“建造第一架飞机”教程。
+That's it for the designer basics! We recommend trying the Build Your First Plane tutorial next.	设计器基础就讲到这里！接下来，建议试试「建造你的第一架飞机」教程。
 That's it, you got it! Keep panning.	对，就是这样！继续平移。
 That's it, you got it! Keep rotating.	对，就是这样！继续旋转。
 That's it, you got it! Keep zooming in and out.	对，就是这样！继续缩放。
@@ -3836,16 +3836,16 @@ The 'PostProcessingSettingsScript' was unable to find the 'HBAO' post processing
 The 'PostProcessingSettingsScript' was unable to find the post processing volume.	PostProcessingSettingsScript 找不到后期处理体积。
 The Blade transform in bladed engines must have localEulerAngles.y equal to zero for pitch adjustments to work	带桨叶发动机的 Blade 变换 localEulerAngles.y 必须等于零，桨距调整才能工作
 The INetworkFlightObjectManagerServer API is only accessible on the server.	INetworkFlightObjectManagerServer API 只能在服务器上访问。
-The Move Tool - your most-used tool by a mile. Click and drag parts to reposition and connect them to your craft.	移动工具——你最常用的工具。点击并拖动部件以重新定位并连接到载具。
+The Move Tool - your most-used tool by a mile. Click and drag parts to reposition and connect them to your craft.	「移动部件工具」大概是你用得最多的工具了。拖动部件调整位置，就能把它接到载具上。
 The Rigidbody component could not be found.	找不到 Rigidbody 组件。
-The Rotate Tool - for precise part rotation without breaking part connections.	旋转工具——用于精确旋转部件而不破坏部件连接。
+The Rotate Tool - for precise part rotation without breaking part connections.	用「旋转工具」精确旋转部件，已有的连接会保留。
 The ServerInitialize method of NetworkedActivityScript has already executed and may not be initialized again.	NetworkedActivityScript 的 ServerInitialize 方法已执行，不能再次初始化。
 The ServerInitialize method of NetworkedActivityScript may only run on the server.	NetworkedActivityScript 的 ServerInitialize 方法只能在服务器上运行。
 The Steam lobby requires a password but no password is set. Prompting the user to enter the server password.	Steam 大厅需要密码，但未设置密码。正在提示用户输入服务器密码。
 The Steam persona name for Steam ID {0} is not yet available. The player's name will be resolved asynchronously. Client-supplied name: '{1}'	Steam ID {0} 的 Steam 昵称尚不可用。玩家名称将异步解析。客户端提供的名称：“{1}”
 The TCP server accepted no client connection and stopped running	TCP 服务器未接受任何客户端连接并已停止运行
-The Translate Tool - moves a part without disturbing its part connections. Handy for fine adjustments.	平移工具——移动部件而不影响部件连接。适合精细调整。
-The View Tool - move around and inspect your craft without accidentally grabbing anything.	视图工具——四处移动检查载具，而不会意外抓取任何东西。
+The Translate Tool - moves a part without disturbing its part connections. Handy for fine adjustments.	用「平移工具」移动部件，不会影响已有的连接。微调位置时特别好用。
+The View Tool - move around and inspect your craft without accidentally grabbing anything.	用「视图工具」从各个角度查看载具，不用担心误拖部件。
 The action '{0}' is defined, but an associated input property could not be found.	动作“{0}”已定义，但找不到关联的输入属性。
 The activity has already ended.	活动已经结束。
 The airplane uses one or more 'mods'.	该飞机使用了一个或多个模组。
@@ -3905,15 +3905,15 @@ The game must be running through Steam to invite Steam friends to this game.	游
 The highlighted goal part cannot be found. Please restart this tutorial step.	找不到高亮的目标部件。请重启此教程步骤。
 The host, 	房主，
 The interval (in minutes) at which the designer will autosave crafts.	设计器自动保存载具的时间间隔（分钟）。
-The last wing section is the vertical stabilizer. It provides additional stability and helps to keep the plane flying straight. 	最后一段机翼是垂直安定面。它提供额外稳定性，帮助飞机保持直线飞行。
+The last wing section is the vertical stabilizer. It provides additional stability and helps to keep the plane flying straight. 	最后要装的是垂直安定面。它能进一步提高稳定性，帮助飞机保持直线飞行。
 The list index '{0}' is out of bounds '{1}'	列表索引“{0}”超出范围“{1}”
 The loading of a craft for player '{0}' (ID: {1}) was aborted, likely due to being despawned during its asynchronous load process.	为玩家“{0}”（ID：{1}）加载载具已中止，可能是在异步加载过程中被取消生成。
 The local player was unable to create activity '{0}'. The request timed out after {1} seconds.	本地玩家无法创建活动“{0}”。请求在 {1} 秒后超时。
 The local player was unable to leave their current activity. The request timed out after {0} seconds.	本地玩家无法离开当前活动。请求在 {0} 秒后超时。
 The locations feature is only available in Sandbox mode. If we let people use it during challenges, they may be tempted to use it for evil.	地点功能仅在沙盒模式可用。如果让人们在挑战中使用，可能会被用于作恶。
 The mass of this part.	此部件的质量。
-The mechs have destroyed Driftwood!	机甲摧毁了浮木镇！
-The mechs reached Driftwood!	机甲抵达了浮木镇！
+The mechs have destroyed Driftwood!	机甲摧毁了 Driftwood！
+The mechs reached Driftwood!	机甲抵达了 Driftwood！
 The mirror plane for all symmetric parts has been updated.	所有对称部件的镜像平面已更新。
 The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed. 	SimplePlanes 2 移动版无需任何额外键盘或控制器即可完整体验。
 The mobile version of SimplePlanes does not require any additional keyboards or controllers to be fully enjoyed.	SimplePlanes 移动版无需任何额外键盘或控制器即可完整体验。
@@ -3985,7 +3985,7 @@ The virtual joystick is centered when the mouse cursor is in the center of your 
 The vote kick initiation request timed out. Please try again.	投票踢出发起请求超时。请重试。
 The water query API has changed. Existing water queries will be abandoned.	水体查询 API 已更改。现有水体查询将被放弃。
 The waypoint is not part of the specified path.	该航点不属于指定路径。
-The wind settings are controlled by the host.	风设置由房主控制。
+The wind settings are controlled by the host.	风力设置由房主控制。
 The wing to be modified cannot be found. Please restart this tutorial step.	找不到要修改的机翼。请重启此教程步骤。
 The {0} has {1} materials levels defined but its mesh contains {2} submeshes on part '{3}'	部件“{3}”上的 {0} 定义了 {1} 个材质级别，但其网格包含 {2} 个子网格
 Theme	主题
@@ -3999,7 +3999,7 @@ There was an error loading the aircraft design.	加载飞机设计时出错。
 There was an id mismatch between the sender of the request and the vote kick initiator.	请求发送者与投票踢出发起者的 ID 不匹配。
 There was an id mismatch between the target player and the player object executing the vote kick request.	目标玩家与执行投票踢出请求的玩家对象 ID 不匹配。
 There were no rigidbodies to commify!	没有需要修正的刚体！
-There's always flames, even if you can't see them!	总有火焰，即使你看不见！
+There's always flames, even if you can't see them!	火哪儿都有，看不见也有！
 Thickness	厚度
 Thin manifold mesh build failed on part {0} thickness {1}: {2}	部件 {0} 厚度 {1} 的薄流形网格构建失败：{2}
 This activity cannot be started while Peaceful Mode is enabled by the server host.	服务器房主启用和平模式时无法开始此活动。
@@ -4008,10 +4008,10 @@ This activity is still in progress. Restarting will end it for all participants.
 This activity is still locked. Find and discover its location before you can access it.	此活动仍处于锁定状态。先找到并发现其地点才能访问。
 This airplane requires a newer version of SimplePlanes. Check your app store and download the newest version of SimplePlanes.	此飞机需要更新版本的 SimplePlanes。请检查应用商店并下载最新版本。
 This airplane requires missing part(s):	此飞机需要缺失的部件：
-This button enables/disables symmetry, which automatically mirrors your work to the other side of the craft. It's really nice and a big time saver.	此按钮启用/禁用对称，自动将你的工作镜像到载具另一侧。非常好用且省时。
-This button opens Part Properties for the selected part. SP2 parts are highly customizable and this is where you dig in.	此按钮打开所选部件的部件属性。SP2 部件高度可定制，这里是深入调整的地方。
-This button opens the Search Parts panel where you can easily find parts in your craft and toggle their visibility.	此按钮打开搜索部件面板，可轻松找到载具中的部件并切换其可见性。
-This button opens the paint panel where you can customize the colors and textures of your craft.	此按钮打开涂装面板，可自定义载具的颜色和纹理。
+This button enables/disables symmetry, which automatically mirrors your work to the other side of the craft. It's really nice and a big time saver.	这个按钮用来开关对称功能。开启后，你在一侧做的改动会自动镜像到另一侧，省事多了。
+This button opens Part Properties for the selected part. SP2 parts are highly customizable and this is where you dig in.	点击这个按钮打开所选部件的「部件属性」。SP2 的部件能调的地方可多了，尽管在这里试试。
+This button opens the Search Parts panel where you can easily find parts in your craft and toggle their visibility.	点击这个按钮打开「搜索部件」面板，快速找到载具上的部件，随时显示或隐藏它们。
+This button opens the paint panel where you can customize the colors and textures of your craft.	点击这个按钮打开涂装面板，给载具挑选颜色和纹理。
 This craft does not have any instructions.	此载具没有任何说明。
 This craft file was hand edited by its author to make use of features that are not directly supported in the game. Many advanced players use XML-modding to work around limitations in the game to enable really cool functionality that would otherwise not be possible. It is perfectly safe to pilot, but modifying this craft yourself may reset their special properties or cause unexpected behavior.\n\n	这架载具被作者手工编辑过，使用了游戏本身并不直接支持的功能。许多进阶玩家会用 XML 改造来绕过游戏的限制，实现原本做不到的有趣功能。驾驶它完全安全，但你自己改动这架载具可能会重置它的特殊属性，或导致意外行为。\n\n
 This craft has no instructions	此载具没有说明
@@ -4026,15 +4026,15 @@ This is for your own good!	这是为你好！
 This is the airplane designer and this is where you will build your masterpiece.	这是飞机设计器，是你打造杰作的地方。
 This location hasn't been discovered...yet!	此地点尚未被发现！
 This method is not supported on local rigid bodies.	本地刚体不支持此方法。
-This panel lets you customize several aspects of a wing. Right now we just want to edit its shape, so click the 'Edit Wing Shape' button.	此面板可自定义机翼的多个方面。现在只想编辑其形状，请点击“编辑机翼外形”按钮。
+This panel lets you customize several aspects of a wing. Right now we just want to edit its shape, so click the 'Edit Wing Shape' button.	这个面板可以调整机翼的多项参数。这次只改外形，点击「编辑机翼外形」即可。
 This player is not allowing other players to copy their craft right now.	该玩家当前不允许其他玩家复制其载具。
 This setting changes the way reflections are handled on the craft surfaces.	此设置更改载具表面反射的处理方式。
 This setting toggles on or off the heat distortion effects from parts like jet engines.	此设置开启或关闭喷气发动机等部件的热扰动效果。
-This shows your active tool. Click it to see more tools.	这显示当前工具。点击查看更多工具。
+This shows your active tool. Click it to see more tools.	这里显示的是当前工具。点一下就能看到其他工具。
 This state serves as a multi purpose movement based state. It is responsible for handling gravity and jump, walk and run, crouch, react to the different material properties, etc. Basically it covers all the common movements involved in a typical game, from a 3D platformer to a first person walking simulator.	此状态是多用途的移动状态，负责处理重力和跳跃、行走和奔跑、蹲伏、响应不同材质属性等。基本涵盖典型游戏中的所有常见移动，从 3D 平台跳跃到第一人称行走模拟。
-This toggles between a clearly better chase camera and looking sad at the ground.	这在明显更好的追逐相机和可怜地看着地面之间切换。
+This toggles between a clearly better chase camera and looking sad at the ground.	切换追逐视角。你可以选明显更好用的那种，也可以低着头，忧伤地看着地面。
 This tool is not available in the demo version of the game.	游戏试玩版不支持此工具。
-This value scales the rendered resolution of the game while the user interface still renders at the specified resolution. 	此值缩放游戏渲染分辨率，而用户界面仍以指定分辨率渲染。
+This value scales the rendered resolution of the game while the user interface still renders at the specified resolution. 	调节游戏画面的渲染分辨率，界面仍按指定分辨率显示。
 This will change the position of the mirror plane for all symmetric parts.	这将更改所有对称部件的镜像平面位置。
 This will convert the selected fuselage to the new fuselage part.	这会将所选机身转换为新式机身部件。
 This will only work in play mode.	这仅在播放模式下有效。
@@ -4069,9 +4069,9 @@ Toggle client/server traffic	切换客户端/服务器流量
 Toggle profiler	切换性能分析器
 Toggle symmetry for the selected part and its connected parts.\nHold Shift to only affect the selected part and not its connected parts.\nShortcut: [SymmetryMultiPartToggle]	切换所选部件及其已连接部件的对称。\n按住 Shift 只影响所选部件而不影响已连接部件。\n快捷键：[SymmetryMultiPartToggle]
 Toggle the initial symmetry setting for new parts when they are added to the craft.\nShortcut: [SymmetryInitialStateToggle]	切换新部件添加到载具时的初始对称设置。\n快捷键：[SymmetryInitialStateToggle]
-Toggles the foam on the water surface including foam effects caused by player crafts and other objects in the scene. This looks good but does have a negative impact on performance.	切换水面泡沫，包括玩家载具和场景中其他对象造成的泡沫效果。视觉效果好但对性能有负面影响。
+Toggles the foam on the water surface including foam effects caused by player crafts and other objects in the scene. This looks good but does have a negative impact on performance.	开关水面泡沫，包括玩家的载具和场景中其他物体激起的泡沫。开启后画面更生动，但会降低性能。
 Toggles the option of rendering the game in fullscreen mode or windowed mode.	切换游戏以全屏或窗口模式渲染。
-Toggles the waves along the shorelines. This has an impact on performance but also, some players may just prefer less turbulent shorelines, either for physics-related or visual reasons.	切换沿岸波浪。对性能有影响，此外部分玩家可能因物理或视觉原因偏好不那么汹涌的岸边。
+Toggles the waves along the shorelines. This has an impact on performance but also, some players may just prefer less turbulent shorelines, either for physics-related or visual reasons.	开关近岸波浪。此设置会影响性能。出于物理模拟或画面效果的考虑，有些玩家更喜欢平静的岸边水面。
 Too Far	太远
 Too many active water height queries: {0}	活动水体高度查询过多：{0}
 Too many control surfaces. Limit is 32 - refactor CS mask to use ulong to raise this to 64.	操纵面过多。上限为 32——重构 CS 掩码使用 ulong 可提高到 64。
@@ -4109,7 +4109,7 @@ Training	训练
 Transform Part\nPrecisely adjust the position and rotation of the selected part.	变换部件\n精确调整所选部件的位置和旋转。
 TransformAxis type {0} not currently supported.	当前不支持 TransformAxis 类型 {0}。
 Transition	过渡
-Translate Tool\nPrecisely move parts using gizmos without altering part connections.\nShortcut: [TranslateTool]	平移工具\n使用辅助图标精确移动部件，不改变部件连接。\n快捷键：[TranslateTool]
+Translate Tool\nPrecisely move parts using gizmos without altering part connections.\nShortcut: [TranslateTool]	平移工具\n拖动操作手柄精确移动部件，保留已有连接。\n快捷键：[TranslateTool]
 Translated	已平移
 Transmission	变速箱
 Transmission 1	变速箱 1
@@ -4170,7 +4170,7 @@ Type '{0}' is not marked as serializable.	类型“{0}”未标记为可序列�
 Type comparison not implemented: {0}, {1}	未实现类型比较：{0}, {1}
 Type must be an enumeration	类型必须是枚举
 Typhoon	台风
-Typically cars have four wheels, so let's do the same at the back too.	汽车通常有四个车轮，所以后部也一样。
+Typically cars have four wheels, so let's do the same at the back too.	后面也装上「双叉臂悬架」。汽车通常有四个轮子。我们决定尊重这一传统。
 Tyrant	暴君
 UIAudio	UIAudio
 UIHighlight	UIHighlight
@@ -4196,7 +4196,7 @@ Unable to connect symmetric parts when connecting part id '{0}' to part id '{1}'
 Unable to connect to the game server. The server is running 	无法连接游戏服务器。服务器正在运行
 Unable to convert the location because it is not a dynamic location.	无法转换地点，因为它不是动态地点。
 Unable to create the texture array for paint style '{0}'	无法为涂装样式“{0}”创建纹理数组
-Unable to detach orb '{0}' from the local player's orb chain. 	无法将光球“{0}”从本地玩家的光球链上分离。
+Unable to detach orb '{0}' from the local player's orb chain. 	无法从本地玩家的光球链上分离光球“{0}”。
 Unable to determine controller type for binds, defaulting	无法确定绑定的控制器类型，正在使用默认值
 Unable to determine the craft bounds because the craft is not loaded.	无法确定载具包围盒，因为载具未加载。
 Unable to determine the craft bounds because the craft load has not completed yet.	无法确定载具包围盒，因为载具加载尚未完成。
@@ -4296,7 +4296,7 @@ Unable to read score '{0}' from the network reader because it is an unsupported 
 Unable to read the platform asset bundle offset value from the file stream while reading a mod header.	读取模组头时无法从文件流读取平台资产包偏移值。
 Unable to read the root element of craft file: 	无法读取载具文件的根元素：
 Unable to read the root element of craft xml.	无法读取载具 XML 的根元素。
-Unable to rebuild orb joint to its craft because its current craft reference is null	无法重建光球与其载具的关节，因为当前载具引用为空
+Unable to rebuild orb joint to its craft because its current craft reference is null	当前载具引用为空，无法重建光球与载具之间的物理连接
 Unable to rebuild symmetric connections for part id '{0}' to part id '{1}'. 	无法重建部件 ID“{0}”到部件 ID“{1}”的对称连接。
 Unable to register proximity loaded object '{0} ({1})' because the proximity loader is null	无法注册邻近加载对象“{0}（{1}）”，因为邻近加载器为空
 Unable to register the AI aircraft as a player target because the aircraft script doesn't exist or has been destroyed.	无法将 AI 飞机注册为玩家目标，因为飞机脚本不存在或已被销毁。
@@ -4426,7 +4426,7 @@ UrlHandlerScript: Loading Aircraft ID: 	UrlHandlerScript：正在加载飞机 ID
 Use DirectInput	使用 DirectInput
 Use the arrows to adjust the control surface's shape to match that of the indicated shape.	使用箭头调整操纵面形状，使其与指定形状匹配。
 Use the arrows to adjust the wing's shape to match that of the indicated shape.	使用箭头调整机翼形状，使其与指定形状匹配。
-Use the translation tool gizmos to move the part so that it matches the indicated position.	使用平移工具辅助图标移动部件，使其与指定位置匹配。
+Use the translation tool gizmos to move the part so that it matches the indicated position.	拖动平移工具的操作手柄，将部件移到图示位置。
 User	用户
 User Character Settings file does not exist, so it will be created from the defaults.	用户角色设置文件不存在，将从默认值创建。
 User Interface Size	界面大小
@@ -4461,7 +4461,7 @@ Variable name cannot be empty	变量名称不能为空
 Variable not found: 	找不到变量：
 Variables	变量
 Variables Error:	变量错误：
-Variables\nVariables can be set to match expressions in this menu, and then used in other expressions as inputs to parts. It's for advanced players, but variables offer great functionality for crafts.	变量\n可在此菜单中将变量设为匹配表达式，然后在其他表达式中作为部件输入使用。面向高级玩家，但变量为载具提供强大功能。
+Variables\nVariables can be set to match expressions in this menu, and then used in other expressions as inputs to parts. It's for advanced players, but variables offer great functionality for crafts.	变量\n在这里用表达式给变量赋值，再在其他表达式中引用这些变量，为部件提供输入。这个进阶功能能让载具实现更复杂的操作。
 Vehicle	载具
 Verified	已验证
 Version	版本
@@ -4522,8 +4522,8 @@ WaterQueryManager.QueryHeightDisplacement	WaterQueryManager.QueryHeightDisplacem
 WaterQueryManager.Update	WaterQueryManager.Update
 Watercraft	水上载具
 We detected that the game crashed. Sometimes crafts with a lot of parts can take up too much RAM and cause the game to crash. We have loaded a smaller craft to prevent that from happening again.	我们检测到游戏崩溃。部件过多的载具有时会占用过多内存导致崩溃。我们已加载较小的载具以防止再次发生。
-We have a beautiful car body, but right now it's just a very expensive sled. We have some work to do.	我们有了漂亮的车身，但现在它只是个昂贵的雪橇。还有工作要做。
-We need somewhere to stash the pilot. Carve out a hole for the cockpit.	我们需要地方安置飞行员。为驾驶舱挖出一个洞。
+We have a beautiful car body, but right now it's just a very expensive sled. We have some work to do.	车身很漂亮。经初步鉴定，这是一架造价高昂的雪橇。下面把它改成汽车。
+We need somewhere to stash the pilot. Carve out a hole for the cockpit.	得给飞行员找个地方坐。挖个洞，给驾驶舱腾点空间吧。
 We need to 	我们需要
 We're a small team of indie developers who have poured our hearts into SimplePlanes 2 over the past three years.	我们是小型独立开发者团队，过去三年全心投入 SimplePlanes 2。
 Weapon	武器
@@ -4536,9 +4536,9 @@ WebCraftProcessorLog.txt	WebCraftProcessorLog.txt
 WebCraftProcessorState.txt	WebCraftProcessorState.txt
 Welcome to the Designer	欢迎来到设计器
 Welcome to the SimplePlanes 2 Demo!	欢迎来到 SimplePlanes 2 试玩版！
-Welcome to the SimplePlanes 2 Designer! Let's start with some camera basics.	欢迎来到 SimplePlanes 2 设计器！先从相机基础开始。
+Welcome to the SimplePlanes 2 Designer! Let's start with some camera basics.	欢迎来到 SimplePlanes 2 设计器！先来学学怎么调整视角吧。
 Welcome to the designer! Would you like to try an interactive tutorial to learn how to build? It's totally free!	欢迎来到设计器！想试试互动教程学习如何建造吗？完全免费！
-Weld the selected parts so they to move together in the designer. Does not make them rigid in flight.\nShortcut: [WeldParts]	焊接所选部件，使它们在设计器中一起移动。不会让它们在飞行中变为刚性。\n快捷键：[WeldParts]
+Weld the selected parts so they to move together in the designer. Does not make them rigid in flight.\nShortcut: [WeldParts]	焊接所选部件，让它们在设计器中一起移动。飞行时，部件之间不会因此形成刚性连接。\n快捷键：[WeldParts]
 Welded parts	已焊接部件
 Welded {0} parts.	已焊接 {0} 个部件。
 WeldedPartGroup can only be created for parts with a group ID	只能为有组 ID 的部件创建 WeldedPartGroup
@@ -4559,10 +4559,10 @@ Wheel-{0}	Wheel-{0}
 WheelAssembly-{0}	WheelAssembly-{0}
 Wheels	车轮
 When enabled, players can copy and load any craft that you are actively using.	启用后，玩家可以复制和加载你正在使用的任何载具。
-When enabled, players can use the teleport to player functionality	启用后，玩家可以使用传送到玩家功能
-When enabled, players can use the teleport up/down keybindings.	启用后，玩家可以使用传送上/下按键绑定。
+When enabled, players can use the teleport to player functionality	开启后，玩家可以传送到其他玩家身边
+When enabled, players can use the teleport up/down keybindings.	开启后，玩家可以用快捷键向上或向下传送。
 When enabled, players cannot damage each other.	启用后，玩家无法互相造成伤害。
-When enabled, players cannot damage each other. This setting can be toggled on or off at any time while in flight in Server Settings.	启用后，玩家无法互相造成伤害。飞行时可随时在服务器设置中切换此设置。
+When enabled, players cannot damage each other. This setting can be toggled on or off at any time while in flight in Server Settings.	开启后，玩家之间无法互相造成伤害。飞行时也能随时在「服务器设置」中开关此功能。
 When toggled off, the property value is ignored and interpolated from the slices around it.	关闭时，该属性值被忽略，由周围切片插值得出。
 When true, the fuselage auto-resizes to match connected parts.	为真时，机身自动调整尺寸以匹配已连接部件。
 When you spot one of the other large islands, make sure to fly there and unlock all the locations each island has to offer!	当你发现其他大岛之一时，务必飞到那里并解锁每个岛屿提供的所有地点！
@@ -4573,7 +4573,7 @@ Why the HELL is ConfigureRcnBasedOnLocationAndOrientation being called in game m
 Widen the gap. Major Chad has broad shoulders.	把间隙加宽。查德少校肩膀很宽。
 Width	宽度
 Winch	绞盘
-Wind Settings	风设置
+Wind Settings	风力设置
 Wind Speed: 	风速：
 Wind speed through blades: {0}, engineEffeciency: {1}	穿过桨叶的风速：{0}，发动机效率：{1}
 WindSettings.DefaultWindGusts	WindSettings.DefaultWindGusts
@@ -4639,20 +4639,20 @@ You are already participating in this activity	你已在参与此活动
 You are currently logged in as	你当前登录为
 You are moving the root part of the craft.	你正在移动载具的根部件。
 You are the host. Leaving will end the activity for everyone. Do you want to continue?	你是房主。离开将为所有人结束活动。要继续吗？
-You are too damaged to grab any more orbs	你损伤过重，无法再抓取光球
-You can also pan the view around by right clicking and dragging or by using 	也可以右键拖动平移视图，或使用
-You can also pan the view around by right clicking and dragging. Go ahead and give it a try.	也可以右键拖动平移视图。试试看。
-You can also pan the view around with a two-finger drag. Go ahead and give it a try.	也可以用双指拖动平移视图。试试看。
-You can also zoom in and out by pinching with two fingers. Go ahead and try it out.	也可以用双指捏合缩放。试试看。
-You can also zoom in and out with the mouse wheel or by using 	也可以用鼠标滚轮缩放，或使用
-You can also zoom in and out with the mouse wheel. Go ahead and try it out.	也可以滚动鼠标滚轮来缩放视图，试试看。
-You can clone parts by clicking and dragging them with the right mouse button.	可以用鼠标右键点击并拖动部件来克隆。
+You are too damaged to grab any more orbs	载具受损严重，无法再抓取光球
+You can also pan the view around by right clicking and dragging or by using 	也可以按住鼠标右键拖动来平移视角，或使用
+You can also pan the view around by right clicking and dragging. Go ahead and give it a try.	按住鼠标右键拖动就能平移视角。试试看吧。
+You can also pan the view around with a two-finger drag. Go ahead and give it a try.	用双指拖动就能平移视角。试试看吧。
+You can also zoom in and out by pinching with two fingers. Go ahead and try it out.	双指捏合或张开就能缩放视角。试试看吧。
+You can also zoom in and out with the mouse wheel or by using 	也可以滚动鼠标滚轮缩放视角，或使用
+You can also zoom in and out with the mouse wheel. Go ahead and try it out.	滚动鼠标滚轮就能缩放视角。试试看吧。
+You can clone parts by clicking and dragging them with the right mouse button.	按住鼠标右键拖动部件，就能复制它。
 You can disable this functionality now if you would prefer. It can always be re-enabled in the game settings under 'Game -> Flight -> Mouse As Joystick'. You can permanently dismiss this dialog by clicking 'Don't Show Again'.	如果你愿意，现在可以禁用此功能。随时可在游戏设置“游戏 -> 飞行 -> 鼠标摇杆”中重新启用。点击“不再显示”可永久关闭此对话框。
 You can hold down control while rotating or panning the view to prevent accidentally dragging a part.	旋转或平移视图时可按住 Ctrl，防止意外拖动部件。
 You can press CTRL+Z to undo and CTRL+Y to redo.	可按 Ctrl+Z 撤销，Ctrl+Y 重做。
-You can rotate the view around by clicking and dragging or by using 	可通过点击并拖动旋转视图，或使用
-You can rotate the view around by clicking and dragging. Go ahead and try. Just try not to click on any parts.	可通过点击并拖动旋转视图。试试看，注意不要点击任何部件。
-You can thank me later!	可以稍后谢我！
+You can rotate the view around by clicking and dragging or by using 	按住鼠标拖动即可旋转视角，或使用
+You can rotate the view around by clicking and dragging. Go ahead and try. Just try not to click on any parts.	按住鼠标拖动就能旋转视角。试试看，别点到部件就好。
+You can thank me later!	等会儿再谢我！
 You cannot initiate a vote kick against the server host.	不能对服务器房主发起投票踢出。
 You cannot initiate a vote kick against yourself.	不能对自己发起投票踢出。
 You cannot initiate another vote kick against this player right now. Please wait a bit before trying again.	当前不能对此玩家再次发起投票踢出。请稍等再试。
@@ -4661,8 +4661,8 @@ You cannot log in while mods are active. Please disable all mods and restart the
 You cannot reposition your craft because it's destroyed.	载具已损毁，无法重新定位。
 You cannot restart your craft yet	还不能重启载具
 You cannot teleport to a player in the designer.	设计器中无法传送到玩家。
-You grabbed an orb!	你抓到了一个光球！
-You grabbed another orb! You have {0} orbs now!	你又抓到一个光球！现在有 {0} 个光球！
+You grabbed an orb!	你抓到了一颗光球！
+You grabbed another orb! You have {0} orbs now!	你又抓到了一颗光球！现在共有 {0} 颗！
 You have been banned from this server and may not connect.	你已被此服务器封禁，无法连接。
 You have been kicked from this server and cannot reconnect.	你已被此服务器踢出，无法重新连接。
 You have decreased the autosave count from {0} to {1}. Do you want to delete any excess autosave files that may exist?	你已将自动保存数量从 {0} 减少到 {1}。要删除可能存在的多余自动保存文件吗？
@@ -4689,7 +4689,7 @@ You win! All locations are now unlocked...	你赢了！所有地点现已解锁�
 You're invited!	你被邀请了！
 You're ready to go!	可以出发了！
 You're the host, so you can't un-join. Click the exit activity to cancel this activity.	你是房主，无法退出。点击退出活动以取消此活动。
-You're welcome, by the way!	不客气，顺便一提！
+You're welcome, by the way!	对了，不用谢！
 YouTube - Camodo Gaming	YouTube - Camodo Gaming
 YouTube-Delosofy	YouTube-Delosofy
 YouTube-Draegast	YouTube-Draegast
@@ -4717,7 +4717,7 @@ Your aircraft has been critically damaged	你的飞机已受到致命损伤
 Your computer appears to be below the minimum system requirements for this game:	你的电脑似乎低于本游戏最低系统要求：
 Your craft file has been backed up here:	载具文件已备份到：
 Your detected graphics card:	检测到的显卡：
-Your hands were not close enough together when gripped. 	握持时双手间距不够近。
+Your hands were not close enough together when gripped. 	握持时，双手离得太远了。
 Your support means the world to us. If you're enjoying the demo, please consider adding it to your Steam wishlist. It helps more than you know!	你的支持对我们意义重大。如果你喜欢试玩版，请考虑将其加入 Steam 愿望单。这比你想象的更有帮助！
 Youtube	YouTube
 Yugoslavia	南斯拉夫
@@ -4778,7 +4778,7 @@ a newer	更新的
 a {0}, slip {1}	迎角 {0}，侧滑 {1}
 absolutely wrecked	彻底报废
 account-text	account-text
-achieved a perfect score in ground impact	在地面撞击中获得满分
+achieved a perfect score in ground impact	在触地冲击测试中拿到满分
 action-name	action-name
 activation-button-{0}	activation-button-{0}
 activation-panel	activation-panel
@@ -4851,14 +4851,14 @@ ban-type	ban-type
 bank-angle-slider	bank-angle-slider
 banned-player-list-item	banned-player-list-item
 baseVertex is not supported in ConvertToMeshGLSimple	baseVertex is not supported in ConvertToMeshGLSimple
-became a landmark	成为了地标
+became a landmark	变成了一处新地标
 became one with the ground	与大地融为一体
 because mod code execution is not supported in this version of the game.	因为此版本游戏不支持模组代码执行。
 best-score	best-score
 best-score-text	best-score-text
 blueprint-header	blueprint-header
 bomb-reticle	bomb-reticle
-bounced a little too hard	弹跳得有点太猛
+bounced a little too hard	弹跳幅度稍微超标
 breaks <b>craft loading</b> if the new ID is invalid or matches any other existing part.	新 ID 无效或与其他现有部件冲突时，会破坏<b>载具加载</b>。
 breaks <b>part connections</b>, may fail to initialize or break craft loading.	会破坏<b>部件连接</b>，可能导致初始化失败或载具加载失败。
 btn-add-parts	btn-add-parts
@@ -4995,7 +4995,7 @@ craft-list-item	craft-list-item
 craft-name	craft-name
 craft-name-input	craft-name-input
 craft-tags	craft-tags
-crash-tested their vehicle	对他们的载具做了碰撞测试
+crash-tested their vehicle	给座驾做了一次碰撞测试
 create-row	create-row
 create-server-button	create-server-button
 curvature-input	curvature-input
@@ -5066,13 +5066,13 @@ engine-rpm-fill	engine-rpm-fill
 engine-rpm-text	engine-rpm-text
 enum-dropdown	enum-dropdown
 existing object with the same id '{0}' is already registered.	existing object with the same id '{0}' is already registered.
-experienced rapid unplanned deceleration	经历了快速的意外减速
+experienced rapid unplanned deceleration	经历了一次计划外急减速
 export-{0}.obj	export-{0}.obj
 extra-button	extra-button
 f = {0}, t = {1}	f = {0}, t = {1}
 f {0} {1} {2}	f {0} {1} {2}
 f {0}/{1} {2}/{3} {4}/{5}	f {0}/{1} {2}/{3} {4}/{5}
-face-planted their ride	摔了个脸朝地
+face-planted their ride	让座驾以头抢地
 feet squared	平方英尺
 file://	file://
 fill-bottom	fill-bottom
@@ -5130,9 +5130,9 @@ flyout-tutorials	flyout-tutorials
 flyout-undo-history	flyout-undo-history
 flyout-wing-editor	flyout-wing-editor
 for symmetric part '{0} (Id: {1})'. Is the part mirrored correctly?	对于对称部件“{0}（ID：{1}）”。部件是否正确镜像？
-forgot how physics works	忘了物理是怎么运作的
-forgot to brake	忘了刹车
-forgot where the ground was	忘了地面在哪
+forgot how physics works	一时忘了物理定律
+forgot to brake	忘了踩刹车
+forgot where the ground was	忘了地面在哪儿
 form-disabled	form-disabled
 from URL: 	来自网址：
 fuel-progress	fuel-progress
@@ -5157,9 +5157,9 @@ grid-snap-spinner	grid-snap-spinner
 grip buttons to adjust your camera offset.	按住按钮调整相机偏移。
 gun-lead-reticle	gun-lead-reticle
 hack-refresh	hack-refresh
-had a bad landing	降落得很糟糕
-had a gravity check	做了个重力检查
-had an unscheduled meeting with terrain	与地形进行了计划外会面
+had a bad landing	着陆不太理想
+had a gravity check	亲自验证了重力还在
+had an unscheduled meeting with terrain	和地形开了场临时会议
 handle-percentage	handle-percentage
 hasDynamicUniformArrayIndexingInFragmentShaders: {0}	hasDynamicUniformArrayIndexingInFragmentShaders: {0}
 hasHiddenSurfaceRemovalOnGPU: {0}	hasHiddenSurfaceRemovalOnGPU: {0}
@@ -5173,7 +5173,7 @@ heading-slider	heading-slider
 heading-text	heading-text
 hex-input	hex-input
 hingePos attribute missing: {0}	hingePos attribute missing: {0}
-hit the eject button too late	按弹射按钮太晚
+hit the eject button too late	弹射按钮按晚了一步
 host-is-in-control	host-is-in-control
 host-only	host-only
 hr ago	小时前
@@ -5223,7 +5223,7 @@ kilograms per meter squared	千克每平方米
 kilometers per hour	千米每小时
 label, part {0}	标签，部件 {0}
 label-text	label-text
-landed, but not in one piece	着陆了，但不是完整的
+landed, but not in one piece	成功着陆，只是不太完整
 landing-gear-button	landing-gear-button
 leaderboards-panel	leaderboards-panel
 left-right	left-right
@@ -5270,11 +5270,11 @@ maxTextureSize: {0}	maxTextureSize: {0}
 member access not implemented for mobile backend	member access not implemented for mobile backend
 message-dialog	message-dialog
 message-parent	message-parent
-met an unfortunate end	遭遇了不幸的结局
+met an unfortunate end	迎来了不幸的结局
 meters squared	平方米
 middle-button	middle-button
 middle-button-text	middle-button-text
-miles per hour	英里每小时
+miles per hour	英里/小时
 mirror-plane-spinner	mirror-plane-spinner
 mo ago	个月前
 mobile:	移动设备：
@@ -5366,7 +5366,7 @@ password-protected	password-protected
 pause-profiler-button	pause-profiler-button
 peaceful-mode-toggle	peaceful-mode-toggle
 peak-row	peak-row
-performed an unplanned disassembly	进行了计划外拆解
+performed an unplanned disassembly	完成了一次计划外解体
 permanent-ban	permanent-ban
 place-number	place-number
 platform-color-button	platform-color-button
@@ -5421,12 +5421,12 @@ radio-message	radio-message
 radio-panel	radio-panel
 radius-input	radius-input
 radius-slider	radius-slider
-ran out of skill points	技能点用完了
+ran out of skill points	用光了技能点
 range-slider	range-slider
 rate(Altitude) * 0.05	rate(Altitude) * 0.05
 read-only	read-only
 recenter-view-button	recenter-view-button
-redecorated the scenery	重新装饰了风景
+redecorated the scenery	顺手重新装修了周围地形
 reflection-intensity-slider	reflection-intensity-slider
 remove-button	remove-button
 remove-row	remove-row
@@ -5711,7 +5711,7 @@ toggle-preview	toggle-preview
 toggle-sync	toggle-sync
 toggle-value	toggle-value
 took a dirt nap	原地入土了
-took an unintended shortcut	走了条意外的捷径
+took an unintended shortcut	走了一条计划外的捷径
 tool-button	tool-button
 tool-fuselage	tool-fuselage
 tool-icon-fuselage	tool-icon-fuselage
@@ -5738,7 +5738,7 @@ translate-y	translate-y
 translate-z	translate-z
 trapezoid-mode-spinner	trapezoid-mode-spinner
 trapezoid-tool-snap	trapezoid-tool-snap
-tried to defy gravity and lost	试图挑战重力，结果输了
+tried to defy gravity and lost	试图挑战重力，结果失败了
 trigger-elevator-button	trigger-elevator-button
 true	真
 tutorial-button-complete	tutorial-button-complete
@@ -5794,8 +5794,8 @@ weapon-list	weapon-list
 weapon-name	weapon-name
 weather-spinner	weather-spinner
 weld-parts-button	weld-parts-button
-went out with a bang	伴随着一声爆炸离去
-went splat	摔得啪叽一声
+went out with a bang	在一声巨响中谢幕
+went splat	啪一声拍在了地上
 what-spinner	what-spinner
 while keeping your hands close together.	同时保持双手间距靠近。
 white power	white power
@@ -5918,7 +5918,7 @@ zero-slider	zero-slider
 {0} - localEulerAngles - {1} 	{0} - localEulerAngles - {1}
 {0} 10:OutBack 0.25	{0} 10:OutBack 0.25
 {0} B	{0} B
-{0} Mech{1} Remaining	剩余 {0} 机甲{1}
+{0} Mech{1} Remaining	剩余 {0} 台机甲{1}
 {0} Observers ({1}):	{0} 名旁观者（{1}）：
 {0} Spawner: {1}	{0} 生成器：{1}
 {0} activation group {1}.	{0} 激活组 {1}。
@@ -5941,7 +5941,7 @@ zero-slider	zero-slider
 {Engine} returned to safe RPM ({Rpm}rpm)	{Engine} 已恢复安全转速（{Rpm} 转/分）
 {0} samples, {1}ch, {2}	{0} 采样，{1}声道，{2}
 {0} scored {1} point{2}	{0} 获得 {1} 分{2}
-{0} stole {1} orbs from {2}!	{0} 从 {2} 处偷走了 {1} 个光球！
+{0} stole {1} orbs from {2}!	{0} 从 {2} 处偷走了 {1} 颗光球！
 {Mode} weapon selected	已选择 {Mode} 武器
 {0} x {1}	{0} x {1}
 {0}% complete.	{0}% 完成。
@@ -6048,7 +6048,7 @@ Prototype	原型
 Blocks	方块
 Jets	喷气
 Props	螺旋桨
-Turbo Props	涡轮螺旋桨
+Turbo Props	涡桨
 Car	汽车
 Powertrain	动力总成
 Suspensions	悬架
@@ -6131,7 +6131,7 @@ Lever 3	操纵杆 3
 Lever 4	操纵杆 4
 Medium Turbofan Engine	中型涡扇发动机
 Military Jet Engine	军用喷气发动机
-Minigun	加特林机炮
+Minigun	加特林机枪
 Missile Fins	导弹尾翼
 Missile Greeble	导弹细节件
 Missile Jet Inlet	导弹进气口
@@ -6167,7 +6167,7 @@ Steering Wheel GT	方向盘 GT
 Targeting Pod Lite	轻型瞄准吊舱
 Text Decal	文字贴花
 Transfer Case	分动箱
-Turboprop	涡轮螺旋桨发动机
+Turboprop	涡桨发动机
 Turboshaft Large	大型涡轮轴发动机
 Turboshaft Medium	中型涡轮轴发动机
 Turboshaft Shroud	涡轮轴外壳
@@ -6212,9 +6212,9 @@ Medium Turbofan	中型涡扇发动机
 Military Jet	军用喷气发动机
 Radial Prop	星形螺旋桨发动机
 Large Prop	大型螺旋桨发动机
-Small Turboprop	小型涡轮螺旋桨发动机
-Medium Turboprop	中型涡轮螺旋桨发动机
-Large Turboprop	大型涡轮螺旋桨发动机
+Small Turboprop	小型涡桨发动机
+Medium Turboprop	中型涡桨发动机
+Large Turboprop	大型涡桨发动机
 Large Heli Rotor	大型直升机旋翼
 Small Heli Rotor	小型直升机旋翼
 VTOL Inlet	VTOL 进气口
@@ -6227,7 +6227,7 @@ Semi Truck Engine	半挂卡车发动机
 Legacy Car Engine	旧版汽车发动机
 Racing Wheel	赛车车轮
 Offroad Wheel	越野车轮
-Coilover	螺旋弹簧减震
+Coilover	螺旋弹簧减震器
 GA Bent	通用弯臂式
 Aero	航空式
 A-Frame	A 字架
@@ -6274,7 +6274,7 @@ Floor Mounted Pedal	落地式踏板
 Push Throttle	推拉油门
 Basic Lever	基础操纵杆
 Vintage Lever	复古操纵杆
-Handy Lever	便操纵杆
+Handy Lever	顺手型操纵杆
 Ergonomic Lever	人体工学操纵杆
 Blocked Canopy	封闭座舱盖
 Modern Frame	现代框架
@@ -6287,147 +6287,147 @@ Legacy Cockpit	旧版驾驶舱
 Legacy Historic Cockpit	旧版古典驾驶舱
 Beacon Light	信标灯
 Formation Light	编队灯
-Legacy Floating Block	旧版悬浮块
+Legacy Floating Block	旧版浮力块
 A versatile, procedural fuselage section. Customize its shape, size, and corner style to build sleek, modern aircraft bodies.	多功能程序化机身段，可自定义形状、尺寸和转角样式，打造流畅现代的机身。
-A procedural nose cone. Adjust its length, shape, and roundness for optimal aerodynamics and style.	程序化鼻锥，可调整其长度、形状和圆度，获得最佳气动与外观。
+A procedural nose cone. Adjust its length, shape, and roundness for optimal aerodynamics and style.	程序化鼻锥。调节长度、形状和圆度，让气动性能和外观都合你心意。
 A procedural hollow fuselage section. Customize its shape, size, and thickness.	程序化中空机身段，可自定义形状、尺寸和壁厚。
 A procedural hollow fuselage section made of glass. Customize its shape, size, and thickness.	玻璃材质的程序化中空机身段，可自定义形状、尺寸和壁厚。
 A procedural curvy fuselage section. Customize its shape, size, and thickness.	程序化曲面机身段，可自定义形状、尺寸和壁厚。
 Carve a customizable opening into fuselage parts to create cargo bays, bomb bays, wheel wells, and more. Only works with fuselage parts.	在机身部件上开出可自定义的开口，用于制作货舱、弹舱、轮舱等，仅适用于机身部件。
 Install customizable window into any fuselage part. Only works with fuselage parts.	在任意机身部件上安装可自定义的舷窗，仅适用于机身部件。
-Sometimes people don't want smooth blocks. If you are that kind of person, then this block is for you.	有时人们不想要光滑的方块，如果你是这种人，这个方块正适合你。
+Sometimes people don't want smooth blocks. If you are that kind of person, then this block is for you.	有些人不喜欢方块太圆滑。我们尊重这种有棱有角的意见。
 If used in the right place, this can improve the aerodynamics of your airplane.	用在恰当的位置，可改善飞机的气动性能。
 The basic building block. Snap these together to build the body of your airplane.	最基础的建造方块，将它们拼接起来即可搭建飞机机身。
 A ball is the most wonderful toy of all.	球是最奇妙的玩具。
-Sometimes you don't need a whole sphere. Sometimes you just need half of a sphere.	有时不需要一整个球，只需要半个就够了。
+Sometimes you don't need a whole sphere. Sometimes you just need half of a sphere.	有用户反映，整个球有一半用不上。这一版去掉了用不上的那一半。
 Same as a reducer block, except it's curvy.	与渐缩方块相同，只是它是曲面的。
-It's a corner piece. Always find the corner pieces first when doing a puzzle. That advice really doesn't apply when building airplanes, but it's still good advice.	这是一个转角件。玩拼图时要先找转角件，这条建议在造飞机时并不适用，但仍是好建议。
-Basically the same thing as the Angled Block, only it's curved. The difference is purely cosmetic, which is important because you build the most beautiful airplanes.	基本与斜角方块相同，只是它是弧形的，差异纯在外观，但这很重要，因为你要造最美的飞机。
+It's a corner piece. Always find the corner pieces first when doing a puzzle. That advice really doesn't apply when building airplanes, but it's still good advice.	转角件。拼图时应先找齐四个角。这条建议对造飞机毫无帮助，但仍是一条好建议。
+Basically the same thing as the Angled Block, only it's curved. The difference is purely cosmetic, which is important because you build the most beautiful airplanes.	斜角方块的曲面版。改动仅涉及外观。考虑到你造的飞机有多漂亮，我们将此项列为重大改进。
 It's just a long, angled block.	就是一个长长的斜角方块。
 Nose cones not only look fabulous, but they are designed to be very low drag. Its size can be changed via the menu.	鼻锥不仅美观，还专为极低阻力而设计，尺寸可通过菜单更改。
-Just a block that goes from 2 to 1. Or if you are a glass-is-half-full kind of person, you could say it goes from 1 to 2. An expander.	一个从2变到1的方块；如果你是乐观主义者，也可说它从1变到2，即一个扩径块。
+Just a block that goes from 2 to 1. Or if you are a glass-is-half-full kind of person, you could say it goes from 1 to 2. An expander.	从 2 缩到 1 的变径块。乐观的工程师从另一头看，认为它能从 1 扩到 2。
 Just a curvy variation of the angled corner piece.	斜角转角件的曲面变体。
-One block to rule them all. With the Part Properties window, this block can be resized in many ways. Its edges can change shape, it can hold fuel, and it's buoyant. It takes a little getting used to, but it's worth the trouble.	一统众块的方块。通过部件属性窗口可对其进行多种缩放，边缘可改变形状，能装载燃油，还具备浮力；需要一点时间适应，但值得。
+One block to rule them all. With the Part Properties window, this block can be resized in many ways. Its edges can change shape, it can hold fuel, and it's buoyant. It takes a little getting used to, but it's worth the trouble.	一块在手，统领众块。在「部件属性」里，你可以调整它的各个尺寸，还能改变边缘形状。它能装燃油，也能浮在水上。上手要花点时间，绝对值得。
 Special nose cone that works with the fuselage block.	与机身方块配套的专用鼻锥。
 Special fuselage block that appears to be hollow, but is actually quite solid.	看似中空、实则相当坚固的专用机身方块。
-It may look like a wing, but it has no wing physics simulation. These are good for designs which may have previously used many wings for aesthetic purposes. Those designs will run a little faster with these, since they don't take as much processing power as wings.	看起来像机翼，但没有机翼物理模拟，适合以往为美观而使用大量机翼的设计；用它运行会更快，因为它不像机翼那样占用大量算力。
+It may look like a wing, but it has no wing physics simulation. These are good for designs which may have previously used many wings for aesthetic purposes. Those designs will run a little faster with these, since they don't take as much processing power as wings.	这块面板看起来像机翼。物理引擎只看到了面板。用它替换纯装饰的机翼，就能省去机翼模拟的开销，让游戏跑得更快。
 Sometimes you want a block to be a little higher than other blocks.	有时你希望某个方块比其他方块略高一点。
 It's like the Hollow Fuselage, but it's glass! For the best glass effect, assign a material with smoothness at 90% to 100%, then set opacity to 0%. The dividing sections will also automatically hide, and smoothing is on by default for the sleekest canopy you can make!	类似中空机身，但它是玻璃的！要获得最佳玻璃效果，请将光滑度90%至100%的材质赋给它，再把不透明度设为0%；分隔段也会自动隐藏，默认开启平滑，让你做出最流畅的座舱盖！
 It's like the Fuselage, but it's glass! For the best glass effect, assign a material with smoothness at 90% to 100%, then set opacity to 0%. The dividing sections will also automatically hide, and smoothing is on by default for the sleekest canopy you can make!	类似机身，但它是玻璃的！要获得最佳玻璃效果，请将光滑度90%至100%的材质赋给它，再把不透明度设为0%；分隔段也会自动隐藏，默认开启平滑，让你做出最流畅的座舱盖！
-A procedural main wing with a control surface to coast the skies in style.	带操纵面的主机翼，可按需调整形状和尺寸。
+A procedural main wing with a control surface to coast the skies in style.	带操纵面的程序化主机翼，助你潇洒地滑翔天际。
 A smaller version of the procedural wing to help you control your pitch.	程序化机翼的缩小版，帮助你控制俯仰。
-A smaller version of the procedural wing meant to go vertical to help you fly straight like an arrow.	程序化机翼的缩小版，垂直放置以帮助你像箭一样笔直飞行。
+A smaller version of the procedural wing meant to go vertical to help you fly straight like an arrow.	小一号的程序化机翼。把它竖着装，飞机就能像离弦的箭一样笔直向前飞。
 A procedural delta wing with an efficient airfoil, ready for speed!	配备高效翼型的程序化三角翼，为速度而生！
 One-size-fits-all wing part that can mould to any wing shape size!	通用机翼部件，可塑造成任意机翼形状与尺寸！
 The simplest control surface. Can deflect up and down 	最简单的操纵面，可上下偏转。
-A flap that slides backwards as well as deflecting, increasing the wing's surface area when it is deployed.	一种在偏转同时向后滑动的襟翼，放下时可增大机翼面积。
+A flap that slides backwards as well as deflecting, increasing the wing's surface area when it is deployed.	这种襟翼展开时会在偏转的同时向后滑动，从而增大机翼面积。
 A flap that can act as a normal control surface, until the brake input is activated and it splits in two to become an airbrake.	平时用作常规操纵面，制动时上下分开，兼作减速板。
 A surface on the leading (front) edge of the wing, that slides forward and down, increasing lift for takeoff and landing.	位于机翼前缘的翼面，向前下方滑出，在起飞和着陆时增大升力。
 Wing section with elevators. These can provide control for your airplane to pitch up and down.	带升降舵的机翼段，可为飞机提供俯仰控制。
 Wing section with a rudder. Vertical stabilizers help to keep the airplane from unwanted drifting to the left or right.	带方向舵的机翼段，垂直安定面有助于防止飞机意外向左或向右偏航。
 Wing section already set up with ailerons and some fuel. Primary wings are intended to provide the main lift for your airplane and provide control to roll left and right.	这段主机翼配有副翼并携带部分燃油，可提供主要升力并控制滚转。
 Stronger than a normal wing and it does provide lift, but it cannot have control surfaces. Also, it's heavier.	比普通机翼更坚固且能提供升力，但不能安装操纵面，也更重。
-Essentially a giant ducted fan that happens to have a jet engine hidden inside. It sips fuel and can push an obscene amount of mass, but good luck finding enough ground clearance under your wings to mount it.	本质上是一个内置喷气发动机的巨型涵道风扇，极省燃油，能推动惊人的质量；但要在机翼下找到足够离地间隙来安装它，可得费点劲。
+Essentially a giant ducted fan that happens to have a jet engine hidden inside. It sips fuel and can push an obscene amount of mass, but good luck finding enough ground clearance under your wings to mount it.	巨型涵道风扇，里面碰巧藏了台喷气发动机。油耗小，推得动的东西大得离谱。装到翼下之前，请先确认机翼和地面之间容得下它。
 A fuel-efficient high-bypass engine made for standard-sized airliners and big transports.	为标准尺寸民航客机和大型运输机打造的省油高涵道比发动机。
 A compact high-bypass turbofan engine for smaller, regional jets.	为小型支线喷气机设计的紧凑型高涵道比涡扇发动机。
-A high-performance low-bypass engine built for speed. Features a variable nozzle and an optional afterburner for supersonic dashes. Perfect for fighters and interceptors where raw thrust matters more than fuel economy.	为速度打造的高性能低涵道比发动机，配备可变喷管和可选加力燃烧室，可进行超音速冲刺；适合把推力看得比燃油经济性更重的战斗机和截击机。
-It's big, it's torque-y, and it's great for those classic, WW2 style birds. Has the aerodynamics of a barn door.	体积庞大、扭矩强劲，非常适合经典的二战风格飞机，气动性能堪比谷仓门。
+A high-performance low-bypass engine built for speed. Features a variable nozzle and an optional afterburner for supersonic dashes. Perfect for fighters and interceptors where raw thrust matters more than fuel economy.	为速度而生的高性能低涵道比发动机。配备可变喷管，还可加装加力燃烧室来一次超音速冲刺。战斗机和截击机更看重推力，油耗倒在其次，正适合用它。
+It's big, it's torque-y, and it's great for those classic, WW2 style birds. Has the aerodynamics of a barn door.	个头大，扭矩足，尤其适合二战风格的老飞机。气动性能与一扇谷仓大门不相上下。
 High-performance, liquid cooled V-engine built for speed and it even supports a supercharger if you need an extra boost.	为速度打造的高性能液冷V型发动机，如需额外动力还可配备增压器。
 Compact and lightweight engine, well suited for small aircraft.	紧凑轻便的发动机，非常适合小型飞机。
 Give it a fast spin and it will pull ya where you want to go.	让它高速旋转，就会把你带到想去的地方。
 A compact gas turbine that drives the powertrain through a reduction gearbox.	通过减速齿轮箱驱动动力总成的紧凑型燃气涡轮。
-A workhorse gas turbine that holds constant RPM while the propeller does the talking. Bolt four onto a big wing and go haul something.	任劳任怨的燃气涡轮，在螺旋桨出力时保持恒定转速；在大机翼上装四台，去拉点重物吧。
-The biggest turbine we make that still turns a propeller. Enough shaft power to demand contra-rotating props and your full attention.	我们制造的仍能驱动螺旋桨的最大涡轮，轴功率足以需要对转螺旋桨，也值得你全神贯注。
-A main rotor assembly for a helicopter.  It produces a lot of torque when it generates lift, so make sure to slap a tail rotor on as well.	直升机主旋翼总成。旋翼产生升力时会对机身施加较大的反扭矩，记得加装尾桨。
-A small main rotor assembly for a helicopter.  It produces torque when it generates lift, so make sure to slap a tail rotor on as well.	小型直升机主旋翼总成。记得安装尾桨，以抵消主旋翼产生的反扭矩。
-Attempts to counteract torque from a helicopter rotor assembly, and provides yaw control	抵消主旋翼对机身施加的反扭矩，并控制直升机偏航。
+A workhorse gas turbine that holds constant RPM while the propeller does the talking. Bolt four onto a big wing and go haul something.	任劳任怨的燃气轮机，自己稳住转速，出力的事交给螺旋桨。往大机翼上装四台，拉货去吧！
+The biggest turbine we make that still turns a propeller. Enough shaft power to demand contra-rotating props and your full attention.	在我们造的涡轮机里，能带动螺旋桨的就数这台最大。它的轴功率大到需要对转螺旋桨，以及你全部的注意力。
+A main rotor assembly for a helicopter.  It produces a lot of torque when it generates lift, so make sure to slap a tail rotor on as well.	直升机主旋翼总成。产生升力的同时也会产生很大的反扭矩。请加装尾桨，把旋转这项工作留给旋翼。
+A small main rotor assembly for a helicopter.  It produces torque when it generates lift, so make sure to slap a tail rotor on as well.	小型直升机主旋翼总成。尺寸缩小了，反扭矩依然存在。请记得装尾桨。
+Attempts to counteract torque from a helicopter rotor assembly, and provides yaw control	负责控制偏航，并尽力抵消主旋翼的反扭矩，劝机身放弃反向旋转的念头。
 This engine produces thrust which is channelled to VTOL Nozzles for vertical take-off and landing maneuvers.	将推力输送至 VTOL 喷管，用于垂直起降和相关机动。
-Powered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	由VTOL 发动机驱动，动力均匀分配到所有VTOL 喷管；请谨慎布置，使推力中心靠近飞机质心，否则悬停和向平飞转换时会非常麻烦。
-Reaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	反作用控制喷口用于在悬停时控制飞机；较大的VTOL 喷管提供离地的主要推力，这些小喷口则帮助你避免坠毁。
+Powered by VTOL Engines. Power is evenly spread across all VTOL Nozzles. Carefully place these so that the Center of Thrust is near your airplane's Center of Mass, or you will have a lot of trouble hovering and transitioning to forward flight.	由 VTOL 发动机驱动，动力平均分配给所有 VTOL 喷管。布置喷管时要让推力中心靠近飞机质心，否则很难稳定悬停，也很难从悬停过渡到前飞。
+Reaction Control Nozzles (RCN) are used to control the aircraft in a hover. The larger VTOL Nozzles provide the main thrust to get off the ground, and these little nozzles help to make sure you don't crash n' burn.	反作用控制喷口（RCN）负责控制悬停姿态。大号 VTOL 喷管负责让你离开地面，小喷口负责让你别以火球的形式回来。
 Large inlet that can suck in enough air for any jet engine. It works better when placed near the front where the air is less turbulent.	大型进气口，能为任何喷气发动机吸入足够空气，放在气流较平稳的前部效果更好。
-Inlets help suck air in so jet engines can breathe. Most engines will need at least two of these slim inlets.	进气口帮助吸入空气，让喷气发动机呼吸，多数发动机至少需要两个这种纤细进气口。
+Inlets help suck air in so jet engines can breathe. Most engines will need at least two of these slim inlets.	进气口吸入空气，让喷气发动机得以呼吸。大多数发动机至少需要两个这样的窄进气口。
 Gimme fuel, gimme fire, gimme that which I desire.	给我燃油，给我火焰，给我所求之物。
-A single exhaust pipe. Attach it to any engine and it emits whatever that engine is burning. Place several to build a set of headers or a collector ring — the engine splits its gas between all of them, so eight pipes each puff an eighth rather than eight times the smoke.	单根排气管，接到任意发动机上即可排出其燃烧的废气；放置多根可组成排气管组或集气环，发动机会把废气分配到所有排气管，因此八根管子各排八分之一，而非八倍烟雾。
+A single exhaust pipe. Attach it to any engine and it emits whatever that engine is burning. Place several to build a set of headers or a collector ring — the engine splits its gas between all of them, so eight pipes each puff an eighth rather than eight times the smoke.	单根排气管，接上发动机就能排废气。多根可组成排气歧管或集气环。接八根，每根分到八分之一的废气。很遗憾，烟雾总量并不会增至八倍。
 A small I2 engine, perfect for motorbikes or other small vehicles.	小型直列双缸发动机，适用于摩托车和其他轻型载具。
-A Swiss Army knife, a daily driver with the perfect balance between efficiency and performance.	兼顾效率与动力的多用途发动机，适合日常使用。
+A Swiss Army knife, a daily driver with the perfect balance between efficiency and performance.	发动机里的瑞士军刀。省油又有劲，日常开正合适。
 A roaring V8 sports engine.	轰鸣有力的运动型 V8 发动机。
-A high performance racing engine, ready to push you to the craziest top speeds.	专为追求极速而设计的高性能赛车发动机。
-A massive heavy duty V8 engine so you can carry the weight of the biggest cannon you can fit.	重型 V8 发动机，动力充沛，足以驱动搭载重炮的车辆。
-The backbone of a powertrain. Use these to connect powertrain components like engines, transmissions, and differentials together.	用于连接发动机、变速箱和差速器等部件，传递扭矩。
+A high performance racing engine, ready to push you to the craziest top speeds.	高性能赛车发动机，准备好把车速飙到离谱的地步了吗？
+A massive heavy duty V8 engine so you can carry the weight of the biggest cannon you can fit.	重型 V8 发动机。你能往车上塞多大的炮，它就驮得动多大的炮。
+The backbone of a powertrain. Use these to connect powertrain components like engines, transmissions, and differentials together.	传动系统的骨干。用它把发动机、变速箱、差速器等部件连接起来。
 Manages the engine's power with multiple gears. Adjust its gearing to create a trade-off between quick acceleration and high top speed. Has a built-in clutch.	通过换挡调节动力输出。调整各挡传动比，可在加速性能与最高车速之间取舍。内置离合器。
-Transfers rotational power through the powertrain. Use the gear ratio to trade torque for RPM and tune performance.	传递旋转动力。调整传动比可改变输出扭矩和转速。
-Never argue with a gearbox with a 90-degree angle. It's always right.	永远别和90度转角的齿轮箱争论，它总是对的。
-A specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	专用差速器，在前、后车桥间分配动力，可通过VTOL 滑杆实现前驱、后驱和四驱的动态切换。
-One drive shaft as an input and two drive shafts as output. It's like a fork in the road for a drive shaft.	一根传动轴作输入、两根作输出，就像传动轴路上的岔口。
+Transfers rotational power through the powertrain. Use the gear ratio to trade torque for RPM and tune performance.	在传动系统中传递旋转动力。调整传动比，就能在输出扭矩和转速之间取舍。
+Never argue with a gearbox with a 90-degree angle. It's always right.	别跟这个 90 度的直角齿轮箱争了。它向来「理直」气壮。
+A specialized differential that splits power between the front and rear axles, allowing for dynamic FWD, RWD, and AWD configurations using the VTOL slider.	在前后桥之间分配动力的专用差速器。用 VTOL 滑杆就能在前驱、后驱和四驱之间动态切换。
+One drive shaft as an input and two drive shafts as output. It's like a fork in the road for a drive shaft.	扭矩从一根传动轴传入，再由两根传动轴传出。就像给传动轴修了个岔路口。
 Resizable Wheels can be linked to this engine for power. You can link a wheel to an engine by opening the Part Properties when a wheel is selected. The wheel must be somewhat close to the engine.	可调尺寸车轮可连接到此发动机获取动力；选中车轮时打开部件属性即可将车轮连到发动机，车轮必须与发动机足够接近。
-High performance on asphalt, but try not to touch grass with these.	在柏油路面上表现出色，尽量避开草地。
-Offers a good balance between performance and style.	兼顾性能与外观的公路车轮。
-Aggressive treads designed to chew through mud and climb mountains.	采用深花纹轮胎，适合穿越泥地和攀爬山坡。
-Makes the wheel bounce up and down, improves traction and handling. Only works with wheels.	让机轮上下弹跳，提升抓地力与操控，仅适用于机轮。
-Shocks are useful when you want to soften impact with terra firma.	当你想缓冲与地面的撞击时，减震器很有用。
+High performance on asphalt, but try not to touch grass with these.	在柏油路上表现出色。请尽量避免与草坪发生接触。
+Offers a good balance between performance and style.	兼顾性能与外观。停车以后，仍可发挥后一项优势。
+Aggressive treads designed to chew through mud and climb mountains.	胎纹深，胃口好。专啃烂泥，也擅长爬山。
+Makes the wheel bounce up and down, improves traction and handling. Only works with wheels.	让车轮随路面起伏上下跳动，改善抓地力和操控性。经反复验证，必须有车轮。
+Shocks are useful when you want to soften impact with terra firma.	当地面执意与你接触时，减震器可以缓和一下冲击。
 Multi-wheel assembly. Pick a style for the wheel layout (single, dual, quad, …), then a tire and rim that gets applied to every wheel in the assembly. Attaches directly to the body for a fixed mount, or to a gear leg to retract.	多轮总成，先选择机轮布局样式（单轮、双轮、四轮……），再选适用于总成中每个机轮的轮胎和轮毂；可直接固定在机身上，或装在起落架支柱上以便收放。
-Cuts a wheel well into your fuselage and fits doors that open and close with the landing gear. Gives retractable gear a place to tuck away.	在机身上切出轮舱，并装上随机轮开合的舱门，为可收放起落架提供收纳空间。
+Cuts a wheel well into your fuselage and fits doors that open and close with the landing gear. Gives retractable gear a place to tuck away.	在机身上开出轮舱，装上随起落架收放而开合的舱门。这样，起落架收起来就有地方藏了。
 A small, springy cantilever strut.	小巧而富有弹性的悬臂式支柱。
 A streamlined light-aircraft leg with a faired wheel pant. Low drag for slow, sporty flyers.	流线型轻型飞机支柱，带整流轮罩，低阻力，适合慢速运动飞机。
-A rugged A-frame bush leg on a fat balloon tire. Built for rough fields and backcountry strips.	坚固的A形框架丛林飞机支柱，配宽大的气球胎，为粗糙场地和野外跑道而生。
-The A-frame bush leg stripped to a bare frame. Same rough-field grit, a little lighter.	去掉外壳的A形框架丛林支柱，同样适应粗糙场地，重量略轻。
-A rugged V-frame nose leg with a long piston strut, styled after heavy Eastern-bloc jets.	坚固的V形框架前支柱，带长活塞减震，风格仿自重型东方阵营喷气机。
-A slightly lighter nose leg with a hollowed strut.	略轻的前支柱，减震杆为中空。
-A braced V-frame nose gear fitted with a launch bar.	带牵引杆的支撑式V形框架前起落架。
-A nose leg with a solid strut.	实心支柱式前支柱。
+A rugged A-frame bush leg on a fat balloon tire. Built for rough fields and backcountry strips.	坚固的 A 字架支柱，配上宽大的气球胎，专为崎岖场地和野外简易跑道设计。
+The A-frame bush leg stripped to a bare frame. Same rough-field grit, a little lighter.	这款 A 字架支柱只保留了骨架。照样能应付崎岖场地，分量还轻了些。
+A rugged V-frame nose leg with a long piston strut, styled after heavy Eastern-bloc jets.	坚固的 V 形前起落架，配有长活塞支柱，造型取自东方阵营的重型喷气机。
+A slightly lighter nose leg with a hollowed strut.	采用中空支柱的前起落架，重量略轻。
+A braced V-frame nose gear fitted with a launch bar.	带加强支撑的 V 形前起落架，配有弹射牵引杆。
+A nose leg with a solid strut.	采用实心支柱的前起落架。
 A tall twin-wheel nose gear for airliners and large jets.	为民航客机和大型喷气机设计的高大双轮前起落架。
 A heavy airliner main gear riding a triple-wheel bogie. For the big birds.	配三轮转向架的重型客机主起落架，为大鸟而生。
 A short, stout main leg on a four-wheel bogie. Squat and strong for heavy loads.	配四轮转向架的短粗主支柱，低矮坚固，适合重载。
 A heavy-duty main leg on a four-wheel bogie. Built to haul serious weight.	配四轮转向架的重载主支柱，专为承载重物打造。
-A tripod-braced main leg with a scissor strut. A stable, fighter-style mount.	三脚架支撑、带剪刀臂的主支柱，稳定的战斗机式安装。
-A beefy main leg with long suspension travel and a fat tire. All muscle on rough landings.	粗壮主支柱，悬架行程长、轮胎宽大，在粗糙着陆时尽显力量。
-A lever-action main leg with long suspension travel for soft, springy touchdowns.	杠杆式主支柱，悬架行程长，带来柔软有弹性的接地。
-A trailing-link main leg whose linkage soaks up bumps for smooth landings.	摇臂式主支柱，连杆结构吸收颠簸，着陆平顺。
-A compact wing-mounted main leg that folds up thin, perfect for tucking under slim wings.	紧凑的翼装主支柱，收起时纤薄，非常适合收纳在纤细机翼下。
-Catches on arresting cables. Maybe if you use this you can finally manage to land on that carrier, despite your piloting skills?	可钩住拦阻索；也许用了它，凭你的飞行技术也终于能降上航母？
-Tells an aircraft catapult where to connect to your plane, defines catapult acceleration and target launch speed. Not strictly required for catapult connection.	告诉飞机弹射器应连接飞机的哪个位置，并定义弹射加速度和目标离舰速度，并非连接弹射器所必需。
+A tripod-braced main leg with a scissor strut. A stable, fighter-style mount.	主起落架支柱采用三脚支撑，配有剪刀臂。战斗机风格，装得稳稳当当。
+A beefy main leg with long suspension travel and a fat tire. All muscle on rough landings.	粗壮的主起落架支柱，悬架行程长，轮胎宽厚。适合重着陆，尤其是飞行员坚称跑道突然升高的那种。
+A lever-action main leg with long suspension travel for soft, springy touchdowns.	杠杆式主起落架支柱。悬架行程长，触地时缓冲柔和，富有弹性。
+A trailing-link main leg whose linkage soaks up bumps for smooth landings.	拖臂连杆式主起落架支柱。连杆机构能吸收颠簸，让着陆更平稳。
+A compact wing-mounted main leg that folds up thin, perfect for tucking under slim wings.	装在机翼上的紧凑型主起落架支柱。折起来很薄，正好能藏在薄机翼下方。
+Catches on arresting cables. Maybe if you use this you can finally manage to land on that carrier, despite your piloting skills?	用来钩住航母上的拦阻索。有了它，即使把你的驾驶技术也算进去，着舰仍有一定的成功概率。
+Tells an aircraft catapult where to connect to your plane, defines catapult acceleration and target launch speed. Not strictly required for catapult connection.	指定弹射器与飞机的连接位置，并设置弹射加速度和目标离舰速度。即使不装这个部件，飞机也能连接弹射器。
 Wheels that can be reshaped and resized to whatever suits your fancy. They can also be powered by linking them to a Car Engine via the Part Properties panel.	可调整车轮的形状和尺寸，也可在部件属性中将车轮连接到汽车发动机。
-Your eyes in the sky when precision matters. This targeting pod not only directs your laser-guided love letters with pinpoint accuracy but also comes equipped with a high-zoom camera, allowing you to watch your handiwork unfold from a safe distance. Essential for those who like to keep an eye on the prize.	精确打击时的天眼。此瞄准吊舱不仅能以毫厘不差的精度引导你的激光制导“情书”，还配备高倍变焦相机，让你在安全距离外欣赏战果；对喜欢紧盯目标的人来说不可或缺。
-Just like the Hawk Eye, but a smaller, lighter variant with a little less range.	与鹰眼类似，但更小、更轻，射程略短。
+Your eyes in the sky when precision matters. This targeting pod not only directs your laser-guided love letters with pinpoint accuracy but also comes equipped with a high-zoom camera, allowing you to watch your handiwork unfold from a safe distance. Essential for those who like to keep an eye on the prize.	瞄准吊舱，负责把激光制导的「情书」准确送达。高倍变焦相机让你在安全距离外亲眼确认对方签收。
+Just like the Hawk Eye, but a smaller, lighter variant with a little less range.	「鹰眼」的小巧轻量版，作用距离略短。
 A simple yet effective Infrared seeking missile with a wide FoV for short range fights.	采用红外寻的，导引头视场宽，适合近距空战。
-A fast mid-range Semi-Active Radar missile, don't let anyone run away from you.	高速中程导弹，采用半主动雷达制导。
-A very agile mid-range Active Radar missile, perfect to make your enemies panic while all their alarms go off.	机动性出色的中程导弹，采用主动雷达制导。
-A fat laser guided missile to bring the annoyance of trolling with a laser pointer to a whole new level, remember to bring a targeting pod.	大口径激光制导导弹。别忘了带上瞄准吊舱。
-A mid-range Air to Ground Anti-Radiation missile with mounted wings, to smack targets in style.	带翼的中程空对地反辐射导弹。
-A massive air breathing missile with extremely long range. Why? You may ask. Why not.	射程极远的大型吸气式导弹。为什么要造它？何乐而不为！
-A dumb missile that flies as straight as it can, kinda like a rocket.	像火箭弹一样沿发射方向飞行，不具备制导能力。
+A fast mid-range Semi-Active Radar missile, don't let anyone run away from you.	高速中程半主动雷达制导导弹。可别让谁从你眼皮底下溜了！
+A very agile mid-range Active Radar missile, perfect to make your enemies panic while all their alarms go off.	高机动中程主动雷达制导导弹。可让对方座舱内的警报器集体参加合唱，飞行员一般无心欣赏。
+A fat laser guided missile to bring the annoyance of trolling with a laser pointer to a whole new level, remember to bring a targeting pod.	这枚大块头的激光制导导弹，能把拿激光笔捉弄人的把戏玩出新高度。别忘了带上瞄准吊舱！
+A mid-range Air to Ground Anti-Radiation missile with mounted wings, to smack targets in style.	装有弹翼的中程空对地反辐射导弹。就连打击目标也得讲究点派头。
+A massive air breathing missile with extremely long range. Why? You may ask. Why not.	射程极远的大型吸气式导弹。立项时有人问为什么。答复是「为什么不呢？」
+A dumb missile that flies as straight as it can, kinda like a rocket.	无制导导弹，会尽量沿直线飞行。听起来很像火箭弹。我们也注意到了。
 The ultimate in customizable ordnance. This modular missile body is the foundation for your own unique creation. Build anything from a nimble dogfighting missile to a long-range cruise missile.	用模块化弹体自定义导弹，从灵活的格斗导弹到远程巡航导弹都能制作。
-Fins that can go on missiles for function, for fun, or for both.	可安装在导弹上的尾翼，兼顾功能与外观。
-Cosmetic details that don't affect the physics of the missile, but can make it look more neato.	仅改变导弹外观的装饰件，不影响飞行性能。
-Cosmetic details that don't affect the physics of fins, but can make it look more neato.	不影响尾翼物理的装饰细节，但能让它看起来更带劲。
-Wings specially designed for missiles to give them a little extra lift. Goes together with missile jet engines like lamb and tunafish.	为导弹提供额外升力的专用机翼，适合与导弹喷气发动机搭配。
+Fins that can go on missiles for function, for fun, or for both.	导弹尾翼。安装理由可以是实用，也可以是好玩。两项允许同时勾选。
+Cosmetic details that don't affect the physics of the missile, but can make it look more neato.	给导弹添点帅气的装饰，不影响导弹的物理特性。
+Cosmetic details that don't affect the physics of fins, but can make it look more neato.	给尾翼添点帅气的装饰，不影响尾翼的物理特性。
+Wings specially designed for missiles to give them a little extra lift. Goes together with missile jet engines like lamb and tunafish.	专为导弹设计的弹翼，能多提供一点升力。和导弹喷气发动机配在一起，就像羊肉配金枪鱼一样搭！
 Inlets specially designed for missiles with jet engines.	专为喷气式导弹设计的进气口。
-It's a 250-pound dumb bomb. It goes boom when it hits something.	250磅无制导炸弹，撞到东西就爆炸。
-500-pound dumb bomb. It makes a bigger boom.	500磅无制导炸弹，爆炸威力更大。
-This is a laser-guided bomb with 500lbs of love.	这是一枚装有500磅“爱意”的激光制导炸弹。
+It's a 250-pound dumb bomb. It goes boom when it hits something.	250 磅无制导炸弹。碰到东西后会发出一声「轰」。
+500-pound dumb bomb. It makes a bigger boom.	500 磅无制导炸弹。主要改进在于「轰」得更响。
+This is a laser-guided bomb with 500lbs of love.	激光制导炸弹。内含 500 磅爱意，定向投递。
 Self-propelled weapon with an explosive warhead. Drop it into the water and it will go boom if it touches anything.	带爆炸性弹头的自推进武器，投入水中后碰到任何东西都会爆炸。
 A customisable tank cannon with mighty shells.	可定制的坦克炮，配威力强大的炮弹。
 An explosive round autocannon to tear apart anything that decides to step in front of you.	发射爆破弹的自动炮，撕碎任何胆敢挡在你面前的东西。
-YARR! Behold this mighty boom‑barrel! It can't hit a lazy kraken, but by the Brown Pearl, if it clips ye, ye'll be floppin' like a drunken gull!	呀哈！瞧瞧这门威力十足的 boom 炮！它打不中懒散的海怪，但以棕珍珠之名，要是被它蹭到，你会像醉海鸥一样扑腾！
-The minigun has a higher rate of fire, but it must shut off briefly every three seconds so the barrels don't overheat.	加特林机枪射速更高，但每三秒必须短暂停转，以免枪管过热。
-A respectable cannon with a slim design that fits nicely inside of wings.	外形细长的机炮，便于装入机翼内部。
-A single 2.75-inch rocket, can be very effective against ground targets, as long as the pilot has the skills.	单枚2.75英寸火箭，只要飞行员技术过硬，对地目标非常有效。
-Holds seven 2.75-inch rockets and can be very effective against ground targets, as long as the pilot has the skills.	可容纳七枚2.75英寸火箭，只要飞行员技术过硬，对地目标非常有效。
-Standard hardpoint for attaching weapons and fuel tanks under wings. Includes a built-in detacher for when it's time to release the payload.	用于在机翼下挂载武器和油箱的标准挂点，内置分离器，到了投放载荷时即可分离。
-Longer version of a pylon. Nothing special about it.	加长版挂架，没什么特别的。
+YARR! Behold this mighty boom‑barrel! It can't hit a lazy kraken, but by the Brown Pearl, if it clips ye, ye'll be floppin' like a drunken gull!	呀哈！瞧瞧咱这门轰天大炮！连只懒得动弹的海怪都打不中，可咱拿棕珍珠起誓，哪怕只蹭着你一下，也够你像只喝醉的海鸥那样扑腾半天！
+The minigun has a higher rate of fire, but it must shut off briefly every three seconds so the barrels don't overheat.	这挺加特林机枪射速更高，不过每隔三秒就得停火片刻，免得枪管过热。
+A respectable cannon with a slim design that fits nicely inside of wings.	威力不俗的机炮，身形细长，正好能装进机翼里。
+A single 2.75-inch rocket, can be very effective against ground targets, as long as the pilot has the skills.	单枚 2.75 英寸火箭弹，对地攻击效果出色。此结论假定飞行员具备相应技术。
+Holds seven 2.75-inch rockets and can be very effective against ground targets, as long as the pilot has the skills.	可装七枚 2.75 英寸火箭弹，对地攻击效果出色。对飞行员技术的要求并未降至七分之一。
+Standard hardpoint for attaching weapons and fuel tanks under wings. Includes a built-in detacher for when it's time to release the payload.	翼下挂载武器和油箱的标准挂点。内置分离器，需要时就能投放载荷。
+Longer version of a pylon. Nothing special about it.	加长型挂架。与标准型相比，主要区别是长。
 Dispenses chaff or flares when triggered, for helping evade missiles and break locks.	触发时布撒箔条或红外干扰弹，帮助规避导弹、摆脱锁定。
 A simple seat for a cockpit or interior.	用于驾驶舱或内饰的简易座椅。
 A chunkier seat destined for something sportier.	更厚实的座椅，适合更运动的载具。
-A sporty seat designed for cars. Features adjustable reclination for those moments when you just need to kick back.	为汽车设计的运动座椅，靠背倾角可调，需要放松时可向后放倒。
-Multifunction display unit for easy system control from the cockpit and adding that extra high-tech look.	多功能显示单元，便于从驾驶舱控制系统，并增添高科技观感。
-An instrument panel gauge used to display a piece of information (such as altitude or airspeed).	用于显示某项信息（如高度或空速）的仪表盘仪表。
-An instrument panel indicator that shows your pitch and roll on a ball-shaped device. Is bigger on the inside than the outside, warranty void if opened.	在球形装置上显示俯仰和滚转的仪表盘指示器，内部比外部更大，拆开即失去保修。
+A sporty seat designed for cars. Features adjustable reclination for those moments when you just need to kick back.	汽车运动座椅，靠背倾角可调，便于驾驶员从运动状态平稳过渡到休息状态。
+Multifunction display unit for easy system control from the cockpit and adding that extra high-tech look.	多功能显示器，方便你在座舱内操控各个系统，也方便旁人认定你在操控非常复杂的系统。
+An instrument panel gauge used to display a piece of information (such as altitude or airspeed).	在仪表盘上显示一项数据，例如高度或空速。
+An instrument panel indicator that shows your pitch and roll on a ball-shaped device. Is bigger on the inside than the outside, warranty void if opened.	球形仪表，显示俯仰角和滚转角。内部容积大于外部体积。拆开验证者不予保修。
 Label part, to add text or numbers. Supports inputs.	标签部件，用于添加文字或数字，支持输入。
 A part that forms the base of a joystick, or any other control. Any parts that are on the physics body that is connected to the top of this become part of the control and can be grabbed in VR.	构成摇杆或其他操纵装置底座的部件；连接到其顶部物理体上的任何部件都会成为操纵装置的一部分，并可在VR中抓握。
-A simpler-looking grip object with a hand pose, and a trigger that you can rebind.	外观更简洁的握把，带手部姿势和可重新绑定的扳机。
-A modern-looking grip object with a hand pose, and a trigger that you can rebind.	外观现代的握把，带手部姿势和可重新绑定的扳机。
+A simpler-looking grip object with a hand pose, and a trigger that you can rebind.	简洁的握把，带有配套的握持手势，扳机功能可重新绑定。
+A modern-looking grip object with a hand pose, and a trigger that you can rebind.	现代风格的握把，带有配套的握持手势，扳机功能可重新绑定。
 A two-handed control for pitch and roll, common in light/medium aircraft.	用于俯仰和滚转的双手操纵装置，常见于轻型、中型飞机。
-A modern, GT-style steering wheel for high-performance cars. Functionally identical to the standard steering wheel, but with a sportier look.	现代 GT 风格方向盘，功能与标准方向盘相同，造型更具运动感。
+A modern, GT-style steering wheel for high-performance cars. Functionally identical to the standard steering wheel, but with a sportier look.	现代 GT 风格方向盘，适用于高性能汽车。功能与标准款相同，停着看也显得更快。
 A classic steering wheel for ground vehicles. Connect its input to 'Roll' for conventional steering.	用于地面载具的经典方向盘，将其输入连接到“滚转”即可实现常规转向。
 A simple grippable cylinder object with symmetric hand poses.	可抓握的简易圆柱，手部姿势对称。
 Car throttle pedal with a wall-mount base.	带壁挂底座的汽车油门踏板。
@@ -6436,18 +6436,18 @@ Car clutch pedal with a wall-mount base.	带壁挂底座的汽车离合踏板。
 Car pedal with a floor-mount base.	带地板底座的汽车踏板。
 An ergonomic fighter-jet-style throttle control.	符合人体工学的战斗机风格油门操纵装置。
 A simple general aviation-style throttle that can be mounted directly to the instrument panel.	可直接装在仪表盘上的简易通用航空风格油门。
-A simple lever that can be bound to any control.	可绑定到任意操纵装置的简易手柄。
+A simple lever that can be bound to any control.	简易操纵杆，可绑定任意操控功能。
 An interactable switch that performs some action when toggled.	可交互的开关，拨动时执行某项操作。
 An interactable button that performs some action when used.	可交互的按钮，使用时执行某项操作。
-A part that can act as the main cockpit of a craft without taking up a lot of space or having a cockpit camera view.	可作为载具主驾驶舱而不占太多空间、也没有驾驶舱相机视角的部件。
+A part that can act as the main cockpit of a craft without taking up a lot of space or having a cockpit camera view.	占用空间很小，可以充当载具的主驾驶舱，但不提供驾驶舱视角。
 It's a canopy for your own cockpit.	这是你自建驾驶舱的座舱盖。
-It's a clean slate to create your own cockpit.  This version has side rails to attach parts, and comfortable foot-holes to rest your feet.	打造专属驾驶舱的干净底板，此版本带可安装部件的侧栏，以及舒适的脚窝。
-It's a clean slate to create your own cockpit.	打造专属驾驶舱的干净底板。
+It's a clean slate to create your own cockpit.  This version has side rails to attach parts, and comfortable foot-holes to rest your feet.	从零打造自己的驾驶舱。两侧的导轨可以安装部件，脚下还留了舒适的搁脚空间。
+It's a clean slate to create your own cockpit.	一副空白框架，供你从零打造自己的驾驶舱。
 Just a cockpit that is a bit sleeker.	就是更流线型的驾驶舱。
 An angled corner piece for cockpit blocks.	驾驶舱方块用的斜角转角件。
 Corner piece for the cockpit blocks.	驾驶舱方块用的转角件。
 Modular cockpit piece for when the other cockpits just don't fit the bill.	当其他驾驶舱都不合用时的模块化驾驶舱部件。
-Every plane needs at least one of these. Don't worry, it is indestructible, so your pilot will always be safe.	每架飞机至少需要一个。别担心，它坚不可摧，飞行员永远安全。
+Every plane needs at least one of these. Don't worry, it is indestructible, so your pilot will always be safe.	每架飞机至少需要一个驾驶舱。本型号坚不可摧，保证飞行员安全。飞机的其余部分不在保证范围内。
 Cockpit for those designers going for the historic look.	为追求复古外观的设计者准备的驾驶舱。
 A part for projecting a decal/sticker onto your aircraft.	用于将贴花或贴纸投射到飞机上的部件。
 A part for projecting a text-based decal onto your aircraft.	用于将文字贴花投射到飞机上的部件。
@@ -6459,14 +6459,14 @@ Push parts away from each other with a customizable hydraulic piston.	用可定�
 Rotating drum that extends and retracts a durable cable. Works great with a magnet attached to the end of its cable.	可旋转的卷筒，收放耐用钢索，在钢索末端装上磁铁效果极佳。
 Turn it on with an activation group and this powerful electromagnet will stick to anything that has even the slightest hint of metal inside of it.	用激活组开启后，这个强力电磁铁会吸住任何含一丁点金属的东西。
 A part that can be towed by a large aircraft on a winch in order to give fuel to other aircraft.	可由大型飞机用绞盘拖曳、为其他飞机加油的部件。
-A part for taking fuel from a fuel tanker. Any part can take fuel from a refuel drogue, but this part will tell the drogue where the probe is, so the assist mode will work.	用于从加油机获取燃油的部件；任何部件都能从加油锥套取油，但此部件会告诉锥套受油探杆的位置，从而启用辅助模式。
+A part for taking fuel from a fuel tanker. Any part can take fuel from a refuel drogue, but this part will tell the drogue where the probe is, so the assist mode will work.	用来从加油机受油。任何部件都能从加油锥套受油，但装上受油管后，锥套才能定位管口，让辅助模式发挥作用。
 Use these to drop missiles, a mini aircraft, or create an ejection seat for last-second bailouts. Select a detacher and click the part options icon to change which group it is assigned to.	用它投放导弹、小型飞机，或制作弹射座椅以在最后关头逃生；选中分离器并点击部件选项图标，可更改其所属激活组。
 A control moment gyro that is capable of providing powerful torques to keep your design upright.	控制力矩陀螺，能提供强大扭矩，让你的设计保持直立。
 These are great when you want to rapidly slow things down.	当你想快速减速时，它们非常好用。
 Sometimes slowing down can be tough, but these can really help with that.	有时减速并不容易，但它们确实能帮上忙。
 Special camera that can give you a different view from your plane. Check the Part Properties for several features.	可为你提供飞机不同视角的专用相机，在部件属性中可查看多项功能。
-This is a magical 'camera' that gives you the ability to orbit the camera around different parts of your plane. Don't worry about its ugly appearance, it will disappear when you start flying.	一个神奇的“相机”，让你能围绕飞机的不同部件环绕观察；别在意它丑陋的外表，开始飞行后它就会消失。
-These blocks float! Place them strategically around your aircraft to build floats, or in certain places of the hull to make a full-on boat plane.  They take some number-crunching to make work, so don't use more than you need or will slow the game down.	这些方块能浮起来！将它们布置在飞机周围制作浮筒，或放在船体特定位置打造完整的水上飞机；它们需要一定算力才能工作，因此别用得过多，否则会拖慢游戏。
+This is a magical 'camera' that gives you the ability to orbit the camera around different parts of your plane. Don't worry about its ugly appearance, it will disappear when you start flying.	这台神奇的「相机」能让你绕着飞机的不同部件观察。关于外形欠佳的问题，我们已妥善处理。一进入飞行模式，它就会消失。
+These blocks float! Place them strategically around your aircraft to build floats, or in certain places of the hull to make a full-on boat plane.  They take some number-crunching to make work, so don't use more than you need or will slow the game down.	这些方块能浮在水上。搭配得当，可以做成飞机浮筒，装在船体的合适位置还能造出船身式水上飞机。模拟浮力要花算力。装得太多，飞机浮起来了，帧率却会沉下去。
 Part Name	部件名称
 SimplePlanes 2 Demo	SimplePlanes 2 试玩版
 Diameter	直径
@@ -6500,7 +6500,7 @@ Advanced FPS Counter	高级 FPS 计数器
 Allocated memory size	已分配内存大小
 Alpha double sided	Alpha 双面
 Amplifier needs the Fix Transforms option of the FBBIK to be set to true. Otherwise it might amplify to infinity, should the animator of the character stop because of culling.	放大器需要将 FBBIK 的 Fix Transforms（修复变换）选项设为 true；否则当角色的动画器因剔除而停止时，它可能放大至无穷。
-An angled block behind the cockpit would make the plane look nicer.	在驾驶舱后方加一个带角度的方块，会让飞机看起来更美观。
+An angled block behind the cockpit would make the plane look nicer.	在驾驶舱后面加一个「斜角方块」，飞机会更好看。
 An error occurred trying to find symmetric part pairs for parts '{0}' and '{1}'.	尝试为部件“{0}”和“{1}”查找对称部件对时出错。
 An error occurred trying to load the craft over multiple frames.	尝试分多帧加载载具时出错。
 An exception occurred loading craft for player '{0}' (ID: {1}) when the craft was flagged as unloaded.	在载具被标记为未加载时，为玩家“{0}”（ID：{1}）加载载具出现异常。
@@ -6515,7 +6515,7 @@ Are you sure you want to remove this assignment?	你确定要移除此项分配�
 Area {0,9}:  {1:00.0000}  -->  {2:00.0000}	面积 {0,9}：{1:00.0000} --> {2:00.0000}
 ArithmeticOnNonNumber - both are numbers	ArithmeticOnNonNumber——两者都是数字
 Assigning on r-value	对右值进行赋值
-At values lower than 1, the game will be rendered at a lower resolution than the game screen and then upscaled. This is a trade-off of reduced graphical quality for performance gains.	当数值低于 1 时，游戏将以低于游戏屏幕的分辨率渲染，然后再放大；这是以降低画面质量来换取性能提升。
+At values lower than 1, the game will be rendered at a lower resolution than the game screen and then upscaled. This is a trade-off of reduced graphical quality for performance gains.	低于 1 时，游戏先以低于屏幕的分辨率渲染，再放大画面。这样能提升性能，但会降低画质。
 Attach Point Layer Start; Road	附着点层起点；道路
 Attempt to access a resource owned by a script, from another script	试图从另一个脚本访问某个脚本所拥有的资源
 Attempt to compare non-numbers, non-strings.	试图比较非数字、非字符串的值。
@@ -6538,7 +6538,7 @@ BipedReferences contains one or more missing Transforms.	BipedReferences 包含�
 BipedReferences eye bone at index	BipedReferences 索引处的眼部骨骼
 BipedReferences spine bone at index	BipedReferences 索引处的脊柱骨骼
 BipedReferences spine hierarchy is invalid. Bone transforms in the spine do not belong to the same ancestry. Please make sure the bones are parented to each other.	BipedReferences 脊柱层级无效，脊柱中的骨骼变换不属于同一谱系，请确保骨骼之间是父子关系。
-Blade {0} => Radius: {1:n2}, Width: {2:n2}, Chord: {3:n2}, Area: {4:n2}, TwistDeg: {5:n2}, r_actual: {6:n2}, r_norm: {7:n2}, x: {8:n3}, chordFactor: {9:n2}, localChord: {10:n2}	桨叶 {0} => 半径：{1:n2}，宽度：{2:n2}，弦长：{3:n2}，面积：{4:n2}，扭转角：{5:n2}，实际半径：{6:n2}，标准半径：{7:n2}，x：{8:n3}，弦长系数：{9:n2}，局部弦长：{10:n2}
+Blade {0} => Radius: {1:n2}, Width: {2:n2}, Chord: {3:n2}, Area: {4:n2}, TwistDeg: {5:n2}, r_actual: {6:n2}, r_norm: {7:n2}, x: {8:n3}, chordFactor: {9:n2}, localChord: {10:n2}	叶素 {0} => 半径：{1:n2}，宽度：{2:n2}，弦长：{3:n2}，面积：{4:n2}，扭转角：{5:n2}°，实际半径：{6:n2}，归一化径向位置：{7:n2}，x：{8:n3}，弦长系数：{9:n2}，局部弦长：{10:n2}
 Bone 1 of a BipedReferences limb is null.	BipedReferences 肢体的第 1 根骨骼为空。
 Bone 2 of a BipedReferences limb is null.	BipedReferences 肢体的第 2 根骨骼为空。
 Bone 3 of a BipedReferences limb is null.	BipedReferences 肢体的第 3 根骨骼为空。
@@ -6591,7 +6591,7 @@ Could not find designer panel	找不到设计器面板
 Could not find flight panel	找不到飞行面板
 Could not find valid aircraft ID	找不到有效的飞机 ID
 Could not find weather	找不到天气
-Could not load '{0}' assemblies from mod '{1}'	无法从模组“{1}”加载“{0}”程序集
+Could not load '{0}' assemblies from mod '{1}'	无法从模组「{1}」加载 {0} 个程序集
 Could not load texture from	无法从指定位置加载纹理
 Could not read file at path	无法读取指定路径的文件
 Could not read texture from file path	无法从文件路径读取纹理
@@ -6679,7 +6679,7 @@ Finger Event Detectors	手指事件检测器
 First center or zero all sticks and axes and press any button or wait for the timer to finish.	首先将所有摇杆和轴回中或归零，然后按任意按钮，或等待计时器结束。
 FixDisappearingTerrain: Exception while toggling terrain '{0}' on GameObject '{1}': {2}	FixDisappearingTerrain：在游戏对象“{1}”上切换地形“{0}”时出现异常：{2}
 For best results, use textures of size {0}x{1}.	为获得最佳效果，请使用尺寸为 {0}x{1} 的纹理。
-Frame {0}> BET Sim | RPM: {1:F0} | Thrust: {2:F0} N | Torque: {3:F0} Nm | Avg AoA: {4:F1} | J: {5:n3} | maxMach: {6:n2}	帧 {0}> BET 模拟 | RPM：{1:F0} | 推力：{2:F0} N | 扭矩：{3:F0} Nm | 平均迎角：{4:F1} | J：{5:n3} | 最大马赫：{6:n2}
+Frame {0}> BET Sim | RPM: {1:F0} | Thrust: {2:F0} N | Torque: {3:F0} Nm | Avg AoA: {4:F1} | J: {5:n3} | maxMach: {6:n2}	帧 {0}> 叶素理论（BET）模拟 | 转速：{1:F0} RPM | 推力：{2:F0} N | 扭矩：{3:F0} Nm | 平均迎角：{4:F1}° | J：{5:n3} | 最大马赫数：{6:n2}
 Full Body IK is missing the left thigh node.	全身 IK 缺少左大腿节点。
 Full Body IK is missing the left upper arm node.	全身 IK 缺少左上臂节点。
 Full Body IK is missing the right thigh node.	全身 IK 缺少右大腿节点。
@@ -6690,8 +6690,8 @@ GetPoint is not applicable to IKSolverVR.	GetPoint 不适用于 IKSolverVR。
 GetValue on write-only hardwired descriptor	对只写的硬连接描述符执行 GetValue
 Given data does not align with the block length.	给定数据与块长度不一致。
 Glyph or text prefab	字形或文本预制体
-Great, now let's build the plane's body (also called the fuselage).	很好，现在让我们建造飞机的机体（也叫机身）。
-Great, now let's give this plane some power.	很好，现在让我们给这架飞机一些动力。
+Great, now let's build the plane's body (also called the fuselage).	很好，接下来搭建飞机的主体，也就是机身。
+Great, now let's give this plane some power.	很好，接下来给飞机装上动力装置。
 GrounderIK does not support AimIK, use CCDIK, FABRIK, LimbIK or TrigonometricIK instead.	GrounderIK 不支持 AimIK，请改用 CCDIK、FABRIK、LimbIK 或 TrigonometricIK。
 GrounderIK does not support FABRIKRoot, use CCDIK, FABRIK, LimbIK or TrigonometricIK instead.	GrounderIK 不支持 FABRIKRoot，请改用 CCDIK、FABRIK、LimbIK 或 TrigonometricIK。
 GrounderIK does not support FullBodyBipedIK, use CCDIK, FABRIK, LimbIK or TrigonometricIK instead. If you want to use FullBodyBipedIK, use the GrounderFBBIK component.	GrounderIK 不支持 FullBodyBipedIK，请改用 CCDIK、FABRIK、LimbIK 或 TrigonometricIK；若要使用 FullBodyBipedIK，请使用 GrounderFBBIK 组件。
@@ -6797,7 +6797,7 @@ Let's add a small wing section here.	让我们在这里加一小段机翼。
 Let's keep building the fuselage.	让我们继续建造机身。
 Let's keep building this section.	让我们继续建造这一部分。
 Let's not forget the rear landing gear.	别忘了后部的起落架。
-Let's put a nose cone on the front to help reduce the plane's drag.	让我们在前端装一个鼻锥，以帮助减小飞机的阻力。
+Let's put a nose cone on the front to help reduce the plane's drag.	在机头装上「鼻锥」，减小飞机的飞行阻力。
 List has fewer than 3 points	列表的点数少于 3 个
 Loaded source '{0}'	已加载源“{0}”
 Loaded source '{0}' -> '{1}'	已加载源“{0}” -> “{1}”
@@ -6824,8 +6824,8 @@ Modifying the RenderingMode in standalone builds is not permitted	不允许在�
 Mono memory usage	Mono 内存使用量
 Mouse As Joystick Settings	鼠标摇杆设置
 Mouse as Joystick	鼠标摇杆
-Move an axis to assign it to {0}.	移动一个轴，将其分配给 {0}。
-Move {0} through its entire range then press any button or wait for the timer to finish.	将 {0} 移动经过其整个行程，然后按任意按钮，或等待计时器结束。
+Move an axis to assign it to {0}.	请移动控制轴，将其绑定到 {0}。
+Move {0} through its entire range then press any button or wait for the timer to finish.	让 {0} 走完整个行程，然后按任意按钮或等待倒计时结束。
 Multiple members named {0} are being added to type {1} and one or more of these members do not support overloads.	正在向类型 {1} 添加多个名为 {0} 的成员，而其中一个或多个成员不支持重载。
 Must be at least	必须至少为
 Must be at most	必须至多为
@@ -6853,11 +6853,11 @@ NotEnoughVertices: must have between 3 and {0} vertices.	顶点数不足：顶�
 Notifications of execution end are : {0}	执行结束通知为：{0}
 Now let's add some on the front.	现在让我们在前面添加一些。
 Now let's attach some landing gear.	现在让我们装上一些起落架。
-Now let's build a section on this wing where we can attach landing gear and an engine.	现在让我们在这段机翼上建一个可以安装起落架和发动机的位置。
-Now let's put the horizontal stabilizers in the back. They provide stability and allow the plane to pitch up and down.	现在让我们把水平安定面装在后部，它们提供稳定性并使飞机能够上下俯仰。
-Now move an axis to assign it to {0}.	现在移动一个轴，将其分配给 {0}。
-Now press a button or move an axis to assign it to {0}.	现在按一个按钮或移动一个轴，将其分配给 {0}。
-Now we can attach the primary wings. They provide the main lift and allow the plane to roll left and right.	现在我们可以安装主机翼了，它们提供主要升力并使飞机能够左右滚转。
+Now let's build a section on this wing where we can attach landing gear and an engine.	接下来，在这段机翼上搭个安装起落架和发动机的地方。
+Now let's put the horizontal stabilizers in the back. They provide stability and allow the plane to pitch up and down.	接下来，在机尾装上水平安定面。它能提高飞行稳定性，并帮助控制飞机的俯仰。
+Now move an axis to assign it to {0}.	请移动控制轴，将其绑定到 {0}。
+Now press a button or move an axis to assign it to {0}.	请按下按钮或移动控制轴，将其绑定到 {0}。
+Now we can attach the primary wings. They provide the main lift and allow the plane to roll left and right.	现在可以装上主机翼了。它提供飞机所需的大部分升力，还能让飞机向左右滚转。
 Number of children does not match with the pose	子对象数量与姿势不匹配
 Number of clusters should be more than 1	簇的数量应大于 1
 Number of subsets can only be 1, 2 or 3	子集数量只能是 1、2 或 3
@@ -6903,13 +6903,13 @@ PolyHole.Triangles should never get called	不应调用 PolyHole.Triangles
 PoseEditWidget: handler or property id missing; cannot begin edit.	PoseEditWidget：缺少处理程序或属性 id，无法开始编辑。
 Precise (uses more system resources)	精确（占用更多系统资源）
 Prefab missing UISliderControl component!	预制体缺少 UISliderControl 组件！
-Press a key to assign it to {0}. Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	按一个按键将其分配给 {0}，也可以使用修饰键；要单独分配某个修饰键，请按住它 1 秒。
-Press a mouse button or move an axis to assign it to {0}.	按一个鼠标按钮或移动一个轴，将其分配给 {0}。
-Press any button or axis to assign it to this action.	按任意按钮或移动轴，将其分配给此操作。
-Press any button or move an axis on the controller you would like to use.	在你要使用的控制器上按任意按钮或移动轴。
-Press any key to assign it to this action. You may also use the modifier keys Command, Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.	按任意按键将其分配给此操作，也可以使用 Command、Control、Alt 和 Shift 修饰键；若要将修饰键本身分配给此操作，请按住该键 1 秒。
-Press any key to assign it to this action. You may also use the modifier keys Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.	按任意按键将其分配给此操作，也可以使用 Control、Alt 和 Shift 修饰键；若要将修饰键本身分配给此操作，请按住该键 1 秒。
-Press any mouse button or axis to assign it to this action.	按任意鼠标按钮或移动轴，将其分配给此操作。
+Press a key to assign it to {0}. Modifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	请按一个键，将其绑定到 {0}。也可以使用修饰键。若要单独绑定某个修饰键，请按住该键 1 秒。
+Press a mouse button or move an axis to assign it to {0}.	请按下鼠标按钮或移动控制轴，将其绑定到 {0}。
+Press any button or axis to assign it to this action.	请按下任意按钮或移动控制轴，将其绑定到此操作。
+Press any button or move an axis on the controller you would like to use.	请按下想使用的控制器上的任意按钮，或移动控制轴。
+Press any key to assign it to this action. You may also use the modifier keys Command, Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.	按任意键即可将其绑定到此操作。也可以搭配 Command、Ctrl、Alt 或 Shift 使用。若要单独绑定某个修饰键，请按住该键 1 秒。
+Press any key to assign it to this action. You may also use the modifier keys Control, Alt, and Shift. If you wish to assign a modifier key itself to this action, press and hold the key for 1 second.	按任意键即可将其绑定到此操作。也可以搭配 Ctrl、Alt 或 Shift 使用。若要单独绑定某个修饰键，请按住该键 1 秒。
+Press any mouse button or axis to assign it to this action.	请按下任意鼠标按钮或移动控制轴，将其绑定到此操作。
 Press the grip button on both controllers	在两个控制器上都按下握柄按钮
 Prevented a stack overflow exception due to a designer tool change triggering another designer tool change.	已阻止因某个设计器工具更改触发另一个设计器工具更改而导致的栈溢出异常。
 Processing combined object chunks connectivity...	正在处理组合对象块的连接性……
@@ -7013,7 +7013,7 @@ ScopeFrame : #{0}	作用域帧：#{0}
 Screen Size: {0}x{1}, Requested: {2}x{3}@{4}hz	屏幕尺寸：{0}x{1}，请求：{2}x{3}@{4}Hz
 Script already attached to this debugger.	脚本已附加到此调试器。
 Second bone's position equals first bone's position in the biped's limb.	双足肢体中第二根骨骼的位置与第一根相同。
-Segment {0} => induced: {1:n2}, velTangent: {2:n2}, velTotal: {3:n2}, mach: {4:n2}, phi_deg: {5:n2}, theta_deg: {6:n2}, alpha_deg: {7:n2}, cL: {8:n2}, cD: {9:n2}, q_area: {10:n2}, lift: {11:n2}, drag: {12:n2}, segmentThrust: {13:n2}, segmentTorqueForce: {14:n2}	段 {0} => 诱导速度：{1:n2}，切向速度：{2:n2}，总速度：{3:n2}，马赫：{4:n2}，phi 角：{5:n2}，theta 角：{6:n2}，alpha 角：{7:n2}，升力系数：{8:n2}，阻力系数：{9:n2}，动压面积：{10:n2}，升力：{11:n2}，阻力：{12:n2}，段推力：{13:n2}，段扭矩力：{14:n2}
+Segment {0} => induced: {1:n2}, velTangent: {2:n2}, velTotal: {3:n2}, mach: {4:n2}, phi_deg: {5:n2}, theta_deg: {6:n2}, alpha_deg: {7:n2}, cL: {8:n2}, cD: {9:n2}, q_area: {10:n2}, lift: {11:n2}, drag: {12:n2}, segmentThrust: {13:n2}, segmentTorqueForce: {14:n2}	叶素 {0} => 诱导速度：{1:n2}，切向速度：{2:n2}，合速度：{3:n2}，马赫数：{4:n2}，入流角 φ：{5:n2}°，局部桨距角 θ：{6:n2}°，迎角 α：{7:n2}°，升力系数：{8:n2}，阻力系数：{9:n2}，动压与叶素面积之积：{10:n2}，升力：{11:n2}，阻力：{12:n2}，叶素推力：{13:n2}，叶素扭矩：{14:n2}
 Select a controller to calibrate	选择要校准的控制器
 Select an axis to begin.	选择一个轴以开始。
 Set Dead Zone	设置死区
@@ -7043,10 +7043,10 @@ The file does not contain a dds file.	该文件不包含 DDS 文件。
 The file header contains invalid dwSize.	文件头包含无效的 dwSize。
 The given 2D texture	给定的 2D 纹理
 The image effect	图像效果
-The last wing section is the vertical stabilizer. It provides additional stability and helps to keep the plane flying straight.	最后一段机翼是垂直安定面，它提供额外的稳定性并帮助保持飞机直线飞行。
+The last wing section is the vertical stabilizer. It provides additional stability and helps to keep the plane flying straight.	最后要装的是垂直安定面。它能进一步提高稳定性，帮助飞机保持直线飞行。
 The mesh of object	对象的网格
 The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed.	SimplePlanes 2 的移动版无需任何额外的键盘或控制器即可完整体验。
-The mouse is already assigned to {0}. Do you want to assign the mouse to {1} instead?	鼠标已分配给 {0}，你要改为将鼠标分配给 {1} 吗？
+The mouse is already assigned to {0}. Do you want to assign the mouse to {1} instead?	鼠标已绑定到 {0}，要改为绑定到 {1} 吗？
 The part properties are read-only in the demo version of the game.	在游戏的演示版中，部件属性为只读。
 The root node, the left thigh and the right thigh bones should ideally form a triangle that is as close to equilateral as possible. Currently the root node bone seems to be very close to the line between the left thigh and the right thigh bones. This might cause unwanted behaviour like the hip turning upside down when pulled by an effector.Please set the root node bone to be one of the higher bones in the spine.	根节点、左大腿和右大腿骨骼理想情况下应构成尽可能接近等边的三角形。目前根节点骨骼似乎非常接近左右大腿骨骼之间的连线，这可能导致不良表现，例如被效应器拉动时髋关节翻转。请将根节点骨骼设为脊柱中较高的骨骼之一。
 The root node, the left upper arm and the right upper arm bones should ideally form a triangle that is as close to equilateral as possible. Currently the root node bone seems to be very close to the line between the left upper arm and the right upper arm bones. This might cause unwanted behaviour like the spine turning upside down when pulled by a hand effector.Please set the root node bone to be one of the lower bones in the spine.	根节点、左上臂和右上臂骨骼理想情况下应构成尽可能接近等边的三角形。目前根节点骨骼似乎非常接近左右上臂骨骼之间的连线，这可能导致不良表现，例如被手部效应器拉动时脊柱翻转。请将根节点骨骼设为脊柱中较低的骨骼之一。
@@ -7066,7 +7066,7 @@ This Format is not supported for single block encoding: {0}	单块编码不支�
 This Format is not supported: {0}	不支持此格式：{0}
 This format is either not supported or does not use block compression: {0}	此格式不受支持或未使用块压缩：{0}
 This limb does not have a parent (shoulder) bone	此肢体没有父级（肩部）骨骼
-This value scales the rendered resolution of the game while the user interface still renders at the specified resolution.	此值用于缩放游戏的渲染分辨率，而用户界面仍以指定分辨率渲染。
+This value scales the rendered resolution of the game while the user interface still renders at the specified resolution.	调节游戏画面的渲染分辨率，界面仍按指定分辨率显示。
 This will reset all inputs to the default input configuration, removing any custom input mappings.	这会将所有输入重置为默认输入配置，并移除所有自定义输入映射。
 This will restore the default input configuration for all players. Are you sure you want to do this?	这将恢复所有玩家的默认输入配置，确定要这样做吗？
 This will restore the default input configuration. Are you sure you want to do this?	这将恢复默认输入配置，确定要这样做吗？
@@ -7144,12 +7144,12 @@ Wiring of '{0}' value members not supported.	不支持“{0}”值成员的接�
 Wiring of non-prime table value members not supported.	不支持非原始表值成员的接线。
 Wiring of non-static userdata value members not supported.	不支持非静态用户数据值成员的接线。
 Writing on r-value	对右值执行写入
-You can also pan the view around by right clicking and dragging or by using	也可以按住右键拖动来平移视图，或使用
-You can also zoom in and out with the mouse wheel or by using	也可以用鼠标滚轮缩放视图，或使用
-You can rotate the view around by clicking and dragging or by using	可以按住点击拖动来旋转视图，或使用
+You can also pan the view around by right clicking and dragging or by using	也可以按住鼠标右键拖动来平移视角，或使用
+You can also zoom in and out with the mouse wheel or by using	也可以滚动鼠标滚轮缩放视角，或使用
+You can rotate the view around by clicking and dragging or by using	按住鼠标拖动即可旋转视角，或使用
 You can't pass a NULL string to DOText: an empty string will be used instead to avoid errors	不能向 DOText 传递 NULL 字符串：将改用空字符串以避免错误
 You need set a gameObject	需要设置一个游戏对象
-Your hands were not close enough together when gripped.	握柄时你的双手距离不够近。
+Your hands were not close enough together when gripped.	握持时，双手离得太远了。
 Zero Corner Path	零拐角路径
 and 'Result' are the same.	和“Result”相同。
 and automatically created mirrored part	并自动创建了镜像部件
@@ -7280,11 +7280,11 @@ nodes should never be visited four times apiece (proof?), so we've probably hit 
 object length is not a number	对象长度不是数字
 objects to binary STL file.	对象导出为二进制 STL 文件。
 objects to text based STL file.	对象导出为基于文本的 STL 文件。
-of the fuselage to continue.	机身的……以继续。
+of the fuselage to continue.	再继续。
 path not well formed: '{0}'	路径格式不正确：“{0}”
 pattern too complex	模式过于复杂
 pitch angle between {2:F0} and {3:F0} degrees.	俯仰角在 {2:F0} 到 {3:F0} 度之间。
-pitch: {0:n1} deg, featherTarget: {1:n1} deg, zeroLiftAlpha: {2:n2} deg, feathering: {3}	俯仰：{0:n1} 度，顺桨目标：{1:n1} 度，零升力迎角：{2:n2} 度，顺桨：{3}
+pitch: {0:n1} deg, featherTarget: {1:n1} deg, zeroLiftAlpha: {2:n2} deg, feathering: {3}	桨距角：{0:n1} 度，顺桨目标：{1:n1} 度，零升力迎角：{2:n2} 度，顺桨：{3}
 player from the server.	玩家已移出服务器。
 prefab is missing RectTransform component!	预制体缺少 RectTransform 组件！
 prefab is null!	预制体为空！
@@ -7301,7 +7301,7 @@ runtime error : {0}	运行时错误：{0}
 second bone position is the same as third bone position.	第二根骨骼的位置与第三根相同。
 setBreakpoints: property 'source' is empty or misformed	setBreakpoints：属性“source”为空或格式错误
 should be overwritten.	应当被覆盖。
-stole an orb from	从……偷走了一个光球
+stole an orb from	从……偷走了一颗光球
 stream is readonly!	流是只读的！
 string map failure	字符串映射失败
 symmetry for this part.	此部件的对称。
@@ -7390,7 +7390,7 @@ Current Culture:	当前区域性：
 Current Quality:	当前质量：
 Current Weather:	当前天气：
 Damage Receiver:	伤害接收方：
-Damage Visualizer	伤害可视化器
+Damage Visualizer	损伤可视化器
 Dead Zone:	死区：
 Decimated: {0}	已抽取：{0}
 Default script	默认脚本
@@ -7553,7 +7553,7 @@ Style: {0},	样式：{0}，
 Sync -	同步 -
 Team Scores:	队伍得分：
 Texture Path:	纹理路径：
-The host,	主机，
+The host,	房主，
 The shader	着色器
 Thread #{0}	线程 #{0}
 Tilt Horizontal	水平倾斜
@@ -7737,14 +7737,14 @@ Firing Delay	开火延迟
 Flip Airfoil	翻转翼型
 Font	字体
 Forced Induction	强制进气
-Forward Traction	前向牵引
+Forward Traction	纵向抓地力
 Friction	摩擦
-Friction Circle Power	摩擦圆功率
+Friction Circle Power	摩擦圆指数
 Friction Circle Strength	摩擦圆强度
 Friction Preset	摩擦预设
 Full Angle	全角度
 Gauge Face	表盘面
-Gear Profile	齿轮轮廓
+Gear Profile	齿比预设
 Gear Ratio	传动比
 Gear Ratio: R	传动比：R
 Gimbal Speed	矢量偏转速率
@@ -7821,14 +7821,14 @@ Primary Color	主色
 Priority	优先级
 Projectile Style	弹体样式
 Projectile Type	弹体类型
-Projectile Velocity: \n	弹体速度：\n
+Projectile Velocity: \n	弹丸速度：\n
 Push Prop	推进螺旋桨
 Radial Offset	径向偏移
 Radius	半径
 Rated Torque	额定扭矩
 Reclination	后倾角
 Recoil Force	后坐力
-Rel Wind - Peak Speed	相对风-峰值速度
+Rel Wind - Peak Speed	相对风峰值速度
 Rel Wind Lift	相对风升力
 Rel Wind Motor Torque	相对风电机扭矩
 Render Priority	渲染优先级
@@ -7857,9 +7857,9 @@ Shaft Power	轴功率
 Shift Down RPM	降挡转速
 Shift Up RPM	升挡转速
 Shifting	换挡
-Shock Position	减震位置
+Shock Position	减震器位置
 Shroud Style	护罩样式
-Sideways Traction	侧向牵引
+Sideways Traction	侧向抓地力
 Size	尺寸
 Smooth Back	平滑背面
 Smooth Front	平滑正面
@@ -7903,7 +7903,7 @@ Turning Angle Dampening	转向角阻尼
 Twist Angle	扭转角
 Unit	单位
 Up Offset	上部偏移
-Upgrade to New Fuselage (Experimental)	升级到新型机身(实验性)
+Upgrade to New Fuselage (Experimental)	升级到新型机身（实验性）
 V. Align	垂直对齐
 Vertical Anchor	垂直锚点
 Vibration Damping	振动阻尼

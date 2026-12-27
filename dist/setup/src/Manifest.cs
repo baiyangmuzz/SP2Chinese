@@ -110,14 +110,21 @@ namespace SP2Chinese.Setup
             return m;
         }
 
-        private static MiniJson Sub(MiniJson node, string key)
+        internal static MiniJson Sub(MiniJson node, string key)
         {
             if (node == null) return null;
             object v;
             return node.TryGet(key, out v) ? v as MiniJson : null;
         }
 
-        private static string Str(MiniJson node, string key)
+        internal static List<object> Arr(MiniJson node, string key)
+        {
+            if (node == null) return null;
+            object v;
+            return node.TryGet(key, out v) ? v as List<object> : null;
+        }
+
+        internal static string Str(MiniJson node, string key)
         {
             if (node == null) return "";
             object v;
@@ -130,7 +137,7 @@ namespace SP2Chinese.Setup
             return "";
         }
 
-        private static long Long(MiniJson node, string key)
+        internal static long Long(MiniJson node, string key)
         {
             return long.TryParse(Str(node, key), NumberStyles.Integer, CultureInfo.InvariantCulture, out long r) ? r : 0;
         }
@@ -145,15 +152,6 @@ namespace SP2Chinese.Setup
         internal IEnumerable<KeyValuePair<string, object>> Items { get { return _map; } }
 
         internal bool TryGet(string key, out object value) { return _map.TryGetValue(key, out value); }
-
-        internal int Count { get { return _map.Count; } }
-
-        internal object this[string key]
-        {
-            get { object v; return _map.TryGetValue(key, out v) ? v : null; }
-        }
-
-        internal void Set(string key, object value) { _map[key] = value; }
 
         internal static MiniJson Parse(string text)
         {
@@ -238,12 +236,13 @@ namespace SP2Chinese.Setup
             if (i >= s.Length || s[i] != '"') return null;
             i++;
             var sb = new StringBuilder();
+            bool closed = false;
             while (i < s.Length)
             {
                 char c = s[i++];
-                if (c == '"') break;
+                if (c == '"') { closed = true; break; }
                 if (c != '\\') { sb.Append(c); continue; }
-                if (i >= s.Length) break;
+                if (i >= s.Length) throw new FormatException("JSON 字符串转义未闭合");
                 char e = s[i++];
                 switch (e)
                 {
@@ -253,17 +252,17 @@ namespace SP2Chinese.Setup
                     case 'b': sb.Append('\b'); break;
                     case 'f': sb.Append('\f'); break;
                     case 'u':
-                        if (i + 4 <= s.Length)
-                        {
-                            string hex = s.Substring(i, 4);
-                            int code;
-                            if (int.TryParse(hex, NumberStyles.HexNumber, null, out code)) sb.Append((char)code);
-                            i += 4;
-                        }
+                        if (i + 4 > s.Length) throw new FormatException("JSON Unicode 转义不完整");
+                        string hex = s.Substring(i, 4);
+                        int code;
+                        if (int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code))
+                            sb.Append((char)code);
+                        i += 4;
                         break;
                     default: sb.Append(e); break;
                 }
             }
+            if (!closed) throw new FormatException("JSON 字符串未闭合");
             return sb.ToString();
         }
 

@@ -237,8 +237,22 @@ namespace SP2Chinese.Setup
                 !Updater.IsAllowed("https://user:pass@raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/x"));
             Check("拒绝编码路径穿越",
                 !Updater.IsAllowed("https://raw.githubusercontent.com/baiyangmuzz/SP2Chinese/main/%2e%2e/x"));
+            Check("允许 Gitee 原始文件重定向到 raw.giteeusercontent.com",
+                Updater.IsAllowedRedirect(new Uri("https://raw.giteeusercontent.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json?signature=abc"), false));
+            Check("拒绝 manifest 重定向到任意域名",
+                !Updater.IsAllowedRedirect(new Uri("https://evil.example/manifest.json"), false));
+            Check("拒绝 manifest 重定向降级到 HTTP",
+                !Updater.IsAllowedRedirect(new Uri("http://gitee.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json"), false));
+            Check("拒绝非默认端口白名单 URL",
+                !Updater.IsAllowed("https://gitee.com:8443/baiyangmuzz/sp2-chinese/raw/master/manifest.json"));
+            Check("发行包下载允许重定向至官方附件域名",
+                Updater.IsAllowedRedirect(new Uri("https://release-assets.githubusercontent.com/github-production-release-asset/1/2?sig=x"), true));
+            Check("发行包下载拒绝重定向至未知域名",
+                !Updater.IsAllowedRedirect(new Uri("https://evil.example/SP2Chinese-Setup.exe"), true));
             Check("正式版高于同号预发布版",
                 UpdatePolicy.TryCompareVersions("1.9.4", "1.9.4-beta", out int c1) && c1 > 0);
+            Check("拒绝双 v 前缀版本号",
+                !UpdatePolicy.TryCompareVersions("vv1.9.4", "1.9.4", out _));
             Check("预发布版按 SemVer 排序",
                 UpdatePolicy.TryCompareVersions("1.9.4-alpha", "1.9.4-beta", out int c2) && c2 < 0);
             Check("支持四段以上版本比较",
@@ -297,9 +311,30 @@ namespace SP2Chinese.Setup
                 int rcOk = Updater.RunReplaceSelf(targetExe, "2147483646", "1.9.4", errLog,
                     waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
                 Check("旧进程退出后同路径替换成功", rcOk == 0);
-                Check("替换后不再残留 .bak-selfupdate", !File.Exists(targetExe + ".bak-selfupdate"));
+                Check("替换后不再残留 .bak-*", Directory.GetFiles(simDir, "*.bak-*").Length == 0);
                 Check("替换后目标大小与当前 exe 一致",
                     new FileInfo(targetExe).Length == new FileInfo(Updater.SelfExePath).Length);
+
+                // 跨版本重命名升级：旧版 SP2Chinese-Setup-v1.9.7.exe 应平滑替换为 SP2Chinese-Setup-v1.9.8.exe 并清理旧文件。
+                string oldVerExe = Path.Combine(simDir, "SP2Chinese-Setup-v1.9.7.exe");
+                string newVerExe = Path.Combine(simDir, "SP2Chinese-Setup-v1.9.8.exe");
+                File.Copy(Updater.SelfExePath, oldVerExe, true);
+                int rcRename = Updater.RunReplaceSelf(oldVerExe, "2147483646", "1.9.8", errLog,
+                    waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                Check("跨版本重命名替换成功", rcRename == 0 && File.Exists(newVerExe) && !File.Exists(oldVerExe));
+
+                // 原文件被锁导致移动失败时，即使同目录存在陈旧 .bak-selfupdate，也不得误删或覆盖原安装器。
+                string lockedExe = Path.Combine(simDir, "SP2Chinese-Setup-locked.exe");
+                string staleBak = lockedExe + ".bak-selfupdate";
+                File.Copy(Updater.SelfExePath, lockedExe, true);
+                File.WriteAllText(staleBak, "STALE-BACKUP");
+                using (new FileStream(lockedExe, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    int rcLocked = Updater.RunReplaceSelf(lockedExe, "2147483646", "1.9.8", errLog,
+                        waitTimeoutMs: 300, showUiOnError: false, launchFinal: false, requireTempSelf: false);
+                    Check("目标被占用失败时原文件保持完好且不被陈旧备份覆盖",
+                        rcLocked == 1 && new FileInfo(lockedExe).Length == new FileInfo(Updater.SelfExePath).Length);
+                }
 
                 // 验证并发自替换互斥锁：在另一线程持有锁时，后发调用必须立即返回且不触碰目标文件。
                 using (var acquired = new System.Threading.ManualResetEventSlim(false))

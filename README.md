@@ -2,18 +2,19 @@
 
 本项目目标是为 [SimplePlanes 2](https://store.steampowered.com/app/2840470/)（简单飞机2）提供完整的简体中文界面。
 
-> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 11,145 curated dictionary rows (9,466 translated + 1,679 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
+> **English:** Full Simplified Chinese localization for SimplePlanes 2 — runtime text replacement via BepInEx/Harmony, 11,201 curated dictionary rows (9,522 translated + 1,679 deliberately kept in English), dynamic 1024px multi-atlas CJK font with startup dictionary warmup (drop-in Chinese font fallback for other mods), native rebindable English/Chinese toggle hotkey (`F1`), bilingual Overload XML editor localization, a single-file installer with SHA256/RSA-2048 verification and one-click rollback, and in-game dictionary auto-updates.
 
 游戏官方只提供英语界面，且无内置 i18n 框架。本插件通过 BepInEx/Harmony 在运行时替换显示文本，**不修改任何游戏原文件**。
 
-- **插件版本**：1.9.8
+- **插件版本**：1.9.9
 - **兼容游戏版本**：SimplePlanes 2（0.7.10 / 0.7.11，当前适配 0.7.11.104）
-- **词库条目**：11,145（9,466 条译文 + 1,679 条保留英文）
+- **词库条目**：11,201（9,522 条译文 + 1,679 条保留英文）
 - **作者**：白杨木（[baiyangmuzz](https://github.com/baiyangmuzz)）
 - **交流群**：QQ 1128992783
 - **项目主页**：https://sp2chinese-10j3b3qz.maozi.io/
 - **下载地址**：[GitHub Releases](https://github.com/baiyangmuzz/SP2Chinese/releases/latest) · [Gitee 国内镜像](https://gitee.com/baiyangmuzz/sp2-chinese/releases)
 - **社区帖子**：[simpleplanes.com 论坛](https://www.simpleplanes.com/Forums/View/2313197)
+- **macOS 移植**：[Hashing2030/simpleplanes2-macos-zh](https://github.com/Hashing2030/simpleplanes2-macos-zh)（由 Hashing2030 独立维护的社区移植）
 
 ## 功能亮点
 
@@ -30,6 +31,8 @@
 3. 确认自动识别到的游戏目录后点**「开始安装」**，看到「安装完成」即可启动游戏。
 
 单文件安装器基于 .NET Framework 4.8（Windows 10/11 自带），不修改已有 BepInEx 与其它模组。
+
+> **macOS 用户**：本仓库安装器仅支持 Windows；macOS 可前往 [Hashing2030/simpleplanes2-macos-zh](https://github.com/Hashing2030/simpleplanes2-macos-zh)（由 Hashing2030 独立维护的社区移植，含一键脚本与实测说明；相关问题请优先在该仓库反馈）。
 
 ### 安装器按钮说明
 

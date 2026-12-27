@@ -8,7 +8,7 @@
         AllowsTransparency="True"
         Background="Transparent"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="CanResize"
+        ResizeMode="CanMinimize"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType"
@@ -60,7 +60,7 @@
                                     BorderBrush="{StaticResource BorderBrush2}" BorderThickness="1"
                                     CornerRadius="6" Padding="8,4" Margin="12,0,0,0"
                                     VerticalAlignment="Center">
-                                <TextBlock x:Name="VersionBadge" Text="v1.9.0"
+                                <TextBlock x:Name="VersionBadge" Text="v1.9.9"
                                            Foreground="{StaticResource MutedBrush}"
                                            FontFamily="{StaticResource UiFont}" FontSize="12" />
                             </Border>

@@ -54,11 +54,15 @@ namespace SP2Chinese
         private static int _running;
 
         private static readonly HttpClient SharedHttp = CreateSharedClient();
+        private const int MaxManifestBytes = 256 * 1024;
+        private const int MaxSignatureBytes = 4 * 1024;
         private const int MaxDictionaryBytes = 8 * 1024 * 1024;
+        private const int MaxRedirects = 3;
 
         private static HttpClient CreateSharedClient()
         {
-            var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+            var handler = new HttpClientHandler { AllowAutoRedirect = false };
+            var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
             http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SP2Chinese-Updater");
             return http;
         }
@@ -125,7 +129,8 @@ namespace SP2Chinese
                     return;
                 }
 
-                ClearCachedMod(localDictPath);
+                if (UpdatePolicy.TryCompareVersions(remoteMod, localVersion, out var modOrder) && modOrder <= 0)
+                    ClearCachedMod(localDictPath);
                 var remoteDictId = Str(manifest, "dictVersion");
                 var localDictId = Sha256OfFile(localDictPath);
                 if (localDictId != null && localDictId.Length > 12) localDictId = localDictId.Substring(0, 12);
@@ -170,7 +175,7 @@ namespace SP2Chinese
                 string lastActualHash = null;
                 foreach (var candidateUrl in candidates)
                 {
-                    var body = await FetchBytesAsync(candidateUrl, 20, CancellationToken.None).ConfigureAwait(false);
+                    var body = await FetchBytesAsync(candidateUrl, 20, MaxDictionaryBytes, CancellationToken.None).ConfigureAwait(false);
                     if (body == null || body.Length == 0) continue;
                     var actual = Sha256OfBytes(body);
                     if (string.Equals(expect, actual, StringComparison.OrdinalIgnoreCase))
@@ -190,7 +195,7 @@ namespace SP2Chinese
                     return;
                 }
 
-                _pending = new Download(matchedBody, remoteBuild, expect);
+                Interlocked.Exchange(ref _pending, new Download(matchedBody, remoteBuild, expect));
                 LastStatus = "已下载新词库 " + remoteDictId + "（" + (matchedBody.Length / 1024) + " KB），等待热重载";
             }
             catch (Exception e)
@@ -270,22 +275,27 @@ namespace SP2Chinese
             {
                 var ct = winnerCts.Token;
                 var pending = new List<Task<ManifestFetch>>(ManifestUrls.Length);
+                var sawManifest = false;
 
                 // Gitee 优先 700ms，超时或失败再并行拉其余源，不拖慢整体。
                 var gitee = FetchOneManifestAsync(ManifestUrls[0], ct);
                 pending.Add(gitee);
-                if (await Task.WhenAny(gitee, Task.Delay(700)).ConfigureAwait(false) == gitee)
+                using (var delayCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
                 {
-                    var giteeResult = await gitee.ConfigureAwait(false);
-                    if (!string.IsNullOrEmpty(giteeResult.Text))
-                        return giteeResult;
-                    pending.Remove(gitee);
+                    if (await Task.WhenAny(gitee, Task.Delay(700, delayCts.Token)).ConfigureAwait(false) == gitee)
+                    {
+                        delayCts.Cancel();
+                        var giteeResult = await gitee.ConfigureAwait(false);
+                        if (giteeResult.SawManifest) sawManifest = true;
+                        if (!string.IsNullOrEmpty(giteeResult.Text))
+                            return giteeResult;
+                        pending.Remove(gitee);
+                    }
                 }
 
                 for (var i = 1; i < ManifestUrls.Length; i++)
                     pending.Add(FetchOneManifestAsync(ManifestUrls[i], ct));
 
-                var sawManifest = false;
                 while (pending.Count > 0)
                 {
                     var done = await Task.WhenAny(pending).ConfigureAwait(false);
@@ -308,8 +318,8 @@ namespace SP2Chinese
             var result = new ManifestFetch();
             try
             {
-                var bodyTask = FetchBytesAsync(url, 4, parentToken);
-                var sigTask = FetchTextAsync(url + ".sig", 4, parentToken);
+                var bodyTask = FetchBytesAsync(url, 4, MaxManifestBytes, parentToken);
+                var sigTask = FetchTextAsync(url + ".sig", 4, MaxSignatureBytes, parentToken);
                 await Task.WhenAll(bodyTask, sigTask).ConfigureAwait(false);
 
                 var bytes = bodyTask.Result;
@@ -335,40 +345,64 @@ namespace SP2Chinese
             return data;
         }
 
-        private static async Task<string> FetchTextAsync(string url, int timeoutSeconds, CancellationToken parentToken)
+        private static async Task<string> FetchTextAsync(string url, int timeoutSeconds, int maxBytes, CancellationToken parentToken)
         {
-            var bytes = await FetchBytesAsync(url, timeoutSeconds, parentToken).ConfigureAwait(false);
+            var bytes = await FetchBytesAsync(url, timeoutSeconds, maxBytes, parentToken).ConfigureAwait(false);
             return bytes == null || bytes.Length == 0 ? null : Encoding.UTF8.GetString(StripBom(bytes));
         }
 
-        private static async Task<byte[]> FetchBytesAsync(string url, int timeoutSeconds, CancellationToken parentToken)
+        private static bool IsRedirectStatus(int statusCode)
         {
+            return statusCode == 301 || statusCode == 302 || statusCode == 303 ||
+                   statusCode == 307 || statusCode == 308;
+        }
+
+        private static async Task<byte[]> FetchBytesAsync(string url, int timeoutSeconds, int maxBytes, CancellationToken parentToken)
+        {
+            if (!IsAllowedDictionaryUrl(url)) return null;
             try
             {
                 using (var cts = CancellationTokenSource.CreateLinkedTokenSource(parentToken))
                 {
                     cts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
-                    using (var resp = await SharedHttp.GetAsync(
-                        url, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
+                    var current = new Uri(url, UriKind.Absolute);
+                    for (var hop = 0; hop <= MaxRedirects; hop++)
                     {
-                        resp.EnsureSuccessStatusCode();
-                        var declared = resp.Content.Headers.ContentLength;
-                        if (declared.HasValue && declared.Value > MaxDictionaryBytes) return null;
-
-                        using (var stream = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                        using (cts.Token.Register(() => { try { stream.Close(); } catch { } }))
-                        using (var ms = new MemoryStream())
+                        using (var resp = await SharedHttp.GetAsync(
+                            current, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
                         {
-                            var buf = new byte[64 * 1024];
-                            int n;
-                            while ((n = await stream.ReadAsync(buf, 0, buf.Length, cts.Token).ConfigureAwait(false)) > 0)
+                            var code = (int)resp.StatusCode;
+                            if (IsRedirectStatus(code))
                             {
-                                if (ms.Length + n > MaxDictionaryBytes) return null;
-                                ms.Write(buf, 0, n);
+                                if (hop == MaxRedirects || resp.Headers.Location == null) return null;
+                                var next = resp.Headers.Location.IsAbsoluteUri
+                                    ? resp.Headers.Location
+                                    : new Uri(current, resp.Headers.Location);
+                                if (!IsAllowedRedirectUrl(next)) return null;
+                                current = next;
+                                continue;
                             }
-                            return ms.ToArray();
+
+                            resp.EnsureSuccessStatusCode();
+                            var declared = resp.Content.Headers.ContentLength;
+                            if (declared.HasValue && declared.Value > maxBytes) return null;
+
+                            using (var stream = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                            using (cts.Token.Register(() => { try { stream.Close(); } catch { } }))
+                            using (var ms = new MemoryStream())
+                            {
+                                var buf = new byte[Math.Min(64 * 1024, maxBytes)];
+                                int n;
+                                while ((n = await stream.ReadAsync(buf, 0, buf.Length, cts.Token).ConfigureAwait(false)) > 0)
+                                {
+                                    if (ms.Length + n > maxBytes) return null;
+                                    ms.Write(buf, 0, n);
+                                }
+                                return ms.ToArray();
+                            }
                         }
                     }
+                    return null;
                 }
             }
             catch
@@ -377,28 +411,48 @@ namespace SP2Chinese
             }
         }
 
-        /// <summary>只接受 https、无 UserInfo/Query/Fragment 且严格属于本项目仓库路径前缀的词库地址。</summary>
+        /// <summary>只接受 https、默认端口、无 UserInfo/Query/Fragment 且属于本项目仓库路径前缀的地址。</summary>
         private static bool IsAllowedDictionaryUrl(string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return false;
-            if (url.IndexOf("..", StringComparison.Ordinal) >= 0
-                || url.IndexOf("%2e", StringComparison.OrdinalIgnoreCase) >= 0
-                || url.IndexOf('\\') >= 0
-                || url.IndexOf("%5c", StringComparison.OrdinalIgnoreCase) >= 0)
-                return false;
+            if (HasUnsafePathSegment(url)) return false;
 
             Uri u;
             if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
-            if (u.Scheme != Uri.UriSchemeHttps) return false;
+            if (u.Scheme != Uri.UriSchemeHttps || !u.IsDefaultPort) return false;
             if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment))
                 return false;
 
-            var host = u.Host.ToLowerInvariant();
-            var path = u.AbsolutePath;
+            return IsAllowedRepoHostAndPath(u.Host.ToLowerInvariant(), u.AbsolutePath, allowGiteeCdn: false);
+        }
 
+        /// <summary>受控重定向目标校验：仅允许 HTTPS 默认端口的白名单仓库主机或 Gitee 签名直链域名。</summary>
+        private static bool IsAllowedRedirectUrl(Uri u)
+        {
+            if (u == null || !u.IsAbsoluteUri) return false;
+            if (u.Scheme != Uri.UriSchemeHttps || !u.IsDefaultPort) return false;
+            if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Fragment)) return false;
+            if (HasUnsafePathSegment(u.AbsolutePath)) return false;
+
+            var host = u.Host.ToLowerInvariant();
+            var isGiteeCdn = host == "raw.giteeusercontent.com";
+            if (!isGiteeCdn && !string.IsNullOrEmpty(u.Query)) return false;
+            return IsAllowedRepoHostAndPath(host, u.AbsolutePath, allowGiteeCdn: isGiteeCdn);
+        }
+
+        private static bool HasUnsafePathSegment(string value)
+        {
+            return value.IndexOf("..", StringComparison.Ordinal) >= 0
+                || value.IndexOf("%2e", StringComparison.OrdinalIgnoreCase) >= 0
+                || value.IndexOf('\\') >= 0
+                || value.IndexOf("%5c", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsAllowedRepoHostAndPath(string host, string path, bool allowGiteeCdn)
+        {
             if (host == "raw.githubusercontent.com" || host == "github.com")
                 return path.StartsWith("/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase);
-            if (host == "gitee.com")
+            if (host == "gitee.com" || (allowGiteeCdn && host == "raw.giteeusercontent.com"))
                 return path.StartsWith("/baiyangmuzz/sp2-chinese/", StringComparison.OrdinalIgnoreCase);
             if (host == "cdn.jsdelivr.net" || host == "fastly.jsdelivr.net")
                 return path.StartsWith("/gh/baiyangmuzz/SP2Chinese/", StringComparison.OrdinalIgnoreCase)
@@ -463,7 +517,8 @@ namespace SP2Chinese
                 var p = Path.Combine(Path.GetDirectoryName(localDictPath), "dict.build");
                 if (!File.Exists(p)) return 0;
                 long v;
-                return long.TryParse(File.ReadAllText(p).Trim(), out v) ? v : 0;
+                return long.TryParse(File.ReadAllText(p).Trim(), NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out v) ? v : 0;
             }
             catch { return 0; }
         }
@@ -472,7 +527,7 @@ namespace SP2Chinese
         {
             var s = Str(node, key);
             long v;
-            return long.TryParse(s, out v) ? v : 0;
+            return long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v) ? v : 0;
         }
 
         private static string Sha256OfFile(string path)
@@ -592,12 +647,13 @@ namespace SP2Chinese
             if (i >= s.Length || s[i] != '"') return null;
             i++;
             var sb = new StringBuilder();
+            var closed = false;
             while (i < s.Length)
             {
                 var c = s[i++];
-                if (c == '"') break;
+                if (c == '"') { closed = true; break; }
                 if (c != '\\') { sb.Append(c); continue; }
-                if (i >= s.Length) break;
+                if (i >= s.Length) throw new FormatException("unterminated escape sequence in JSON string");
                 var e = s[i++];
                 switch (e)
                 {
@@ -607,18 +663,17 @@ namespace SP2Chinese
                     case 'b': sb.Append('\b'); break;
                     case 'f': sb.Append('\f'); break;
                     case 'u':
-                        if (i + 4 <= s.Length)
-                        {
-                            var hex = s.Substring(i, 4);
-                            int code;
-                            if (int.TryParse(hex, NumberStyles.HexNumber, null, out code))
-                                sb.Append((char)code);
-                            i += 4;
-                        }
+                        if (i + 4 > s.Length) throw new FormatException("truncated unicode escape in JSON string");
+                        var hex = s.Substring(i, 4);
+                        int code;
+                        if (int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code))
+                            sb.Append((char)code);
+                        i += 4;
                         break;
                     default: sb.Append(e); break;
                 }
             }
+            if (!closed) throw new FormatException("unterminated JSON string");
             return sb.ToString();
         }
 

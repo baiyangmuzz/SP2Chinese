@@ -1,7 +1,7 @@
-  *If you have a dedicated graphics card, Windows may be running this game on integrated graphics by mistake. You can force 'High Performance' in Windows Display Graphics Settings.\n	  *如果你有独立显卡，Windows 可能误将本游戏设为使用核芯显卡运行。你可以在 Windows 显示图形设置中强制选择“高性能”。\n
+  *If you have a dedicated graphics card, Windows may be running this game on integrated graphics by mistake. You can force 'High Performance' in Windows Display Graphics Settings.\n	  *如果电脑有独立显卡，Windows 可能误用了集成显卡来运行游戏。你可以在 Windows 显示设置的「图形」中为游戏指定「高性能」。\n
 \nUpdating your drivers may help resolve this issue. \n\n	\n更新显卡驱动可能有助于解决该问题。\n\n
-- Memory: {0}MB RAM detected. 8GB RAM is required.\n	- 内存：检测到 {0}MB 内存，需要 8GB 内存。\n
-It looks like the game crashed during your last session, and outdated graphics drivers might be the cause.\nYour detected graphics card:\n	看起来游戏在上次运行时崩溃了，过期的显卡驱动可能是原因。\n检测到的显卡：\n
+- Memory: {0}MB RAM detected. 8GB RAM is required.\n	- 内存：检测到 {0} MB，至少需要 8 GB。\n
+It looks like the game crashed during your last session, and outdated graphics drivers might be the cause.\nYour detected graphics card:\n	游戏上次运行时似乎崩溃了，可能是显卡驱动版本过旧。\n检测到的显卡：\n
 Your computer appears to be below the minimum system requirements for this game:\n	你的电脑似乎未达到本游戏的最低系统需求：\n
 Your craft file has been backed up here:\n	你的载具文件已备份到此处：\n
 Error obtaining or loading plane file from Steam:{0}\n{1}	从 Steam 获取或载入载具文件时出错：{0}\n{1}
@@ -20,6 +20,6 @@ Last Updated: {0} \n	最后更新：{0}\n
 {0}\nTags: {1}{2}\nLast Modified: {3:G}	{0}\n标签：{1}{2}\n最后修改：{3:G}
 \nFile: 	\n文件：
 Variables Error:\n	变量错误：\n
-Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n	道路总长：{0:n1}km。平均长度：{1:n2}km。中位长度：{2:n2}km\n
-'{0}' Road Length: {1:n1}km\n	“{0}”的道路长度：{1:n1}km\n
+Total Road Length: {0:n1}km. Average Length: {1:n2}km. Median Length: {2:n2}km\n	道路总长：{0:n1} km。平均长度：{1:n2} km。长度中位数：{2:n2} km\n
+'{0}' Road Length: {1:n1}km\n	「{0}」的道路长度：{1:n1} km\n
 Total Drag Comparison\n	总阻力对比\n

@@ -6,7 +6,7 @@ Select and Focus Part	选中并聚焦部件
 Toggle Search Parts Panel	切换搜索部件面板
 WeldParts	焊接部件
 Slew Targeting Pod Left / Right	瞄准吊舱左转/右转
-Slew Targeting Pod Up / Down	瞄准吊舱上转/下转
+Slew Targeting Pod Up / Down	瞄准吊舱上仰/下俯
 Zoom In / Out	放大 / 缩小
 Move Forward / Backward	前进 / 后退
 Toggle New Part Initial Symmetry	切换新部件初始对称
@@ -14,7 +14,7 @@ Toggle Part Symmetry (Single Part)	切换部件对称（单个部件）
 Toggle Part Symmetry (Mutiple Parts)	切换部件对称（多个部件）
 Translate Left/Right	左右移位
 Developer Console	开发者控制台
-Load Aircraft From ClipBoard URL	从剪贴板 URL 载入载具
+Load Aircraft From ClipBoard URL	通过剪贴板中的链接加载载具
 Control Settings	控制设置
 Invert Pitch:	反转俯仰：
 Pitch Axis	俯仰轴

@@ -36,3 +36,13 @@ Root	Right Mouse Button	鼠标右键
 Root	Mouse Wheel	鼠标滚轮
 Root	Mouse Button 4	鼠标 4 键
 Root	Mouse Button 5	鼠标 5 键
+Designer	Now add a wheel. Nothing fancy, a Street Wheel will do just fine here.	装上「公路车轮」就行。现阶段，我们只要求车轮是圆的。
+Designer	Another Street Wheel here.	这里再装一个「公路车轮」。对圆度的要求同前。
+Designer	Click and drag the 'Street Wheel' part from the part list and add it to your craft at the indicated position.	从部件列表拖出「公路车轮」，放到车上标出的位置。
+Designer	Select the 'Wheels' category in the part list flyout on the left to expand its parts list.	在左侧部件列表中展开「车轮」。
+Designer	Expand the 'Wheel' section to show the property we are looking for.	展开「车轮」分组，找到要调整的属性。
+Designer	Change the value of the 'Turning Angle' property to '20'.	把「转向角」设为「20」。
+Designer	Zero Yon	Zero Yon
+Designer	Fuel Saver	Fuel Saver
+Designer	Sludge Hammer	Sludge Hammer
+Designer	GT-RS	GT-RS

@@ -14,6 +14,7 @@ import dictlib
 DICT_DIR = os.path.join(ROOT, "dict")
 LIVE = os.path.join(ROOT, "dictionary_zh_cn.tsv")
 MANIFEST = os.path.join(ROOT, "manifest.json")
+DIST_MANIFEST = os.path.join(ROOT, "dist", "manifest.json")
 DICT_ENTRY = "BepInEx/plugins/SP2Chinese/dictionary_zh_cn.tsv"
 
 
@@ -84,11 +85,14 @@ def main():
         files = dict(mf["files"])
         mf.update(dictSha256=sha, dictVersion=sha[:12], dictRows=len(merged), files=files)
         files[DICT_ENTRY] = {"sha256": sha, "size": len(data)}
+        prev_build = original.get("dictBuild")
+        if type(prev_build) is not int or prev_build <= 0:
+            parser.error("当前 manifest.json 缺少有效的整数 dictBuild")
         if args.next_build:
-            args.dict_build = dictlib.next_build(original["dictBuild"])
+            args.dict_build = dictlib.next_build(prev_build)
         if args.dict_build is not None:
             number = str(args.dict_build)
-            if len(number) != 12 or args.dict_build <= original["dictBuild"]:
+            if len(number) != 12 or args.dict_build <= prev_build:
                 parser.error("构建号必须为 12 位且晚于当前构建")
             try:
                 datetime.strptime(number, "%Y%m%d%H%M")
@@ -109,13 +113,13 @@ def main():
         return 0
 
     if old != data:
-        with open(LIVE, "wb") as f:
-            f.write(data)
+        dictlib.atomic_write(LIVE, data)
         print("已更新 dictionary_zh_cn.tsv")
     if manifest_data is not None:
-        with open(MANIFEST, "wb") as f:
-            f.write(manifest_data)
-        print("已更新 manifest.json，发布前须由维护者重新签名并校验")
+        dictlib.atomic_write(MANIFEST, manifest_data)
+        if os.path.isdir(os.path.dirname(DIST_MANIFEST)):
+            dictlib.atomic_write(DIST_MANIFEST, manifest_data)
+        print("已更新 manifest.json 与 dist/manifest.json，发布前须由维护者重新签名并校验")
     return 0
 
 

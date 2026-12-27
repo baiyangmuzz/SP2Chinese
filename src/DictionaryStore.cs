@@ -53,9 +53,19 @@ namespace SP2Chinese
             }
             finally
             {
-                File.Delete(staged);
-                File.Delete(stagedBuild);
+                TryDelete(staged);
+                TryDelete(stagedBuild);
             }
+        }
+
+        private static void TryDelete(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                    File.Delete(path);
+            }
+            catch { }
         }
     }
 }

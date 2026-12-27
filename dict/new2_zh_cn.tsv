@@ -25,13 +25,13 @@ FYI: Your engines aren't getting enough air.\nTry putting some inlets on your pl
 Click\nFlip Switch\nPush Button	点击\n翻转开关\n按下按钮
 Switch Throttle/VTOL	切换油门与 VTOL
  and 	 和 
-\n\nDo you want to replace it? You may also choose to add the assignment to this action as well.	\n\n要替换它吗？你也可以把该绑定同时添加到此操作上。
-\n\nModifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	\n\n也可以使用修饰键。若要单独绑定某个修饰键，请长按它 1 秒。
+\n\nDo you want to replace it? You may also choose to add the assignment to this action as well.	\n\n要替换原有绑定吗？也可以保留原有绑定，同时将它绑定到此操作。
+\n\nModifier keys may also be used. To assign a modifier key alone, hold it down for 1 second.	\n\n也可以使用修饰键。若要单独绑定某个修饰键，请按住该键 1 秒。
 \n\nWould you like to remove or replace this binding?	\n\n你要移除还是替换此绑定？
- is already in use by:\n	 已被以下内容占用：\n
-Now press a button or move an axis to assign it to\n	现在按下按钮或移动摇杆轴，将其绑定到\n
+ is already in use by:\n	 已用于以下操作：\n
+Now press a button or move an axis to assign it to\n	请按下按钮或移动控制轴，将其绑定到\n
 Press a key to assign it to\n	请按一个键，将其绑定到\n
-Press any button or move an axis on the controller you would like to use. \n \n	请按下想使用的控制器上的任意按钮，或移动其摇杆轴。\n \n
+Press any button or move an axis on the controller you would like to use. \n \n	请按下想使用的控制器上的任意按钮，或移动控制轴。\n \n
 This will reset all inputs to the default input configuration, removing any custom input mappings. \n\n Are you certain you want to do this?	这会把所有输入重置为默认输入配置，并移除所有自定义输入映射。\n\n你确定要这样做吗？
 The mobile version of SimplePlanes 2 does not require any additional keyboards or controllers to be fully enjoyed. \n\n For players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 2 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
 The mobile version of SimplePlanes does not require any additional keyboards or controllers to be fully enjoyed.\n\nFor players who do wish to use these devices however, this dialog can be used to configure those controls.	SimplePlanes 的移动版无需额外键盘或手柄也能完整游玩。\n\n如果你想使用这些设备，可通过此对话框进行相关设置。
@@ -42,7 +42,7 @@ Screen Size: {0}x{1}, Requested: {2}x{3}\nResolution: {4}x{5}@{6}hz, Full Screen
 Default HDR Format: {0}\n	默认 HDR 格式：{0}\n
 Default LDR Format: {0}\n	默认 LDR 格式：{0}\n
 There are warnings for some settings you changed:\n\n	你更改的部分设置存在警告：\n\n
-There is a warning for a setting you changed:\n\n	你更改的部分设置存在警告：\n\n
+There is a warning for a setting you changed:\n\n	你更改的一个设置存在警告：\n\n
 You have unsaved character settings.\n\n Save changes?	角色设置尚未保存。\n\n要保存更改吗？
 You have modified properties that have a high risk of breaking something.\nPlease read the warnings below and confirm whether you want to make these changes.\n\n<color=#ffae00>	你修改了某些风险很高的属性，可能导致出现问题。\n请阅读以下警告，并确认是否要应用这些更改。\n\n<color=#ffae00>
 Move your hands while holding down the \ngrip buttons to adjust your camera offset.	按住 \n握持按钮并移动双手，以调整视角偏移。

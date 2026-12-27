@@ -13,9 +13,11 @@
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS0649;CS0169</NoWarn>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <Version>1.9.9</Version>
+    <FileVersion>1.9.9.0</FileVersion>
 
     <!-- 署名：会写进程序集元数据，右键 DLL 属性能看到作者 -->
     <Authors>白杨木</Authors>
@@ -28,7 +30,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="src/UpdatePolicy.cs" />
+    <Compile Include="src\UpdatePolicy.cs" />
     <Compile Include="src\Plugin.cs" />
     <Compile Include="src\FontLoader.cs" />
     <Compile Include="src\TextHooks.cs" />

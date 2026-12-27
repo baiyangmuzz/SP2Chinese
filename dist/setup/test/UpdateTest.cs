@@ -19,6 +19,11 @@ internal static class UpdateTest
         try
         {
             Check("预发布版本顺序", UpdatePolicy.IsNewer("1.9.6-beta.10", "1.9.6-beta.2"));
+            Check("拒绝双 v 前缀版本", !UpdatePolicy.TryCompareVersions("vv1.9.6", "1.9.6", out _));
+            Check("禁止非默认端口白名单 URL", !Updater.IsAllowed("https://gitee.com:8443/baiyangmuzz/sp2-chinese/raw/master/manifest.json"));
+            Check("允许 Gitee raw 签名重定向", Updater.IsAllowedRedirect(new Uri("https://raw.giteeusercontent.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json?signature=1"), false));
+            Check("拒绝任意域名重定向", !Updater.IsAllowedRedirect(new Uri("https://evil.example/manifest.json"), false));
+            Check("拒绝 HTTP 重定向降级", !Updater.IsAllowedRedirect(new Uri("http://gitee.com/baiyangmuzz/sp2-chinese/raw/master/manifest.json"), false));
             Check("新版插件对应词库暂缓更新", UpdatePolicy.DictionaryUnavailableReason("2.0", "1.9", 3, 2, "a", "b") != null);
             Check("禁止词库降级", UpdatePolicy.DictionaryUnavailableReason("1.9", "1.9", 2, 3, "a", "b") != null);
             Check("同版本新词库可用", UpdatePolicy.DictionaryUnavailableReason("1.9", "1.9", 3, 2, "a", "b") == null);

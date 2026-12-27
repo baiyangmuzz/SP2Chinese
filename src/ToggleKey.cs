@@ -36,6 +36,8 @@ namespace SP2Chinese
         private static MethodInfo _getPlayerById;
         private static MethodInfo _getButtonDownById;
         private static Func<int, bool> _getButtonDown;
+        private static float _nextBindRetryRt;
+        private static readonly object[] PlayerZeroArg = { 0 };
 
         internal static void RegisterInUserData(object inputManager)
         {
@@ -241,10 +243,12 @@ namespace SP2Chinese
 
                 if (_getButtonDown == null)
                 {
+                    var nowRt = Time.realtimeSinceStartup;
+                    if (nowRt < _nextBindRetryRt) return;
                     var players = _reInputPlayers.GetValue(null, null);
-                    if (players == null) return;
-                    var player = _getPlayerById.Invoke(players, new object[] { 0 });
-                    if (player == null) return;
+                    if (players == null) { _nextBindRetryRt = nowRt + 1f; return; }
+                    var player = _getPlayerById.Invoke(players, PlayerZeroArg);
+                    if (player == null) { _nextBindRetryRt = nowRt + 1f; return; }
                     _getButtonDown = (Func<int, bool>)Delegate.CreateDelegate(
                         typeof(Func<int, bool>), player, _getButtonDownById);
                 }
@@ -263,6 +267,7 @@ namespace SP2Chinese
             catch
             {
                 _getButtonDown = null;
+                _nextBindRetryRt = Time.realtimeSinceStartup + 2f;
             }
         }
 

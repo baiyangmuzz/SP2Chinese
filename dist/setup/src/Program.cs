@@ -93,48 +93,6 @@ namespace SP2Chinese.Setup
             }
         }
 
-        private static bool IsInstallerProcess(int pid)
-        {
-            try
-            {
-                using (var process = Process.GetProcessById(pid))
-                {
-                    if ((process.ProcessName ?? "").IndexOf(
-                            "SP2Chinese", StringComparison.OrdinalIgnoreCase) >= 0)
-                        return true;
-                    try
-                    {
-                        string file = process.MainModule.FileName;
-                        if (!string.IsNullOrEmpty(file) && file.IndexOf(
-                                "SP2Chinese", StringComparison.OrdinalIgnoreCase) >= 0)
-                            return true;
-                    }
-                    catch { }
-                }
-            }
-            catch { }
-            return false;
-        }
-
-        private static bool HasOtherInstallerProcess()
-        {
-            int currentPid = Process.GetCurrentProcess().Id;
-            try
-            {
-                foreach (var process in Process.GetProcesses())
-                {
-                    try
-                    {
-                        if (process.Id != currentPid && IsInstallerProcess(process.Id))
-                            return true;
-                    }
-                    finally { process.Dispose(); }
-                }
-            }
-            catch { }
-            return false;
-        }
-
         private static IntPtr FindExistingInstallerWindow()
         {
             IntPtr found = IntPtr.Zero;
@@ -149,7 +107,6 @@ namespace SP2Chinese.Setup
                 uint pid;
                 GetWindowThreadProcessId(hWnd, out pid);
                 if (pid == 0 || pid == currentPid) return true;
-                if (!IsInstallerProcess((int)pid)) return true;
                 found = hWnd;
                 return false;
             }, IntPtr.Zero);
@@ -215,8 +172,12 @@ namespace SP2Chinese.Setup
                 return SelfTest.Run(args[1]);
 
             if (args.Length >= 4 && args[0] == "--replace-self")
-                return Updater.RunReplaceSelf(args[1], args[2], args[3],
-                    Path.Combine(Path.GetTempPath(), "sp2-selfupdate-error.txt"));
+            {
+                string logPath;
+                try { logPath = PathSafety.CreateSecureTempFilePath("sp2err", "selfupdate-error.txt"); }
+                catch { logPath = null; }
+                return Updater.RunReplaceSelf(args[1], args[2], args[3], logPath);
+            }
 
             if (args.Length >= 2 && args[0] == "--cleanup-temp")
             {
@@ -229,8 +190,16 @@ namespace SP2Chinese.Setup
                         {
                             try
                             {
+                                if (!Updater.IsSafeTempInstallerPath(tempExe)) return;
                                 if (!File.Exists(tempExe)) return;
                                 File.Delete(tempExe);
+                                string parent = Path.GetDirectoryName(tempExe);
+                                if (!string.IsNullOrEmpty(parent)
+                                    && Path.GetFileName(parent).StartsWith("sp2setup-", StringComparison.OrdinalIgnoreCase)
+                                    && !PathSafety.HasReparsePoint(parent))
+                                {
+                                    try { Directory.Delete(parent, false); } catch { }
+                                }
                                 return;
                             }
                             catch { System.Threading.Thread.Sleep(300); }
@@ -254,9 +223,6 @@ namespace SP2Chinese.Setup
 
                     if (!ownsMutex)
                     {
-                        if (!HasOtherInstallerProcess())
-                            return RunGui();
-
                         if (TryActivateExistingWindow(10000)) return 0;
 
                         MessageBox.Show(
